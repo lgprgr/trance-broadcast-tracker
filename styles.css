@@ -749,6 +749,7 @@ button.episode-summary::after {
 }
 
 table {
+  table-layout: fixed;
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
@@ -769,8 +770,15 @@ th {
   text-transform: uppercase;
 }
 
+/* Reserve four rank digits plus cell padding, even for short result sets. */
+.stats-table-wrap th:first-child { width: 68px; }
+.stats-table-wrap th:last-child { width: 208px; }
+
+#stats-body tr[data-index] td:first-child {
+  font-variant-numeric: tabular-nums;
+}
+
 td:nth-child(2) {
-  width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1166,6 +1174,9 @@ footer a {
     grid-column: 1 / -1;
     padding: 0 6px 12px;
   }
+
+  .stats-table-wrap th:first-child { width: 50px; }
+  .stats-table-wrap th:last-child { width: 78px; }
 
   th, td {
     padding: 12px 7px;
