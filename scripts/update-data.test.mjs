@@ -448,3 +448,14 @@ test("ABGT supports zero, guest markers and repeats only with enough timestamps"
   attachChapters(episode, text + "\n(01:03:04) DJ - Tune");
   assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [0, 60, 3784]);
 });
+
+test("daily ASOT import skips Spotify album requests and supplies a search URL", async () => {
+  const requests = [];
+  const episode = await fetchASOTEpisode(1307, async url => {
+    requests.push(url);
+    return new Response('<title>ASOT 1307</title><p>1. Artist - Song (Club Mix)</p>' +
+      '<iframe src="https://open.spotify.com/embed/album/abc"></iframe>');
+  }, { airDate: "2026-12-10" });
+  assert.equal(requests.length, 1);
+  assert.equal(episode.tracklist[0].spotifyUrl, "https://open.spotify.com/search/Artist%20Song%20(Club%20Mix)");
+});

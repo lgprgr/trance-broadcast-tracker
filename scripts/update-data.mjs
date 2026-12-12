@@ -523,7 +523,7 @@ function findYouTubeVideo(data, episodeNumber) {
   throw new Error(`Could not find Group Therapy ${episodeNumber} on YouTube.`);
 }
 
-export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate } = {}) {
+export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
   // ASOT published 1271 under a duplicate slug for 1269.
   const slug = number === 1271 ? "1269-2" : number;
   const response = await fetchImpl(
@@ -544,7 +544,7 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate } = 
     /open\.spotify\.com\/embed\/album\/([A-Za-z0-9]+)/,
   );
 
-  if (spotifyMatch) {
+  if (enrichSpotify && spotifyMatch) {
     try {
       const spotifyResponse = await fetchImpl(
         `https://open.spotify.com/embed/album/${spotifyMatch[1]}`,
@@ -690,7 +690,10 @@ export async function fetchNextABGTEpisode(number, fetchImpl = fetch) {
       return null;
     }
   }
-  return addABGTSpotifyLinks(episode, fetchImpl);
+  return {
+    ...episode,
+    tracklist: episode.tracklist.map(track => ({ ...track, spotifyUrl: getSpotifySearchUrl(track) })),
+  };
 }
 
 export function advanceSchedule(show, episode) {
@@ -741,13 +744,6 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl) {
       if (next.broadcast && next.date === episode.date &&
           (!episode.broadcast || episode.broadcast.videoId === next.broadcast.videoId)) {
         episode.broadcast = next.broadcast;
-      }
-      if (episode.show === "abgt") {
-        const asotTracks = episodes
-          .filter((item) => item.show === "asot")
-          .flatMap((item) => item.tracklist)
-          .filter((track) => track.spotifyUrl?.includes("/track/"));
-        episode.tracklist = attachSpotifyUrls(episode.tracklist, asotTracks);
       }
       const existing = episodes.findIndex(
         (item) => item.show === show.id && item.number === episode.number,

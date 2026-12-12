@@ -66,7 +66,7 @@ const asotEpisodes = episodes.filter(
 const enrichedASOT = await mapWithConcurrency(
   asotEpisodes,
   4,
-  (episode) => fetchASOTEpisode(episode.number, curlFetch),
+  (episode) => fetchASOTEpisode(episode.number, curlFetch, { enrichSpotify: true }),
 );
 
 const asotByNumber = new Map(

@@ -28,9 +28,6 @@ jobs:
           package-manager-cache: false
       - run: npm test
       - run: npm run update-data
-        env:
-          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
-          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
