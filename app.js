@@ -218,19 +218,21 @@ function firstPlayBadge(label) {
     title="${explanation} in the saved archive">${label}</span>`;
 }
 
-function spotifyLink(artist, title) {
-  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
-  const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
-  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}" title="${label}"
-    ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="12" fill="currentColor"/>
       <g stroke="#101511" stroke-linecap="round" fill="none">
         <path d="M5 8Q12 5.6 19.4 9.5" stroke-width="2.4"/>
         <path d="M5.9 12Q12 10 18 13.4" stroke-width="2"/>
         <path d="M6.7 15.8Q12 14.2 16.7 17" stroke-width="1.7"/>
       </g>
-    </svg></a>`;
+    </svg>`;
+
+function spotifyLink(artist, title) {
+  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
+  const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
+  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}" title="${label}"
+    ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+    ${spotifyIcon}</a>`;
 }
 
 function setupSpotify() {
@@ -247,25 +249,37 @@ function setupSpotify() {
       document.body.classList.toggle("show-spotify", toggle.checked);
       document.querySelectorAll(".spotify-toggle").forEach(input => input.checked = toggle.checked);
     });
-    const mode = heading.querySelector(".spotify-mode");
-    mode.value = state.spotifyMode;
-    mode.addEventListener("change", () => {
-      state.spotifyMode = mode.value;
-      document.querySelectorAll(".spotify-mode").forEach(select => select.value = mode.value);
-      // Keep the current scroll position, open tracklists and play histories.
-      document.querySelectorAll(".spotify-link").forEach(link => {
-        link.href = TranceStats.spotifySearch(link.dataset.artist, link.dataset.title, mode.value);
-        if (mode.value === "web") {
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        } else {
-          link.removeAttribute("target");
-          link.removeAttribute("rel");
-        }
-      });
-      try { localStorage.setItem("spotifyMode", mode.value); } catch { /* Session only. */ }
-    });
+    heading.querySelector(".spotify-settings").insertAdjacentHTML("afterbegin", spotifyIcon);
   }
+
+  const options = $("#spotify-options");
+  function markDestination() {
+    for (const choice of options.querySelectorAll("[data-mode]")) {
+      choice.setAttribute("aria-pressed", String(choice.dataset.mode === state.spotifyMode));
+    }
+  }
+  markDestination();
+  options.addEventListener("click", event => {
+    const choice = event.target.closest("[data-mode]");
+    if (!choice) return;
+    options.hidePopover();
+    const mode = choice.dataset.mode;
+    if (mode === state.spotifyMode) return;
+    state.spotifyMode = mode;
+    markDestination();
+    // Keep the current scroll position, open tracklists and play histories.
+    document.querySelectorAll(".spotify-link").forEach(link => {
+      link.href = TranceStats.spotifySearch(link.dataset.artist, link.dataset.title, mode);
+      if (mode === "web") {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else {
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+      }
+    });
+    try { localStorage.setItem("spotifyMode", mode); } catch { /* Session only. */ }
+  });
 }
 
 function trackTimestamp(episode, track) {

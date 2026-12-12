@@ -46,14 +46,11 @@
       <template id="spotify-controls">
         <div class="spotify-controls">
           <label class="switch-control">
-            <input type="checkbox" class="spotify-toggle" />
+            <input type="checkbox" class="spotify-toggle" aria-label="Show Spotify links" />
             <span class="switch-track" aria-hidden="true"></span>
-            <span>Spotify links</span>
           </label>
-          <select class="spotify-mode" aria-label="Open Spotify searches in">
-            <option value="app">App</option>
-            <option value="web">Web</option>
-          </select>
+          <button type="button" class="spotify-settings" popovertarget="spotify-options"
+            aria-label="Spotify links settings" title="Choose Spotify app or web player">Links</button>
         </div>
       </template>
       <main id="top">
@@ -146,6 +143,14 @@
           </div>
         </section>
       </main>
+
+      <div id="spotify-options" popover aria-label="Spotify destination">
+        <p class="control-label">Open Spotify in</p>
+        <div class="spotify-choices">
+          <button type="button" data-mode="app">App</button>
+          <button type="button" data-mode="web">Web</button>
+        </div>
+      </div>
 
       <footer>
         <p>Trance Calendar · Independent fan project</p>

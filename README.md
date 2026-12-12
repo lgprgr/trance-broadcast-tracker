@@ -66,7 +66,8 @@ Each run's summary reports the outcome for each show.
   change may require maintenance. Past tracklists are not routinely re-fetched.
 
 The Spotify links switches above Episode tracklists and Annual statistics
-are synchronized. A green icon searches by artist and title, including the
+are synchronized. Click the Spotify logo or **Links** beside either switch
+to choose App or Web. A green track icon searches by artist and title, including the
 specific remix when available. The search ignores previously stored direct
 links. App uses `spotify:search:` and requires a compatible Spotify client
 and browser. Choose Web to open the same search at open.spotify.com in a

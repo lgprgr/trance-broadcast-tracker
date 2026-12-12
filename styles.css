@@ -798,38 +798,96 @@ td:nth-child(2) {
   margin: 0;
 }
 
-.spotify-mode,
-.spotify-link {
-  display: none;
-}
-
-.show-spotify .spotify-mode {
-  display: block;
-  font: inherit;
-  font-size: 11px;
+.spotify-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0;
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #242625;
-  padding: 4px 6px;
+  font-size: 11px;
+  border: none;
+  background: transparent;
   cursor: pointer;
 }
 
-.show-spotify .spotify-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin: -4px 0 -4px 2px;
-  border-radius: 50%;
-  vertical-align: middle;
+.spotify-settings svg {
+  width: 15px;
+  height: 15px;
   color: #1ed760;
+}
+
+.spotify-settings:hover { color: var(--accent); }
+
+#spotify-options {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #202122;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+@supports (top: anchor(bottom)) {
+  #spotify-options {
+    position-anchor: auto;
+    inset: calc(anchor(bottom) + 5px) anchor(right) auto auto;
+    margin: 0;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+#spotify-options p { margin: 0 0 8px; }
+
+.spotify-choices {
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.spotify-choices button {
+  min-width: 56px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: inherit;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.spotify-choices button[aria-pressed="true"] {
+  color: #111;
+  background: var(--accent);
+}
+
+/* Reserve the same width in both states without enlarging the line box. */
+.spotify-link {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-block: -9px;
+  vertical-align: middle;
+  border-radius: 50%;
+  color: #1ed760;
+  visibility: hidden;
+}
+
+.show-spotify .spotify-link { visibility: visible; }
+
+.spotify-link svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 13px;
+  height: 13px;
 }
 
 .spotify-link:hover,
 .spotify-link:focus-visible {
-  background: rgba(30, 215, 96, 0.16);
+  background: rgba(30, 215, 96, 0.18);
 }
 
 .table-artist {
@@ -915,6 +973,10 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
 }
 
 .merged-remixes span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 2px;
   padding: 4px 7px;
   border: 1px solid rgba(99, 217, 255, 0.16);
   border-radius: 9px;
