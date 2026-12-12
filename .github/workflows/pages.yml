@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/configure-pages@v6
       - name: Stage public files
@@ -36,6 +37,12 @@ jobs:
           mkdir -p public/data
           cp index.html app.js styles.css stats.js logo.svg favicon.png apple-touch-icon.png public/
           cp data/{shows,episodes,stats}.json public/data/
+      - name: Link the latest stable version in the footer
+        run: |
+          version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
+          if [ -n "$version" ]; then
+            sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/lgprgr/trance-calendar/tree/$version' target='_blank' rel='noopener noreferrer' title='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public

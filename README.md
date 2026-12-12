@@ -120,3 +120,11 @@ number of appearances contributing to the combined total.
 The repository includes `.github/workflows/pages.yml`. After pushing to
 `main`, enable GitHub Pages in repository Settings → Pages and select
 **GitHub Actions** as the source.
+
+## Stable versions
+
+Use a date tag such as `20261212` for a stable release. For another release
+on the same day append `.2`, `.3` and so on. Each Pages deployment links the
+highest version tag reachable from main in the footer. If publishing a tag
+by itself, run Deploy Trance Calendar on main to show it immediately, or
+wait for the next daily deployment.
