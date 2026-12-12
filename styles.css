@@ -93,14 +93,24 @@ a {
 
 .data-status {
   display: grid;
-  gap: 3px;
-  text-align: right;
+  grid-template-columns: auto auto;
+  margin: 0;
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 500;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 
-.data-status > span:last-child {
+.data-status dt {
+  padding-right: 12px;
   color: var(--muted);
+}
+
+.data-status dd {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
 }
 
 .refresh-link {
@@ -386,6 +396,21 @@ footer a:hover {
   top: calc(50% - 17px);
 }
 
+.episode-cell .youtube-link:has(.runtime) {
+  width: 46px;
+  right: 1px;
+  align-content: center;
+  gap: 3px;
+}
+
+.runtime {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
 .episode-summary,
 .episode-gap {
   display: grid;
@@ -517,45 +542,34 @@ button.episode-summary::after {
 .stats-toolbar {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin: 18px 0 12px;
 }
 
-.stats-toolbar label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.stats-toolbar .search-control {
-  display: block;
+.search-control {
   flex: 1;
+  min-width: 0;
+  cursor: text;
 }
 
 .search-control input {
   width: 100%;
-  font-size: 13px;
-}
-
-.stats-toolbar select,
-.stats-toolbar input {
-  min-width: 220px;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
   color: var(--ink);
+  font-size: 13px;
   outline: none;
 }
 
-.stats-toolbar input:focus,
-.stats-toolbar select:focus {
+.search-control input::placeholder {
+  color: var(--muted);
+}
+
+.stats-toolbar .search-control:focus-within {
   border-color: var(--accent);
 }
 
@@ -602,14 +616,11 @@ button.episode-summary::after {
 }
 
 .switch-control {
-  display: flex !important;
-  flex-direction: row !important;
-  gap: 8px !important;
+  display: flex;
+  gap: 8px;
   align-items: center;
-  color: var(--ink) !important;
-  font-size: 11px !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
+  color: var(--ink);
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -797,10 +808,6 @@ footer a {
     display: grid;
   }
 
-  .stats-toolbar input {
-    width: 100%;
-  }
-
   .switches-row {
     flex-wrap: wrap;
     gap: 10px 16px;
@@ -853,8 +860,11 @@ footer a {
   }
 
   .data-status {
-    text-align: left;
+    font-size: clamp(10px, 3vw, 12px);
   }
+
+  .data-status dt { padding-right: 7px; }
+  .data-status dd { padding-left: 7px; }
 
   .year-switch button {
     min-width: 58px;
@@ -915,6 +925,10 @@ footer a {
     grid-row: 4;
     padding-right: 24px;
     text-align: left;
+  }
+
+  .episode-cell:has(.runtime) .episode-summary :is(time, span) {
+    padding-right: 36px;
   }
 
   .episode-cell .youtube-link {

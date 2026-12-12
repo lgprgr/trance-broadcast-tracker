@@ -34,6 +34,11 @@ next weekly date separately. Tracklists align by
 Monday–Sunday week. Pending episodes appear alongside completed ones, and
 only episodes with saved tracklists contribute to annual statistics.
 
+For completed YouTube recordings the updater stores the official video's
+duration in seconds. Hover over a video link for the full runtime. Recordings
+of at least 2 hours 15 minutes also show their rounded length below the icon.
+Live and scheduled broadcasts have no estimated runtime.
+
 Upcoming cards use the browser's time zone. The regular times are Thursday
 20:00 in Amsterdam and Friday 19:00 in London. The daily check also reads
 scheduled streams on the official Armin van Buuren, ASOT and Above & Beyond

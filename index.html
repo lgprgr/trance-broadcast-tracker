@@ -8,23 +8,25 @@
       content="Upcoming episodes, tracklists and annual statistics for A State of Trance and Group Therapy."
     />
     <title>Trance Calendar</title>
-    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+    <link rel="icon" href="./logo.svg?v=2" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body id="page-top">
     <div class="page-shell">
       <header class="site-header">
-        <a class="brand" href="#top" aria-label="Trance Calendar home">
-          <img class="brand-logo" src="./logo.svg" alt="" />
+        <a class="brand" href="#page-top" aria-label="Trance Calendar home">
+          <img class="brand-logo" src="./logo.svg?v=2" alt="" />
           <strong>Trance Calendar</strong>
         </a>
         <div class="header-actions">
           <div class="data-controls">
-            <div class="data-status">
-              <span class="control-label" id="schedule">Daily check</span>
-              <span>Last check <time id="last-check">Loading…</time></span>
-              <span>Data changed <time id="data-status">Loading…</time></span>
-            </div>
+            <dl class="data-status">
+              <dt>Daily check</dt><dd id="schedule">Loading…</dd>
+              <dt>Last check</dt><dd><time id="last-check">Loading…</time></dd>
+              <dt>Data changed</dt><dd><time id="data-status">Loading…</time></dd>
+            </dl>
             <a
               class="refresh-link"
               href="https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml"
@@ -68,8 +70,9 @@
           </div>
 
           <div class="stats-toolbar">
-            <label class="search-control" aria-label="Search tracks">
-              <input id="track-search" type="search" placeholder="Search" />
+            <label class="stats-control-group search-control">
+              <span class="control-label">Search</span>
+              <input id="track-search" type="search" placeholder="Artist or track" />
             </label>
             <div class="stats-control-groups">
               <div class="stats-control-group show-switches">

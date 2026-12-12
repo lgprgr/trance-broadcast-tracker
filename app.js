@@ -118,9 +118,17 @@ function youtubeLink(broadcast, fallback) {
     const label = `YouTube link unavailable for ${name}`;
     return `<span class="youtube-link" role="img" aria-label="${label}" title="${label}">${icon}</span>`;
   }
-  const label = `Watch ${name} on YouTube (opens in a new tab)`;
+  const seconds = broadcast.durationSeconds;
+  const minutes = Math.round(seconds / 60);
+  const exact = seconds
+    ? ` · ${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
+    : "";
+  const runtime = seconds >= 135 * 60
+    ? `<span class="runtime">${Math.floor(minutes / 60)}h ${minutes % 60}m</span>`
+    : "";
+  const label = `Watch ${name} on YouTube${exact} (opens in a new tab)`;
   return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${broadcast.videoId}"
-    target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">${icon}</a>`;
+    target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">${icon}${runtime}</a>`;
 }
 
 function renderAnnouncement(announcement) {
@@ -175,7 +183,7 @@ function renderShows(shows) {
   const localTime = dailyCheck().toLocaleTimeString("en-US", {
     hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: visitorZone,
   });
-  $("#schedule").textContent = `Daily check · ${localTime}`;
+  $("#schedule").textContent = localTime;
   for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
     const field = $(selector);
     if (!value) {

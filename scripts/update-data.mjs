@@ -329,6 +329,12 @@ function episodeNumber(showId, title) {
   return Number(title?.match(pattern)?.[1]);
 }
 
+function parsePlayer(watch) {
+  const match = watch.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});<\/script>/);
+  if (!match) throw new Error("Video metadata unavailable");
+  return JSON.parse(match[1]);
+}
+
 async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
   const html = await youtubeHtml(`channel/${channel}/streams`, fetchImpl);
   const data = extractYouTubeInitialData(html);
@@ -358,9 +364,7 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
     checkedLatest = true;
 
     const watch = await youtubeHtml("watch?v=" + videoId, fetchImpl);
-    const match = watch.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});<\/script>/);
-    if (!match) throw new Error("Scheduled video metadata unavailable");
-    const player = JSON.parse(match[1]);
+    const player = parsePlayer(watch);
     const details = player.videoDetails;
     if (details?.channelId !== channel || details.videoId !== videoId ||
         !showTitles[showId].test(details.title)) continue;
@@ -383,6 +387,29 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
     }
   }
   return announcement;
+}
+
+// Read only the linked official recording, never an estimated or live runtime.
+export async function updateDurations(shows, episodes, fetchImpl) {
+  const pending = shows.shows.map(show => ({ ...show.nextEpisode, show: show.id }));
+  const missing = [...pending, ...episodes].filter(entry =>
+    entry.broadcast && !entry.broadcast.durationSeconds &&
+    /^[\w-]{11}$/.test(entry.broadcast.videoId));
+  let changed = false;
+  for (const { show, broadcast } of missing.slice(0, 10)) {
+    try {
+      const html = await youtubeHtml("watch?v=" + broadcast.videoId, fetchImpl);
+      const { videoDetails: video } = parsePlayer(html);
+      const seconds = Number(video?.lengthSeconds);
+      if (video?.videoId !== broadcast.videoId || !streamChannels[show].includes(video.channelId) ||
+          video.isLive || video.isUpcoming || !Number.isSafeInteger(seconds) || seconds <= 0) continue;
+      broadcast.durationSeconds = seconds;
+      changed = true;
+    } catch (error) {
+      console.warn(`Duration unavailable for ${broadcast.videoId}. ${error.message}`);
+    }
+  }
+  return changed;
 }
 
 export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) {
@@ -660,7 +687,8 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl) {
         break;
       }
 
-      if (!episode.broadcast && next.broadcast && next.date === episode.date) {
+      if (next.broadcast && next.date === episode.date &&
+          (!episode.broadcast || episode.broadcast.videoId === next.broadcast.videoId)) {
         episode.broadcast = next.broadcast;
       }
       if (episode.show === "abgt") {
@@ -695,6 +723,10 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   if (await updateAnnouncements(shows, now, request, episodes)) {
     result.changed = true;
     result.summary.push("Updated official broadcast details.");
+  }
+  if (await updateDurations(shows, episodes, request)) {
+    result.changed = true;
+    result.summary.push("Updated recording durations.");
   }
   // A completed check can legitimately leave all episode data unchanged.
   shows.checkedAt = updatedAt;

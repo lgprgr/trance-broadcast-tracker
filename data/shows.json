@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T02:48:41.922Z",
+  "updatedAt": "2026-12-12T14:28:21.645Z",
   "shows": [
     {
       "id": "asot",
@@ -12,7 +12,8 @@
         "date": "2026-12-10",
         "broadcast": {
           "title": "A State of Trance Episode 1307 - Guest Mix by The Rocketman",
-          "videoId": "laCLHCvdTSA"
+          "videoId": "laCLHCvdTSA",
+          "durationSeconds": 7263
         }
       },
       "latestEpisode": {

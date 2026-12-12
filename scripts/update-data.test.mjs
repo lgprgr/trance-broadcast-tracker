@@ -17,6 +17,7 @@ import {
   parseTracklist,
   updateAnnouncements,
   updateData,
+  updateDurations,
 } from "./update-data.mjs";
 
 test("upcoming titles require an official video and a future broadcast time", async () => {
@@ -397,4 +398,28 @@ test("only a data change advances the snapshot version, every check advances che
   assert.deepEqual(await read("stats"), stats);
   assert.equal((await read("shows")).updatedAt, stats.updatedAt);
   assert.equal((await read("shows")).checkedAt, "2026-12-12T23:00:00.000Z");
+});
+
+test("durations require a matching, finished official recording and are cached", async () => {
+  const videoId = "abcdefghijk";
+  const broadcast = { videoId };
+  const shows = { shows: [{ id: "abgt", nextEpisode: { broadcast } }] };
+  const videoDetails = { videoId, lengthSeconds: "10840", channelId: "other" };
+  let calls = 0;
+  const run = () => updateDurations(shows, [], async () => {
+    calls++;
+    return new Response("var ytInitialPlayerResponse = " + JSON.stringify({ videoDetails }) + ";</script>");
+  });
+  assert.equal(await run(), false);
+  videoDetails.channelId = "UCVE-ybBDg3UHSUylEVdPAsw";
+  videoDetails.isLive = true;
+  assert.equal(await run(), false);
+  videoDetails.isLive = false;
+  videoDetails.videoId = "wrong";
+  assert.equal(await run(), false);
+  videoDetails.videoId = videoId;
+  assert.equal(await run(), true);
+  assert.equal(broadcast.durationSeconds, 10840);
+  assert.equal(await run(), false);
+  assert.equal(calls, 4);
 });
