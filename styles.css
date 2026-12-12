@@ -525,6 +525,7 @@ button.episode-summary::after {
   white-space: nowrap;
 }
 
+.track-timestamp svg { color: #ff2340; }
 .track-timestamp:hover { text-decoration: underline; }
 .play-history .track-timestamp { margin-left: 6px; }
 
@@ -779,19 +780,56 @@ td:nth-child(2) {
   font-weight: 750;
 }
 
-.spotify-link {
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(99, 217, 255, 0.45);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+.spotify-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
 }
 
-.spotify-link:hover {
-  color: inherit;
+:is(.tracklists-panel, .statistics-panel) .panel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:is(.tracklists-panel, .statistics-panel) .eyebrow {
+  margin: 0;
+}
+
+.spotify-mode,
+.spotify-link {
+  display: none;
+}
+
+.show-spotify .spotify-mode {
+  display: block;
+  font: inherit;
+  font-size: 11px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #242625;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.show-spotify .spotify-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0 -4px 2px;
+  border-radius: 50%;
+  vertical-align: middle;
+  color: #1ed760;
+}
+
+.spotify-link:hover,
+.spotify-link:focus-visible {
+  background: rgba(30, 215, 96, 0.16);
 }
 
 .table-artist {

@@ -12,11 +12,10 @@
     return /\bid\b/i.test(`${track.artist ?? ""} ${track.title ?? ""}`);
   }
 
-  function spotifyLinkHref(url) {
-    const match = String(url ?? "").match(
-      /open\.spotify\.com\/track\/([A-Za-z0-9]+)/,
-    );
-    return match ? `spotify:track:${match[1]}` : String(url ?? "");
+  function spotifySearch(artist, title, mode) {
+    const query = [artist, title].map(value => value.trim()).join(" ").replace(/\s+/g, " ");
+    const prefix = mode === "app" ? "spotify:search:" : "https://open.spotify.com/search/";
+    return prefix + encodeURIComponent(query);
   }
 
   function baseTitle(title) {
@@ -53,7 +52,6 @@
           shows: [],
           perShow: {},
           variants: [],
-          spotifyUrl: null,
         };
         byKey.set(key, entry);
         merged.push(entry);
@@ -67,25 +65,12 @@
       entry.variants.push({
         title: track.title,
         plays: track.plays,
-        spotifyUrl: track.spotifyUrl ?? null,
       });
       track.shows.forEach((show) => {
         if (!entry.shows.includes(show)) entry.shows.push(show);
       });
     });
 
-    for (const entry of merged) {
-      // A group of remixes should never open an arbitrary recording.
-      const original = entry.variants.find((variant) => variant.title === entry.title);
-      if (entry.variants.length === 1) {
-        entry.spotifyUrl = entry.variants[0].spotifyUrl;
-      } else if (original?.spotifyUrl) {
-        entry.spotifyUrl = original.spotifyUrl;
-      } else if (entry.variants.some((variant) => variant.spotifyUrl)) {
-        entry.spotifyUrl = "https://open.spotify.com/search/" +
-          encodeURIComponent(entry.artist + " " + entry.title);
-      }
-    }
     return merged;
   }
 
@@ -203,6 +188,6 @@
     isIdTrack,
     mergeRemixes,
     projectShows,
-    spotifyLinkHref,
+    spotifySearch,
   };
 })(globalThis);

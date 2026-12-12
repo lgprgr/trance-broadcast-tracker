@@ -8,7 +8,7 @@ const state = {
   hideIds: true,
   mergeRemixes: true,
   hideSingles: true,
-  spotifyLinks: false,
+  spotifyMode: "app",
 };
 
 const SHOWS = {
@@ -110,12 +110,16 @@ function renderBroadcastTime(instant) {
   </time>`;
 }
 
-function youtubeLink(broadcast, fallback) {
-  const name = escapeHtml(broadcast?.title || fallback);
-  const icon = `<svg width="19" height="14" viewBox="0 0 20 14" aria-hidden="true">
+function youtubeIcon(width, height) {
+  return `<svg width="${width}" height="${height}" viewBox="0 0 20 14" aria-hidden="true">
     <rect width="20" height="14" rx="4" fill="currentColor"/>
     <path d="M8 4v6l5-3z" fill="white"/>
   </svg>`;
+}
+
+function youtubeLink(broadcast, fallback) {
+  const name = escapeHtml(broadcast?.title || fallback);
+  const icon = youtubeIcon(19, 14);
   if (!/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
     const label = `YouTube link unavailable for ${name}`;
     return `<span class="youtube-link" role="img" aria-label="${label}" title="${label}">${icon}</span>`;
@@ -214,6 +218,56 @@ function firstPlayBadge(label) {
     title="${explanation} in the saved archive">${label}</span>`;
 }
 
+function spotifyLink(artist, title) {
+  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
+  const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
+  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}" title="${label}"
+    ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="currentColor"/>
+      <g stroke="#101511" stroke-linecap="round" fill="none">
+        <path d="M5 8Q12 5.6 19.4 9.5" stroke-width="2.4"/>
+        <path d="M5.9 12Q12 10 18 13.4" stroke-width="2"/>
+        <path d="M6.7 15.8Q12 14.2 16.7 17" stroke-width="1.7"/>
+      </g>
+    </svg></a>`;
+}
+
+function setupSpotify() {
+  try {
+    if (localStorage.getItem("spotifyMode") === "web") state.spotifyMode = "web";
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  const template = $("#spotify-controls");
+  for (const id of ["tracklist", "statistics"]) {
+    const heading = $(`#${id} .panel-heading`);
+    heading.append(template.content.cloneNode(true));
+    const toggle = heading.querySelector(".spotify-toggle");
+    toggle.id = id === "statistics" ? "spotify-links" : "episode-spotify-links";
+    toggle.addEventListener("change", () => {
+      document.body.classList.toggle("show-spotify", toggle.checked);
+      document.querySelectorAll(".spotify-toggle").forEach(input => input.checked = toggle.checked);
+    });
+    const mode = heading.querySelector(".spotify-mode");
+    mode.value = state.spotifyMode;
+    mode.addEventListener("change", () => {
+      state.spotifyMode = mode.value;
+      document.querySelectorAll(".spotify-mode").forEach(select => select.value = mode.value);
+      // Keep the current scroll position, open tracklists and play histories.
+      document.querySelectorAll(".spotify-link").forEach(link => {
+        link.href = TranceStats.spotifySearch(link.dataset.artist, link.dataset.title, mode.value);
+        if (mode.value === "web") {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else {
+          link.removeAttribute("target");
+          link.removeAttribute("rel");
+        }
+      });
+      try { localStorage.setItem("spotifyMode", mode.value); } catch { /* Session only. */ }
+    });
+  }
+}
+
 function trackTimestamp(episode, track) {
   const seconds = track.startSeconds;
   const video = episode.broadcast;
@@ -225,7 +279,7 @@ function trackTimestamp(episode, track) {
   const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube (opens in a new tab)`;
   return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
     target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">
-    <svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><path fill="currentColor" d="M1 0v9l7-4.5Z"/></svg>${time}</a>`;
+    ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
 function renderTracklist(episode, badges) {
@@ -235,7 +289,7 @@ function renderTracklist(episode, badges) {
         <article class="track-row">
           <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
           <div>
-            <span class="track-title">${escapeHtml(track.title)} ${firstPlayBadge(badges.get(track))}</span>
+            <span class="track-title">${escapeHtml(track.title)}${spotifyLink(track.artist, track.title)} ${firstPlayBadge(badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
           <div class="track-meta">
@@ -382,7 +436,7 @@ function toggleHistory(button, track, episodes) {
     <li>
       <strong>${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
-      <span>#${position} · ${escapeHtml(track.title)} ${trackTimestamp(episode, track)}</span>
+      <span>#${position} · ${escapeHtml(track.title)}${spotifyLink(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
   row.insertAdjacentHTML("afterend", `<tr class="play-history"><td colspan="3">
     <ol aria-label="Episode history">${list}</ol></td></tr>`);
@@ -432,20 +486,15 @@ function renderStats(stats, episodes) {
         <tr data-index="${index}">
           <td>${String(index + 1).padStart(2, "0")}</td>
           <td>
-            ${
-              state.spotifyLinks && track.spotifyUrl
-                ? `<a class="table-track spotify-link" href="${escapeHtml(TranceStats.spotifyLinkHref(track.spotifyUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(track.title)}</a>`
-                : `<span class="table-track">${escapeHtml(track.title)}</span>`
-            }
+            <span class="table-track">${escapeHtml(track.title)}${spotifyLink(track.artist,
+              track.variants?.length === 1 ? track.variants[0].title : track.title)}</span>
             <span class="table-artist">${escapeHtml(track.artist)}</span>
             ${
               state.mergeRemixes && track.variants?.length > 1
                 ? `<span class="merged-remixes">${track.variants
                     .map(
                       (variant) =>
-                        state.spotifyLinks && variant.spotifyUrl
-                          ? `<span><a class="spotify-link" href="${escapeHtml(TranceStats.spotifyLinkHref(variant.spotifyUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(variant.title)}</a> <b>${variant.plays}</b></span>`
-                          : `<span>${escapeHtml(variant.title)} <b>${variant.plays}</b></span>`,
+                        `<span>${escapeHtml(variant.title)}${spotifyLink(track.artist, variant.title)} <b>${variant.plays}</b></span>`,
                     )
                     .join("")}</span>`
                 : ""
@@ -561,6 +610,7 @@ async function boot() {
   }
 
   try {
+    setupSpotify();
     await sync();
     checkCalendarYear();
     scheduleMidnight();
@@ -601,10 +651,6 @@ async function boot() {
       renderStats(stats, episodes);
     });
 
-    $("#spotify-links").addEventListener("change", (event) => {
-      state.spotifyLinks = event.target.checked;
-      renderStats(stats, episodes);
-    });
   } catch (error) {
     document.querySelector("main").innerHTML =
       `<section class="calendar-panel"><h1>Calendar unavailable</h1><p>${escapeHtml(error.message)}</p></section>`;

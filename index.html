@@ -43,6 +43,19 @@
         </div>
       </header>
 
+      <template id="spotify-controls">
+        <div class="spotify-controls">
+          <label class="switch-control">
+            <input type="checkbox" class="spotify-toggle" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>Spotify links</span>
+          </label>
+          <select class="spotify-mode" aria-label="Open Spotify searches in">
+            <option value="app">App</option>
+            <option value="web">Web</option>
+          </select>
+        </div>
+      </template>
       <main id="top">
         <section class="calendar-panel" id="shows" aria-label="Upcoming episodes">
           <div class="panel-heading">
@@ -113,11 +126,6 @@
                     <input id="hide-singles" type="checkbox" checked />
                     <span class="switch-track" aria-hidden="true"></span>
                     <span>Hide one-play tracks</span>
-                  </label>
-                  <label class="switch-control">
-                    <input id="spotify-links" type="checkbox" />
-                    <span class="switch-track" aria-hidden="true"></span>
-                    <span>Spotify links</span>
                   </label>
                 </div>
               </div>

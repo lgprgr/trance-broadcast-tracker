@@ -25,9 +25,9 @@ episode. It works through overdue episodes in order until a tracklist is
 unavailable or the next episode is in the future.
 
 ASOT uses the numbered tracklist on the official A State of Trance episode
-page. The parser accepts list items and numbered paragraphs. Spotify supplies
-optional links only. For Group Therapy, the updater checks the channel ID on
-Above & Beyond's official YouTube feed and on any fallback video.
+page. The parser accepts list items and numbered paragraphs. For Group Therapy,
+the updater checks the channel ID on Above & Beyond's official YouTube feed
+and on any fallback video.
 
 A missing tracklist stays pending for the next run. The calendar projects the
 next weekly date separately. Tracklists align by
@@ -65,14 +65,13 @@ Each run's summary reports the outcome for each show.
   number order per show. A permanently skipped number or a source format
   change may require maintenance. Past tracklists are not routinely re-fetched.
 
-The optional Spotify link switch makes track names clickable. Exact ASOT
-Spotify URLs are reused for identical tracks in Group Therapy. Group Therapy
-tracks without an ASOT match use an exact Spotify API match when
-`SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` are configured; otherwise
-they use a Spotify search URL.
-
-Exact links use the `spotify:track:` URI so Safari can open the Spotify app
-when it is installed. Search fallback links remain regular Spotify web URLs.
+The Spotify links switches above Episode tracklists and Annual statistics
+are synchronized. A green icon searches by artist and title, including the
+specific remix when available. The search ignores previously stored direct
+links. App uses `spotify:search:` and requires a compatible Spotify client
+and browser. Choose Web to open the same search at open.spotify.com in a
+new tab. The browser remembers this destination when storage is available.
+Red YouTube icons with times jump to the official recording.
 
 To refresh between scheduled runs, select **Refresh now** in the calendar
 header. Sign in to GitHub with write access to the repository, then choose

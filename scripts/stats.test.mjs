@@ -23,14 +23,11 @@ test("normalization retains non-Latin titles and folds accents for search", () =
   assert.equal(stats.normalize("Café"), "cafe");
 });
 
-test("a merged title never opens the first remix by accident", () => {
-  const tracks = ["A", "B"].map((mix) => ({
-    artist: "Artist", title: `Song (${mix} Remix)`, plays: 1,
-    shows: ["asot"], spotifyUrl: "https://open.spotify.com/track/" + mix,
-  }));
-  const [group] = stats.mergeRemixes(tracks);
-  assert.equal(group.spotifyUrl, "https://open.spotify.com/search/Artist%20Song");
-  assert.equal(group.variants[1].spotifyUrl, tracks[1].spotifyUrl);
+test("Spotify searches preserve artist, version and special characters for both destinations", () => {
+  const query = "Above%20%26%20Beyond%20Sun%20%26%20Moon%20%5BA%2FB%20Remix%5D";
+  const args = ["Above & Beyond", "Sun & Moon [A/B Remix]"];
+  assert.equal(stats.spotifySearch(...args, "app"), "spotify:search:" + query);
+  assert.equal(stats.spotifySearch(...args, "web"), "https://open.spotify.com/search/" + query);
 });
 
 test("isIdTrack hides full and partial IDs", () => {
@@ -42,17 +39,6 @@ test("isIdTrack hides full and partial IDs", () => {
   assert.equal(stats.isIdTrack({ artist: "IDM Artist", title: "Track" }), false);
 });
 
-test("spotifyLinkHref opens exact tracks with the Spotify app URI", () => {
-  assert.equal(
-    stats.spotifyLinkHref("https://open.spotify.com/track/abc123"),
-    "spotify:track:abc123",
-  );
-  assert.equal(
-    stats.spotifyLinkHref("https://open.spotify.com/search/Artist%20Track"),
-    "https://open.spotify.com/search/Artist%20Track",
-  );
-});
-
 test("mergeRemixes combines matching artist and base title", () => {
   const tracks = [
     {
@@ -60,21 +46,18 @@ test("mergeRemixes combines matching artist and base title", () => {
       title: "Track (DJ Remix)",
       plays: 2,
       shows: ["asot"],
-      spotifyUrl: "https://open.spotify.com/track/abc123",
     },
     {
       artist: "Artist",
       title: "Track (Other Mix)",
       plays: 3,
       shows: ["abgt"],
-      spotifyUrl: "https://open.spotify.com/search/Artist%20Track",
     },
     {
       artist: "Artist",
       title: "Track",
       plays: 1,
       shows: ["asot"],
-      spotifyUrl: null,
     },
   ];
 
@@ -89,19 +72,16 @@ test("mergeRemixes combines matching artist and base title", () => {
       plays: 6,
       shows: ["asot", "abgt"],
       perShow: { asot: 3, abgt: 3 },
-      spotifyUrl: "https://open.spotify.com/search/Artist%20Track",
       variants: [
         {
           title: "Track (DJ Remix)",
           plays: 2,
-          spotifyUrl: "https://open.spotify.com/track/abc123",
         },
         {
           title: "Track (Other Mix)",
           plays: 3,
-          spotifyUrl: "https://open.spotify.com/search/Artist%20Track",
         },
-        { title: "Track", plays: 1, spotifyUrl: null },
+        { title: "Track", plays: 1 },
       ],
     },
   ]);
