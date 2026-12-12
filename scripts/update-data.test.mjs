@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   advanceSchedule,
+  attachChapters,
   aggregateStats,
   attachSpotifyUrls,
   collectEpisodes,
@@ -422,4 +423,28 @@ test("durations require a matching, finished official recording and are cached",
   assert.equal(broadcast.durationSeconds, 10840);
   assert.equal(await run(), false);
   assert.equal(calls, 4);
+});
+
+test("chapters match full credits despite gaps, rejecting different remixes and invalid times", () => {
+  const episode = {
+    show: "asot", broadcast: { durationSeconds: 7200 },
+    tracklist: ["Song", "Track (X Remix)", "Other", "Last"].map(title => ({ artist: "DJ", title })),
+  };
+  attachChapters(episode, [
+    "00:00:00 Intro", "00:01:12 TUNE OF THE WEEK: DJ - Song", "00:03:00 DJ - Track (Y Remix)",
+    "01:01:05 DJ - Other", "02:00:01 DJ - Last",
+  ].join("\n"));
+  assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [72, undefined, 3665, undefined]);
+});
+
+test("ABGT supports zero, guest markers and repeats only with enough timestamps", () => {
+  const episode = {
+    show: "abgt", broadcast: { durationSeconds: 7200 },
+    tracklist: ["Start", "Tune", "Tune"].map(title => ({ artist: "DJ", title })),
+  };
+  const text = "(00:00) DJ - Start\n00:01:00 GUEST MIX: Guest: DJ - Tune (Label)";
+  attachChapters(episode, text);
+  assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [0, undefined, undefined]);
+  attachChapters(episode, text + "\n(01:03:04) DJ - Tune");
+  assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [0, 60, 3784]);
 });

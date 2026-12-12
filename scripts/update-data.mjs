@@ -389,24 +389,75 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
   return announcement;
 }
 
+// Match full credits, including the mix. Chapter order alone is unreliable
+// because the official lists can omit intros, interviews or guest sets.
+export function attachChapters(episode, description) {
+  const times = new Map();
+  const creditKey = text => normalizeMatchText(text.replace(/\s*\(Taken from [^()]+\)\s*$/i, ""));
+  const credits = track => creditKey(track.artist + " " + track.title);
+  const keys = episode.tracklist.map(credits);
+  let previous = -1;
+  for (const raw of description.split(/\r?\n/)) {
+    const line = raw.trim();
+    const match = line.match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
+    if (!match || (match[1] && Number(match[2]) >= 60)) continue;
+    const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    if (seconds >= episode.broadcast.durationSeconds || seconds <= previous) continue;
+    let key;
+    if (episode.show === "abgt") {
+      const [track] = parseABGTTracklist(line);
+      if (!track) continue;
+      key = credits(track);
+    } else {
+      let text = match[4];
+      for (const marker of TRACK_MARKERS) {
+        if (text.toUpperCase().startsWith(marker)) text = text.slice(marker.length).trim();
+      }
+      const intro = text.match(/^Episode (\d+) \(?(Intro|Outro)\)? - A State of Trance$/i);
+      key = intro && Number(intro[1]) === episode.number
+        ? creditKey("Armin van Buuren A State of Trance " + intro[2])
+        : creditKey(text);
+    }
+    if (!keys.includes(key)) continue;
+    previous = seconds;
+    if (!times.has(key)) times.set(key, []);
+    times.get(key).push(seconds);
+  }
+  // If a track repeats, only assign times when every occurrence is accounted for.
+  for (const [key, starts] of times) {
+    const matches = episode.tracklist.filter((_, i) => keys[i] === key);
+    if (matches.length === starts.length) {
+      matches.forEach((track, i) => { track.startSeconds = starts[i]; });
+    }
+  }
+}
+
 // Read only the linked official recording, never an estimated or live runtime.
 export async function updateDurations(shows, episodes, fetchImpl) {
   const pending = shows.shows.map(show => ({ ...show.nextEpisode, show: show.id }));
   const missing = [...pending, ...episodes].filter(entry =>
-    entry.broadcast && !entry.broadcast.durationSeconds &&
+    entry.broadcast && (!entry.broadcast.durationSeconds || (entry.tracklist && !entry.broadcast.chaptersChecked)) &&
     /^[\w-]{11}$/.test(entry.broadcast.videoId));
   let changed = false;
-  for (const { show, broadcast } of missing.slice(0, 10)) {
+  for (const episode of missing.slice(0, 10)) {
+    const { show, broadcast } = episode;
     try {
       const html = await youtubeHtml("watch?v=" + broadcast.videoId, fetchImpl);
       const { videoDetails: video } = parsePlayer(html);
       const seconds = Number(video?.lengthSeconds);
       if (video?.videoId !== broadcast.videoId || !streamChannels[show].includes(video.channelId) ||
           video.isLive || video.isUpcoming || !Number.isSafeInteger(seconds) || seconds <= 0) continue;
-      broadcast.durationSeconds = seconds;
-      changed = true;
+      if (broadcast.durationSeconds !== seconds) {
+        broadcast.durationSeconds = seconds;
+        changed = true;
+      }
+      if (episode.tracklist && video.shortDescription?.trim()) {
+        attachChapters(episode, video.shortDescription);
+        broadcast.chaptersChecked = true;
+        changed = true;
+      }
     } catch (error) {
-      console.warn(`Duration unavailable for ${broadcast.videoId}. ${error.message}`);
+      console.warn(`Recording details unavailable for ${broadcast.videoId}. ${error.message}`);
     }
   }
   return changed;
@@ -726,7 +777,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   }
   if (await updateDurations(shows, episodes, request)) {
     result.changed = true;
-    result.summary.push("Updated recording durations.");
+    result.summary.push("Updated recording durations and track timestamps.");
   }
   // A completed check can legitimately leave all episode data unchanged.
   shows.checkedAt = updatedAt;

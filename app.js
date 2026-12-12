@@ -214,6 +214,20 @@ function firstPlayBadge(label) {
     title="${explanation} in the saved archive">${label}</span>`;
 }
 
+function trackTimestamp(episode, track) {
+  const seconds = track.startSeconds;
+  const video = episode.broadcast;
+  if (!Number.isSafeInteger(seconds) || seconds < 0 || !(seconds < video?.durationSeconds) ||
+      !/^[\w-]{11}$/.test(video.videoId)) return "";
+  const pad = value => String(value).padStart(2, "0");
+  const hours = Math.floor(seconds / 3600);
+  const time = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
+  const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube (opens in a new tab)`;
+  return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
+    target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">
+    <svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><path fill="currentColor" d="M1 0v9l7-4.5Z"/></svg>${time}</a>`;
+}
+
 function renderTracklist(episode, badges) {
   return episode.tracklist
     .map(
@@ -224,7 +238,10 @@ function renderTracklist(episode, badges) {
             <span class="track-title">${escapeHtml(track.title)} ${firstPlayBadge(badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
-          <span class="track-label">${escapeHtml(track.label || "Label pending")}</span>
+          <div class="track-meta">
+            <span class="track-label">${escapeHtml(track.label || "Label pending")}</span>
+            ${trackTimestamp(episode, track)}
+          </div>
         </article>
       `,
     )
@@ -365,7 +382,7 @@ function toggleHistory(button, track, episodes) {
     <li>
       <strong>${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
-      <span>#${position} · ${escapeHtml(track.title)}</span>
+      <span>#${position} · ${escapeHtml(track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
   row.insertAdjacentHTML("afterend", `<tr class="play-history"><td colspan="3">
     <ol aria-label="Episode history">${list}</ol></td></tr>`);
