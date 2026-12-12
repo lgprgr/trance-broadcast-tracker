@@ -1,4 +1,5 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { albumUrl, appleCredits, discoverAlbum, isId, resolveIds } from "./id-resolution.mjs";
 import { pathToFileURL } from "node:url";
 
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
@@ -50,7 +51,7 @@ function cleanHtml(value) {
 export function parseTracklist(html) {
   const items = [...html.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map((match) => ({ tag: match[1].toLowerCase(), text: cleanHtml(match[2]).trim() }))
-    .filter(({ tag, text }) => /^\d+\.\s/.test(text) || (tag === "li" && text.includes(" – ")))
+    .filter(({ tag, text }) => /^\d+\.\s/.test(text) || (tag === "li" && (text.includes(" – ") || /^ID\s*[-–—]\s*ID$/i.test(text))))
     .map(({ text }) => text);
 
   return items.map((item) => {
@@ -63,7 +64,7 @@ export function parseTracklist(html) {
     const label = labelMatch?.[1]?.trim() ?? "";
     text = text.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
 
-    text = text.replace(/^ID-ID$/i, "ID – ID");
+    text = text.replace(/^ID\s*[-–—]\s*ID$/i, "ID – ID");
     const separator = text.search(/ [–—-] /);
     const artist = (separator === -1 ? text : text.slice(0, separator)).trim();
     const title = (separator === -1 ? "" : text.slice(separator + 3)).trim();
@@ -113,14 +114,16 @@ export function parseABGTTracklist(description) {
     .filter((track) => track.artist && track.title);
 }
 
-export function parseSpotifyTracklist(html) {
+function spotifyEntity(html) {
   const match = html.match(
     /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/,
   );
-  if (!match) return [];
+  if (!match) return null;
+  return JSON.parse(match[1])?.props?.pageProps?.state?.data?.entity;
+}
 
-  const data = JSON.parse(match[1]);
-  const tracks = data?.props?.pageProps?.state?.data?.entity?.trackList ?? [];
+export function parseSpotifyTracklist(html) {
+  const tracks = spotifyEntity(html)?.trackList ?? [];
   return tracks.map((track) => ({
     artist: track.subtitle ?? "",
     title: track.title ?? "",
@@ -246,8 +249,11 @@ export function aggregateStats(episodes, updatedAt) {
     yearData.totalEpisodes += 1;
     yearData.totalTrackplays += episode.tracklist.length;
 
-    for (const track of episode.tracklist) {
-      const key = year + "|" + normalizeTrack(track);
+    for (const [index, track] of episode.tracklist.entries()) {
+      const occurrence = isId(track)
+        ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1 }
+        : null;
+      const key = occurrence ? null : year + "|" + normalizeTrack(track);
       let entry = tracksByKey.get(key);
       if (!entry) {
         entry = {
@@ -258,7 +264,8 @@ export function aggregateStats(episodes, updatedAt) {
           perShow: {},
           spotifyUrl: track.spotifyUrl ?? null,
         };
-        tracksByKey.set(key, entry);
+        if (occurrence) entry.occurrence = occurrence;
+        else tracksByKey.set(key, entry);
         yearData.tracks.push(entry);
       }
       entry.plays += 1;
@@ -523,12 +530,14 @@ function findYouTubeVideo(data, episodeNumber) {
   throw new Error(`Could not find Group Therapy ${episodeNumber} on YouTube.`);
 }
 
-export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
+function asotUrl(number) {
   // ASOT published 1271 under a duplicate slug for 1269.
   const slug = number === 1271 ? "1269-2" : number;
-  const response = await fetchImpl(
-    "https://www.astateoftrance.com/listen-now-asot-" + slug + "/",
-  );
+  return "https://www.astateoftrance.com/listen-now-asot-" + slug + "/";
+}
+
+async function asotPage(number, fetchImpl) {
+  const response = await fetchImpl(asotUrl(number));
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("ASOT " + number + " returned " + response.status);
 
@@ -537,6 +546,12 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enr
   if (!new RegExp("\\bASOT\\s+" + number + "\\b", "i").test(pageTitle)) {
     throw new Error("Unexpected page for ASOT " + number);
   }
+  return html;
+}
+
+export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
+  const html = await asotPage(number, fetchImpl);
+  if (!html) return null;
   const tracklist = parseTracklist(html);
   if (!tracklist.length) return null;
   let spotifyTracks = [];
@@ -758,7 +773,144 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl) {
   return { changed, summary };
 }
 
-export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data" } = {}) {
+function episodeChapters(episode, video) {
+  const { show } = episode;
+  if (!video.shortDescription || !(Number(video.lengthSeconds) > 0)) return [];
+  const tracks = [];
+  let previous = -1;
+  for (const line of video.shortDescription.split(/\r?\n/)) {
+    const match = line.trim().match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
+    if (!match) continue;
+    const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    if (seconds <= previous || seconds >= Number(video.lengthSeconds) ||
+        (match[1] && Number(match[2]) >= 60)) {
+      tracks.push(null);
+      continue;
+    }
+    previous = seconds;
+    let track;
+    if (show === "abgt") {
+      [track] = parseABGTTracklist(line.trim());
+    } else {
+      let text = match[4];
+      for (const marker of TRACK_MARKERS) {
+        if (text.toUpperCase().startsWith(marker)) text = text.slice(marker.length).trim();
+      }
+      const pair = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+      if (pair) track = { artist: pair[1].trim(), title: pair[2].trim() };
+    }
+    tracks.push(track ? { ...track, startSeconds: seconds } : null);
+  }
+  return tracks;
+}
+
+function albumCredits(html, albumId, number) {
+  const entity = spotifyEntity(html);
+  if (entity?.uri !== "spotify:album:" + albumId ||
+      !new RegExp("^ASOT " + number + "\\b", "i").test(entity.name)) return [];
+  const tracks = [];
+  for (const item of entity.trackList ?? []) {
+    if (/^A State of Trance .* - Outro/i.test(item.title)) break;
+    const title = item.title.replace(new RegExp(" \\(ASOT " + number + "\\)", "i"), "")
+      .replace(/\s*[([]Mixed[)\]]/i, "")
+      .replace(/\s*\[(Tune Of The Week|Service For Dreamers|Progressive Pick|Future Favorite)\]$/i, "")
+      .replace(/ - (.+(?:Mix|Remix|Edit|Rework))$/i, " ($1)");
+    // Spotify includes remixers as artists. Remove only an exact trailing
+    // remixer credit already present in the version name.
+    const artists = (item.subtitle ?? "").split(/,\s*/);
+    const remix = title.match(/\((.+) remix\)$/i);
+    if (artists.length > 1 && remix && normalizeMatchText(artists.at(-1)) === normalizeMatchText(remix[1])) {
+      artists.pop();
+    }
+    const artist = artists.join(", ");
+    tracks.push(artist && title ? { title, artist } : null);
+  }
+  return tracks;
+}
+
+export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = false) {
+  if (!Number.isInteger(episode.number)) return [];
+  const sources = [];
+  const id = episode.broadcast?.videoId;
+  if (/^[\w-]{11}$/.test(id ?? "")) {
+    const path = "watch?v=" + id;
+    const { videoDetails } = parsePlayer(await youtubeHtml(path, fetchImpl));
+    if (videoDetails?.videoId !== id || videoDetails.isLive || videoDetails.isUpcoming || !streamChannels[episode.show].includes(videoDetails.channelId) ||
+        episodeNumber(episode.show, videoDetails.title) !== episode.number) return [];
+    const tracks = episodeChapters(episode, videoDetails);
+    if (!tracks.length && episode.show === "abgt") return [];
+    if (tracks.length) sources.push({ kind: "youtube", url: "https://www.youtube.com/" + path, tracks });
+  }
+  if (episode.show === "abgt" && !sources.length) return [];
+  if (episode.show === "asot") {
+    const html = await asotPage(episode.number, fetchImpl);
+    if (!html) return [];
+    sources.push({ kind: "article", url: asotUrl(episode.number), tracks: parseTracklist(html) });
+    const album = html.match(/https:\/\/open\.spotify\.com\/embed\/album\/([a-zA-Z0-9]{22})\b/)?.[1];
+    if (album) {
+      const response = await fetchImpl("https://open.spotify.com/embed/album/" + album);
+      if (response.ok) {
+        const tracks = albumCredits(await response.text(), album, episode.number);
+        if (tracks.length) sources.push({ kind: "album", url: "https://open.spotify.com/album/" + album, tracks });
+      }
+    }
+  }
+  let url = albumUrl(episode);
+  if (!url && discover) {
+    try {
+      url = await discoverAlbum(episode, fetchImpl);
+    } catch (error) {
+      console.warn("Optional catalog lookup unavailable.", error.message);
+    }
+  }
+  if (url) {
+    const response = await fetchImpl(url);
+    if (response.ok) {
+      const tracks = appleCredits(episode, await response.text(), url);
+      if (tracks.length) sources.push({ kind: "apple", url, tracks });
+    }
+  }
+  const changes = resolveIds(episode, sources, checkedAt);
+  for (const { replacement } of changes) replacement.spotifyUrl = getSpotifySearchUrl(replacement);
+  return changes;
+}
+
+export function dueForReview(episode, now) {
+  const day = Math.floor(now.getTime() / 86400000);
+  const age = day - Date.parse(episode.date) / 86400000;
+  return age <= 28 || (episode.number ?? 0) % 7 === day % 7;
+}
+
+export async function reviewIds(episodes, now, request, all = false) {
+  const queue = episodes.filter(e => e.tracklist.some(isId) && (all || dueForReview(e, now)));
+  // Rotate a bounded number of optional catalog searches. All due episodes
+  // still get their primary source checks, including newly imported ones.
+  const unpinned = queue.filter(e => !albumUrl(e) && e.number);
+  const offset = Math.floor(now.getTime() / (7 * 86400000)) % Math.max(1, unpinned.length);
+  const lookups = new Set([...unpinned.slice(offset), ...unpinned.slice(0, offset)].slice(0, 6));
+  let resolved = 0, failed = 0, index = 0;
+  const summary = [];
+  const deadline = Date.now() + (all ? 600000 : 240000);
+  async function worker() {
+    while (index < queue.length && Date.now() < deadline) {
+      const episode = queue[index++];
+      const name = episode.show.toUpperCase() + " " + episode.number;
+      try {
+        const changes = await reviewEpisode(episode, now.toISOString(), request, lookups.has(episode));
+        resolved += changes.length;
+        if (changes.length) summary.push(name + " resolved positions " + changes.map(c => c.index + 1).join(", "));
+      } catch (error) {
+        failed++;
+        console.warn(`::warning::${name} ID review unavailable. ${error.message}`);
+      }
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  summary.unshift(`ID review: ${index} episodes attempted, ${resolved} tracks resolved, ${failed} errors, ${queue.length - index} deferred.`);
+  return { changed: resolved > 0, summary };
+}
+
+export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data", reviewAll = false } = {}) {
   const updatedAt = now.toISOString();
   const [shows, episodes] = await Promise.all([
     readFile(`${directory}/shows.json`, "utf8").then(JSON.parse),
@@ -775,6 +927,9 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
     result.changed = true;
     result.summary.push("Updated recording durations and track timestamps.");
   }
+  const review = await reviewIds(episodes, now, request, reviewAll);
+  result.changed ||= review.changed;
+  result.summary.push(...review.summary);
   // A completed check can legitimately leave all episode data unchanged.
   shows.checkedAt = updatedAt;
   if (!result.changed) {
@@ -795,7 +950,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { summary } = await updateData();
+  const { summary } = await updateData({ reviewAll: process.argv.includes("--review-all-ids") });
   const report = summary.map((line) => `- ${line}\n`).join("");
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {

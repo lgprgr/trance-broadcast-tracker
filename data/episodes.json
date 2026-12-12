@@ -517,6 +517,12 @@
         "spotifyUrl": "https://open.spotify.com/search/ARGY%20x%20Paul%20Oakenfold%20x%20Planet%20Perfecto%20Knights%20ResuRection%20(Taken%20from%20Mission%20Underground)"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Paul Oakenfold x Markus Schulz",
         "title": "Orange (Taken from Mission Underground)",
         "label": "Perfecto",
@@ -533,6 +539,12 @@
         "title": "Sugar Rush (Taken from Mission Underground)",
         "label": "Perfecto",
         "spotifyUrl": "https://open.spotify.com/search/Paul%20Oakenfold%20x%20Man%20With%20No%20Name%20Sugar%20Rush%20(Taken%20from%20Mission%20Underground)"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Paul Oakenfold x Ferry Corsten",
@@ -1337,6 +1349,12 @@
         "spotifyUrl": "https://open.spotify.com/track/1ypz4DIBSYaSYQklDzMWPa"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Armin van Buuren",
         "title": "Into The Unknown (A State of Trance 2027 Official Anthem)",
         "label": "A State of Trance",
@@ -1777,10 +1795,22 @@
         "spotifyUrl": "https://open.spotify.com/track/0SdsMpab2Zc317QmSrqFID"
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Ben Gold",
+        "title": "Alright, Here We Go!",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/Ben%20Gold%20Alright%2C%20Here%20We%20Go!",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://open.spotify.com/album/6ASOkGzYK7pIBoigHB6QcU",
+            "https://music.apple.com/us/album/asot-1304-a-state-of-trance-episode-1304-dj-mix/6836811509"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
         "artist": "Mauro Picotto & Mark Sherry",
@@ -4279,10 +4309,23 @@
         "startSeconds": 1796
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Markus Schulz, C-Systems, Ana Diaz",
+        "title": "Nothing Without Me",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%2C%20C-Systems%2C%20Ana%20Diaz%20Nothing%20Without%20Me",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=pOToi3b1Q5g",
+            "https://open.spotify.com/album/6en2rUxiPHFrlNMOyM6kGz"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 1955
       },
       {
         "artist": "Ørjan Nilsen x DJ Governor",
@@ -4303,6 +4346,24 @@
         "label": "",
         "spotifyUrl": "https://open.spotify.com/search/Ralphie%20B%20%26%20Frank%20Waanders%20pres.%20Collide1%20Feels%20Like",
         "startSeconds": 2558
+      },
+      {
+        "artist": "Ben Gold & CIS",
+        "title": "It Really Don't Matter",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/Ben%20Gold%20%26%20CIS%20It%20Really%20Don't%20Matter",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=pOToi3b1Q5g"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 2712
       },
       {
         "artist": "Ben Gold & Trancemaster Krause",
@@ -4826,10 +4887,23 @@
         "spotifyUrl": "https://open.spotify.com/track/4sDbND26TP2QkhbdYMCqvK"
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "ilan Bluestone",
+        "title": "The Waves (Sarah de Warren Remix)",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/ilan%20Bluestone%20The%20Waves%20(Sarah%20de%20Warren%20Remix)",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=glDnx-x-k2Q",
+            "https://open.spotify.com/album/0x4jX5sd8P0bSVmXtgjZVp"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 4728
       },
       {
         "artist": "Khomha x Tavatli x Sarah de Warren",
@@ -5165,9 +5239,22 @@
       },
       {
         "artist": "Armin van Buuren & Glockenbach",
-        "title": "Sun Shines On Me (ID Remix)",
+        "title": "Sun Shines On Me (Rising Star Remix)",
         "label": "Armind",
-        "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20Glockenbach%20Sun%20Shines%20On%20Me%20(ID%20Remix)"
+        "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20Glockenbach%20Sun%20Shines%20On%20Me%20(Rising%20Star%20Remix)",
+        "resolution": {
+          "original": {
+            "artist": "Armin van Buuren & Glockenbach",
+            "title": "Sun Shines On Me (ID Remix)",
+            "label": "Armind"
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=hn11aWh167E",
+            "https://open.spotify.com/album/3d5MJSlhD4O5bcv0Ut33kW"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 562
       },
       {
         "artist": "Cubicore",
@@ -5497,15 +5584,39 @@
       },
       {
         "artist": "Richard Durand",
-        "title": "ID",
+        "title": "Muratie",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20Muratie",
+        "resolution": {
+          "original": {
+            "artist": "Richard Durand",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=2AeN0nrB9UI"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 3743
       },
       {
-        "artist": "Richard Durand",
-        "title": "ID",
+        "artist": "Richard Durand & Brittany Egbert",
+        "title": "Move",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20%26%20Brittany%20Egbert%20Move",
+        "resolution": {
+          "original": {
+            "artist": "Richard Durand",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://www.youtube.com/watch?v=2AeN0nrB9UI"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        },
+        "startSeconds": 3944
       },
       {
         "artist": "André Visior & Kay Stone",
@@ -5755,6 +5866,12 @@
         "title": "Walking With Elephants",
         "label": "Spinnin’ Records",
         "spotifyUrl": "https://open.spotify.com/search/Luvstruck%20Walking%20With%20Elephants"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Stoneface & Terminal",
@@ -8953,6 +9070,24 @@
         "spotifyUrl": "https://open.spotify.com/track/5IlrJ17xIVXnRKOvHlTcHE"
       },
       {
+        "artist": "Riva, Maarten de Jong",
+        "title": "Stringer",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/Riva%2C%20Maarten%20de%20Jong%20Stringer",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://open.spotify.com/album/5YO9PRGeOo2WMPUudNG5Lu",
+            "https://music.apple.com/us/album/asot-1279-a-state-of-trance-episode-1279-dj/6773926213"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
+      },
+      {
         "artist": "Edu Bravo",
         "title": "Reality Reboot",
         "label": "Easteria",
@@ -9031,10 +9166,22 @@
         "spotifyUrl": "https://open.spotify.com/track/3Jzds6Dh8t6yPx1kWjVOqB"
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Ben Gold",
+        "title": "My Path Leads To You",
         "label": "",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+        "spotifyUrl": "https://open.spotify.com/search/Ben%20Gold%20My%20Path%20Leads%20To%20You",
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": ""
+          },
+          "sources": [
+            "https://open.spotify.com/album/5YO9PRGeOo2WMPUudNG5Lu",
+            "https://music.apple.com/us/album/asot-1279-a-state-of-trance-episode-1279-dj/6773926213"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
         "artist": "Ralphie B",
@@ -9047,6 +9194,24 @@
         "title": "Wide Awake",
         "label": "Easteria",
         "spotifyUrl": "https://open.spotify.com/track/5K8yG8qEnl82RLsI84B5CK"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Jeno & Wempe",
@@ -9067,10 +9232,28 @@
         "spotifyUrl": "https://open.spotify.com/track/5zWvB0mqDe7KLU4z3eoutN"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Matty Ralph",
         "title": "Move That Body",
         "label": "Polymar",
         "spotifyUrl": "https://open.spotify.com/search/Matty%20Ralph%20Move%20That%20Body"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Tai Woffinden x Jan Johnston meets Tenishia",
@@ -9164,10 +9347,28 @@
         "spotifyUrl": "https://open.spotify.com/track/66uhL4OXphGXl6EbxB5ogu"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Daxson",
         "title": "Shining Bright",
         "label": "FSOE",
         "spotifyUrl": "https://open.spotify.com/track/6wX40kg1O6dZIZ70GLYFTZ"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "DIM3NSION",
@@ -9374,6 +9575,12 @@
         "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Sonic%20Samba%20(Rising%20Star%20Remix)%20vs.%20Armin%20van%20Buuren%20feat.%20Anne%20Gudrun%20%E2%80%93%20Love%20Is%20A%20Drug%20(AvB%20Mashup)"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Phynn x David Forbes",
         "title": "Lucid",
         "label": "Black Hole Recordings",
@@ -9415,6 +9622,12 @@
         "title": "Let The Music Guide You (ReOrder pres. Crowd+Ctrl Remix)",
         "label": "A State of Trance",
         "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Let%20The%20Music%20Guide%20You%20(ReOrder%20pres.%20Crowd%2BCtrl%20Remix)"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Daijo feat. Kimii",
@@ -12424,6 +12637,12 @@
         "spotifyUrl": "https://open.spotify.com/search/DJ%20GUESTLIST%20x%20Cleopard2000%20Special%20Touch%20(Taken%20from%20A%20State%20of%20Trance%20Ibiza%202026)"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "The Blizzard & Yuri Kane feat. Relyk",
         "title": "Everything About You",
         "label": "Above Recordings",
@@ -12569,6 +12788,12 @@
         "spotifyUrl": "https://open.spotify.com/search/Peter%20Pahn%20Nocturne%20(Rapture)"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Alper Cetin",
         "title": "Devotion",
         "label": "Bemind",
@@ -12605,6 +12830,18 @@
         "spotifyUrl": "https://open.spotify.com/search/Jamie%20Hughes%20Call%20Of%20The%20Deep"
       },
       {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
+      },
+      {
         "artist": "Armin van Buuren x Omiki feat. Josh Cumbee",
         "title": "Sunny Days",
         "label": "Armada Music",
@@ -12615,6 +12852,12 @@
         "title": "Go Undone",
         "label": "High Contrast",
         "spotifyUrl": "https://open.spotify.com/search/Divasi%20Go%20Undone"
+      },
+      {
+        "artist": "ID",
+        "title": "ID",
+        "label": "",
+        "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
       },
       {
         "artist": "Eli Brown",
@@ -13846,18 +14089,40 @@
         "startSeconds": 2441
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Dosem",
+        "title": "Levitize",
         "label": "Anjunadeep",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 2755
+        "spotifyUrl": "https://open.spotify.com/search/Dosem%20Levitize",
+        "startSeconds": 2755,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunadeep"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-663-dj-mix/1875036774"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "J Ribbon",
+        "title": "Redemption",
         "label": "Anjunabeats",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 3044
+        "spotifyUrl": "https://open.spotify.com/search/J%20Ribbon%20Redemption",
+        "startSeconds": 3044,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunabeats"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-663-dj-mix/1875036774"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
         "artist": "Lane 8 & Sultan + Shepard & sadHAPPY",
@@ -14661,18 +14926,40 @@
         "startSeconds": 2835
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Spencer Brown",
+        "title": "Sweat Equity",
         "label": "Anjunadeep",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 3033
+        "spotifyUrl": "https://open.spotify.com/search/Spencer%20Brown%20Sweat%20Equity",
+        "startSeconds": 3033,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunadeep"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-667-dj-mix/1882762676"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Movement Machina & metakomplex",
+        "title": "Synapse Bloom",
         "label": "Anjunabeats",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 3309
+        "spotifyUrl": "https://open.spotify.com/search/Movement%20Machina%20%26%20metakomplex%20Synapse%20Bloom",
+        "startSeconds": 3309,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunabeats"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-667-dj-mix/1882762676"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
         "artist": "CVMRN & Ro",
@@ -15434,18 +15721,40 @@
         "startSeconds": 2671
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Max Graham & Second Sine feat. Eve Allie",
+        "title": "Every Moment",
         "label": "Anjunabeats",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 2984
+        "spotifyUrl": "https://open.spotify.com/search/Max%20Graham%20%26%20Second%20Sine%20feat.%20Eve%20Allie%20Every%20Moment",
+        "startSeconds": 2984,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunabeats"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-671-dj-mix/1890217481"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Because of Art",
+        "title": "Thinkin' Bout You",
         "label": "Anjunadeep",
-        "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
-        "startSeconds": 3230
+        "spotifyUrl": "https://open.spotify.com/search/Because%20of%20Art%20Thinkin'%20Bout%20You",
+        "startSeconds": 3230,
+        "resolution": {
+          "original": {
+            "artist": "ID",
+            "title": "ID",
+            "label": "Anjunadeep"
+          },
+          "sources": [
+            "https://music.apple.com/us/album/group-therapy-671-dj-mix/1890217481"
+          ],
+          "checkedAt": "2026-12-12T17:35:52.678Z"
+        }
       },
       {
         "artist": "ilan Bluestone & EL Waves",

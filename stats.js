@@ -40,6 +40,10 @@
     const byKey = new Map();
 
     tracks.forEach((track) => {
+      if (isIdTrack(track)) {
+        merged.push(track);
+        return;
+      }
       const title = baseTitle(track.title);
       const key = trackKey(track, true);
       let entry = byKey.get(key);
@@ -146,7 +150,10 @@
     for (const episode of episodes) {
       if (!episode.date.startsWith(year) || !row.perShow[episode.show] ||
           (show && show !== episode.show)) continue;
+      const slot = row.occurrence;
+      if (slot && (episode.date !== slot.date || episode.number !== slot.number || episode.show !== slot.show)) continue;
       episode.tracklist.forEach((track, index) => {
+        if (slot && index + 1 !== slot.position) return;
         if (keys.has(trackKey(track))) plays.push({ episode, track, position: index + 1 });
       });
     }

@@ -49,6 +49,12 @@ Each tracklist entry counts as one play, including repeats in an episode. The ar
 4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.
 5. **Search** matches artists, titles and merged version names. A match on a remix keeps the whole group visible.
 
+### Unidentified tracks
+
+To see unresolved plays, turn off **Hide IDs** and **Hide one-play tracks**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
+
+The daily update and **Refresh now** also check for newly published credits. Episodes with IDs are revisited daily for the first 28 days and weekly after that. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
+
 ## When the data changes
 
 GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The site works without a browser open. The header displays times in the visitor’s time zone.

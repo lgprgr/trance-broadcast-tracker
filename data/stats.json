@@ -1,24 +1,10 @@
 {
-  "updatedAt": "2026-12-12T15:04:12.207Z",
+  "updatedAt": "2026-12-12T17:35:52.678Z",
   "years": {
     "2026": {
       "totalEpisodes": 99,
-      "totalTrackplays": 3027,
+      "totalTrackplays": 3049,
       "tracks": [
-        {
-          "artist": "ID",
-          "title": "ID",
-          "plays": 139,
-          "shows": [
-            "asot",
-            "abgt"
-          ],
-          "perShow": {
-            "asot": 104,
-            "abgt": 35
-          },
-          "spotifyUrl": "https://open.spotify.com/search/ID%20ID"
-        },
         {
           "artist": "Ronski Speed",
           "title": "Nuru Mpya",
@@ -179,30 +165,6 @@
         },
         {
           "artist": "Above & Beyond",
-          "title": "ID",
-          "plays": 5,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 5
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID"
-        },
-        {
-          "artist": "Ahmed Helmy & Doppenberg pres. HEL:BRG",
-          "title": "ID",
-          "plays": 5,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 5
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20ID"
-        },
-        {
-          "artist": "Above & Beyond",
           "title": "Major Drop",
           "plays": 5,
           "shows": [
@@ -240,6 +202,18 @@
             "asot": 5
           },
           "spotifyUrl": "https://open.spotify.com/track/5Ry7wKobY2DCerIKtEtqGB"
+        },
+        {
+          "artist": "J Ribbon",
+          "title": "Redemption",
+          "plays": 5,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 5
+          },
+          "spotifyUrl": "https://open.spotify.com/search/J%20Ribbon%20Redemption"
         },
         {
           "artist": "Solarstone",
@@ -518,18 +492,6 @@
           "spotifyUrl": "https://open.spotify.com/track/0DOcCUWL3EuSd3lp5u2WGa"
         },
         {
-          "artist": "J Ribbon",
-          "title": "Redemption",
-          "plays": 4,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 4
-          },
-          "spotifyUrl": "https://open.spotify.com/search/J%20Ribbon%20Redemption"
-        },
-        {
           "artist": "Mirage",
           "title": "Remember The Future",
           "plays": 4,
@@ -720,6 +682,18 @@
             "abgt": 3
           },
           "spotifyUrl": "https://open.spotify.com/search/Jaytech%20Ageha"
+        },
+        {
+          "artist": "Ben Gold",
+          "title": "Alright, Here We Go!",
+          "plays": 3,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 3
+          },
+          "spotifyUrl": "https://open.spotify.com/track/7oi5kRsDHrltxGGqONbQrt"
         },
         {
           "artist": "Eelke Kleijn x Budakid feat. Nathan Nicholson",
@@ -1088,6 +1062,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20feat%20Sacha%20Everlasting%20(W%26W%20Remix)"
         },
         {
+          "artist": "Max Graham & Second Sine feat. Eve Allie",
+          "title": "Every Moment",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Max%20Graham%20%26%20Second%20Sine%20feat.%20Eve%20Allie%20Every%20Moment"
+        },
+        {
           "artist": "Simon Gregory",
           "title": "Feedback",
           "plays": 3,
@@ -1298,54 +1284,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/track/7qeriWqFQC0gpqsRdCWxEf"
-        },
-        {
-          "artist": "Lørean",
-          "title": "ID",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/search/L%C3%B8rean%20ID"
-        },
-        {
-          "artist": "Sanaz",
-          "title": "ID",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Sanaz%20ID"
-        },
-        {
-          "artist": "Marcel Vautier",
-          "title": "ID",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID"
-        },
-        {
-          "artist": "EBENEZER",
-          "title": "ID",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/search/EBENEZER%20ID"
         },
         {
           "artist": "Armin van Buuren feat. Sharon den Adel",
@@ -1842,6 +1780,18 @@
             "asot": 3
           },
           "spotifyUrl": "https://open.spotify.com/track/7FZMHtXNzs7VP8NQj6Gf0X"
+        },
+        {
+          "artist": "Movement Machina & metakomplex",
+          "title": "Synapse Bloom",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Movement%20Machina%20%26%20metakomplex%20Synapse%20Bloom"
         },
         {
           "artist": "Armin van Buuren",
@@ -2452,18 +2402,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Le%20Youth%20%26%20Forester%20feat.%20Robertson%20alone"
-        },
-        {
-          "artist": "Ben Gold",
-          "title": "Alright, Here We Go!",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7oi5kRsDHrltxGGqONbQrt"
         },
         {
           "artist": "The Thrillseekers pres. Hydra",
@@ -3374,18 +3312,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Boxer%20%26%20Just%20Her%20Escape%20The%20Fire"
         },
         {
-          "artist": "Max Graham & Second Sine feat. Eve Allie",
-          "title": "Every Moment",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Max%20Graham%20%26%20Second%20Sine%20feat.%20Eve%20Allie%20Every%20Moment"
-        },
-        {
           "artist": "Max Graham & Second Sine & Eve Allie",
           "title": "Every Moment",
           "plays": 2,
@@ -4154,42 +4080,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Le%20Youth%20i%E2%80%99m%20broken"
         },
         {
-          "artist": "SQU4RE",
-          "title": "ID",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/SQU4RE%20ID"
-        },
-        {
-          "artist": "Richard Durand",
-          "title": "ID",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20ID"
-        },
-        {
-          "artist": "Mees Salomé",
-          "title": "ID",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Mees%20Salom%C3%A9%20ID"
-        },
-        {
           "artist": "talkofthetown",
           "title": "Iguana Party",
           "plays": 2,
@@ -4298,6 +4188,18 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Mees%20Salom%C3%A9%20%26%20Tyler%20Mann%20Into%20The%20Light"
+        },
+        {
+          "artist": "Ben Gold & CIS",
+          "title": "It Really Don't Matter",
+          "plays": 2,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/track/7C2xyOCQEqdVozBHTOxgZP"
         },
         {
           "artist": "PROFF",
@@ -4478,6 +4380,18 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20Let%20Me%20Take%20You"
+        },
+        {
+          "artist": "Dosem",
+          "title": "Levitize",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Dosem%20Levitize"
         },
         {
           "artist": "MXV & Wilde",
@@ -4834,6 +4748,18 @@
           "spotifyUrl": "https://open.spotify.com/track/2VkU7Cyx0JTILMcuabq35n"
         },
         {
+          "artist": "Richard Durand & Brittany Egbert",
+          "title": "Move",
+          "plays": 2,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/track/1M8W75gfXqO3ysj1Acmhac"
+        },
+        {
           "artist": "Rezident feat. Kate Morgan",
           "title": "Muse [Roman Remix]",
           "plays": 2,
@@ -4844,6 +4770,18 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Rezident%20feat.%20Kate%20Morgan%20Muse%20%5BRoman%20Remix%5D"
+        },
+        {
+          "artist": "Ben Gold",
+          "title": "My Path Leads To You",
+          "plays": 2,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/track/3nOTktvABI4aDqYAthIFsS"
         },
         {
           "artist": "Ben Gold & Trancemaster Krause",
@@ -6004,6 +5942,18 @@
           "spotifyUrl": "https://open.spotify.com/track/65uHAmLcQYGTYWvx9986M1"
         },
         {
+          "artist": "Armin van Buuren & Glockenbach",
+          "title": "Sun Shines On Me (Rising Star Remix)",
+          "plays": 2,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5kPgwP7bsxJRA7C7OGVhXl"
+        },
+        {
           "artist": "Yomanda",
           "title": "Sunshine (MDDLTN Remix)",
           "plays": 2,
@@ -6014,18 +5964,6 @@
             "asot": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Yomanda%20Sunshine%20(MDDLTN%20Remix)"
-        },
-        {
-          "artist": "Movement Machina & metakomplex",
-          "title": "Synapse Bloom",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Movement%20Machina%20%26%20metakomplex%20Synapse%20Bloom"
         },
         {
           "artist": "Aly & Fila with Ferry Tayle",
@@ -6242,6 +6180,18 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Braxton%20There%E2%80%99s%20Still%20Time"
+        },
+        {
+          "artist": "Because of Art",
+          "title": "Thinkin' Bout You",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Because%20of%20Art%20Thinkin'%20Bout%20You"
         },
         {
           "artist": "CRi & Nicky Elisabeth",
@@ -11613,7 +11563,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20feat%20Sacha%20Everlasting%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20feat%20Sacha%20Everlasting%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-22",
+            "number": 1300,
+            "position": 24
+          }
         },
         {
           "artist": "Armin van Buuren & SACHA",
@@ -13485,7 +13441,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20JOA%20Heavy%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20JOA%20Heavy%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-13",
+            "number": 1290,
+            "position": 2
+          }
         },
         {
           "artist": "Yuvèe",
@@ -13557,7 +13519,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20Silver%20Panda%20Here%20In%20My%20Arms%20(Enjoy%20The%20Silence)%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20Silver%20Panda%20Here%20In%20My%20Arms%20(Enjoy%20The%20Silence)%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 11
+          }
         },
         {
           "artist": "Olly James",
@@ -14169,7 +14137,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20I%20Live%20For%20That%20Energy%20(ID%20remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20I%20Live%20For%20That%20Energy%20(ID%20remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 20
+          }
         },
         {
           "artist": "Cosmicman",
@@ -14364,6 +14338,798 @@
           "spotifyUrl": "https://open.spotify.com/track/7p0NhNYryRNaI9p3FUp4k3"
         },
         {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-01",
+            "number": 1297,
+            "position": 15
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-01",
+            "number": 1297,
+            "position": 17
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-08",
+            "number": 1298,
+            "position": 20
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-08",
+            "number": 1298,
+            "position": 24
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-15",
+            "number": 1299,
+            "position": 24
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-15",
+            "number": 1299,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-15",
+            "number": 1299,
+            "position": 31
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-22",
+            "number": 1300,
+            "position": 23
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-22",
+            "number": 1300,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-29",
+            "number": 1301,
+            "position": 15
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-29",
+            "number": 1301,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-29",
+            "number": 1301,
+            "position": 30
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-05",
+            "number": 1302,
+            "position": 8
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 20
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 25
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 29
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 34
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-12",
+            "number": 1303,
+            "position": 36
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-19",
+            "number": 1304,
+            "position": 36
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-19",
+            "number": 1304,
+            "position": 37
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 2
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 3
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 4
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 8
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 18
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 20
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 28
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 33
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-11-26",
+            "number": 1305,
+            "position": 35
+          }
+        },
+        {
+          "artist": "Lørean",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/L%C3%B8rean%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-10-23",
+            "number": 699,
+            "position": 21
+          }
+        },
+        {
+          "artist": "Lørean",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/L%C3%B8rean%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-10-23",
+            "number": 699,
+            "position": 25
+          }
+        },
+        {
+          "artist": "Lørean",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/L%C3%B8rean%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-10-23",
+            "number": 699,
+            "position": 27
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 1
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 3
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 4
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 6
+          }
+        },
+        {
           "artist": "Above & Beyond feat. Richard Bedford",
           "title": "ID",
           "plays": 1,
@@ -14373,7 +15139,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20feat.%20Richard%20Bedford%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20feat.%20Richard%20Bedford%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 9
+          }
         },
         {
           "artist": "Above & Beyond and Midnite Amity",
@@ -14385,7 +15157,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20and%20Midnite%20Amity%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20and%20Midnite%20Amity%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 14
+          }
         },
         {
           "artist": "Above & Beyond and Justine Suissa",
@@ -14397,7 +15175,67 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20and%20Justine%20Suissa%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20and%20Justine%20Suissa%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 18
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-09-23",
+            "number": 700,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 13
+          }
         },
         {
           "artist": "ENNEA",
@@ -14409,7 +15247,49 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/ENNEA%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/ENNEA%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 21
+          }
+        },
+        {
+          "artist": "SQU4RE",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/SQU4RE%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 23
+          }
+        },
+        {
+          "artist": "SQU4RE",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/SQU4RE%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 24
+          }
         },
         {
           "artist": "station2station X SQU4RE",
@@ -14421,7 +15301,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/station2station%20X%20SQU4RE%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/station2station%20X%20SQU4RE%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-06",
+            "number": 702,
+            "position": 25
+          }
         },
         {
           "artist": "Because of Art",
@@ -14433,7 +15319,427 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Because%20of%20Art%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Because%20of%20Art%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-11-13",
+            "number": 703,
+            "position": 25
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-12-04",
+            "number": 706,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-12-04",
+            "number": 706,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-01-29",
+            "number": 1262,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 20
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 29
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 30
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 34
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-12",
+            "number": 1268,
+            "position": 35
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 29
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 34
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 37
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 40
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 41
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 42
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 45
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 46
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 49
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 51
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-02-26",
+            "number": 1266,
+            "position": 52
+          }
+        },
+        {
+          "artist": "Mees Salomé",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Mees%20Salom%C3%A9%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-09",
+            "number": 1272,
+            "position": 20
+          }
         },
         {
           "artist": "MYRNE",
@@ -14445,7 +15751,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/MYRNE%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/MYRNE%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-09",
+            "number": 1272,
+            "position": 24
+          }
         },
         {
           "artist": "Le Youth x Mees Salomé",
@@ -14457,7 +15769,31 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Le%20Youth%20x%20Mees%20Salom%C3%A9%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Le%20Youth%20x%20Mees%20Salom%C3%A9%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-09",
+            "number": 1272,
+            "position": 27
+          }
+        },
+        {
+          "artist": "Mees Salomé",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Mees%20Salom%C3%A9%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-09",
+            "number": 1272,
+            "position": 29
+          }
         },
         {
           "artist": "Benwal & Freddi",
@@ -14469,7 +15805,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Benwal%20%26%20Freddi%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Benwal%20%26%20Freddi%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-23",
+            "number": 1274,
+            "position": 21
+          }
         },
         {
           "artist": "Benwal",
@@ -14481,7 +15823,211 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Benwal%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Benwal%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-23",
+            "number": 1274,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-26",
+            "number": 1270,
+            "position": 8
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-26",
+            "number": 1270,
+            "position": 17
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-26",
+            "number": 1270,
+            "position": 29
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-26",
+            "number": 1270,
+            "position": 33
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-03-26",
+            "number": 1270,
+            "position": 35
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-30",
+            "number": 1275,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-30",
+            "number": 1275,
+            "position": 16
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-04-30",
+            "number": 1275,
+            "position": 20
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-21",
+            "number": 1278,
+            "position": 23
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-21",
+            "number": 1278,
+            "position": 28
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-21",
+            "number": 1278,
+            "position": 30
+          }
         },
         {
           "artist": "Bassjackers x The Rocketman",
@@ -14493,7 +16039,607 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Bassjackers%20x%20The%20Rocketman%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Bassjackers%20x%20The%20Rocketman%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-21",
+            "number": 1278,
+            "position": 33
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 2
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 28
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 33
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-05-28",
+            "number": 1279,
+            "position": 35
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 14
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 15
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 31
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 40
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-04",
+            "number": 1280,
+            "position": 50
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-11",
+            "number": 1281,
+            "position": 4
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-18",
+            "number": 1282,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 2
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 7
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 8
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 14
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 16
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 23
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 24
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 28
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 38
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-06-25",
+            "number": 1283,
+            "position": 39
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 21
+          }
+        },
+        {
+          "artist": "Ahmed Helmy & Doppenberg pres. HEL:BRG",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 25
+          }
+        },
+        {
+          "artist": "Ahmed Helmy & Doppenberg pres. HEL:BRG",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 26
+          }
+        },
+        {
+          "artist": "Ahmed Helmy & Doppenberg pres. HEL:BRG",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 27
+          }
         },
         {
           "artist": "Ahmed Helmy",
@@ -14505,7 +16651,445 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 28
+          }
+        },
+        {
+          "artist": "Ahmed Helmy & Doppenberg pres HEL:BRG",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres%20HEL%3ABRG%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 31
+          }
+        },
+        {
+          "artist": "Ahmed Helmy & Doppenberg pres HEL:BRG",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres%20HEL%3ABRG%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-23",
+            "number": 1287,
+            "position": 37
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-13",
+            "number": 1290,
+            "position": 1
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 4
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 9
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 35
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 41
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-07-30",
+            "number": 1288,
+            "position": 42
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-03",
+            "number": 1293,
+            "position": 15
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-20",
+            "number": 1291,
+            "position": 14
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-20",
+            "number": 1291,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-20",
+            "number": 1291,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-10",
+            "number": 1294,
+            "position": 18
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-10",
+            "number": 1294,
+            "position": 32
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-10",
+            "number": 1294,
+            "position": 35
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 6
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 14
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 17
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-17",
+            "number": 1295,
+            "position": 29
+          }
         },
         {
           "artist": "Simon Gregory",
@@ -14517,7 +17101,49 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Simon%20Gregory%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Simon%20Gregory%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-30",
+            "number": 662,
+            "position": 21
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-30",
+            "number": 662,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-16",
+            "number": 660,
+            "position": 21
+          }
         },
         {
           "artist": "Leena Punks & Luvstruck",
@@ -14529,7 +17155,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Leena%20Punks%20%26%20Luvstruck%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Leena%20Punks%20%26%20Luvstruck%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-16",
+            "number": 660,
+            "position": 22
+          }
         },
         {
           "artist": "Leena Punks",
@@ -14541,7 +17173,139 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Leena%20Punks%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Leena%20Punks%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-16",
+            "number": 660,
+            "position": 24
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-16",
+            "number": 660,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-09",
+            "number": 659,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-09",
+            "number": 659,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-13",
+            "number": 664,
+            "position": 24
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-13",
+            "number": 664,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-13",
+            "number": 664,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-13",
+            "number": 664,
+            "position": 28
+          }
         },
         {
           "artist": "Rinzen & Qrion",
@@ -14553,7 +17317,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Rinzen%20%26%20Qrion%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Rinzen%20%26%20Qrion%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-27",
+            "number": 666,
+            "position": 22
+          }
         },
         {
           "artist": "Rinzen",
@@ -14565,7 +17335,103 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Rinzen%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Rinzen%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-27",
+            "number": 666,
+            "position": 23
+          }
+        },
+        {
+          "artist": "Sanaz",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Sanaz%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-20",
+            "number": 665,
+            "position": 21
+          }
+        },
+        {
+          "artist": "Sanaz",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Sanaz%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-20",
+            "number": 665,
+            "position": 22
+          }
+        },
+        {
+          "artist": "Sanaz",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Sanaz%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-02-20",
+            "number": 665,
+            "position": 28
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-03-06",
+            "number": 667,
+            "position": 25
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-03-20",
+            "number": 669,
+            "position": 24
+          }
         },
         {
           "artist": "Ferry Costen",
@@ -14577,7 +17443,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Ferry%20Costen%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Ferry%20Costen%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-03-27",
+            "number": 670,
+            "position": 23
+          }
         },
         {
           "artist": "Phillip Castle & Brittany Egbert",
@@ -14589,7 +17461,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20%26%20Brittany%20Egbert%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20%26%20Brittany%20Egbert%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-04-17",
+            "number": 673,
+            "position": 21
+          }
         },
         {
           "artist": "Phillip Castle & Leonard A feat. Michele C",
@@ -14601,7 +17479,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20%26%20Leonard%20A%20feat.%20Michele%20C%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20%26%20Leonard%20A%20feat.%20Michele%20C%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-04-17",
+            "number": 673,
+            "position": 25
+          }
         },
         {
           "artist": "Phillip Castle",
@@ -14613,7 +17497,283 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-04-17",
+            "number": 673,
+            "position": 26
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-01",
+            "number": 675,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-01",
+            "number": 675,
+            "position": 13
+          }
+        },
+        {
+          "artist": "Marcel Vautier",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-08",
+            "number": 676,
+            "position": 24
+          }
+        },
+        {
+          "artist": "Marcel Vautier",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-08",
+            "number": 676,
+            "position": 25
+          }
+        },
+        {
+          "artist": "Marcel Vautier",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-08",
+            "number": 676,
+            "position": 26
+          }
+        },
+        {
+          "artist": "EBENEZER",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/EBENEZER%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-15",
+            "number": 677,
+            "position": 21
+          }
+        },
+        {
+          "artist": "EBENEZER",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/EBENEZER%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-15",
+            "number": 677,
+            "position": 22
+          }
+        },
+        {
+          "artist": "EBENEZER",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/EBENEZER%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-15",
+            "number": 677,
+            "position": 23
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-06-05",
+            "number": 680,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-06-05",
+            "number": 680,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-03",
+            "number": 684,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-03",
+            "number": 684,
+            "position": 13
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-24",
+            "number": 687,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-24",
+            "number": 687,
+            "position": 25
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-24",
+            "number": 687,
+            "position": 26
+          }
         },
         {
           "artist": "Soundprank",
@@ -14625,7 +17785,49 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Soundprank%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Soundprank%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-07-31",
+            "number": 688,
+            "position": 27
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-07",
+            "number": 689,
+            "position": 11
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-07",
+            "number": 689,
+            "position": 12
+          }
         },
         {
           "artist": "Yuvèe",
@@ -14637,7 +17839,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Yuv%C3%A8e%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Yuv%C3%A8e%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-07",
+            "number": 689,
+            "position": 21
+          }
         },
         {
           "artist": "Yuvèe & Khen",
@@ -14649,7 +17857,67 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Yuv%C3%A8e%20%26%20Khen%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/Yuv%C3%A8e%20%26%20Khen%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-07",
+            "number": 689,
+            "position": 22
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-14",
+            "number": 690,
+            "position": 23
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-10-02",
+            "number": 696,
+            "position": 12
+          }
+        },
+        {
+          "artist": "ID",
+          "title": "ID",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ID%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-10-02",
+            "number": 696,
+            "position": 13
+          }
         },
         {
           "artist": "AVNT",
@@ -14661,7 +17929,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/AVNT%20ID"
+          "spotifyUrl": "https://open.spotify.com/search/AVNT%20ID",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-12-11",
+            "number": 707,
+            "position": 22
+          }
         },
         {
           "artist": "Marcel Vautier",
@@ -14673,7 +17947,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID%20%5BIntro%20Mix%5D"
+          "spotifyUrl": "https://open.spotify.com/search/Marcel%20Vautier%20ID%20%5BIntro%20Mix%5D",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-05-08",
+            "number": 676,
+            "position": 19
+          }
         },
         {
           "artist": "Amtrac vs. Ronski Speed, Symtrobic, Renee Stahl",
@@ -15288,18 +18568,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Jody%206%20It%20Feels%20So%20Good"
         },
         {
-          "artist": "Ben Gold & CIS",
-          "title": "It Really Don’t Matter",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7C2xyOCQEqdVozBHTOxgZP"
-        },
-        {
           "artist": "Rezident & Malou",
           "title": "It’s All On You [Ezequiel Arias Remix]",
           "plays": 1,
@@ -15862,18 +19130,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20and%20Malou%20Letting%20Go%20(Drove%20Mix)"
-        },
-        {
-          "artist": "Dosem",
-          "title": "Levitize",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Dosem%20Levitize"
         },
         {
           "artist": "Sphera",
@@ -17124,18 +20380,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Kaufmann%20Mother"
         },
         {
-          "artist": "Richard Durand & Brittany Egbert",
-          "title": "Move",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/1M8W75gfXqO3ysj1Acmhac"
-        },
-        {
           "artist": "Matty Ralph",
           "title": "Move That Body",
           "plays": 1,
@@ -17182,6 +20426,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Jody%20Wisternoff%20%26%20James%20Grant%20%26%20PROFF%20%26%20Takeshi%20Furukawa%20%26%20Siobhan%20Wilson%20Mui%20%5BEzequiel%20Arias%20Remix%5D"
+        },
+        {
+          "artist": "Richard Durand",
+          "title": "Muratie",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Richard%20Durand%20Muratie"
         },
         {
           "artist": "Genix & Dosem",
@@ -17362,18 +20618,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Andrew%20Rayel%20pres.%20EXTASIA%20feat.%20Diandra%20Faye%20My%20Ocean%20(Richard%20Durand%20Remix)"
-        },
-        {
-          "artist": "Ben Gold",
-          "title": "My Path Leads To You",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/3nOTktvABI4aDqYAthIFsS"
         },
         {
           "artist": "JXR",
@@ -18012,6 +21256,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Hessian%20%26%20ALLKNIGHT%20Nothing%20Less"
         },
         {
+          "artist": "Markus Schulz, C-Systems, Ana Diaz",
+          "title": "Nothing Without Me",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%2C%20C-Systems%2C%20Ana%20Diaz%20Nothing%20Without%20Me"
+        },
+        {
           "artist": "Mees Salomé, Thysma",
           "title": "Nova",
           "plays": 1,
@@ -18501,7 +21757,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Orbion%20(ID%20REMIX)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Orbion%20(ID%20REMIX)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-27",
+            "number": 1292,
+            "position": 36
+          }
         },
         {
           "artist": "Beatsole",
@@ -19473,7 +22735,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Simon%20Gregory%20%26%20Nitrous%20Oxide%20pres.%20Digital%20Drift%20Red%20Kite%20%5BID%20Remix%5D"
+          "spotifyUrl": "https://open.spotify.com/search/Simon%20Gregory%20%26%20Nitrous%20Oxide%20pres.%20Digital%20Drift%20Red%20Kite%20%5BID%20Remix%5D",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-01-30",
+            "number": 662,
+            "position": 24
+          }
         },
         {
           "artist": "Digital Drift",
@@ -20433,7 +23701,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20SACHA%20Set%20Me%20Free%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20SACHA%20Set%20Me%20Free%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-08-13",
+            "number": 1290,
+            "position": 30
+          }
         },
         {
           "artist": "Armin van Buuren feat. SASCHA",
@@ -20961,7 +24235,13 @@
           "perShow": {
             "abgt": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20pres.%20OceanLab%20Sky%20Falls%20Down%20%5BID%20Remix%5D"
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20pres.%20OceanLab%20Sky%20Falls%20Down%20%5BID%20Remix%5D",
+          "occurrence": {
+            "show": "abgt",
+            "date": "2026-08-21",
+            "number": 691,
+            "position": 28
+          }
         },
         {
           "artist": "Kinetica",
@@ -21732,6 +25012,18 @@
           "spotifyUrl": "https://open.spotify.com/search/%E2%81%A0Push%20Strange%20World%20(Driftmoon%20Remix)"
         },
         {
+          "artist": "Riva, Maarten de Jong",
+          "title": "Stringer",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Riva%2C%20Maarten%20de%20Jong%20Stringer"
+        },
+        {
           "artist": "Trilucid & Thysma",
           "title": "Strings of Light",
           "plays": 1,
@@ -21960,30 +25252,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Andrew%20Rayel%20pres.%20EXTASIA%20feat.%20Angel%20City%20Sun%20Never%20Rose"
         },
         {
-          "artist": "Armin van Buuren & Glockenbach",
-          "title": "Sun Shines On Me (ID Remix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20%26%20Glockenbach%20Sun%20Shines%20On%20Me%20(ID%20Remix)"
-        },
-        {
-          "artist": "Armin van Buuren & Glockenbach",
-          "title": "Sun Shines On Me (Rising Star Remix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5kPgwP7bsxJRA7C7OGVhXl"
-        },
-        {
           "artist": "Ziltch",
           "title": "Sunday Morning in Smokers",
           "plays": 1,
@@ -22138,6 +25406,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Super8%20%26%20Tab%20Suru"
+        },
+        {
+          "artist": "Spencer Brown",
+          "title": "Sweat Equity",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Spencer%20Brown%20Sweat%20Equity"
         },
         {
           "artist": "The Temper Trap",
@@ -22341,7 +25621,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Take%20Me%20Home%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Take%20Me%20Home%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-10-22",
+            "number": 1300,
+            "position": 5
+          }
         },
         {
           "artist": "Benwal & Freddi",
@@ -23124,6 +26410,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Tinlicker%20The%20Walk"
         },
         {
+          "artist": "ilan Bluestone",
+          "title": "The Waves (Sarah de Warren Remix)",
+          "plays": 1,
+          "shows": [
+            "asot"
+          ],
+          "perShow": {
+            "asot": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ilan%20Bluestone%20The%20Waves%20(Sarah%20de%20Warren%20Remix)"
+        },
+        {
           "artist": "Ashibah",
           "title": "The Years",
           "plays": 1,
@@ -23134,18 +26432,6 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Ashibah%20The%20Years"
-        },
-        {
-          "artist": "Because of Art",
-          "title": "Thinkin’ Bout You",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Because%20of%20Art%20Thinkin%E2%80%99%20Bout%20You"
         },
         {
           "artist": "ALPHA 9",
@@ -23961,7 +27247,13 @@
           "perShow": {
             "asot": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/SOLOUR%2C%20Pleasure%20Beyond%2C%20S%C4%81de%20Frame%20Under%20Your%20Skin%20(ID%20Remix)"
+          "spotifyUrl": "https://open.spotify.com/search/SOLOUR%2C%20Pleasure%20Beyond%2C%20S%C4%81de%20Frame%20Under%20Your%20Skin%20(ID%20Remix)",
+          "occurrence": {
+            "show": "asot",
+            "date": "2026-09-10",
+            "number": 1294,
+            "position": 33
+          }
         },
         {
           "artist": "Lane 8 feat. Matthew Dear",

@@ -503,7 +503,9 @@ function renderStats(stats, episodes) {
           <td>
             <span class="table-track">${escapeHtml(track.title)}${spotifyLink(track.artist,
               track.variants?.length === 1 ? track.variants[0].title : track.title)}</span>
-            <span class="table-artist">${escapeHtml(track.artist)}</span>
+            <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
+              ? ` · ${track.occurrence.show.toUpperCase()} ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
+              : ""}</span>
             ${
               state.mergeRemixes && track.variants?.length > 1
                 ? `<span class="merged-remixes">${track.variants

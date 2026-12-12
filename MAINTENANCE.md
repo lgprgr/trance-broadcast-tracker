@@ -62,8 +62,20 @@ Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A
 2. For each show the updater checks numbered episodes in sequence through the current UTC date. It stops that show at the first missing or inconsistent result. A source failure can leave a pending episode while the other show advances. An inconsistent sequence of episode numbers fails the run.
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
-5. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main`, after a successful update on `main` or by manual dispatch on `main`. It checks out the current branch tip, stages the public files, inserts the footer version and deploys to GitHub Pages. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
-6. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
+5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
+6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main`, after a successful update on `main` or by manual dispatch on `main`. It checks out the current branch tip, stages the public files, inserts the footer version and deploys to GitHub Pages. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
+7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
+
+### Reviewing IDs
+
+[scripts/id-resolution.mjs](scripts/id-resolution.mjs) checks gaps of one or two IDs between unique, matching artist and title pairs in the same order and at the same spacing. It preserves known credits, requires a named remix for an unknown remix and rejects conflicting aligned names. It never uses comments or audio recognition.
+
+- Check the ASOT episode article and verified channel descriptions. YouTube chapter times must agree with any saved times in the gap and its two neighbours.
+- ASOT album evidence alone needs agreement between the article’s Spotify embed and Apple Music. ABGT Apple Music credits require each duration to match the saved YouTube chapter interval within six seconds.
+- [Pinned albums](scripts/official-albums.json) and Apple catalog discoveries must match the official artist, episode, DJ mix and release date within two days. Up to six unpinned episodes per run get catalog searches on a rotating basis.
+- Keep the original credit, evidence URLs and check time under `track.resolution` in `data/episodes.json`. Corrections leave the review queue. Unresolved rows in `data/stats.json` have an `occurrence` keyed by show, date, episode and position.
+
+Recent episodes are eligible daily through age 28 days. Older ones rotate by episode number modulo seven against the UTC day number. Three workers take new episodes for up to four minutes. Check the run summary for errors or deferred work. Failures leave those credits unchanged for a future check. To attempt every eligible episode locally, run `npm run update-data -- --review-all-ids` in a disposable checkout. This runs the full updater with a ten-minute ID budget and the same catalog search cap.
 
 ## Troubleshooting
 
@@ -72,7 +84,7 @@ Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A
 | Last check advanced, data unchanged | Read the update run summary. The next episode may be in the future or awaiting an official tracklist. |
 | Last check did not advance | Check both workflows. A successful check still needs a successful deployment. A deployment alone does not check sources. |
 | A show stays pending | Compare its `nextEpisode` number and date with the official source and review run warnings. Skipped numbers, unusual article URLs and changed source formats can block later episodes for that show. |
-| A video has no track timestamps | Check the official description, track credits and runtime. Past tracklists and processed descriptions are not routinely revisited. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
+| A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
