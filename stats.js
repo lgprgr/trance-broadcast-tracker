@@ -168,7 +168,34 @@
     return plays.sort((a, b) => b.episode.date.localeCompare(a.episode.date));
   }
 
+  function firstPlays(episodes) {
+    const badges = new WeakMap();
+    const songs = new Set();
+    const versions = new Map();
+    for (const episode of [...episodes].sort((a, b) => a.date.localeCompare(b.date))) {
+      for (const track of episode.tracklist) {
+        if (isIdTrack(track) || !normalize(track.artist) || !normalize(track.title)) continue;
+        if (/^A State of Trance \(\b(?:Intro|Outro)\)$/i.test(track.title)) continue;
+        const song = trackKey(track, true);
+        const version = trackKey(track);
+        const aired = versions.get(version) ?? new Set();
+        if (!songs.has(song)) {
+          badges.set(track, "New track");
+        } else if (!aired.size) {
+          badges.set(track, song === version ? "New version" : "New remix");
+        } else if (!aired.has(episode.show)) {
+          badges.set(track, "New to " + episode.show.toUpperCase());
+        }
+        songs.add(song);
+        aired.add(episode.show);
+        versions.set(version, aired);
+      }
+    }
+    return badges;
+  }
+
   root.TranceStats = {
+    firstPlays,
     playHistory,
     normalize,
     applyFilters,

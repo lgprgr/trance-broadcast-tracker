@@ -203,14 +203,25 @@ function renderShows(shows) {
   }
 }
 
-function renderTracklist(episode) {
+function firstPlayBadge(label) {
+  if (!label) return "";
+  const other = label.startsWith("New to");
+  const explanation = other
+    ? "Previously played on " + (label.endsWith("ASOT") ? "ABGT" : "ASOT")
+    : label === "New track" ? "First appearance of this track across both shows"
+    : "First appearance of this version across both shows";
+  return `<span class="first-play ${other ? "show-first" : label === "New track" ? "" : "mix-first"}"
+    title="${explanation} in the saved archive">${label}</span>`;
+}
+
+function renderTracklist(episode, badges) {
   return episode.tracklist
     .map(
       (track, index) => `
         <article class="track-row">
           <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
           <div>
-            <span class="track-title">${escapeHtml(track.title)}</span>
+            <span class="track-title">${escapeHtml(track.title)} ${firstPlayBadge(badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
           <span class="track-label">${escapeHtml(track.label || "Label pending")}</span>
@@ -281,6 +292,7 @@ function episodeButton(entry, showId, id) {
 
 function renderTracklists(shows, episodes) {
   const weeks = episodeWeeks(shows, episodes);
+  const badges = TranceStats.firstPlays(episodes);
   const showIds = ["asot", "abgt"];
   const headings = showIds.map((id) => {
     const show = SHOWS[id];
@@ -324,7 +336,7 @@ function renderTracklists(shows, episodes) {
         document.getElementById(other.getAttribute("aria-controls")).hidden = true;
       }
     }
-    if (!panel.hasChildNodes()) panel.innerHTML = renderTracklist(entries.get(id));
+    if (!panel.hasChildNodes()) panel.innerHTML = renderTracklist(entries.get(id), badges);
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
   };

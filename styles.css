@@ -519,6 +519,28 @@ button.episode-summary::after {
   font-weight: 750;
 }
 
+.first-play {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 2px 0 2px 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 550;
+  color: var(--green);
+  background: rgba(101, 219, 134, 0.09);
+}
+
+.first-play.mix-first {
+  color: #beacff;
+  background: rgba(142, 114, 255, 0.12);
+}
+
+.first-play.show-first {
+  color: var(--accent);
+  background: rgba(99, 217, 255, 0.09);
+}
+
 .track-artist {
   display: block;
   margin-top: 2px;

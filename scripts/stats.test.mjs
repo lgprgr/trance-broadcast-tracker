@@ -180,3 +180,15 @@ test("episode histories reconcile to annual Fiji counts in both remix modes", as
     }
   }
 });
+
+test("first plays use chronological archive order, versions and prior plays on either show", () => {
+  const tracks = ["Song", "Song (A Remix)", "Song [A Remix]", "Song", "Song", "ID"].map(
+    title => ({ artist: "Artist", title }));
+  const labels = stats.firstPlays([
+    { date: "2027-01-01", show: "abgt", tracklist: tracks.slice(2) },
+    { date: "2026-12-31", show: "asot", tracklist: tracks.slice(0, 2) },
+  ]);
+  assert.deepEqual(tracks.map(t => labels.get(t)), [
+    "New track", "New remix", "New to ABGT", "New to ABGT", undefined, undefined,
+  ]);
+});
