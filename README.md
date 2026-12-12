@@ -1,130 +1,78 @@
 # Trance Calendar
 
-A static GitHub Pages site for episode schedules, tracklists and annual
-discovery statistics for:
+[Open the calendar](https://lgprgr.github.io/trance-calendar/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-- A State of Trance with Armin van Buuren
-- Group Therapy with Above & Beyond
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The saved archive starts in January 2026.
+
+## Browse the calendar
+
+The calendar opens on the current year in your browser’s time zone. Choose another year to browse the archive. A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives.
+
+| Show | Regular broadcast | Official tracklist source |
+| --- | --- | --- |
+| ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
+| ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
+
+**Upcoming episodes** shows the next scheduled start in your local time. A matching official YouTube announcement supplies the broadcast title, link and start time. Until then, the calendar projects the regular weekly slot.
+
+**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, labels and available recording links. A numbered episode can appear as **Tracklist pending** after its regular two-hour slot even if the video is already available. It enters the statistics when its tracklist is saved.
+
+### What the badges mean
+
+“New” means first seen in the saved archive across all years. It does not establish a release date or a worldwide premiere.
+
+| Badge | Meaning |
+| --- | --- |
+| New track | First appearance of this artist and base title on either show. |
+| New remix | First appearance of this identified mix of a previously heard track. |
+| New version | First appearance of the unsuffixed title after another version was played. |
+| New to ASOT / New to ABGT | This version previously appeared on the other show. |
+
+Unidentified tracks and the standard ASOT intro and outro skip these badges. Different artist credits or inconsistent remix names can affect matches.
+
+### Listen on YouTube or Spotify
+
+- **Red YouTube icon** opens the official broadcast. A gray icon means a verified link is unavailable. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
+- **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
+- **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
+- **Spotify switches** above both lists start on and stay synchronized. Click the Spotify logo or **Links** beside either switch to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+
+## Explore annual statistics
+
+To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
+
+Each tracklist entry counts as one play, including repeats in an episode. The archive uses the saved broadcast year. Both shows and all three filters start enabled.
+
+1. **Shows** limits the plays to the selected shows. With both enabled, the table also shows the split. Selecting neither gives an empty result.
+2. **Hide IDs** excludes a standalone `ID` in the artist or title.
+3. **Merge remixes** groups matching artists and base titles, with counts for each version. Turn it off to rank individual versions.
+4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.
+5. **Search** matches artists, titles and merged version names. A match on a remix keeps the whole group visible.
+
+## When the data changes
+
+GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The site works without a browser open. The header displays times in the visitor’s time zone.
+
+| Header | What it tells you |
+| --- | --- |
+| Daily check | Scheduled time. GitHub may start later. |
+| Last check | Start of the most recently published check, even when nothing changed or a source was unavailable. |
+| Data changed | Last change to the saved data, including broadcast details and timestamps. |
+
+**Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
+
+**Refresh now** opens [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. The other show can still advance.
+
+The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
 
 ## Run locally
 
-```sh
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000`.
-
-## Data model
-
-- `data/shows.json` contains show schedules and the latest episode.
-- `data/episodes.json` stores one tracklist per show and episode number.
-- `data/stats.json` is generated by the update script.
-
-The updater checks each show independently, starting with the next scheduled
-episode. It works through overdue episodes in order until a tracklist is
-unavailable or the next episode is in the future.
-
-ASOT uses the numbered tracklist on the official A State of Trance episode
-page. The parser accepts list items and numbered paragraphs. For Group Therapy,
-the updater checks the channel ID on Above & Beyond's official YouTube feed
-and on any fallback video.
-
-A missing tracklist stays pending for the next run. The calendar projects the
-next weekly date separately. Tracklists align by
-Monday–Sunday week. Pending episodes appear alongside completed ones, and
-only episodes with saved tracklists contribute to annual statistics.
-
-For completed YouTube recordings the updater stores the official video's
-duration in seconds. Hover over a video link for the full runtime. Recordings
-of at least 2 hours 15 minutes also show their rounded length below the icon.
-Live and scheduled broadcasts have no estimated runtime.
-
-Upcoming cards use the browser's time zone. The regular times are Thursday
-20:00 in Amsterdam and Friday 19:00 in London. The daily check also reads
-scheduled streams on the official Armin van Buuren, ASOT and Above & Beyond
-YouTube channels. A matching broadcast supplies its title, link and start
-time. Otherwise the card shows the regular schedule.
+From the repository root, serve the checked-in site and data with Python 3.
 
 ```sh
-npm test
-npm run update-data
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-**Update episode data** runs every day at 6 PM in America/Detroit, including
-daylight saving time. GitHub can start the job later. The header converts the
-next scheduled time to the visitor's time zone. The job tests the code, checks
-due episodes and official broadcast listings, and commits the result on main.
-Each run's summary reports the outcome for each show.
+Open [the local calendar](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment. The local **Refresh now** link still opens the live GitHub workflow.
 
-- **Last check** (checkedAt) records the start of the latest published check,
-  even if a source was unavailable or nothing changed.
-- **Data changed** (updatedAt) advances only when episode or broadcast data
-  changes. At that point the updater rebuilds statistics from saved episodes.
-  Both shows.json and stats.json carry the same version.
-- An unavailable episode is retried on subsequent checks. Checks proceed in
-  number order per show. A permanently skipped number or a source format
-  change may require maintenance. Past tracklists are not routinely re-fetched.
-
-The Spotify links switches above Episode tracklists and Annual statistics
-are on by default and stay synchronized. Click the Spotify logo or **Links** beside either switch
-to choose App or Web. A green track icon searches by artist and title, including the
-specific remix when available. The search ignores previously stored direct
-links. App uses `spotify:search:` and requires a compatible Spotify client
-and browser. Choose Web to open the same search at open.spotify.com in a
-new tab. The browser remembers this destination when storage is available.
-Red YouTube icons with times jump to the official recording.
-
-To refresh between scheduled runs, select **Refresh now** in the calendar
-header. Sign in to GitHub with write access to the repository, then choose
-**Run workflow** on the `main` branch.
-
-**Deploy Trance Calendar** publishes the site after a successful update or a
-push to `main`. A browser reload only reads the published files. A visible
-tab checks shows.json every minute and when it becomes visible again.
-It downloads episodes and statistics again only if the data version changed.
-The last working snapshot stays on screen if a background request fails.
-
-## 2026 test data
-
-The initial backfill covers ASOT 1258–1306, Group Therapy 659–706 and the
-January 2 special, Best of 2025 Part 2. The special counts toward its broadcast
-year and has no episode number. It does not advance the weekly schedule.
-
-```sh
-npm run backfill-2026
-```
-
-The 2027 statistics view is intentionally active and empty until the first
-2027 episode is stored. The current year is selected when available.
-
-The statistics page has three optional switches:
-
-- **Hide IDs** removes tracks that contain a standalone `ID` marker.
-- **Merge remixes** combines tracks with the same artist and base title,
-  ignoring remix/rework/mix suffixes.
-- **Hide one-play tracks** removes tracks with only one appearance.
-
-All filter switches are on by default. The search field searches track titles,
-artists and merged remix names.
-
-The show switches are independent. Turning on both includes both shows;
-turning off both produces no results. Show selection is applied before remix
-merging, so the combined total and per-show counts reflect only selected
-shows.
-
-When remix merging is active, the table shows each merged title and the
-number of appearances contributing to the combined total.
-
-## GitHub Pages
-
-The repository includes `.github/workflows/pages.yml`. After pushing to
-`main`, enable GitHub Pages in repository Settings → Pages and select
-**GitHub Actions** as the source.
-
-## Stable versions
-
-Use a date tag such as `20261212` for a stable release. For another release
-on the same day append `.2`, `.3` and so on. Each Pages deployment links the
-highest version tag reachable from main in the footer. If publishing a tag
-by itself, run Deploy Trance Calendar on main to show it immediately, or
-wait for the next daily deployment.
+Use `npm test` to run the tests. No package installation or build step is required. See the [maintenance guide](MAINTENANCE.md) for local data checks, troubleshooting and releases.
