@@ -603,9 +603,9 @@ button.episode-summary::after {
   min-width: 0;
   height: 28px;
   padding: 0 10px 0 30px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(8, 10, 15, 0.36);
   color: var(--ink);
   font-size: 12px;
   outline: none;
@@ -630,7 +630,7 @@ button.episode-summary::after {
 
 .search-field input:focus {
   border-color: var(--accent);
-  background: rgba(99, 217, 255, 0.1);
+  box-shadow: 0 0 0 2px rgba(99, 217, 255, 0.09);
 }
 
 .search-field:focus-within svg {
@@ -654,7 +654,7 @@ button.episode-summary::after {
 
 .search-control {
   background:
-    linear-gradient(135deg, rgba(101, 219, 134, 0.08), transparent 75%),
+    linear-gradient(135deg, rgba(99, 217, 255, 0.055), rgba(142, 114, 255, 0.035)),
     rgba(255, 255, 255, 0.035);
 }
 
@@ -870,8 +870,10 @@ td:nth-child(2) {
   background: var(--accent);
 }
 
-/* Reserve the same width in both states without enlarging the line box. */
-.spotify-link {
+.spotify-link { display: none; }
+
+/* Keep the icon out of the line height and reclaim its width when hidden. */
+.show-spotify .spotify-link {
   position: relative;
   display: inline-block;
   width: 18px;
@@ -880,10 +882,7 @@ td:nth-child(2) {
   vertical-align: middle;
   border-radius: 50%;
   color: #1ed760;
-  visibility: hidden;
 }
-
-.show-spotify .spotify-link { visibility: visible; }
 
 .spotify-link svg {
   position: absolute;
@@ -982,15 +981,20 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
 
 .merged-remixes span {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 2px;
+  column-gap: 6px;
   padding: 4px 7px;
   border: 1px solid rgba(99, 217, 255, 0.16);
   border-radius: 9px;
   background: rgba(99, 217, 255, 0.07);
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.show-spotify .merged-remixes span {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 2px;
 }
 
 .merged-remixes b {

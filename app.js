@@ -240,6 +240,7 @@ function setupSpotify() {
     if (localStorage.getItem("spotifyMode") === "web") state.spotifyMode = "web";
   } catch { /* Storage may be unavailable in private browsing. */ }
   const template = $("#spotify-controls");
+  document.body.classList.toggle("show-spotify", template.content.querySelector(".spotify-toggle").checked);
   for (const id of ["tracklist", "statistics"]) {
     const heading = $(`#${id} .panel-heading`);
     heading.append(template.content.cloneNode(true));
