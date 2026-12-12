@@ -42,7 +42,7 @@
 
     tracks.forEach((track) => {
       const title = baseTitle(track.title);
-      const key = `${normalize(track.artist)}|${normalize(title)}`;
+      const key = trackKey(track, true);
       let entry = byKey.get(key);
 
       if (!entry) {
@@ -149,7 +149,27 @@
     );
   }
 
+  function trackKey(track, grouped = false) {
+    return normalize(track.artist) + "|" + normalize(grouped ? baseTitle(track.title) : track.title);
+  }
+
+  function playHistory(episodes, year, row, show = "") {
+    // Limit to the exact versions left after filtering and grouping.
+    const keys = new Set((row.variants ?? [row]).map(variant =>
+      trackKey({ artist: row.artist, title: variant.title })));
+    const plays = [];
+    for (const episode of episodes) {
+      if (!episode.date.startsWith(year) || !row.perShow[episode.show] ||
+          (show && show !== episode.show)) continue;
+      episode.tracklist.forEach((track, index) => {
+        if (keys.has(trackKey(track))) plays.push({ episode, track, position: index + 1 });
+      });
+    }
+    return plays.sort((a, b) => b.episode.date.localeCompare(a.episode.date));
+  }
+
   root.TranceStats = {
+    playHistory,
     normalize,
     applyFilters,
     baseTitle,

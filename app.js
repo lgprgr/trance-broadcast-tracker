@@ -330,7 +330,37 @@ function renderTracklists(shows, episodes) {
   };
 }
 
-function renderStats(stats) {
+function playButton(track, show = "") {
+  const count = show ? track.perShow[show] ?? 0 : track.plays;
+  const text = show ? `${show.toUpperCase()} ${count}` : count;
+  if (!count) return `<span>${text}</span>`;
+  const label = `${count} ${show.toUpperCase()} plays of ${track.title} by ${track.artist}`;
+  return `<button type="button" data-history="${show}" aria-expanded="false"
+    aria-label="${escapeHtml(label)}" title="View episode history">${text}</button>`;
+}
+
+function toggleHistory(button, track, episodes) {
+  const row = button.closest("tr");
+  const close = button.getAttribute("aria-expanded") === "true";
+  const open = row.querySelector('[aria-expanded="true"]');
+  if (open) {
+    open.setAttribute("aria-expanded", "false");
+    row.nextElementSibling.remove();
+  }
+  if (close) return;
+  const plays = TranceStats.playHistory(episodes, state.year, track, button.dataset.history);
+  const list = plays.map(({ episode, track, position }) => `
+    <li>
+      <strong>${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
+      <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
+      <span>#${position} · ${escapeHtml(track.title)}</span>
+    </li>`).join("");
+  row.insertAdjacentHTML("afterend", `<tr class="play-history"><td colspan="3">
+    <ol aria-label="Episode history">${list}</ol></td></tr>`);
+  button.setAttribute("aria-expanded", "true");
+}
+
+function renderStats(stats, episodes) {
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
   let tracks = TranceStats.applyFilters(yearData.tracks, {
     selectedShows: state.shows,
@@ -363,10 +393,14 @@ function renderStats(stats) {
     return;
   }
 
+  $("#stats-body").onclick = event => {
+    const button = event.target.closest("button[data-history]");
+    if (button) toggleHistory(button, tracks[button.closest("tr").dataset.index], episodes);
+  };
   $("#stats-body").innerHTML = tracks
     .map(
       (track, index) => `
-        <tr>
+        <tr data-index="${index}">
           <td>${String(index + 1).padStart(2, "0")}</td>
           <td>
             ${
@@ -389,12 +423,12 @@ function renderStats(stats) {
             }
           </td>
           <td>
-            <span class="table-plays">${track.plays}</span>
+            <span class="table-plays">${playButton(track)}</span>
             ${
               state.shows.asot &&
               state.shows.abgt &&
               track.perShow
-                ? `<span class="play-breakdown">ASOT ${track.perShow.asot ?? 0} · ABGT ${track.perShow.abgt ?? 0}</span>`
+                ? `<span class="play-breakdown">${playButton(track, "asot")} ${playButton(track, "abgt")}</span>`
                 : ""
             }
           </td>
@@ -407,7 +441,7 @@ function renderStats(stats) {
 function renderYear(shows, episodes, stats) {
   renderShows(shows);
   renderTracklists(shows, episodes);
-  renderStats(stats);
+  renderStats(stats, episodes);
   document.querySelectorAll("[data-year]").forEach((button) => {
     const selected = button.dataset.year === state.year;
     button.classList.toggle("active", selected);
@@ -510,37 +544,37 @@ async function boot() {
 
     $("#show-asot").addEventListener("change", (event) => {
       state.shows.asot = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#show-abgt").addEventListener("change", (event) => {
       state.shows.abgt = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#track-search").addEventListener("input", (event) => {
       state.query = event.target.value;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#hide-ids").addEventListener("change", (event) => {
       state.hideIds = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#merge-remixes").addEventListener("change", (event) => {
       state.mergeRemixes = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#hide-singles").addEventListener("change", (event) => {
       state.hideSingles = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
 
     $("#spotify-links").addEventListener("change", (event) => {
       state.spotifyLinks = event.target.checked;
-      renderStats(stats);
+      renderStats(stats, episodes);
     });
   } catch (error) {
     document.querySelector("main").innerHTML =

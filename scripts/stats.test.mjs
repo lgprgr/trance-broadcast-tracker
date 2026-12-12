@@ -162,3 +162,21 @@ test("applyFilters keeps exact entries unless remix merging is enabled", () => {
     2,
   );
 });
+
+test("episode histories reconcile to annual Fiji counts in both remix modes", async () => {
+  const load = async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)));
+  const episodes = await load("episodes");
+  const { years } = await load("stats");
+  for (const [year, data] of Object.entries(years)) {
+    for (const mergeRemixes of [true, false]) {
+      const rows = stats.applyFilters(data.tracks, { mergeRemixes });
+      for (const row of rows.filter(row => row.title.toLowerCase().includes("fiji"))) {
+        const plays = stats.playHistory(episodes, year, row);
+        assert.equal(plays.length, row.plays);
+        for (const show of ["asot", "abgt"]) {
+          assert.equal(stats.playHistory(episodes, year, row, show).length, row.perShow[show] ?? 0);
+        }
+      }
+    }
+  }
+});
