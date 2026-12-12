@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -13,6 +16,7 @@ import {
   parseSpotifyTracklist,
   parseTracklist,
   updateAnnouncements,
+  updateData,
 } from "./update-data.mjs";
 
 test("upcoming titles require an official video and a future broadcast time", async () => {
@@ -279,6 +283,7 @@ test("ABGT falls back to the video page's alternate metadata", async () => {
     {"attributedDescription":{"content":"Tracklist:\\n00:01:00 Artist - Track"}}`);
   const episode = await fetchNextABGTEpisode(707, fetchImpl);
   assert.equal(episode.date, "2026-12-11");
+  assert.equal(episode.broadcast.videoId, "abc");
   assert.equal(episode.tracklist[0].title, "Track");
   assert.equal(episode.tracklist[0].spotifyUrl, getSpotifySearchUrl(episode.tracklist[0]));
 });
@@ -361,4 +366,35 @@ test("aggregateStats normalizes and counts repeated tracks", () => {
     stats.years["2027"].tracks[0].spotifyUrl,
     "https://open.spotify.com/track/abc123",
   );
+});
+
+test("only a data change advances the snapshot version, every check advances checkedAt", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "calendar-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  t.mock.method(console, "warn", () => {});
+  const read = async name => JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
+  const shows = { updatedAt: "2026-12-01T00:00:00.000Z", shows: [{
+    id: "asot", name: "A State of Trance",
+    latestEpisode: { number: 1306, date: "2026-12-03" },
+    nextEpisode: { number: 1307, date: "2026-12-10" },
+  }] };
+  await writeFile(join(directory, "shows.json"), JSON.stringify(shows));
+  await writeFile(join(directory, "episodes.json"), "[]");
+  let published = false;
+  const fetchImpl = async url => published && url.includes("listen-now")
+    ? new Response("<title>ASOT 1307</title><ol><li>1. Artist - Track</li></ol>")
+    : new Response(null, { status: 404 });
+  const run = day => updateData({ directory, fetchImpl, now: new Date(`2026-12-${day}T23:00:00Z`) });
+  assert.equal((await run(10)).changed, false);
+  assert.equal((await read("shows")).updatedAt, shows.updatedAt);
+  assert.equal((await read("shows")).checkedAt, "2026-12-10T23:00:00.000Z");
+  published = true;
+  assert.equal((await run(11)).changed, true);
+  const stats = await read("stats");
+  assert.equal(stats.updatedAt, "2026-12-11T23:00:00.000Z");
+  assert.equal((await read("episodes")).length, 1);
+  assert.equal((await run(12)).changed, false);
+  assert.deepEqual(await read("stats"), stats);
+  assert.equal((await read("shows")).updatedAt, stats.updatedAt);
+  assert.equal((await read("shows")).checkedAt, "2026-12-12T23:00:00.000Z");
 });

@@ -401,7 +401,7 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
     if ([...missing.values()].some((entry) => entry.broadcast)) changed = true;
     for (const result of results) {
       if (result.status === "rejected") {
-        console.warn(`${show.id} schedule unavailable. ${result.reason.message}`);
+        console.warn(`::warning::${show.id} schedule unavailable. ${result.reason.message}`);
       }
     }
     const [next] = results.map((result) => result.value).filter(Boolean)
@@ -433,7 +433,7 @@ function findYouTubeVideo(data, episodeNumber) {
         title.startsWith(`Group Therapy ${episodeNumber} with Above & Beyond`) ||
         title.startsWith(`Above & Beyond: Group Therapy ${episodeNumber} live at`)
       ) {
-        return value.videoId;
+        return { videoId: value.videoId, title };
       }
     }
 
@@ -547,8 +547,9 @@ async function fetchABGTVideo(number, fetchImpl) {
   }
 
   const searchHtml = await searchResponse.text();
-  const videoId = findYouTubeVideo(extractYouTubeInitialData(searchHtml), number);
-  return readABGTVideo(videoId, number, fetchImpl);
+  const broadcast = findYouTubeVideo(extractYouTubeInitialData(searchHtml), number);
+  const episode = await readABGTVideo(broadcast.videoId, number, fetchImpl);
+  return { ...episode, broadcast };
 }
 
 async function readABGTVideo(videoId, number, fetchImpl) {
@@ -682,11 +683,11 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl) {
   return { changed, summary };
 }
 
-export async function updateData({ fetchImpl = fetch, now = new Date() } = {}) {
+export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data" } = {}) {
   const updatedAt = now.toISOString();
   const [shows, episodes] = await Promise.all([
-    readFile("./data/shows.json", "utf8").then(JSON.parse),
-    readFile("./data/episodes.json", "utf8").then(JSON.parse),
+    readFile(`${directory}/shows.json`, "utf8").then(JSON.parse),
+    readFile(`${directory}/episodes.json`, "utf8").then(JSON.parse),
   ]);
   const request = (url, options) =>
     fetchImpl(url, { signal: AbortSignal.timeout(20000), ...options });
@@ -695,14 +696,20 @@ export async function updateData({ fetchImpl = fetch, now = new Date() } = {}) {
     result.changed = true;
     result.summary.push("Updated official broadcast details.");
   }
-  if (!result.changed) return result;
+  // A completed check can legitimately leave all episode data unchanged.
+  shows.checkedAt = updatedAt;
+  if (!result.changed) {
+    result.summary.push("No data changes. Recorded the check time only.");
+    await writeFile(`${directory}/shows.json`, `${JSON.stringify(shows, null, 2)}\n`);
+    return result;
+  }
 
   shows.updatedAt = updatedAt;
   const stats = aggregateStats(episodes, updatedAt);
   await Promise.all([
-    writeFile("./data/shows.json", `${JSON.stringify(shows, null, 2)}\n`),
-    writeFile("./data/episodes.json", `${JSON.stringify(episodes, null, 2)}\n`),
-    writeFile("./data/stats.json", `${JSON.stringify(stats, null, 2)}\n`),
+    writeFile(`${directory}/shows.json`, `${JSON.stringify(shows, null, 2)}\n`),
+    writeFile(`${directory}/episodes.json`, `${JSON.stringify(episodes, null, 2)}\n`),
+    writeFile(`${directory}/stats.json`, `${JSON.stringify(stats, null, 2)}\n`),
   ]);
 
   return result;

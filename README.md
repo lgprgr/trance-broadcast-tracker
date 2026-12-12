@@ -30,7 +30,7 @@ optional links only. For Group Therapy, the updater checks the channel ID on
 Above & Beyond's official YouTube feed and on any fallback video.
 
 A missing tracklist stays pending for the next run. The calendar projects the
-next weekly date separately and labels it as expected. Tracklists align by
+next weekly date separately. Tracklists align by
 Monday–Sunday week. Pending episodes appear alongside completed ones, and
 only episodes with saved tracklists contribute to annual statistics.
 
@@ -45,10 +45,20 @@ npm test
 npm run update-data
 ```
 
-The scheduled GitHub Action runs daily at 21:30 UTC. When a tracklist
-is added or replaced, the updater rebuilds statistics from all stored episodes,
-updates the calendar and commits the three JSON files together. Each run's
-summary reports the outcome for each show.
+**Update episode data** runs every day at 6 PM in America/Detroit, including
+daylight saving time. GitHub can start the job later. The header converts the
+next scheduled time to the visitor's time zone. The job tests the code, checks
+due episodes and official broadcast listings, and commits the result on main.
+Each run's summary reports the outcome for each show.
+
+- **Last check** (checkedAt) records the start of the latest published check,
+  even if a source was unavailable or nothing changed.
+- **Data changed** (updatedAt) advances only when episode or broadcast data
+  changes. At that point the updater rebuilds statistics from saved episodes.
+  Both shows.json and stats.json carry the same version.
+- An unavailable episode is retried on subsequent checks. Checks proceed in
+  number order per show. A permanently skipped number or a source format
+  change may require maintenance. Past tracklists are not routinely re-fetched.
 
 The optional Spotify link switch makes track names clickable. Exact ASOT
 Spotify URLs are reused for identical tracks in Group Therapy. Group Therapy
@@ -63,9 +73,11 @@ To refresh between scheduled runs, select **Refresh now** in the calendar
 header. Sign in to GitHub with write access to the repository, then choose
 **Run workflow** on the `main` branch.
 
-GitHub Pages deploys after a successful data update on `main`. Reload the
-calendar after the deployment completes. "Updated" shows the last change
-to the dataset. A check with no changes preserves that timestamp.
+**Deploy Trance Calendar** publishes the site after a successful update or a
+push to `main`. A browser reload only reads the published files. A visible
+tab checks shows.json every minute and when it becomes visible again.
+It downloads episodes and statistics again only if the data version changed.
+The last working snapshot stays on screen if a background request fails.
 
 ## 2026 test data
 

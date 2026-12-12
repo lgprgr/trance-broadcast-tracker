@@ -99,6 +99,10 @@ a {
   font-weight: 550;
 }
 
+.data-status > span:last-child {
+  color: var(--muted);
+}
+
 .refresh-link {
   display: inline-flex;
   align-items: center;

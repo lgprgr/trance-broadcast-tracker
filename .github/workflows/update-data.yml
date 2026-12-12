@@ -2,7 +2,8 @@ name: Update episode data
 
 on:
   schedule:
-    - cron: "30 21 * * *"
+    - cron: "0 18 * * *"
+      timezone: "America/Detroit"
   workflow_dispatch:
 
 permissions:
@@ -14,14 +15,17 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          package-manager-cache: false
       - run: npm test
       - run: npm run update-data
         env:
@@ -31,6 +35,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "Update episode data"
-          git push
+          git add data/shows.json data/episodes.json data/stats.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update episode data"
+            git push origin HEAD:main
+          fi

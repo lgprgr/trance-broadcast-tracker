@@ -54,14 +54,24 @@ function formatDate(value) {
 
 const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Detroit";
 
-function broadcastStart(id, date) {
-  // Resolve the local evening hour in the broadcaster's zone on this date.
-  const { zone, hour } = SHOWS[id];
+function eveningTime(date, zone, hour) {
   const reference = Date.parse(date + "T19:00:00Z");
   const localHour = new Intl.DateTimeFormat("en-GB", {
     timeZone: zone, hour: "2-digit", hourCycle: "h23",
   }).format(reference);
   return reference + (hour - Number(localHour)) * 3600000;
+}
+
+function broadcastStart(id, date) {
+  return eveningTime(date, SHOWS[id].zone, SHOWS[id].hour);
+}
+
+function dailyCheck(now = new Date()) {
+  const zone = "America/Detroit";
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(now);
+  const tonight = eveningTime(today, zone, 18);
+  const tomorrow = new Date(tonight + 86400000).toISOString().slice(0, 10);
+  return new Date(tonight > now ? tonight : eveningTime(tomorrow, zone, 18));
 }
 
 function upcomingEpisode(show, now = Date.now()) {
@@ -162,11 +172,25 @@ function renderShows(shows) {
       .join("");
   }
 
-  const updated = new Date(shows.updatedAt);
-  $("#data-status").dateTime = shows.updatedAt;
-  $("#data-status").textContent =
-    updated.toLocaleDateString("en", { dateStyle: "medium" });
-  $("#data-status").title = updated.toLocaleString();
+  const localTime = dailyCheck().toLocaleTimeString("en-US", {
+    hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: visitorZone,
+  });
+  $("#schedule").textContent = `Daily check · ${localTime}`;
+  for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
+    const field = $(selector);
+    if (!value) {
+      field.textContent = "—";
+      continue;
+    }
+    const date = new Date(value);
+    field.dateTime = value;
+    field.textContent = date.toLocaleString("en-US", {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
+    });
+    field.title = date.toLocaleString("en-US", {
+      dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
+    });
+  }
 }
 
 function renderTracklist(episode) {
@@ -186,8 +210,8 @@ function renderTracklist(episode) {
     .join("");
 }
 
-function episodeWeeks(shows, episodes) {
-  const rows = [...episodes];
+function pendingEpisodes(shows, episodes) {
+  const rows = [];
   for (const show of shows.shows) {
     const next = show.nextEpisode;
     if (next && broadcastStart(show.id, next.date) + 2 * 3600000 <= Date.now() &&
@@ -196,6 +220,11 @@ function episodeWeeks(shows, episodes) {
     }
   }
 
+  return rows;
+}
+
+function episodeWeeks(shows, episodes) {
+  const rows = [...episodes, ...pendingEpisodes(shows, episodes)];
   const weeks = new Map();
   for (const entry of rows.sort((a, b) => b.date.localeCompare(a.date))) {
     if (!entry.date.startsWith(state.year)) continue;
@@ -377,41 +406,68 @@ function renderYear(shows, episodes, stats) {
 }
 
 async function boot() {
+  let shows, episodes, stats;
+  let loading = false;
+  let pendingKey;
+  async function sync() {
+    if (loading || document.hidden && shows) return;
+    loading = true;
+    try {
+      const latest = await fetchJson("./data/shows.json?t=" + Date.now());
+      if (shows && latest.updatedAt === shows.updatedAt) {
+        shows = latest;
+        renderShows(shows);
+        // An episode can finish while this tab is open, before the daily check.
+        const key = pendingEpisodes(shows, episodes).map(entry => entry.show).join();
+        if (key !== pendingKey) {
+          pendingKey = key;
+          renderTracklists(shows, episodes);
+        }
+        return;
+      }
+      const version = encodeURIComponent(latest.updatedAt);
+      const [rows, totals] = await Promise.all([
+        fetchJson("./data/episodes.json?v=" + version),
+        fetchJson("./data/stats.json?v=" + version),
+      ]);
+      if (latest.updatedAt !== totals.updatedAt ||
+          Object.values(totals.years).reduce((sum, year) => sum + year.totalEpisodes, 0) !== rows.length) {
+        throw new Error("A data update is in progress. Reload the calendar in a moment.");
+      }
+      const years = new Set(Object.keys(totals.years));
+      for (const show of latest.shows) {
+        const next = upcomingEpisode(show);
+        if (next) years.add(next.date.slice(0, 4));
+      }
+      for (const pending of pendingEpisodes(latest, rows)) years.add(pending.date.slice(0, 4));
+      const currentYear = String(new Date().getFullYear());
+      if (!shows && years.has(currentYear)) state.year = currentYear;
+      shows = latest;
+      episodes = rows;
+      stats = totals;
+      pendingKey = pendingEpisodes(shows, episodes).map(entry => entry.show).join();
+      $(".year-switch").replaceChildren(...[...years].sort().map((year) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.year = year;
+        button.textContent = year;
+        button.addEventListener("click", () => {
+          state.year = year;
+          renderYear(shows, episodes, stats);
+        });
+        return button;
+      }));
+      renderYear(shows, episodes, stats);
+    } finally {
+      loading = false;
+    }
+  }
+
   try {
-    const shows = await fetchJson("./data/shows.json");
-    const version = encodeURIComponent(shows.updatedAt);
-    const [episodes, stats] = await Promise.all([
-      fetchJson("./data/episodes.json?v=" + version),
-      fetchJson("./data/stats.json?v=" + version),
-    ]);
-
-    if (shows.updatedAt !== stats.updatedAt ||
-        Object.values(stats.years).reduce((total, year) => total + year.totalEpisodes, 0) !== episodes.length) {
-      throw new Error("A data update is in progress. Reload the calendar in a moment.");
-    }
-    const years = new Set(Object.keys(stats.years));
-    for (const show of shows.shows) {
-      const next = upcomingEpisode(show);
-      if (next) years.add(next.date.slice(0, 4));
-    }
-    const currentYear = String(new Date().getFullYear());
-    if (years.has(currentYear)) state.year = currentYear;
-    $(".year-switch").replaceChildren(...[...years].sort().map((year) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.year = year;
-      button.textContent = year;
-      return button;
-    }));
-    renderYear(shows, episodes, stats);
-    setInterval(() => renderShows(shows), 60000);
-
-    document.querySelectorAll("[data-year]").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.year = button.dataset.year;
-        renderYear(shows, episodes, stats);
-      });
-    });
+    await sync();
+    const refresh = () => sync().catch(error => console.warn("Keeping saved calendar", error));
+    setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
 
     $("#show-asot").addEventListener("change", (event) => {
       state.shows.asot = event.target.checked;

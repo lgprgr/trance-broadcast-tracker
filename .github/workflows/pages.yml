@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    timeout-minutes: 10
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -25,12 +26,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v6
+      - name: Stage public files
+        run: |
+          mkdir -p public/data
+          cp index.html app.js styles.css stats.js logo.svg public/
+          cp data/{shows,episodes,stats}.json public/data/
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: public
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
