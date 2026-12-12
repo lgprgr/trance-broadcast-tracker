@@ -42,14 +42,16 @@ function escapeHtml(value) {
     .replace(/'/g, "&#039;");
 }
 
-function formatDate(value) {
+function formatDate(value, show) {
+  const date = new Date(`${value}T12:00:00Z`);
+  const usualDay = show === "asot" ? 4 : 5;
   return new Intl.DateTimeFormat("en", {
-    weekday: "short",
+    weekday: date.getUTCDay() === usualDay ? undefined : "short",
     month: "short",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${value}T12:00:00Z`));
+  }).format(date);
 }
 
 const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Detroit";
@@ -266,13 +268,13 @@ function episodeButton(entry, showId, id) {
   const content = `
     <strong>${escapeHtml(name)}</strong>
     ${subtitle ? `<small title="${escapeHtml(entry.broadcast.title)}">${escapeHtml(subtitle)}</small>` : ""}
-    <time datetime="${entry.date}">${formatDate(entry.date)}</time>
+    <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
     <span>${status}</span>`;
   const fallback = SHOWS[showId].name + " " + name;
   const summary = entry.pending
     ? `<div class="episode-summary pending">${content}</div>`
     : `<button type="button" class="episode-summary" aria-expanded="false"
-        aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date)}, ${status}"
+        aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
         aria-controls="${id}">${content}</button>`;
   return `<div class="episode-cell">${summary}${youtubeLink(entry.broadcast, fallback)}</div>`;
 }
