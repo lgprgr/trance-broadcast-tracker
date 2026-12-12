@@ -1,5 +1,5 @@
 const state = {
-  year: "2026",
+  year: String(new Date().getFullYear()),
   query: "",
   shows: {
     asot: true,
@@ -417,6 +417,48 @@ async function boot() {
   let shows, episodes, stats;
   let loading = false;
   let pendingKey;
+  let calendarYear = state.year;
+
+  function renderYearOptions() {
+    const years = new Set([calendarYear, ...Object.keys(stats.years)]);
+    for (const show of shows.shows) {
+      const next = upcomingEpisode(show);
+      if (next) years.add(next.date.slice(0, 4));
+    }
+    for (const pending of pendingEpisodes(shows, episodes)) years.add(pending.date.slice(0, 4));
+    $(".year-switch").replaceChildren(...[...years].sort().map((year) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.year = year;
+      button.textContent = year;
+      button.addEventListener("click", () => {
+        state.year = year;
+        renderYear(shows, episodes, stats);
+      });
+      return button;
+    }));
+  }
+
+  // Follow local New Year even without a new data release. Keep manual
+  // selections intact during ordinary refreshes throughout the year.
+  function checkCalendarYear() {
+    const year = String(new Date().getFullYear());
+    if (calendarYear === year) return;
+    calendarYear = year;
+    state.year = year;
+    renderYearOptions();
+    renderYear(shows, episodes, stats);
+  }
+
+  function scheduleMidnight() {
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    setTimeout(() => {
+      checkCalendarYear();
+      scheduleMidnight();
+    }, midnight.getTime() - Date.now());
+  }
+
   async function sync() {
     if (loading || document.hidden && shows) return;
     loading = true;
@@ -442,29 +484,11 @@ async function boot() {
           Object.values(totals.years).reduce((sum, year) => sum + year.totalEpisodes, 0) !== rows.length) {
         throw new Error("A data update is in progress. Reload the calendar in a moment.");
       }
-      const years = new Set(Object.keys(totals.years));
-      for (const show of latest.shows) {
-        const next = upcomingEpisode(show);
-        if (next) years.add(next.date.slice(0, 4));
-      }
-      for (const pending of pendingEpisodes(latest, rows)) years.add(pending.date.slice(0, 4));
-      const currentYear = String(new Date().getFullYear());
-      if (!shows && years.has(currentYear)) state.year = currentYear;
       shows = latest;
       episodes = rows;
       stats = totals;
       pendingKey = pendingEpisodes(shows, episodes).map(entry => entry.show).join();
-      $(".year-switch").replaceChildren(...[...years].sort().map((year) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.year = year;
-        button.textContent = year;
-        button.addEventListener("click", () => {
-          state.year = year;
-          renderYear(shows, episodes, stats);
-        });
-        return button;
-      }));
+      renderYearOptions();
       renderYear(shows, episodes, stats);
     } finally {
       loading = false;
@@ -473,7 +497,12 @@ async function boot() {
 
   try {
     await sync();
-    const refresh = () => sync().catch(error => console.warn("Keeping saved calendar", error));
+    checkCalendarYear();
+    scheduleMidnight();
+    const refresh = () => {
+      checkCalendarYear();
+      sync().catch(error => console.warn("Keeping saved calendar", error));
+    };
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
