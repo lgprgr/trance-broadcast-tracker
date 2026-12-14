@@ -67,25 +67,24 @@ function upcomingEpisode(show, now = Date.now()) {
 }
 
 function eventStatus(next) {
-  const status = next.announcement ? "Announced" : "Not yet announced";
+  if (next.live) {
+    return '<strong class="on-air" title="Based on the broadcast schedule" aria-label="Live according to schedule">Live</strong>';
+  }
+  return next.announcement
+    ? '<span class="confirmation confirmed">Announced</span>'
+    : '<span class="confirmation">Not yet announced</span>';
+}
+
+function broadcastProgress(next) {
   if (next.live) {
     const end = new Date(next.end).toLocaleTimeString("en-US", {
       hour: "numeric", minute: "2-digit", timeZone: visitorZone,
     });
-    return `<div class="event-status" title="Based on the broadcast schedule">
-      <strong class="on-air" aria-label="Live according to schedule">Live</strong>
-      <span>Until ${end}</span>
-    </div>`;
+    return `<span class="start-in">Until <time>${end}</time></span>`;
   }
-  let detail = "";
-  if (next.countdown) {
-    const label = next.announcement ? "Starts in" : "Expected in";
-    detail = `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
-  }
-  return `<div class="event-status">
-    <span class="confirmation${next.announcement ? " confirmed" : ""}">${status}</span>
-    ${detail}
-  </div>`;
+  if (!next.countdown) return "";
+  const label = next.announcement ? "Starts in" : "Expected in";
+  return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
 function renderBroadcastTime(instant, today) {
@@ -164,14 +163,13 @@ function renderShows(shows) {
             <div class="calendar-event-top">
               <img class="artist-logo" src="${artist.logo}" alt="${escapeHtml(artist.host)}" />
               ${renderBroadcastTime(next.instant, next.today)}
+              ${broadcastProgress(next)}
+              ${eventStatus(next)}
             </div>
-            ${eventStatus(next)}
             <div class="calendar-event-footer">
-              <div>
-                <h3>${escapeHtml(show.name)}</h3>
-                ${renderAnnouncement(next.announcement)}
-              </div>
+              <h3>${escapeHtml(show.name)}</h3>
               ${youtubeLink(next.announcement, show.name)}
+              ${renderAnnouncement(next.announcement)}
             </div>
           </article>
         `;

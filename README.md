@@ -13,7 +13,7 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
-**Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours.
+**Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
 - **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
