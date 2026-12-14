@@ -8,7 +8,6 @@
 
   const hourFormats = new Map();
   const dateFormats = new Map();
-  const freshness = 30 * 60000;
 
   function eveningTime(date, zone, localHour) {
     const reference = Date.parse(date + "T19:00:00Z");
@@ -30,8 +29,9 @@
     return eveningTime(date, zones[id], id === "asot" ? 20 : 19);
   }
 
-  function estimatedEnd(start, observation) {
-    return Math.max(start + 2 * hour, (Date.parse(observation) || 0) + freshness);
+  function broadcastEnd(start, announcement) {
+    const end = Date.parse(announcement?.endsAt);
+    return end > start && end <= start + day ? end : start + 2 * hour;
   }
 
   function slot(show, date, now) {
@@ -41,14 +41,8 @@
     const matches = item => Math.abs(Date.parse(item?.startsAt) - regular) < week / 2;
     const announcement = [show.announcement, show.lastBroadcast].find(matches);
     const start = announcement ? Date.parse(announcement.startsAt) : regular;
-    const confirmed = Date.parse(announcement?.observedAt);
-    const fresh = confirmed <= now && now < confirmed + freshness;
-    const live = fresh && announcement?.status === "live";
-    const waiting = fresh && announcement?.status === "waiting";
-    const end = Date.parse(announcement?.endedAt);
-    const fallback = estimatedEnd(start, announcement?.observedAt);
-    const finished = Number.isFinite(end) ? now >= end : now >= fallback;
-    return { start, announcement, live, waiting, finished };
+    const end = broadcastEnd(start, announcement);
+    return { start, end, announcement, live: now >= start && now < end, finished: now >= end };
   }
 
   function calendar(show, now, zone) {
@@ -80,8 +74,7 @@
       const local = isoDate(current.start, zone);
       const remaining = current.start - now;
       return { pending, upcoming: { ...current, date: local, instant: new Date(current.start),
-        today: local === isoDate(now, zone), countdown: remaining > 0 && remaining <= day,
-        started: remaining <= 0 } };
+        today: local === isoDate(now, zone), countdown: remaining > 0 && remaining <= day } };
     }
     return { upcoming: null, pending };
   }
@@ -92,5 +85,5 @@
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 
-  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, estimatedEnd };
+  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, broadcastEnd };
 })(globalThis);

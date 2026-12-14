@@ -16,9 +16,8 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 **Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours.
 
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
-- **Scheduled now** means the expected start has passed without live confirmation. **Awaiting start** means YouTube still shows a waiting room.
-- **LIVE** requires recent confirmation from the official stream. The dot pulses unless you prefer reduced motion. Select the YouTube icon to watch.
-- A confirmed end moves the card to the next week. If YouTube is unavailable, the calendar estimates two hours from the start and allows 30 minutes after the most recent live or waiting confirmation. A delayed check can make transitions appear late.
+- **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
+- An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
 **Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, labels and available recording links. A numbered episode can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
@@ -62,7 +61,7 @@ The daily update and **Refresh now** also check for newly published credits. Epi
 
 ## When the data changes
 
-GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The same workflow schedules lighter YouTube checks about every ten minutes around the regular Thursday and Friday broadcasts. These checks leave the full update timestamps alone. The site works without a browser open. The header displays times in the visitor’s time zone.
+GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The site works without a browser open. The header displays times in the visitor’s time zone.
 
 | Header | What it tells you |
 | --- | --- |

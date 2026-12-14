@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: "0 18 * * *"
       timezone: "America/Detroit"
-    # In UTC both regular shows start at 18:00 or 19:00 depending on DST.
-    - cron: "2,12,22,32,42,52 17-23 * * 4,5"
-    - cron: "32 0,6,12,15 * * 4,5"
   workflow_dispatch:
 
 permissions:
@@ -32,12 +29,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm test
-      - name: Check broadcasts only
-        if: github.event_name == 'schedule' && github.event.schedule != '0 18 * * *'
-        run: npm run update-data -- --broadcasts-only
-      - name: Run full calendar update
-        if: github.event_name != 'schedule' || github.event.schedule == '0 18 * * *'
-        run: npm run update-data
+      - run: npm run update-data
       - name: Commit refreshed data
         id: commit
         run: |

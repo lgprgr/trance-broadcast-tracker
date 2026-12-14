@@ -51,6 +51,11 @@ test("upcoming titles require an official video and a future broadcast time", as
   videoDetails.channelId = channel;
   assert.equal(await updateAnnouncements(shows, now, fetchImpl), true);
   assert.equal(shows.shows[0].announcement.title, title);
+  liveBroadcastDetails.endTimestamp = "2026-12-18T22:00:00Z";
+  assert.equal(await updateAnnouncements(shows, now, fetchImpl), true);
+  delete liveBroadcastDetails.endTimestamp;
+  assert.equal(await updateAnnouncements(shows, now, fetchImpl), false);
+  assert.equal(shows.shows[0].announcement.endsAt, "2026-12-18T22:00:00.000Z");
   assert.equal(await updateAnnouncements(shows, now, fetchImpl), false);
   await updateAnnouncements(shows, new Date("2026-12-19"), fetchImpl);
   assert.equal(shows.shows[0].announcement, undefined);

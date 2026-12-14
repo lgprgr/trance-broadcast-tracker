@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { broadcastEvent, checkBroadcasts, collectEpisodes, updateAnnouncements } from "./update-data.mjs";
+import { scheduledBroadcast, collectEpisodes, updateAnnouncements } from "./update-data.mjs";
 import "../schedule.js";
 
 const { calendar, countdown, regularStart } = TranceSchedule;
@@ -34,12 +31,11 @@ test("local today and a rolling 24-hour countdown are independent", () => {
   assert.equal(countdown(-100), "00:00:00");
 });
 
-test("scheduled slot never claims LIVE and rolls to pending at the fallback end", () => {
+test("weekly slot shows LIVE for exactly two hours without any announcement", () => {
   for (const ms of [0, 120 * minute - 1]) {
     const { upcoming, pending } = calendar(show(), start + ms, zone);
-    assert.equal(upcoming.live, false);
+    assert.equal(upcoming.live, true);
     assert.equal(upcoming.countdown, false);
-    assert.equal(upcoming.started, true);
     assert.equal(pending.length, 0);
   }
   const { upcoming, pending } = calendar(show(), start + 120 * minute, zone);
@@ -54,76 +50,52 @@ test("announcement overrides the habitual day, early end restores regular weekda
   s.announcement = { ...stream, startsAt: instant(24 * 60) };
   assert.equal(calendar(s, start, zone).upcoming.date, "2026-12-19");
   assert.equal(calendar(s, start + 180 * minute, zone).pending.length, 0);
-  s.lastBroadcast = { ...s.announcement, endedAt: instant(1500) };
-  delete s.announcement;
+  s.announcement.endsAt = instant(1500);
   const result = calendar(s, start + 1500 * minute, zone);
   assert.equal(result.pending[0].date, "2026-12-19");
   assert.equal(result.pending[0].broadcast.videoId, stream.videoId);
   assert.equal(result.upcoming.date, "2026-12-25");
 });
 
-test("long show stays current, stale confirmation expires, older missing tracklists stay separate", () => {
-  const s = show();
-  s.nextEpisode = { number: 707, date: "2026-12-11" };
-  s.announcement = { ...stream, status: "live", observedAt: instant(180) };
-  const active = calendar(s, start + 185 * minute, zone);
-  assert.equal(active.upcoming.live, true);
-  assert.deepEqual(active.pending.map(t => t.number), [707]);
-  const expired = calendar(s, start + 210 * minute, zone);
-  assert.equal(expired.upcoming.live, false);
-  assert.deepEqual(expired.pending.map(t => t.number), [707, 708]);
-  assert.equal(calendar(s, start + 400 * 86400000, zone).upcoming.date.slice(0, 4), "2028");
-});
-
-test("only a verified live watch page can light the badge and end wins over stale flags", () => {
-  const read = data => broadcastEvent("abgt", channelId, stream.videoId, data, new Date(instant(30)));
-  assert.equal(read(player({})), null);
-  assert.equal(read(player({}, { isUpcoming: true })).status, "waiting");
-  for (const bad of [{ channelId: "other" }, { videoId: "other" }, { title: "Live radio" }]) {
-    assert.equal(read(player({ isLiveNow: true }, bad)), null);
-  }
-  assert.equal(read(player({ isLiveNow: true })).status, "live");
-  assert.equal(read(player({}, { isLive: true })).status, "live");
-  assert.equal(read(player({ isLiveNow: true, endTimestamp: instant(28) })).endedAt, instant(28));
-});
-
-test("direct watch checks survive a missing listing and block imports during overtime", async t => {
+test("an announced longer show stays live through refresh and blocks early imports", async t => {
   t.mock.method(console, "warn", () => {});
   const s = show();
-  s.announcement = stream;
   const shows = { shows: [s] };
-  let live = { isLiveNow: true };
-  const request = async url => url.includes("watch?")
-    ? new Response("var ytInitialPlayerResponse = " + JSON.stringify(player(live)) + ";</script>")
-    : new Response(null, { status: 503 });
-  const now = new Date(instant(150));
-  await updateAnnouncements(shows, now, request);
-  assert.equal(s.announcement.status, "live");
+  s.announcement = { ...stream, startsAt: instant(30), endsAt: instant(210) };
+  const at = offset => calendar(s, start + offset * minute, zone);
+  assert.equal(at(0).upcoming.live, false);
+  assert.equal(at(30).upcoming.live, true);
+  const now = new Date(instant(160));
+  await updateAnnouncements(shows, now, () => new Response(null, { status: 503 }));
+  assert.equal(at(209).upcoming.live, true);
   let calls = 0;
   await collectEpisodes(shows, [], "2026-12-18", () => { calls++; }, now);
   assert.equal(calls, 0);
-  live = { endTimestamp: instant(155) };
-  await updateAnnouncements(shows, new Date(instant(156)), request);
-  assert.equal(s.announcement, undefined);
-  assert.equal(s.lastBroadcast.endedAt, instant(155));
-  assert.equal(calendar(s, start + 156 * minute, zone).pending[0].broadcast.videoId, stream.videoId);
+  assert.equal(at(210).pending[0].number, 708);
+  assert.equal(at(210).upcoming.date, "2026-12-25");
 });
 
-test("a status-only run updates the watch state without advancing the daily check", async t => {
+test("use a preannounced end or premiere length and reject invalid or elapsed lengths", () => {
+  const read = (fields, details) => scheduledBroadcast(player(fields, details), new Date(instant(-1)));
+  assert.equal(read({ scheduledEndTime: instant(180) }).endsAt, instant(180));
+  assert.equal(read({ endTimestamp: instant(95) }).endsAt, instant(95));
+  assert.equal(read({}, { isUpcoming: true, lengthSeconds: "9000" }).endsAt, instant(150));
+  assert.equal(read({ endTimestamp: instant(-1) }).endsAt, undefined);
+  assert.equal(read({}, { lengthSeconds: "45" }).endsAt, undefined);
+  assert.equal(scheduledBroadcast(player({}, { isLive: true }), new Date(instant(1))), null);
+});
+
+test("older missing tracklists stay separate and the latest schedule survives rollover", async t => {
   t.mock.method(console, "warn", () => {});
-  const directory = await mkdtemp(join(tmpdir(), "calendar-status-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const path = join(directory, "shows.json");
-  const saved = { checkedAt: instant(-300), updatedAt: instant(-600),
-    shows: [{ ...show(), announcement: stream }] };
-  await writeFile(path, JSON.stringify(saved));
-  const fetchImpl = async url => url.includes("watch?")
-    ? new Response("var ytInitialPlayerResponse = " + JSON.stringify(player({ isLiveNow: true })) + ";</script>")
-    : new Response(null, { status: 503 });
-  await checkBroadcasts({ now: new Date(instant(4)), directory, fetchImpl });
-  const result = JSON.parse(await readFile(path, "utf8"));
-  assert.equal(result.checkedAt, saved.checkedAt);
-  assert.equal(result.updatedAt, saved.updatedAt);
-  assert.equal(result.shows[0].announcement.status, "live");
-  assert.equal(result.shows[0].announcement.observedAt, instant(4));
+  const s = show();
+  s.nextEpisode = { number: 707, date: "2026-12-11" };
+  s.announcement = stream;
+  const active = calendar(s, start + 60 * minute, zone);
+  assert.equal(active.upcoming.live, true);
+  assert.deepEqual(active.pending.map(t => t.number), [707]);
+  const after = new Date(instant(121));
+  await updateAnnouncements({ shows: [s] }, after, () => new Response(null, { status: 503 }));
+  assert.equal(s.announcement, undefined);
+  assert.deepEqual(calendar(s, +after, zone).pending.map(t => t.number), [707, 708]);
+  assert.equal(calendar(s, start + 400 * 86400000, zone).upcoming.date.slice(0, 4), "2028");
 });

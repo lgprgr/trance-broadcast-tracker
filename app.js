@@ -68,14 +68,19 @@ function upcomingEpisode(show, now = Date.now()) {
 
 function eventStatus(next) {
   const status = next.announcement ? "Announced" : "Not yet announced";
-  let detail = "";
   if (next.live) {
-    detail = '<strong class="on-air">Live</strong>';
-  } else if (next.countdown) {
+    const end = new Date(next.end).toLocaleTimeString("en-US", {
+      hour: "numeric", minute: "2-digit", timeZone: visitorZone,
+    });
+    return `<div class="event-status" title="Based on the broadcast schedule">
+      <strong class="on-air" aria-label="Live according to schedule">Live</strong>
+      <span>Until ${end}</span>
+    </div>`;
+  }
+  let detail = "";
+  if (next.countdown) {
     const label = next.announcement ? "Starts in" : "Expected in";
     detail = `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
-  } else if (next.started) {
-    detail = next.waiting ? "Awaiting start" : "Scheduled now";
   }
   return `<div class="event-status">
     <span class="confirmation${next.announcement ? " confirmed" : ""}">${status}</span>
