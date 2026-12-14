@@ -4,6 +4,15 @@
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
 
+## [20261213](https://github.com/lgprgr/trance-calendar/tree/20261213) · December 13, 2026
+
+- Redesigned the [upcoming episode cards](docs/upcoming-episodes.png) with announcement status, a 24-hour countdown, local Today highlights and a red LIVE indicator.
+- The browser uses the announced schedule or the regular two-hour slot to move finished episodes into the tracklist section. The daily update remains scheduled for 6 PM Detroit time.
+- Added recurring ID reviews against official sources. The initial review resolved 15 plays and restored 22 missing ASOT entries.
+- Kept unresolved plays separate in statistics and linked each one to its own episode and track position.
+
+[Compare with 20261212.2](https://github.com/lgprgr/trance-calendar/compare/20261212.2...20261213)
+
 ## [20261212.2](https://github.com/lgprgr/trance-calendar/tree/20261212.2) · December 12, 2026
 
 - Added expandable play histories for total and per-show counts, including remix names and track positions.
