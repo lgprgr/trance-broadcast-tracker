@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 18 * * *"
       timezone: "America/Detroit"
+    # In UTC both regular shows start at 18:00 or 19:00 depending on DST.
+    - cron: "2,12,22,32,42,52 17-23 * * 4,5"
+    - cron: "32 0,6,12,15 * * 4,5"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +19,8 @@ concurrency:
 jobs:
   update:
     if: github.ref == 'refs/heads/main'
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -27,8 +32,14 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm test
-      - run: npm run update-data
+      - name: Check broadcasts only
+        if: github.event_name == 'schedule' && github.event.schedule != '0 18 * * *'
+        run: npm run update-data -- --broadcasts-only
+      - name: Run full calendar update
+        if: github.event_name != 'schedule' || github.event.schedule == '0 18 * * *'
+        run: npm run update-data
       - name: Commit refreshed data
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -36,4 +47,14 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Update episode data"
             git push origin HEAD:main
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.published == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

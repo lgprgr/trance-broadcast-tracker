@@ -47,6 +47,7 @@ JS
 | File | Role |
 | --- | --- |
 | [index.html](index.html), [styles.css](styles.css) | Page structure, controls, responsive layout and footer placeholder. |
+| [schedule.js](schedule.js) | Shared weekly slots, local dates, countdown, confirmation expiry and pending episodes. |
 | [app.js](app.js) | Local times, year selection, pending episodes, data refresh, tracklists, media links and play histories. |
 | [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and Spotify searches. |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
@@ -63,8 +64,16 @@ Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
-6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main`, after a successful update on `main` or by manual dispatch on `main`. It checks out the current branch tip, stages the public files, inserts the footer version and deploys to GitHub Pages. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
+6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The update workflow also calls it after pushing data. Unchanged status checks skip deployment. It checks out the current branch tip, stages the public files, inserts the footer version and deploys to GitHub Pages. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
+
+### Broadcast status
+
+The same scheduled workflow runs `npm run update-data -- --broadcasts-only` on Thursdays and Fridays at minutes 02, 12, 22, 32, 42 and 52 from 17 through 23 UTC. Extra checks at 00:32, 06:32, 12:32 and 15:32 UTC pick up announcements. These runs update only `shows.json`. They leave the full import times, tracklists and statistics alone. Manual dispatch and the daily 6 PM Detroit run always do a full update.
+
+The updater verifies the official channel, title and video ID and rechecks a known watch URL if it disappears from the listing. YouTube’s live flag and end timestamp override the usual duration. A live or waiting observation expires after 30 minutes. If no end is known, use the later of that expiry and two hours from the announced or projected start. An official start replaces the nearest weekly slot. A confirmed end remains in `lastBroadcast` while its tracklist is pending. An old missing tracklist does not justify inventing additional episode numbers.
+
+The browser updates the countdown from its clock and checks the published schedule every minute. GitHub scheduling delays, YouTube availability and special broadcasts outside the monitoring window can delay or prevent a live indication. Exercise the timing scenarios with `node --test scripts/schedule.test.mjs`.
 
 ### Reviewing IDs
 

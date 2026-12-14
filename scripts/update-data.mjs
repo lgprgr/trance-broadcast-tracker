@@ -1,3 +1,4 @@
+import "../schedule.js";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { albumUrl, appleCredits, discoverAlbum, isId, resolveIds } from "./id-resolution.mjs";
 import { pathToFileURL } from "node:url";
@@ -342,7 +343,30 @@ function parsePlayer(watch) {
   return JSON.parse(match[1]);
 }
 
-async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
+// Only the verified watch page can assert LIVE. A card, a title containing
+// "live", and the planned start time alone are insufficient.
+export function broadcastEvent(showId, channel, videoId, player, now, scheduled) {
+  const details = player.videoDetails;
+  if (details?.channelId !== channel || !streamChannels[showId].includes(channel) ||
+      details.videoId !== videoId || !showTitles[showId].test(details.title)) return null;
+  const live = player.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
+  const slate = player.playabilityStatus?.liveStreamability?.liveStreamabilityRenderer
+    ?.offlineSlate?.liveStreamOfflineSlateRenderer;
+  const start = live?.startTimestamp ? Date.parse(live.startTimestamp)
+    : Number(slate?.scheduledStartTime ?? scheduled) * 1000;
+  if (!Number.isFinite(start) || start > +now + 8 * 86400000 || start < +now - 86400000) return null;
+  const event = { title: details.title, videoId, startsAt: new Date(start).toISOString() };
+  const number = episodeNumber(showId, details.title);
+  if (number) event.number = number;
+  const end = Date.parse(live?.endTimestamp);
+  if (end >= start && end <= +now) return { ...event, endedAt: new Date(end).toISOString() };
+  if (start > +now) return event;
+  const onAir = live?.isLiveNow === true || details.isLive === true;
+  if (!onAir && !details.isUpcoming && !slate) return null;
+  return { ...event, status: onAir ? "live" : "waiting", observedAt: now.toISOString() };
+}
+
+async function findAnnouncement(showId, channel, now, fetchImpl, missing, events) {
   const html = await youtubeHtml(`channel/${channel}/streams`, fetchImpl);
   const data = extractYouTubeInitialData(html);
   if (data.metadata?.channelMetadataRenderer?.externalId !== channel) {
@@ -354,7 +378,6 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
   if (!items) throw new Error("Stream listings unavailable");
 
   let checkedLatest = false;
-  let announcement = null;
   for (const item of items) {
     const content = item.richItemRenderer?.content;
     const card = content?.lockupViewModel;
@@ -367,7 +390,8 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
     const scheduled = video?.upcomingEventData ||
       /UPCOMING|Scheduled for|Premieres|Notify me/i.test(JSON.stringify(content));
     const episode = missing.get(episodeNumber(showId, title));
-    if (!episode && checkedLatest && !scheduled) continue;
+    if (!episode && checkedLatest && !scheduled &&
+        !/BADGE_STYLE_TYPE_LIVE_NOW|LIVE_NOW|LIVE_STREAM_TYPE_LIVE/.test(JSON.stringify(content))) continue;
     checkedLatest = true;
 
     const watch = await youtubeHtml("watch?v=" + videoId, fetchImpl);
@@ -387,13 +411,9 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing) {
         episode.date === date && !(start > now.getTime()) && !episode.broadcast) {
       episode.broadcast = { title: details.title, videoId };
     }
-    if (start > now.getTime() && start < now.getTime() + 8 * 86400000) {
-      if (!announcement || start < Date.parse(announcement.startsAt)) {
-        announcement = { title: details.title, videoId, startsAt: new Date(start).toISOString() };
-      }
-    }
+    const event = broadcastEvent(showId, channel, videoId, player, now, video?.upcomingEventData?.startTime);
+    if (event) events.push(event);
   }
-  return announcement;
 }
 
 // Match full credits, including the mix. Chapter order alone is unreliable
@@ -480,8 +500,10 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
     if (pending && !pending.broadcast && pending.date <= now.toISOString().slice(0, 10)) {
       missing.set(pending.number, pending);
     }
+    const events = [];
+    const previous = show.announcement;
     const results = await Promise.allSettled(streamChannels[show.id].map(
-      (channel) => findAnnouncement(show.id, channel, now, fetchImpl, missing),
+      (channel) => findAnnouncement(show.id, channel, now, fetchImpl, missing, events),
     ));
     if ([...missing.values()].some((entry) => entry.broadcast)) changed = true;
     for (const result of results) {
@@ -489,16 +511,46 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
         console.warn(`::warning::${show.id} schedule unavailable. ${result.reason.message}`);
       }
     }
-    const [next] = results.map((result) => result.value).filter(Boolean)
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    if (next && JSON.stringify(show.announcement) !== JSON.stringify(next)) {
+    // Scheduled videos sometimes disappear from the Streams tab at kickoff.
+    // Recheck the known URL directly, still verifying the channel and title.
+    if (previous && !events.some(item => item.videoId === previous.videoId)) {
+      try {
+        const player = parsePlayer(await youtubeHtml("watch?v=" + previous.videoId, fetchImpl));
+        const channel = player.videoDetails?.channelId;
+        const item = broadcastEvent(show.id, channel, previous.videoId, player, now);
+        if (item) events.push(item);
+      } catch (error) {
+        console.warn("Stream check unavailable.", error.message);
+      }
+    }
+    const eligible = events.filter(item => !item.number || item.number >= pending?.number);
+    const ended = eligible.filter(item => item.endedAt).sort((a, b) => b.endedAt.localeCompare(a.endedAt))[0];
+    if (ended && (!show.lastBroadcast?.endedAt || ended.endedAt > show.lastBroadcast.endedAt)) {
+      show.lastBroadcast = ended;
+      changed = true;
+    }
+    if (show.lastBroadcast?.number < pending?.number) {
+      delete show.lastBroadcast;
+      changed = true;
+    }
+    const next = eligible.filter(item => !item.endedAt)
+      .sort((a, b) => Number(b.status === "live") - Number(a.status === "live") ||
+        a.startsAt.localeCompare(b.startsAt))[0];
+    if (next && JSON.stringify(previous) !== JSON.stringify(next)) {
       show.announcement = next;
       changed = true;
-    } else if (!next && show.announcement &&
-        (Date.parse(show.announcement.startsAt) <= now.getTime() ||
-         results.every((result) => result.status === "fulfilled"))) {
-      delete show.announcement;
-      changed = true;
+    } else if (!next && previous) {
+      const start = Date.parse(previous.startsAt);
+      const expired = TranceSchedule.estimatedEnd(start, previous.observedAt) <= +now;
+      const withdrawn = start > +now && results.every(result => result.status === "fulfilled");
+      if (ended?.videoId === previous.videoId || expired || withdrawn) {
+        // Retain a moved slot even when the final metadata fetch failed.
+        if (expired && !ended && previous.number >= pending?.number && !show.lastBroadcast?.endedAt) {
+          show.lastBroadcast = previous;
+        }
+        delete show.announcement;
+        changed = true;
+      }
     }
   }
   return changed;
@@ -723,7 +775,7 @@ export function advanceSchedule(show, episode) {
 }
 
 // Keep discovery and reconciliation separate from writing the published files.
-export async function collectEpisodes(shows, episodes, today, fetchImpl) {
+export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
   const summary = [];
   let changed = false;
 
@@ -740,6 +792,10 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl) {
       const next = show.nextEpisode;
       if (next.number !== show.latestEpisode.number + 1) {
         throw new Error(`Inconsistent ${name} schedule at episode ${next.number}.`);
+      }
+      if (now && !TranceSchedule.slot(show, next.date, +now).finished) {
+        summary.push(name + " " + next.number + " has not finished yet.");
+        break;
       }
       let episode;
       try {
@@ -918,8 +974,9 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   ]);
   const request = (url, options) =>
     fetchImpl(url, { signal: AbortSignal.timeout(20000), ...options });
-  const result = await collectEpisodes(shows, episodes, updatedAt.slice(0, 10), request);
-  if (await updateAnnouncements(shows, now, request, episodes)) {
+  const announced = await updateAnnouncements(shows, now, request, episodes);
+  const result = await collectEpisodes(shows, episodes, updatedAt.slice(0, 10), request, now);
+  if (announced) {
     result.changed = true;
     result.summary.push("Updated official broadcast details.");
   }
@@ -949,8 +1006,20 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   return result;
 }
 
+// Status checks leave the full import timestamps, episodes and statistics alone.
+export async function checkBroadcasts({ now = new Date(), directory = "./data", fetchImpl = fetch } = {}) {
+  const path = directory + "/shows.json";
+  const shows = JSON.parse(await readFile(path, "utf8"));
+  const request = (url, options) => fetchImpl(url, { signal: AbortSignal.timeout(15000), ...options });
+  const changed = await updateAnnouncements(shows, now, request);
+  if (changed) await writeFile(path, JSON.stringify(shows, null, 2) + "\n");
+  return { summary: [changed ? "Updated broadcast status." : "No broadcast changes."] };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { summary } = await updateData({ reviewAll: process.argv.includes("--review-all-ids") });
+  const { summary } = process.argv.includes("--broadcasts-only")
+    ? await checkBroadcasts()
+    : await updateData({ reviewAll: process.argv.includes("--review-all-ids") });
   const report = summary.map((line) => `- ${line}\n`).join("");
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {

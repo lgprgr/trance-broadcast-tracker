@@ -241,12 +241,14 @@ h2 {
 }
 
 .calendar-event.asot {
+  --show-color: var(--accent);
   background:
     linear-gradient(145deg, rgba(99, 217, 255, 0.1), transparent 45%),
     rgba(255, 255, 255, 0.025);
 }
 
 .calendar-event.abgt {
+  --show-color: #b5a1ff;
   background:
     linear-gradient(145deg, rgba(142, 114, 255, 0.12), transparent 45%),
     rgba(255, 255, 255, 0.025);
@@ -293,12 +295,79 @@ h2 {
   letter-spacing: 0.05em;
 }
 
+.calendar-event.today,
+.calendar-event.is-live {
+  border-color: color-mix(in srgb, var(--show-color) 55%, transparent);
+  box-shadow: inset 0 0 30px color-mix(in srgb, var(--show-color) 6%, transparent);
+}
+
+.today .calendar-event-date > span:first-child,
+.confirmation.confirmed,
+.start-in time {
+  color: var(--show-color);
+}
+
+.event-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 20px;
+}
+
+.confirmation,
+.on-air {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.confirmation::before,
+.on-air::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.confirmed::before,
+.on-air::before { background: currentColor; }
+
+.start-in time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
+}
+
+.on-air {
+  padding: 0 8px;
+  border-radius: 5px;
+  color: #ff898f;
+  background: #ff53551c;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .on-air::before { animation: live-pulse 1.6s ease-in-out infinite; }
+  @keyframes live-pulse {
+    50% { opacity: .5; box-shadow: 0 0 0 4px #ff535530; }
+  }
+}
+
 .calendar-event-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }

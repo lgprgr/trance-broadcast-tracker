@@ -13,9 +13,14 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
-**Upcoming episodes** shows the next scheduled start in your local time. A matching official YouTube announcement supplies the broadcast title, link and start time. Until then, the calendar projects the regular weekly slot.
+**Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours.
 
-**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, labels and available recording links. A numbered episode can appear as **Tracklist pending** after its regular two-hour slot even if the video is already available. It enters the statistics when its tracklist is saved.
+- **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
+- **Scheduled now** means the expected start has passed without live confirmation. **Awaiting start** means YouTube still shows a waiting room.
+- **LIVE** requires recent confirmation from the official stream. The dot pulses unless you prefer reduced motion. Select the YouTube icon to watch.
+- A confirmed end moves the card to the next week. If YouTube is unavailable, the calendar estimates two hours from the start and allows 30 minutes after the most recent live or waiting confirmation. A delayed check can make transitions appear late.
+
+**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, labels and available recording links. A numbered episode can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
 ### What the badges mean
 
@@ -57,13 +62,13 @@ The daily update and **Refresh now** also check for newly published credits. Epi
 
 ## When the data changes
 
-GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The site works without a browser open. The header displays times in the visitor’s time zone.
+GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The same workflow schedules lighter YouTube checks about every ten minutes around the regular Thursday and Friday broadcasts. These checks leave the full update timestamps alone. The site works without a browser open. The header displays times in the visitor’s time zone.
 
 | Header | What it tells you |
 | --- | --- |
 | Daily check | Scheduled time. GitHub may start later. |
-| Last check | Start of the most recently published check, even when nothing changed or a source was unavailable. |
-| Data changed | Last change to the saved data, including broadcast details and timestamps. |
+| Last check | Start of the most recently published full check, even when nothing changed or a source was unavailable. |
+| Data changed | Last change to the full episode and statistics snapshot. |
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 

@@ -4,10 +4,7 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Update episode data"]
-    types: [completed]
-    branches: ["main"]
+  workflow_call:
 
 permissions:
   contents: read
@@ -16,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main'
     timeout-minutes: 10
     concurrency:
       group: pages
@@ -35,7 +32,7 @@ jobs:
       - name: Stage public files
         run: |
           mkdir -p public/data
-          cp index.html app.js styles.css stats.js logo.svg favicon.png apple-touch-icon.png public/
+          cp index.html app.js styles.css schedule.js stats.js logo.svg favicon.png apple-touch-icon.png public/
           cp data/{shows,episodes,stats}.json public/data/
       - name: Link the latest stable version in the footer
         run: |

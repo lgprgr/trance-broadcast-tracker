@@ -1,0 +1,96 @@
+// Shared by the browser and importer so that a tracklist cannot advance the
+// calendar while its broadcast is still on air.
+(function (root) {
+  const hour = 3600000;
+  const day = 24 * hour;
+  const week = 7 * day;
+  const zones = { asot: "Europe/Amsterdam", abgt: "Europe/London" };
+
+  const hourFormats = new Map();
+  const dateFormats = new Map();
+  const freshness = 30 * 60000;
+
+  function eveningTime(date, zone, localHour) {
+    const reference = Date.parse(date + "T19:00:00Z");
+    if (!hourFormats.has(zone)) {
+      hourFormats.set(zone, new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone, hour: "2-digit", hourCycle: "h23",
+      }));
+    }
+    const atReference = hourFormats.get(zone).format(reference);
+    return reference + (localHour - Number(atReference)) * hour;
+  }
+
+  function isoDate(time, zone) {
+    if (!dateFormats.has(zone)) dateFormats.set(zone, new Intl.DateTimeFormat("sv-SE", { timeZone: zone }));
+    return dateFormats.get(zone).format(time);
+  }
+
+  function regularStart(id, date) {
+    return eveningTime(date, zones[id], id === "asot" ? 20 : 19);
+  }
+
+  function estimatedEnd(start, observation) {
+    return Math.max(start + 2 * hour, (Date.parse(observation) || 0) + freshness);
+  }
+
+  function slot(show, date, now) {
+    const regular = regularStart(show.id, date);
+    // A moved broadcast replaces its nearest weekly slot. Keep subsequent
+    // projections on their normal weekday, even after an off-day special.
+    const matches = item => Math.abs(Date.parse(item?.startsAt) - regular) < week / 2;
+    const announcement = [show.announcement, show.lastBroadcast].find(matches);
+    const start = announcement ? Date.parse(announcement.startsAt) : regular;
+    const confirmed = Date.parse(announcement?.observedAt);
+    const fresh = confirmed <= now && now < confirmed + freshness;
+    const live = fresh && announcement?.status === "live";
+    const waiting = fresh && announcement?.status === "waiting";
+    const end = Date.parse(announcement?.endedAt);
+    const fallback = estimatedEnd(start, announcement?.observedAt);
+    const finished = Number.isFinite(end) ? now >= end : now >= fallback;
+    return { start, announcement, live, waiting, finished };
+  }
+
+  function calendar(show, now, zone) {
+    const next = show.nextEpisode;
+    if (!next) return { upcoming: null, pending: [] };
+    const first = Date.parse(next.date);
+    const pending = [];
+    // Include the first unimported episode even if an older tracklist has
+    // blocked imports. Never invent later numbers by counting elapsed weeks.
+    const dates = new Set([next.date]);
+    for (const item of [show.lastBroadcast, show.announcement]) {
+      if (!item?.startsAt) continue;
+      const n = Math.round((Date.parse(item.startsAt) - regularStart(show.id, next.date)) / week);
+      if (n >= 0) dates.add(new Date(first + n * week).toISOString().slice(0, 10));
+    }
+    for (const date of dates) {
+      const { start, announcement, finished } = slot(show, date, now);
+      if (!finished) continue;
+      const number = announcement?.number ?? (date === next.date ? next.number : null);
+      if (!number || number < next.number || pending.some(row => row.number === number)) continue;
+      const broadcast = (number === next.number && next.broadcast) || announcement;
+      pending.push({ show: show.id, number, date: isoDate(start, zones[show.id]), broadcast, pending: true });
+    }
+    const index = Math.max(0, Math.floor((now - first) / week) - 1);
+    for (let i = index; i <= index + 3; i++) {
+      const date = new Date(first + i * week).toISOString().slice(0, 10);
+      const current = slot(show, date, now);
+      if (current.finished) continue;
+      const local = isoDate(current.start, zone);
+      const remaining = current.start - now;
+      return { pending, upcoming: { ...current, date: local, instant: new Date(current.start),
+        today: local === isoDate(now, zone), countdown: remaining > 0 && remaining <= day,
+        started: remaining <= 0 } };
+    }
+    return { upcoming: null, pending };
+  }
+
+  function countdown(ms) {
+    const seconds = Math.max(0, Math.ceil(ms / 1000));
+    return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => String(value).padStart(2, "0")).join(":");
+  }
+
+  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, estimatedEnd };
+})(globalThis);

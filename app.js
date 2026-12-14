@@ -15,16 +15,12 @@ const SHOWS = {
   asot: {
     name: "A State of Trance",
     host: "Armin van Buuren",
-    zone: "Europe/Amsterdam",
-    hour: 20,
     logo:
       "https://www.astateoftrance.com/wp-content/uploads/2025/02/NEW-LOGO-AVB-OCT-2015-PNGwhite.png",
   },
   abgt: {
     name: "Group Therapy",
     host: "Above & Beyond",
-    zone: "Europe/London",
-    hour: 19,
     logo: "https://www.biggerthanallofus.com/logo.svg",
   },
 };
@@ -56,17 +52,7 @@ function formatDate(value, show) {
 
 const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Detroit";
 
-function eveningTime(date, zone, hour) {
-  const reference = Date.parse(date + "T19:00:00Z");
-  const localHour = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone, hour: "2-digit", hourCycle: "h23",
-  }).format(reference);
-  return reference + (hour - Number(localHour)) * 3600000;
-}
-
-function broadcastStart(id, date) {
-  return eveningTime(date, SHOWS[id].zone, SHOWS[id].hour);
-}
+const { eveningTime } = TranceSchedule;
 
 function dailyCheck(now = new Date()) {
   const zone = "America/Detroit";
@@ -77,26 +63,27 @@ function dailyCheck(now = new Date()) {
 }
 
 function upcomingEpisode(show, now = Date.now()) {
-  if (!show.nextEpisode) return null;
-  const week = 7 * 86400000;
-  const first = Date.parse(show.nextEpisode.date);
-  let day = first + Math.max(0, Math.floor((now - first) / week)) * week;
-  const announced = Date.parse(show.announcement?.startsAt);
-  function slot(date) {
-    const start = broadcastStart(show.id, new Date(date).toISOString().slice(0, 10));
-    return Math.abs(announced - start) < 86400000 ? announced : start;
-  }
-  let start = slot(day);
-  if (start <= now) {
-    day += week;
-    start = slot(day);
-  }
-  const instant = new Date(start);
-  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: visitorZone }).format(instant);
-  return { date, instant, announcement: start === announced ? show.announcement : null };
+  return TranceSchedule.calendar(show, now, visitorZone).upcoming;
 }
 
-function renderBroadcastTime(instant) {
+function eventStatus(next) {
+  const status = next.announcement ? "Announced" : "Not yet announced";
+  let detail = "";
+  if (next.live) {
+    detail = '<strong class="on-air">Live</strong>';
+  } else if (next.countdown) {
+    const label = next.announcement ? "Starts in" : "Expected in";
+    detail = `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
+  } else if (next.started) {
+    detail = next.waiting ? "Awaiting start" : "Scheduled now";
+  }
+  return `<div class="event-status">
+    <span class="confirmation${next.announcement ? " confirmed" : ""}">${status}</span>
+    ${detail}
+  </div>`;
+}
+
+function renderBroadcastTime(instant, today) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: visitorZone, weekday: "short", month: "short", day: "numeric",
   }).formatToParts(instant);
@@ -105,7 +92,7 @@ function renderBroadcastTime(instant) {
     timeZone: visitorZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(instant);
   return `<time class="calendar-event-date" datetime="${instant.toISOString()}">
-    <span>${weekday}</span><strong>${day}</strong><span>${month}</span>
+    <span>${today ? "Today" : weekday}</span><strong>${day}</strong><span>${month}</span>
     <span class="broadcast-time">${time}</span>
   </time>`;
 }
@@ -168,11 +155,12 @@ function renderShows(shows) {
         const next = show.nextEpisode;
         const artist = SHOWS[show.id];
         return `
-          <article class="calendar-event ${show.id}">
+          <article class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : ""}">
             <div class="calendar-event-top">
               <img class="artist-logo" src="${artist.logo}" alt="${escapeHtml(artist.host)}" />
-              ${renderBroadcastTime(next.instant)}
+              ${renderBroadcastTime(next.instant, next.today)}
             </div>
+            ${eventStatus(next)}
             <div class="calendar-event-footer">
               <div>
                 <h3>${escapeHtml(show.name)}</h3>
@@ -318,16 +306,8 @@ function renderTracklist(episode, badges) {
 }
 
 function pendingEpisodes(shows, episodes) {
-  const rows = [];
-  for (const show of shows.shows) {
-    const next = show.nextEpisode;
-    if (next && broadcastStart(show.id, next.date) + 2 * 3600000 <= Date.now() &&
-        !episodes.some((entry) => entry.show === show.id && entry.number === next.number)) {
-      rows.push({ ...next, show: show.id, pending: true });
-    }
-  }
-
-  return rows;
+  return shows.shows.flatMap(show => TranceSchedule.calendar(show, Date.now(), visitorZone).pending)
+    .filter(row => !episodes.some(entry => entry.show === row.show && entry.number === row.number));
 }
 
 function episodeWeeks(shows, episodes) {
@@ -547,7 +527,32 @@ function renderYear(shows, episodes, stats) {
 async function boot() {
   let shows, episodes, stats;
   let loading = false;
-  let pendingKey;
+  let pendingKey, eventKey;
+  const pendingSignature = () => JSON.stringify(pendingEpisodes(shows, episodes));
+  const eventSignature = () => JSON.stringify(shows.shows.map(show => upcomingEpisode(show)));
+
+  function tick(force = false) {
+    if (document.hidden) return;
+    // Only replace cards on a state transition. Clock ticks preserve focus,
+    // open tracklists and media links, even when the network is offline.
+    const key = eventSignature();
+    if (force || key !== eventKey) {
+      eventKey = key;
+      renderShows(shows);
+      const pending = pendingSignature();
+      if (pendingKey !== pending) {
+        pendingKey = pending;
+        renderTracklists(shows, episodes);
+      }
+      const years = shows.shows.map(show => upcomingEpisode(show)?.date.slice(0, 4));
+      if (years.some(year => year && !document.querySelector(`[data-year="${year}"]`))) {
+        renderYearOptions();
+      }
+    }
+    for (const clock of document.querySelectorAll("[data-start]")) {
+      clock.textContent = TranceSchedule.countdown(Number(clock.dataset.start) - Date.now());
+    }
+  }
   let calendarYear = state.year;
 
   function renderYearOptions() {
@@ -561,6 +566,8 @@ async function boot() {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.year = year;
+      button.classList.toggle("active", year === state.year);
+      button.setAttribute("aria-pressed", String(year === state.year));
       button.textContent = year;
       button.addEventListener("click", () => {
         state.year = year;
@@ -586,6 +593,7 @@ async function boot() {
     midnight.setHours(24, 0, 0, 0);
     setTimeout(() => {
       checkCalendarYear();
+      tick();
       scheduleMidnight();
     }, midnight.getTime() - Date.now());
   }
@@ -596,14 +604,9 @@ async function boot() {
     try {
       const latest = await fetchJson("./data/shows.json?t=" + Date.now());
       if (shows && latest.updatedAt === shows.updatedAt) {
+        const changed = JSON.stringify(latest) !== JSON.stringify(shows);
         shows = latest;
-        renderShows(shows);
-        // An episode can finish while this tab is open, before the daily check.
-        const key = pendingEpisodes(shows, episodes).map(entry => entry.show).join();
-        if (key !== pendingKey) {
-          pendingKey = key;
-          renderTracklists(shows, episodes);
-        }
+        tick(changed);
         return;
       }
       const version = encodeURIComponent(latest.updatedAt);
@@ -618,7 +621,8 @@ async function boot() {
       shows = latest;
       episodes = rows;
       stats = totals;
-      pendingKey = pendingEpisodes(shows, episodes).map(entry => entry.show).join();
+      pendingKey = pendingSignature();
+      eventKey = eventSignature();
       renderYearOptions();
       renderYear(shows, episodes, stats);
     } finally {
@@ -633,8 +637,10 @@ async function boot() {
     scheduleMidnight();
     const refresh = () => {
       checkCalendarYear();
+      tick();
       sync().catch(error => console.warn("Keeping saved calendar", error));
     };
+    setInterval(tick, 1000);
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
