@@ -14,6 +14,19 @@ function make(episodes, shows = { one: true }) {
   return TranceInfo.create(episodes, tracks, "2026", shows);
 }
 
+test("episode popovers keep each published label, even for adjacent unidentified plays", () => {
+  const ids = ["Anjunadeep", "Anjunabeats"].map(label => ({ artist: "ID", title: "ID", label }));
+  const first = episode("one", 1, [song, ...ids]);
+  const later = episode("one", 2, [{ ...song, label: "Another label" }], "2026-01-09");
+  const describe = make([first, later]);
+  assert.equal(describe(song, false, {}, first).label, song.label);
+  assert.equal(describe(later.tracklist[0], false, {}, later).label, "Another label");
+  for (const id of ids) {
+    assert.deepEqual(describe(id, false, {}, first), { label: id.label, rankings: [], facts: [] });
+    assert.equal(describe(id, false), null);
+  }
+});
+
 test("one date comparison uses the first saved play of this version, including earlier years", () => {
   const describe = make([
     episode("one", 3, [remix], "2026-01-03"),

@@ -226,13 +226,13 @@ function spotifyLink(artist, title) {
     ${spotifyIcon}</a>`;
 }
 
-function trackActions(artist, title, grouped = false) {
+function trackActions(artist, title, grouped = false, recordLabel = "") {
   const spotify = spotifyLink(artist, title);
-  if (TranceStats.isIdTrack({ artist, title })) return spotify;
+  if (!recordLabel && TranceStats.isIdTrack({ artist, title })) return spotify;
   const label = escapeHtml(`Track information for ${title} by ${artist}`);
   return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
     data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"
-    aria-label="${label}" aria-haspopup="dialog">
+    ${recordLabel ? `data-label="${escapeHtml(recordLabel)}"` : ""} aria-label="${label}" aria-haspopup="dialog">
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
       <circle cx="8" cy="8" r="6.6"/><path d="M8 7v4" stroke-linecap="round"/>
       <circle cx="8" cy="4.7" r="0.9" fill="currentColor" stroke="none"/>
@@ -310,7 +310,7 @@ function setupTrackInfo(snapshot) {
     for (const number of container.querySelectorAll(".track-number")) {
       const row = number.closest(".track-row, tr");
       const button = row.querySelector(".track-title .info-button, .table-track .info-button");
-      if (!button) continue;
+      if (!button || TranceStats.isIdTrack(button.dataset)) continue;
       const { marker, classic } = describe.highlight(button.dataset, button.dataset.grouped === "true", releases, episode);
       row.classList.toggle("is-classic", classic);
       number.querySelector(".track-highlight")?.remove();
@@ -340,11 +340,13 @@ function setupTrackInfo(snapshot) {
     const episode = episodeFor.get(anchor.closest(".episode-tracklist"));
     const { describe, scope } = context(episode);
     const { artist, title, grouped } = anchor.dataset;
-    const info = describe({ artist, title }, grouped === "true", releases, episode);
+    const info = describe(anchor.dataset, grouped === "true", releases, episode);
     $("#info-title").textContent = title;
     $("#info-artist").textContent = artist;
     $("#info-details").replaceChildren();
-    if (info) renderTrackInfo(info, scope);
+    if (info) renderTrackInfo(info, episode && TranceStats.isIdTrack(anchor.dataset)
+      ? episode.show.toUpperCase() + " " + (episode.number ?? "special") + " · " + episode.date
+      : scope);
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".info-button");
@@ -445,10 +447,12 @@ function trackTimestamp(episode, track) {
     ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
-function showFeature(track, previous) {
+function trackBadges(track, previous, firstPlay) {
   const guest = track.guest && track.guest !== previous?.guest;
   const text = guest ? "Guest Mix · " + track.guest : track.feature;
-  return text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
+  const feature = text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
+  const badge = track.feature === "Flashback" ? "" : firstPlayBadge(firstPlay);
+  return feature || badge ? `<span class="track-badges">${feature}${badge}</span>` : "";
 }
 
 function renderTracklist(episode, badges) {
@@ -458,14 +462,11 @@ function renderTracklist(episode, badges) {
         <article class="track-row">
           <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
           <div>
-            <span class="track-title">${escapeHtml(track.title)}${trackActions(track.artist, track.title)}
-              ${showFeature(track, episode.tracklist[index - 1])}${track.feature === "Flashback" ? "" : firstPlayBadge(badges.get(track))}</span>
+            <span class="track-title">${escapeHtml(track.title)}${trackActions(track.artist, track.title, false, track.label)}
+              ${trackBadges(track, episode.tracklist[index - 1], badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
-          <div class="track-meta">
-            <span class="track-label">${escapeHtml(track.label || "Label pending")}</span>
-            ${trackTimestamp(episode, track)}
-          </div>
+          ${trackTimestamp(episode, track)}
         </article>
       `,
     )

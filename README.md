@@ -19,7 +19,7 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 - **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
 - An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
-**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, labels and available recording links. A numbered episode can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
+**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, badges and available recording links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
 ### What the badges mean
 

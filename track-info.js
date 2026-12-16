@@ -1,5 +1,5 @@
 (function (root) {
-  const { applyFilters, ranked, trackKey, playHistory } = root.TranceStats;
+  const { applyFilters, ranked, trackKey, playHistory, isIdTrack } = root.TranceStats;
 
   function validReleases(data) {
     const official = /^https:\/\/(?:anjunabeats\.com\/products|anjunadeep\.com\/us\/products|www\.armadamusic\.com\/music|www\.monstercat\.com\/release)\/[\w-]+$/;
@@ -108,6 +108,10 @@
     }
 
     function describe(track, grouped, releases = {}, episode) {
+      // An ID can have a published label, but never shares history with another ID.
+      if (episode && track.label && isIdTrack(track)) {
+        return { label: track.label, rankings: [], facts: [] };
+      }
       const key = trackKey(track);
       const row = grouped ? groups.get(trackKey(track, true)) : versions.get(key);
       if (!row) return null;
@@ -122,7 +126,7 @@
       const history = playHistory(episodes, "", { ...row, perShow: selectedShows });
       const plays = history.map(p => p.episode);
       const annual = plays.filter(e => e.date.startsWith(year));
-      const label = history.find(p => p.track.label)?.track.label;
+      const label = track.label || history.find(p => p.track.label)?.track.label;
       const release = releases[key];
       const { streaks, comeback } = playsByVersion.get(key);
       const current = episode && streaks.find(r => r.id === episode.show && r.number === episode.number);
