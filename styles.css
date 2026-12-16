@@ -603,21 +603,25 @@ button.episode-summary::after {
 .track-timestamp:hover { text-decoration: underline; }
 .play-history .track-timestamp { margin-left: 6px; }
 
-.track-number {
+.track-number { font-variant-numeric: tabular-nums; }
+
+.track-row .track-number {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-self: start;
   gap: 3px;
-  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 10px;
 }
 
-.track-row .track-number { color: var(--muted); font-size: 10px; }
+.track-highlights { display: flex; gap: 1px; }
 .track-highlight { display: flex; cursor: help; }
 .fact-icon { flex: none; color: var(--accent); }
 .fact-icon.hot { color: #ff8657; }
 .fact-icon.ranks { color: #ffd065; }
 .fact-icon.classic { color: #beacff; }
+.fact-icon.return { color: var(--green); }
 #info-details .fact-icon { margin-top: 2px; }
 
 .track-title {
@@ -870,8 +874,25 @@ th {
 }
 
 /* Reserve four rank digits plus cell padding, even for short result sets. */
-.stats-table-wrap th:first-child { width: 68px; }
+.stats-table-wrap th:first-child { width: 68px; text-align: center; }
 .stats-table-wrap th:last-child { width: 208px; }
+
+/* Keep the rank centered on the same baseline with zero to three icons.
+   The strip fits inside the existing cell and never sizes a table row. */
+#stats-body .track-number {
+  display: block;
+  position: relative;
+  text-align: center;
+}
+
+#stats-body .track-highlights {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#stats-body .fact-icon { width: 13px; height: 13px; }
 
 td:nth-child(2) {
   white-space: normal;

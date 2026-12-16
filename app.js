@@ -310,14 +310,14 @@ function setupTrackInfo(snapshot) {
     for (const number of container.querySelectorAll(".track-number")) {
       const row = number.closest(".track-row, tr");
       const button = row.querySelector(".track-title .info-button, .table-track .info-button");
-      if (!button || TranceStats.isIdTrack(button.dataset)) continue;
-      const { marker, classic } = describe.highlight(button.dataset, button.dataset.grouped === "true", releases, episode);
+      if (!button) continue;
+      const { markers, classic } = describe.highlights(button.dataset, button.dataset.grouped === "true", releases, episode);
       row.classList.toggle("is-classic", classic);
-      number.querySelector(".track-highlight")?.remove();
-      if (marker) {
-        const [kind, text] = marker;
-        number.insertAdjacentHTML("beforeend", `<span class="track-highlight" role="img"
-          aria-label="${escapeHtml(text)}" title="${escapeHtml(text)}">${infoIcon(kind)}</span>`);
+      number.querySelector(".track-highlights")?.remove();
+      if (markers.length) {
+        const icons = markers.map(([kind, text]) => `<span class="track-highlight" role="img"
+          aria-label="${escapeHtml(text)}" title="${escapeHtml(text)}">${infoIcon(kind)}</span>`).join("");
+        number.insertAdjacentHTML("beforeend", `<span class="track-highlights">${icons}</span>`);
       }
     }
   }
@@ -539,13 +539,13 @@ function renderTracklists(shows, episodes) {
   }).join("");
 
   const entries = new Map();
-  const rows = weeks.flatMap((week, weekIndex) => {
+  const rows = weeks.flatMap(week => {
     // A special and the regular show can both land in the same week.
     return Array.from({ length: Math.max(week.asot.length, week.abgt.length) }, (_, index) => {
       const panels = [];
       const buttons = showIds.map((showId) => {
         const entry = week[showId][index];
-        const id = `tracks-${showId}-${weekIndex}-${index}`;
+        const id = entry && `tracks-${showId}-${entry.number ?? entry.date}`;
         if (entry && !entry.pending) {
           entries.set(id, entry);
           panels.push(`<div id="${id}" class="episode-tracklist ${showId}" hidden></div>`);
@@ -556,8 +556,23 @@ function renderTracklists(shows, episodes) {
     });
   });
   const grid = $("#tracklist-content");
+  // A fresh snapshot may insert a new week. Keep the same episodes open
+  // and rebuild their badges against the new annual standings.
+  const expanded = [...grid.querySelectorAll(".episode-tracklist:not([hidden])")].map(list => list.id);
   grid.innerHTML = `<div class="show-headings">${headings}</div>` +
     (rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>');
+  function populate(panel) {
+    const episode = entries.get(panel.id);
+    panel.innerHTML = renderTracklist(episode, badges);
+    trackInfo.decorate(panel, episode);
+  }
+  for (const id of expanded) {
+    if (!entries.has(id)) continue;
+    const panel = document.getElementById(id);
+    populate(panel);
+    panel.hidden = false;
+    grid.querySelector(`[aria-controls="${id}"]`).setAttribute("aria-expanded", "true");
+  }
   grid.onclick = (event) => {
     const button = event.target.closest("button[aria-controls]");
     if (!button) return;
@@ -570,11 +585,7 @@ function renderTracklists(shows, episodes) {
         document.getElementById(other.getAttribute("aria-controls")).hidden = true;
       }
     }
-    if (!panel.hasChildNodes()) {
-      const episode = entries.get(id);
-      panel.innerHTML = renderTracklist(episode, badges);
-      trackInfo.decorate(panel, episode);
-    }
+    if (!panel.hasChildNodes()) populate(panel);
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
   };

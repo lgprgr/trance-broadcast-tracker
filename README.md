@@ -43,12 +43,14 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off and stays highlighted while its popover is open. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
 
-A single icon fits under the track number or rank. A flame takes priority over a gold trophy, followed by a purple vinyl record. Hover for a short explanation or open **ⓘ** for details. A merged row with multiple versions shows only the group ranking. Each version retains its own information button.
+Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across all shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
+
+Annual statistics show up to three icons under the rank. A flame marks an active streak, a clock or vinyl record marks an early play or a Classic, and a green return arrow marks a comeback. Hover for a short explanation or open **ⓘ** for details. A merged row with multiple versions keeps version-specific details in the individual information buttons.
 
 - **Release timing** compares the earliest saved air date for the exact version with the date of the linked release. A positive gap shows how early the show played it. The label may have issued the recording elsewhere previously. A Classic is at least five years old on the episode date, or at its latest selected play that year in statistics.
 - **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Either position qualifies for a trophy, including ties. Both positions can appear together. Select a particular remix for its own date and highlights.
 - **On fire** means at least three consecutive numbered episodes of one show through the episode you are viewing. Statistics show the flame only for an active run through the latest numbered episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
-- **Across shows** compares the first appearances in the selected year. Statistics follow the show switches. Episode tracklists include all shows. The popover shows up to two highlights.
+- **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
 
 ### Listen on YouTube or Spotify
 

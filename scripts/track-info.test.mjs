@@ -164,30 +164,42 @@ test("EP credits come from individual tracks, never the EP name", () => {
 test("episode flames start at three, override a trophy and expire in annual statistics", () => {
   const episodes = [1, 2, 3, 4].map(n => episode("one", n, [song], "2026-01-0" + n));
   const read = make(episodes);
-  assert.equal(read.highlight(song, false, {}, episodes[1]).marker[0], "ranks");
-  assert.match(read.highlight(song, false, {}, episodes[2]).marker[1], /3 straight ONE/);
+  assert.equal(read.highlights(song, false, {}, episodes[1]).markers[0][0], "ranks");
+  assert.match(read.highlights(song, false, {}, episodes[2]).markers[0][1], /3 straight ONE/);
   assert.match(read(song, false, {}, episodes[2]).facts[0][1], /3 straight ONE/);
-  assert.match(read.highlight(song, false).marker[1], /4 straight ONE/);
+  assert.match(read.highlights(song, false).markers[0][1], /4 straight ONE/);
   episodes.push(episode("one", 5, [remix], "2026-01-05"));
   const ended = make(episodes);
-  assert.equal(ended.highlight(song, false).marker[0], "ranks");
-  assert.equal(ended.highlight(song, false, {}, episodes[3]).marker[0], "hot");
-  assert.equal(ended.highlight(song, true).marker[0], "ranks");
+  assert.deepEqual(ended.highlights(song, false).markers, []);
+  assert.equal(ended.highlights(song, false, {}, episodes[3]).markers[0][0], "hot");
+  assert.deepEqual(ended.highlights(song, true).markers, []);
 });
 
-test("trophies include merged-only and individual-only placements and respect show filters", () => {
+test("episode trophies include both rankings while the statistics table never repeats rank", () => {
   const songs = [1, 2, 3].flatMap(n => {
     const a = { ...song, title: "Other " + n };
     return [a, a, a, { ...a, title: a.title + " (DJ Remix)" }, { ...a, title: a.title + " (VIP)" }];
   });
   const episodes = [episode("one", 1, [...songs, song, song, song, song]),
     episode("two", 2, [song, song, remix])];
-  const single = make(episodes).highlight(song, false);
-  assert.equal(single.marker[1], "2026 · This version #1");
+  const single = make(episodes);
+  assert.deepEqual(single.highlights(song, false, {}, episodes[0]).markers, [["ranks", "2026 · This version #1"]]);
+  assert.deepEqual(single.highlights(song, false).markers, []);
   const other = make(episodes, { one: false, two: true });
-  assert.equal(other.highlight(remix, false).marker[1], "2026 · Remixes combined #1");
-  assert.deepEqual(other.highlight(song, true).marker, other.highlight(remix, false).marker);
-  assert.equal(make([episode("one", 2, [song, remix])]).highlight(song, true).marker, null);
+  assert.deepEqual(other.highlights(remix, false, {}, episodes[1]).markers, [["ranks", "2026 · Remixes combined #1"]]);
+  assert.deepEqual(other.highlights(remix, false).markers, []);
+  assert.deepEqual(other.highlights(song, true).markers, []);
+  assert.deepEqual(other(song, true).rankings, ["Remixes combined #1"]);
+  const few = episode("one", 2, [song, remix]);
+  assert.deepEqual(make([few]).highlights(song, false, {}, few).markers, []);
+});
+
+test("fresh annual standings remove a trophy from a previously ranked episode", () => {
+  const first = episode("one", 1, [song, song, song]);
+  const next = episode("one", 2, [1, 2, 3].flatMap(i => Array(4).fill({ ...song, title: "Other " + i })));
+  const badges = episodes => make(episodes).highlights(song, false, {}, first).markers;
+  assert.equal(badges([first])[0][0], "ranks");
+  assert.deepEqual(badges([first, next]), []);
 });
 
 test("classic markers use the exact version and its age at the episode or last annual play", () => {
@@ -195,12 +207,26 @@ test("classic markers use the exact version and its age at the episode or last a
     episode("one", 2, [song], "2026-01-02")];
   const releases = { [key(song)]: { date: "2021-01-02" } };
   const read = make(episodes);
-  assert.equal(read.highlight(song, false, releases, episodes[0]).marker, null);
-  assert.equal(read.highlight(song, false, releases, episodes[1]).marker[0], "classic");
-  assert.equal(read.highlight(song, false, releases).classic, true);
-  assert.equal(read.highlight(remix, false, releases).marker, null);
-  assert.equal(read.highlight(song, true, releases).marker, null);
-  assert.equal(read.highlight(song, false).marker, null);
+  assert.deepEqual(read.highlights(song, false, releases, episodes[0]).markers, []);
+  assert.equal(read.highlights(song, false, releases, episodes[1]).classic, true);
+  assert.equal(read.highlights(song, false, releases).markers[0][0], "classic");
+  assert.deepEqual(read.highlights(remix, false, releases).markers, []);
+  assert.deepEqual(read.highlights(song, true, releases).markers, []);
+  assert.deepEqual(read.highlights(song, false).markers, []);
+});
+
+test("statistics combine an active run, release timing and comeback with matching popover details", () => {
+  const episodes = Array.from({ length: 16 }, (_, i) => episode("one", i + 1,
+    i === 0 || i >= 13 ? [song] : [remix], "2026-01-" + String(i + 1).padStart(2, "0")));
+  const read = make(episodes);
+  for (const [date, kind] of [["2010-01-01", "classic"], ["2026-01-04", "early"]]) {
+    const releases = { [key(song)]: { date } };
+    const { markers } = read.highlights(song, false, releases);
+    assert.deepEqual(markers.map(([id]) => id), ["hot", kind, "return"]);
+    assert.deepEqual(markers, read(song, false, releases).facts);
+    assert.deepEqual(read.highlights(song, true, releases).markers, []);
+    assert.equal(read.highlights(song, false, releases, episodes.at(-1)).markers.length, 1);
+  }
 });
 
 test("a duplicate artist listing is one source, conflicting dates are still ambiguous", () => {
