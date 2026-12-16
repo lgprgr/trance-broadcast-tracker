@@ -202,9 +202,9 @@ function firstPlayBadge(label) {
   if (!label) return "";
   const other = label.startsWith("New to");
   const explanation = other
-    ? "Previously played on " + (label.endsWith("ASOT") ? "ABGT" : "ASOT")
-    : label === "New track" ? "First appearance of this track across both shows"
-    : "First appearance of this version across both shows";
+    ? "Previously played on another show"
+    : label === "New track" ? "First appearance of this track across all shows"
+    : "First appearance of this version across all shows";
   return `<span class="first-play ${other ? "show-first" : label === "New track" ? "" : "mix-first"}"
     title="${explanation} in the saved archive">${label}</span>`;
 }
@@ -239,15 +239,31 @@ function trackActions(artist, title, grouped = false) {
     </svg></button>${spotify}</span>`;
 }
 
+// Use the same shapes and colours for compact markers and their explanations.
 const infoIcons = {
-  release: "📅", label: "💿", plays: "🎧", ranks: "🏆", hot: "🔥", early: "💡",
-  classic: "🎂", run: "📻", return: "↩️", shows: "🔄", play: "📻", versions: "🎛️",
+  hot: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1c1 6-6 7-3 13 2-1 4-3 5-6 3 2 6 5 5 9a7.4 7.4 0 0 1-14-2c-.5-3 1-6 3-8-1 4 1.5 4 4-6ZM12 13c-.2 2-3 3-2 5a2.3 2.3 0 1 0 4-2Z"/>',
+  ranks: '<path fill="currentColor" d="M6 3h12v5c0 4-2 7-6 7s-6-3-6-7Z"/><path d="M6 5H2c0 5 2 7 6 7m10-7h4c0 5-2 7-6 7m-4 2v6m-5 1h10"/>',
+  classic: '<circle cx="12" cy="12" r="7.6" stroke-width="6"/><circle cx="12" cy="12" r="1"/><path d="M5 12a7 7 0 0 1 7-7m7 7a7 7 0 0 1-7 7" stroke="#443466" stroke-width="1.5"/>',
+  release: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  label: '<path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1"/>',
+  plays: '<path d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v7H5q-2 0-2-2Zm18 0h-4v7h2q2 0 2-2Z"/>',
+  early: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  return: '<path d="m9 4-6 6 6 6m-6-6h12a5 5 0 1 1 0 10h-2"/>',
+  shows: '<path d="M3 7h18l-4-4m4 14H3l4 4"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/>',
+  versions: '<path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
 };
+
+function infoIcon(kind) {
+  if (kind === "run") kind = "hot";
+  return `<svg class="fact-icon ${kind}" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
+    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${infoIcons[kind]}</svg>`;
+}
 
 function renderTrackInfo(info, scope) {
   const lines = [];
   const add = (kind, content) => lines.push(
-    `<p><span aria-hidden="true">${infoIcons[kind]}</span><span>${content}</span></p>`);
+    `<p>${infoIcon(kind)}<span>${content}</span></p>`);
   const { release, label, rankings, summary, facts } = info;
   if (release) {
     const date = new Date(release.date).toLocaleDateString("en-US", {
@@ -262,9 +278,50 @@ function renderTrackInfo(info, scope) {
   $("#info-details").innerHTML = lines.join("") + `<small>${escapeHtml(scope)}</small>`;
 }
 
+let trackInfo;
 function setupTrackInfo(snapshot) {
   const panel = $("#track-info");
-  let anchor, describe, version, releases = {}, refreshed = 0, loading;
+  const contexts = new Map();
+  const episodeFor = new WeakMap();
+  let anchor, version, releases = {}, refreshed = 0;
+
+  function context(episode) {
+    const { episodes, stats, shows } = snapshot();
+    const key = stats.updatedAt + state.year;
+    if (version !== key) {
+      contexts.clear();
+      version = key;
+    }
+    const ids = shows.shows.map(s => s.id).filter(id => episode || state.shows[id]);
+    const scope = state.year + " · " + ids.join(" + ").toUpperCase();
+    if (!contexts.has(scope)) {
+      const selection = Object.fromEntries(ids.map(id => [id, true]));
+      const describe = TranceInfo.create(episodes, stats.years[state.year]?.tracks ?? [], state.year, selection);
+      contexts.set(scope, { describe, scope });
+    }
+    return contexts.get(scope);
+  }
+
+  // Only touch the number gutter and archive badges when optional dates
+  // arrive. Keep open episodes, play histories and keyboard focus intact.
+  function decorate(container, episode) {
+    if (episode) episodeFor.set(container, episode);
+    const { describe } = context(episode);
+    for (const number of container.querySelectorAll(".track-number")) {
+      const row = number.closest(".track-row, tr");
+      const button = row.querySelector(".track-title .info-button, .table-track .info-button");
+      if (!button) continue;
+      const { marker, classic } = describe.highlight(button.dataset, button.dataset.grouped === "true", releases, episode);
+      row.classList.toggle("is-classic", classic);
+      number.querySelector(".track-highlight")?.remove();
+      if (marker) {
+        const [kind, text] = marker;
+        number.insertAdjacentHTML("beforeend", `<span class="track-highlight" role="img"
+          aria-label="${escapeHtml(text)}" title="${escapeHtml(text)}">${infoIcon(kind)}</span>`);
+      }
+    }
+  }
+
   function position() {
     if (!anchor || !panel.matches(":popover-open")) return;
     if (!anchor.isConnected) return panel.hidePopover();
@@ -280,43 +337,50 @@ function setupTrackInfo(snapshot) {
     panel.style.left = Math.max(10, Math.min(rect.left - 32, innerWidth - panel.offsetWidth - 10)) + "px";
   }
   function fill() {
-    const { episodes, stats, shows } = snapshot();
-    const selection = anchor.closest("#statistics") ? state.shows
-      : Object.fromEntries(shows.shows.map(s => [s.id, true]));
-    const ids = Object.keys(selection).filter(id => selection[id]);
-    const key = JSON.stringify([stats.updatedAt, state.year, ids]);
-    if (key !== version) {
-      describe = TranceInfo.create(episodes, stats.years[state.year].tracks, state.year, selection);
-      version = key;
-    }
+    const episode = episodeFor.get(anchor.closest(".episode-tracklist"));
+    const { describe, scope } = context(episode);
     const { artist, title, grouped } = anchor.dataset;
-    const info = describe({ artist, title }, grouped === "true", releases);
+    const info = describe({ artist, title }, grouped === "true", releases, episode);
     $("#info-title").textContent = title;
     $("#info-artist").textContent = artist;
     $("#info-details").replaceChildren();
-    if (info) renderTrackInfo(info, state.year + " · " + ids.join(" + ").toUpperCase());
+    if (info) renderTrackInfo(info, scope);
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".info-button");
     if (!button) return;
+    anchor?.classList.remove("is-active");
     anchor = button;
     fill();
-    // Optional release data never holds up the calendar or local statistics.
-    if (!loading && Date.now() - refreshed > 300000) {
-      refreshed = Date.now();
-      loading = fetchJson("./data/track-info.json").then(data => {
-        releases = TranceInfo.validReleases(data);
-        if (anchor?.isConnected && panel.matches(":popover-open")) {
-          fill();
-          position();
-        }
-      }).catch(() => { /* Keep the last verified releases. */ })
-        .finally(() => { loading = null; });
-    }
+  });
+  panel.addEventListener("beforetoggle", event => {
+    anchor?.classList.toggle("is-active", event.newState === "open");
   });
   panel.addEventListener("toggle", position);
+
+  async function refresh() {
+    if (Date.now() - refreshed < 300000) return;
+    refreshed = Date.now();
+    try {
+      const data = TranceInfo.validReleases(await fetchJson("./data/track-info.json"));
+      if (JSON.stringify(data) === JSON.stringify(releases)) return;
+      releases = data;
+    } catch {
+      return; // The calendar and statistics work without the optional catalog.
+    }
+    if (!snapshot().stats) return;
+    decorate($("#stats-body"));
+    for (const list of document.querySelectorAll(".episode-tracklist")) {
+      if (episodeFor.has(list)) decorate(list, episodeFor.get(list));
+    }
+    if (anchor?.isConnected && panel.matches(":popover-open")) {
+      fill();
+      position();
+    }
+  }
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, { passive: true });
+  return { decorate, refresh };
 }
 
 function setupSpotify() {
@@ -381,6 +445,12 @@ function trackTimestamp(episode, track) {
     ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
+function showFeature(track, previous) {
+  const guest = track.guest && track.guest !== previous?.guest;
+  const text = guest ? "Guest Mix · " + track.guest : track.feature;
+  return text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
+}
+
 function renderTracklist(episode, badges) {
   return episode.tracklist
     .map(
@@ -388,7 +458,8 @@ function renderTracklist(episode, badges) {
         <article class="track-row">
           <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
           <div>
-            <span class="track-title">${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${firstPlayBadge(badges.get(track))}</span>
+            <span class="track-title">${escapeHtml(track.title)}${trackActions(track.artist, track.title)}
+              ${showFeature(track, episode.tracklist[index - 1])}${track.feature === "Flashback" ? "" : firstPlayBadge(badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
           <div class="track-meta">
@@ -498,7 +569,11 @@ function renderTracklists(shows, episodes) {
         document.getElementById(other.getAttribute("aria-controls")).hidden = true;
       }
     }
-    if (!panel.hasChildNodes()) panel.innerHTML = renderTracklist(entries.get(id), badges);
+    if (!panel.hasChildNodes()) {
+      const episode = entries.get(id);
+      panel.innerHTML = renderTracklist(episode, badges);
+      trackInfo.decorate(panel, episode);
+    }
     panel.hidden = !panel.hidden;
     button.setAttribute("aria-expanded", String(!panel.hidden));
   };
@@ -575,7 +650,7 @@ function renderStats(stats, episodes) {
     .map(
       (track, index) => `
         <tr data-index="${index}">
-          <td>${String(track.rank).padStart(2, "0")}</td>
+          <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
           <td>
             <span class="table-track">${escapeHtml(track.title)}${trackActions(track.artist,
               track.variants?.length === 1 ? track.variants[0].title : track.title, track.variants?.length > 1)}</span>
@@ -606,6 +681,7 @@ function renderStats(stats, episodes) {
       `,
     )
     .join("");
+  trackInfo.decorate($("#stats-body"));
 }
 
 function renderYear(shows, episodes, stats) {
@@ -727,13 +803,15 @@ async function boot() {
 
   try {
     setupSpotify();
-    setupTrackInfo(() => ({ shows, episodes, stats }));
+    trackInfo = setupTrackInfo(() => ({ shows, episodes, stats }));
+    trackInfo.refresh();
     await sync();
     checkCalendarYear();
     scheduleMidnight();
     const refresh = () => {
       checkCalendarYear();
       tick();
+      if (!document.hidden) trackInfo.refresh();
       sync().catch(error => console.warn("Keeping saved calendar", error));
     };
     setInterval(tick, 1000);

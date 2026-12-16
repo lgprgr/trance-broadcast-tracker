@@ -18,42 +18,57 @@
       return ["early", first.show.toUpperCase() + " played this " + days +
         (days === 1 ? " day" : " days") + " before this release."];
     }
+    return classicFact(last, release);
+  }
+
+  function classicFact(last, release) {
+    if (!last || !release) return;
     let years = Number(last.date.slice(0, 4)) - Number(release.date.slice(0, 4));
     if (last.date.slice(5) < release.date.slice(5)) years--;
     if (years >= 5) return ["classic", "Classic · " + last.show.toUpperCase() +
       " played this " + years + " years after release."];
   }
 
-  function runs(episodes, plays, year) {
-    const streaks = [], returns = [];
-    for (const id of new Set(plays.map(p => p.show))) {
-      const numbers = new Set(plays.filter(p => p.show === id).map(p => p.number));
-      const schedule = episodes.filter(e => e.show === id && Number.isInteger(e.number))
-        .sort((a, b) => a.number - b.number);
-      let start, previous, lastPlay;
-      for (const { number, date } of schedule) {
-        // No streak or comeback claim across an unarchived episode.
-        if (number !== previous + 1) start = lastPlay = undefined;
-        previous = number;
-        if (!numbers.has(number)) {
-          start = undefined;
-          continue;
+  // Index once per selection. A missing numbered episode breaks both a run
+  // and a possible comeback. Specials and duplicate plays never extend one.
+  function activity(episodes, year, selectedShows) {
+    const byVersion = new Map();
+    for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
+      const schedule = episodes.filter(e => e.show === id)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
+      const latest = Math.max(...schedule.map(e => e.number ?? -1));
+      const previous = new Map();
+      let lastNumber;
+      for (const { number, date, tracklist } of schedule) {
+        const numbered = Number.isInteger(number);
+        if (numbered && number !== lastNumber + 1) previous.clear();
+        if (numbered) lastNumber = number;
+        const annual = date.startsWith(year);
+        for (const key of new Set(tracklist.map(track => trackKey(track)))) {
+          if (!byVersion.has(key)) byVersion.set(key, { streaks: [] });
+          const item = byVersion.get(key);
+          if (annual && (!item.last || item.last.date < date)) item.last = { date, show: id };
+          if (!numbered) continue;
+          const prior = previous.get(key);
+          const start = prior?.number === number - 1 ? prior.start : number;
+          previous.set(key, { start, number });
+          if (!annual) continue;
+          const length = number - start + 1;
+          const gap = number - prior?.number - 1;
+          if (length >= 3) item.streaks.push({ id, start, number, length, active: number === latest });
+          if (gap >= 12 && gap > (item.comeback?.gap ?? 0)) item.comeback = { id, gap, number };
         }
-        start ??= number;
-        const length = number - start + 1;
-        const active = number === schedule.at(-1).number;
-        const gap = number - lastPlay - 1;
-        // The run can start in December and continue into January.
-        if (date.startsWith(year)) {
-          if (length >= 3) streaks.push({ id, start, number, length, active });
-          if (gap >= 12) returns.push({ id, gap, number });
-        }
-        lastPlay = number;
       }
     }
-    const best = streaks.sort((a, b) => b.active - a.active || b.length - a.length)[0];
-    const comeback = returns.sort((a, b) => b.gap - a.gap)[0];
-    return { best, comeback };
+    for (const item of byVersion.values()) {
+      item.streaks.sort((a, b) => b.active - a.active || b.length - a.length);
+    }
+    return byVersion;
+  }
+
+  function streakFact(run) {
+    return [run.active ? "hot" : "run", (run.active ? "On fire · " : "") +
+      run.length + " straight " + run.id.toUpperCase() + " episodes (" + run.start + "–" + run.number + ")."];
   }
 
   // Build both standings once per year and show selection. Search, hiding
@@ -65,16 +80,38 @@
     }
     const versions = standings(false);
     const groups = standings(true);
-    return function describe(track, grouped, releases = {}) {
-      const key = trackKey(track);
+    const playsByVersion = activity(episodes, year, selectedShows);
+
+    function rankingsFor(track, grouped) {
+      const version = grouped ? null : versions.get(trackKey(track));
       const group = groups.get(trackKey(track, true));
-      const row = grouped ? group : versions.get(key);
-      if (!row) return null;
       const rankings = [];
-      for (const [entry, name] of [[grouped ? null : row, "This version"], [group, "Remixes combined"]]) {
+      for (const [entry, name] of [[version, "This version"], [group, "Remixes combined"]]) {
         if (!entry || entry.rank > 3 || entry.plays < 3) continue;
         rankings.push(name + " " + (entry.tied ? "tied " : "") + "#" + entry.rank);
       }
+      return rankings;
+    }
+
+    function highlight(track, grouped, releases = {}, episode) {
+      const key = trackKey(track);
+      const item = grouped ? null : playsByVersion.get(key);
+      const run = item?.streaks.find(r => episode
+        ? r.id === episode.show && r.number === episode.number : r.active);
+      const last = episode ?? item?.last;
+      const timing = !grouped && classicFact(last, releases[key]);
+      const rankings = rankingsFor(track, grouped);
+      const marker = run ? ["hot", streakFact(run)[1]]
+        : rankings.length ? ["ranks", year + " · " + rankings.join(" · ")]
+        : timing || null;
+      return { marker, classic: Boolean(timing) };
+    }
+
+    function describe(track, grouped, releases = {}, episode) {
+      const key = trackKey(track);
+      const row = grouped ? groups.get(trackKey(track, true)) : versions.get(key);
+      if (!row) return null;
+      const rankings = rankingsFor(track, grouped);
       const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
       const total = row.plays + (row.plays === 1 ? " play" : " plays");
       const summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
@@ -87,14 +124,14 @@
       const annual = plays.filter(e => e.date.startsWith(year));
       const label = history.find(p => p.track.label)?.track.label;
       const release = releases[key];
-      const { best, comeback } = runs(episodes, plays, year);
+      const { streaks, comeback } = playsByVersion.get(key);
+      const current = episode && streaks.find(r => r.id === episode.show && r.number === episode.number);
+      const best = current || streaks[0];
       const facts = [];
-      if (best?.active) facts.push(["hot", "On fire · " + best.length + " straight " +
-        best.id.toUpperCase() + " episodes (" + best.start + "–" + best.number + ")."]);
-      const timing = releaseFact(plays.at(-1), annual[0], release);
+      if (current || best?.active) facts.push(streakFact(best));
+      const timing = releaseFact(plays.at(-1), episode ?? annual[0], release);
       if (timing) facts.push(timing);
-      if (best && !best.active) facts.push(["run", best.length + " straight " +
-        best.id.toUpperCase() + " episodes (" + best.start + "–" + best.number + ")."]);
+      if (best && !current && !best.active) facts.push(streakFact(best));
       if (comeback) facts.push(["return", "Back on " + comeback.id.toUpperCase() + " " +
         comeback.number + " after " + comeback.gap + " episodes away."]);
       if (counts.length > 1) {
@@ -113,7 +150,9 @@
           " · Track " + history.find(p => p.episode === first).position + " · " + first.date]);
       }
       return { label, release, rankings, summary: showCount ? summary : "", facts: visible };
-    };
+    }
+    describe.highlight = highlight;
+    return describe;
   }
 
   root.TranceInfo = { create, validReleases };

@@ -32,15 +32,22 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 | New version | First appearance of the unsuffixed title after another version was played. |
 | New to ASOT / New to ABGT | This version previously appeared on the other show. |
 
-Unidentified tracks and the standard ASOT intro and outro skip these badges. Different artist credits or inconsistent remix names can affect matches.
+Unidentified tracks, standard ASOT intros and outros, verified Classics and ABGT Flashbacks skip the “New” badges. Different artist credits or inconsistent remix names can affect matches.
+
+Outlined amber labels come from the show’s published tracklist and apply only to that play.
+
+- **ASOT** marks Tune of the Week, Progressive Pick, Future Favorite, Trending Track, Service for Dreamers and, when specified, Exclusive Premiere.
+- **ABGT** marks Record of the Week, Push the Button, Flashback and First Play. The guest’s name appears once at the start of a labeled Guest Mix. An ordinary ID does not imply First Play. A Flashback can appear without a verified release date.
 
 ### Track information
 
-Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
+Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off and stays highlighted while its popover is open. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
 
-- **Release timing** compares the earliest saved air date for the exact version with the date of the linked release. A positive gap shows how early the show played it. The label may have issued the recording elsewhere previously. A classic is at least five years old at its latest play in the selected year.
-- **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Both positions can appear together. Select a particular remix for its own date and highlights.
-- **On fire** means at least three consecutive numbered episodes of one show through its latest saved episode. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
+A single icon fits under the track number or rank. A flame takes priority over a gold trophy, followed by a purple vinyl record. Hover for a short explanation or open **ⓘ** for details. A merged row with multiple versions shows only the group ranking. Each version retains its own information button.
+
+- **Release timing** compares the earliest saved air date for the exact version with the date of the linked release. A positive gap shows how early the show played it. The label may have issued the recording elsewhere previously. A Classic is at least five years old on the episode date, or at its latest selected play that year in statistics.
+- **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Either position qualifies for a trophy, including ties. Both positions can appear together. Select a particular remix for its own date and highlights.
+- **On fire** means at least three consecutive numbered episodes of one show through the episode you are viewing. Statistics show the flame only for an active run through the latest numbered episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. Statistics follow the show switches. Episode tracklists include all shows. The popover shows up to two highlights.
 
 ### Listen on YouTube or Spotify

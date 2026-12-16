@@ -149,7 +149,7 @@ test("parseTracklist extracts numbered tracks and labels", () => {
   `;
 
   assert.deepEqual(parseTracklist(html), [
-    { artist: "Artist", title: "Track Name", label: "Label" },
+    { artist: "Artist", title: "Track Name", label: "Label", feature: "Tune of the Week" },
     { artist: "Other Artist", title: "Other Track", label: "" },
   ]);
 });
@@ -230,10 +230,12 @@ Tracklist:
       artist: "Another Artist",
       title: "Another Track",
       label: "Another Label",
+      feature: "Record of the Week",
     },
     {
       artist: "Jaytech",
       title: "Makes You Wonder",
+      guest: "JAYTECH",
       label: "Anjunabeats",
     },
   ]);
@@ -463,4 +465,20 @@ test("daily ASOT import skips Spotify album requests and supplies a search URL",
   }, { airDate: "2026-12-10" });
   assert.equal(requests.length, 1);
   assert.equal(episode.tracklist[0].spotifyUrl, "https://open.spotify.com/search/Artist%20Song%20(Club%20Mix)");
+});
+
+test("feature labels belong to the published play and never to an unmarked ID", () => {
+  const tracks = parseABGTTracklist([
+    "00:51:58 FIRST PLAY: ID - ID (Anjunadeep)",
+    "00:57:07 FIRST PLAY: ID - ID (Anjunabeats)",
+    "01:00:29 PUSH THE BUTTON: Artist - Track (Label)",
+    "01:25:30 FLASHBACK: Artist - Old track (Label)",
+    "01:29:46 ID - ID (White)",
+    "01:35:01 U:ICHI - Working Man (Houstrike)",
+  ].join("\n"));
+  assert.deepEqual(tracks.map(t => t.feature), ["First Play", "First Play", "Push the Button", "Flashback", undefined, undefined]);
+  assert.equal(tracks[5].artist, "U:ICHI");
+  const names = ["Service for Dreamers", "Progressive Pick", "Future Favorite", "Trending Track", "Exclusive Premiere"];
+  const html = names.map(name => "<li>" + name.toUpperCase() + ": Artist – Song [Label]</li>").join("");
+  assert.deepEqual(parseTracklist(html).map(t => t.feature), names);
 });

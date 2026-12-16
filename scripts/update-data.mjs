@@ -6,14 +6,19 @@ import { pathToFileURL } from "node:url";
 
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
 const ABGT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ABGT_CHANNEL;
-const TRACK_MARKERS = [
-  "PROGRESSIVE PICK:",
-  "TUNE OF THE WEEK:",
-  "TRENDING TRACK:",
-  "FUTURE FAVORITE:",
-  "SERVICE FOR DREAMERS:",
-  "EXCLUSIVE PREMIERE:",
+const ASOT_FEATURES = [
+  "Progressive Pick", "Tune of the Week", "Trending Track",
+  "Future Favorite", "Service for Dreamers", "Exclusive Premiere",
 ];
+const ABGT_FEATURES = ["First Play", "Record of the Week", "Push the Button", "Flashback"];
+
+// Show features belong to a particular play, never to the song identity.
+function readFeature(line, features) {
+  const guest = features === ABGT_FEATURES && line.match(/^GUEST MIX:\s*([^:]+):\s*/i);
+  if (guest) return { text: line.slice(guest[0].length), guest: guest[1].trim() };
+  const feature = features.find(name => line.toLowerCase().startsWith(name.toLowerCase() + ":"));
+  return feature ? { text: line.slice(feature.length + 1).trim(), feature } : { text: line };
+}
 
 function decodeHtml(value) {
   const entities = {
@@ -57,11 +62,7 @@ export function parseTracklist(html) {
     .map(({ text }) => text);
 
   return items.map((item) => {
-    let text = item.replace(/^\d+\.\s*/, "");
-    for (const marker of TRACK_MARKERS) {
-      text = text.replace(new RegExp(`^${marker}\\s*`, "i"), "");
-    }
-
+    let { text, ...feature } = readFeature(item.replace(/^\d+\.\s*/, ""), ASOT_FEATURES);
     const labelMatch = text.match(/\[([^\]]+)\]\s*$/);
     const label = labelMatch?.[1]?.trim() ?? "";
     text = text.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
@@ -71,7 +72,7 @@ export function parseTracklist(html) {
     const artist = (separator === -1 ? text : text.slice(0, separator)).trim();
     const title = (separator === -1 ? "" : text.slice(separator + 3)).trim();
 
-    return { artist, title: title || artist, label };
+    return { artist, title: title || artist, label, ...feature };
   });
 }
 
@@ -97,12 +98,8 @@ export function parseABGTTracklist(description) {
       ),
     )
     .filter((line) => !/^Intro(?:\s|$)/i.test(line))
-    .map((line) => {
-      line = line.replace(
-        /^(?:FIRST PLAY:|RECORD OF THE WEEK:|PUSH THE BUTTON:|FLASHBACK:|GUEST MIX:[^:]+:)\s*/i,
-        "",
-      );
-
+    .map((line) => readFeature(line, ABGT_FEATURES))
+    .map(({ text: line, ...feature }) => {
       const labelMatch = line.match(/\(([^()]*)\)\s*$/);
       const label = labelMatch?.[1]?.trim() ?? "";
       line = line.replace(/\s*\([^()]*\)\s*$/, "").trim();
@@ -111,7 +108,7 @@ export function parseABGTTracklist(description) {
       const artist = (separator === -1 ? line : line.slice(0, separator)).trim();
       const title = (separator === -1 ? "" : line.slice(separator + 3)).trim();
 
-      return { artist, title: title || artist, label };
+      return { artist, title: title || artist, label, ...feature };
     })
     .filter((track) => track.artist && track.title);
 }
@@ -433,10 +430,7 @@ export function attachChapters(episode, description) {
       if (!track) continue;
       key = credits(track);
     } else {
-      let text = match[4];
-      for (const marker of TRACK_MARKERS) {
-        if (text.toUpperCase().startsWith(marker)) text = text.slice(marker.length).trim();
-      }
+      const { text } = readFeature(match[4], ASOT_FEATURES);
       const intro = text.match(/^Episode (\d+) \(?(Intro|Outro)\)? - A State of Trance$/i);
       key = intro && Number(intro[1]) === episode.number
         ? creditKey("Armin van Buuren A State of Trance " + intro[2])
@@ -827,10 +821,7 @@ function episodeChapters(episode, video) {
     if (show === "abgt") {
       [track] = parseABGTTracklist(line.trim());
     } else {
-      let text = match[4];
-      for (const marker of TRACK_MARKERS) {
-        if (text.toUpperCase().startsWith(marker)) text = text.slice(marker.length).trim();
-      }
+      const { text } = readFeature(match[4], ASOT_FEATURES);
       const pair = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
       if (pair) track = { artist: pair[1].trim(), title: pair[2].trim() };
     }

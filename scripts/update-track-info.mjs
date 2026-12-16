@@ -12,10 +12,15 @@ const armadaLabel = /^(armada\b|a state of trance$|armind$|who.s afraid of 138)/
 const artistKey = value => normalize(value.replace(/\s+(?:and|x)\s+/gi, " ").replace(/\bft\.?\s+/gi, "feat "));
 const identity = track => artistKey(track.artist) + "|" + normalize(track.title);
 
-export function anjunaReleases(html, base, pendingEPs = []) {
+function catalogState(html) {
   const json = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
   const state = JSON.parse(json?.[1] ?? "null")?.props.pageProps.__APOLLO_STATE__;
   if (!state) throw new Error("Missing release catalog");
+  return state;
+}
+
+export function anjunaReleases(html, base, pendingEPs = []) {
+  const state = catalogState(html);
   const releases = [];
   for (const item of Object.values(state)) {
     if (item.__typename !== "product_groups" || item.reference_type !== "release" ||
@@ -66,7 +71,11 @@ export function matchReleases(tracks, releases, today) {
         new Date(date).toISOString().slice(0, 10) !== date) continue;
     const key = identity(release);
     if (!candidates.has(key)) candidates.set(key, []);
-    candidates.get(key).push(release);
+    // A single can appear on both the label and artist pages.
+    const rows = candidates.get(key);
+    if (!rows.some(r => r.url === release.url && r.date === date && r.label === release.label)) {
+      rows.push(release);
+    }
   }
   const matches = {};
   for (const track of tracks) {
@@ -87,15 +96,53 @@ async function get(url) {
   return response.text();
 }
 
+function rotate(list, now, step, limit) {
+  const offset = Math.floor(+now / 86400000) * step % Math.max(1, list.length);
+  return list.slice(offset).concat(list.slice(0, offset)).slice(0, limit);
+}
+
+// Look beyond the recent release grid using only artist links published by
+// the same catalog. Artist pages provide candidates, never a looser match.
+async function olderSingles(base, music, tracks, now, request, limit) {
+  const label = base === catalogs[0] ? "anjunabeats" : "anjunadeep";
+  const wanted = new Set(tracks.filter(t => normalize(t.label) === label).map(t => artistKey(t.artist)));
+  if (!wanted.size) return [];
+  const urls = new Set();
+  function collect(html) {
+    for (const row of Object.values(catalogState(html))) {
+      if (row.__typename === "artists" && row.name && wanted.has(artistKey(row.name)) &&
+          /^\d+-[\w-]+$/.test(row.slug)) urls.add(base + "/artists/" + row.slug);
+    }
+  }
+  collect(music);
+  try {
+    collect(await request(base + "/artists"));
+  } catch (error) {
+    console.warn("Skipping artist directory for " + base, error.message);
+  }
+  const releases = [];
+  for (const url of rotate([...urls], now, 2, limit)) {
+    await sleep(500);
+    try {
+      releases.push(...anjunaReleases(await request(url), base));
+    } catch (error) {
+      console.warn("Skipping " + url, error.message);
+    }
+  }
+  return releases;
+}
+
 export async function discover(tracks, now, request = get, limit = 12) {
   const releases = [];
   const today = now.toISOString().slice(0, 10);
   for (const base of catalogs) {
     try {
       const eps = [];
-      const found = anjunaReleases(await request(base + "/music"), base, eps);
+      const music = await request(base + "/music");
+      const found = anjunaReleases(music, base, eps);
       if (!found.length && !eps.length) throw new Error("No singles or EPs found");
       releases.push(...found);
+      releases.push(...await olderSingles(base, music, tracks, now, request, limit > 12 ? 30 : 2));
       const relevant = eps.filter(ep => ep.date <= today && tracks.some(t =>
         normalize(t.label) === normalize(ep.label) && artistKey(t.artist) === artistKey(ep.artist)));
       for (const ep of relevant.slice(0, 6)) {
@@ -124,9 +171,7 @@ export async function discover(tracks, now, request = get, limit = 12) {
       }
     }
     // Rotate older candidates without keeping a file of failed lookups.
-    const list = [...urls];
-    const offset = Math.floor(+now / 86400000) * 12 % Math.max(1, list.length);
-    for (const url of list.slice(offset).concat(list.slice(0, offset)).slice(0, limit)) {
+    for (const url of rotate([...urls], now, 12, limit)) {
       await sleep(500);
       try {
         const item = armadaRelease(await request(url), url);

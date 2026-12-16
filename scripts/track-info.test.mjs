@@ -147,3 +147,68 @@ test("EP credits come from individual tracks, never the EP name", () => {
   group['tracks({"sort":"position"})'] = [{ __ref: "recording" }];
   assert.deepEqual(read().map(t => [t.artist, t.title]), [["Other Artist", "B-side"]]);
 });
+
+test("episode flames start at three, override a trophy and expire in annual statistics", () => {
+  const episodes = [1, 2, 3, 4].map(n => episode("one", n, [song], "2026-01-0" + n));
+  const read = make(episodes);
+  assert.equal(read.highlight(song, false, {}, episodes[1]).marker[0], "ranks");
+  assert.match(read.highlight(song, false, {}, episodes[2]).marker[1], /3 straight ONE/);
+  assert.match(read(song, false, {}, episodes[2]).facts[0][1], /3 straight ONE/);
+  assert.match(read.highlight(song, false).marker[1], /4 straight ONE/);
+  episodes.push(episode("one", 5, [remix], "2026-01-05"));
+  const ended = make(episodes);
+  assert.equal(ended.highlight(song, false).marker[0], "ranks");
+  assert.equal(ended.highlight(song, false, {}, episodes[3]).marker[0], "hot");
+  assert.equal(ended.highlight(song, true).marker[0], "ranks");
+});
+
+test("trophies include merged-only and individual-only placements and respect show filters", () => {
+  const songs = [1, 2, 3].flatMap(n => {
+    const a = { ...song, title: "Other " + n };
+    return [a, a, a, { ...a, title: a.title + " (DJ Remix)" }, { ...a, title: a.title + " (VIP)" }];
+  });
+  const episodes = [episode("one", 1, [...songs, song, song, song, song]),
+    episode("two", 2, [song, song, remix])];
+  const single = make(episodes).highlight(song, false);
+  assert.equal(single.marker[1], "2026 · This version #1");
+  const other = make(episodes, { one: false, two: true });
+  assert.equal(other.highlight(remix, false).marker[1], "2026 · Remixes combined #1");
+  assert.deepEqual(other.highlight(song, true).marker, other.highlight(remix, false).marker);
+  assert.equal(make([episode("one", 2, [song, remix])]).highlight(song, true).marker, null);
+});
+
+test("classic markers use the exact version and its age at the episode or last annual play", () => {
+  const episodes = [episode("one", 1, [song], "2026-01-01"),
+    episode("one", 2, [song], "2026-01-02")];
+  const releases = { [key(song)]: { date: "2021-01-02" } };
+  const read = make(episodes);
+  assert.equal(read.highlight(song, false, releases, episodes[0]).marker, null);
+  assert.equal(read.highlight(song, false, releases, episodes[1]).marker[0], "classic");
+  assert.equal(read.highlight(song, false, releases).classic, true);
+  assert.equal(read.highlight(remix, false, releases).marker, null);
+  assert.equal(read.highlight(song, true, releases).marker, null);
+  assert.equal(read.highlight(song, false).marker, null);
+});
+
+test("a duplicate artist listing is one source, conflicting dates are still ambiguous", () => {
+  const row = { ...song, date: "2020-12-01", url: "https://anjunabeats.com/products/42-song" };
+  const find = second => matchReleases([song], [row, second], "2026-01-01");
+  assert.equal(find({ ...row })[key(song)].date, row.date);
+  assert.deepEqual(find({ ...row, date: "2021-12-01" }), {});
+});
+
+test("artist catalogs supply past singles with exact version and label checks", async t => {
+  t.mock.method(console, "warn", () => {});
+  const page = state => '<script id="__NEXT_DATA__" type="application/json">' +
+    JSON.stringify({ props: { pageProps: { __APOLLO_STATE__: state } } }) + '</script>';
+  const artist = { name: song.artist, __typename: "artists", slug: "23-artist" };
+  const single = { __typename: "product_groups", reference_type: "release", type: "single", slug: "42-song",
+    title: song.title, release_date: "2019-03-01", artist: { __ref: "a" }, label: { __ref: "l" } };
+  const base = "https://anjunabeats.com";
+  const result = await discover([song, remix], new Date("2026-02-01"), async url => {
+    if (url === base + "/music") return page({ single: { ...single, title: "Other" }, a: artist, l: { name: song.label } });
+    if (url === base + "/artists/23-artist") return page({ single, a: artist, l: { name: song.label } });
+    throw new Error("offline");
+  });
+  assert.deepEqual(result, { [key(song)]: { date: "2019-03-01", url: base + "/products/42-song" } });
+});
