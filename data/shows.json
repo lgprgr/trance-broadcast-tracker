@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T10:00:39.182Z",
+  "updatedAt": "2026-12-16T14:33:59.138Z",
   "shows": [
     {
       "id": "asot",
@@ -7,19 +7,14 @@
       "host": "Armin van Buuren",
       "cadence": "Weekly",
       "nextEpisode": {
-        "number": 1307,
-        "title": "A State of Trance 1307",
-        "date": "2026-12-10",
-        "broadcast": {
-          "title": "A State of Trance Episode 1307 - Guest Mix by The Rocketman",
-          "videoId": "laCLHCvdTSA",
-          "durationSeconds": 7263
-        }
+        "number": 1308,
+        "title": "A State of Trance 1308",
+        "date": "2026-12-17"
       },
       "latestEpisode": {
-        "number": 1306,
-        "title": "A State of Trance 1306",
-        "date": "2026-12-03"
+        "number": 1307,
+        "title": "A State of Trance 1307",
+        "date": "2026-12-10"
       },
       "announcement": {
         "title": "A State of Trance Episode 1308 - Guest Mix by Devereaux",
@@ -45,5 +40,5 @@
       }
     }
   ],
-  "checkedAt": "2026-12-16T10:00:39.182Z"
+  "checkedAt": "2026-12-16T14:33:59.138Z"
 }
