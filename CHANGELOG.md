@@ -4,6 +4,17 @@
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
 
+## [20261216](https://github.com/lgprgr/trance-calendar/tree/20261216) · December 16, 2026
+
+- Added track information popovers with record labels, verified release links, play history highlights and separate rankings for individual versions and combined remixes.
+- Added compact badges for official ASOT and ABGT features, including Service for Dreamers, First Play and guest mixes. Moved record labels into the popover to make room.
+- Added streak, Top 3 and Classic icons to episode tracklists. Open episodes stay expanded and refresh their rankings when new data arrives.
+- Added up to three highlights under each annual rank for active streaks, release timing and comebacks without increasing row height.
+- Automated release lookups from official label catalogs after successful episode updates. The calendar remains available when a catalog cannot be reached.
+- Added snapshot checks and separated the Pages upload and deployment jobs to make publishing more reliable.
+
+[Compare with 20261213](https://github.com/lgprgr/trance-calendar/compare/20261213...20261216)
+
 ## [20261213](https://github.com/lgprgr/trance-calendar/tree/20261213) · December 13, 2026
 
 - Redesigned the [upcoming episode cards](docs/upcoming-episodes.png) with announcement status, a 24-hour countdown, local Today highlights and a red LIVE indicator.
