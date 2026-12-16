@@ -24,22 +24,10 @@ Inspect new episode numbers, dates, track counts and video IDs before publishing
 
 ### Check the saved snapshot
 
-Run this read-only check after importing data or changing an aggregation rule. It verifies the shared version and compares the saved statistics with a fresh calculation.
+Run this read-only check after importing data or changing an aggregation rule. It checks tracklists, episode identities, the latest and next episodes, and the shared version. It also compares the saved statistics with a fresh calculation. The workflows run the same check before committing data and on the files staged for Pages.
 
 ```sh
-node --input-type=module <<'JS'
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { aggregateStats } from "./scripts/update-data.mjs";
-
-const load = name => JSON.parse(readFileSync("data/" + name + ".json", "utf8"));
-const shows = load("shows");
-const episodes = load("episodes");
-const stats = load("stats");
-assert.equal(shows.updatedAt, stats.updatedAt);
-assert.deepEqual(stats, aggregateStats(episodes, shows.updatedAt));
-console.log("Verified", episodes.length, "saved episodes");
-JS
+node scripts/check-data.mjs
 ```
 
 ## Files and responsibilities
@@ -55,7 +43,7 @@ JS
 | [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. Unnumbered specials use a null episode number. |
 | [data/stats.json](data/stats.json) | Generated annual counts by normalized artist and full title, including per-show totals. The browser applies remix grouping later. |
 
-Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A mismatch can make the number of entries in an expanded play history differ from its displayed count. Aggregation changes require regenerating the statistics. A routine check with no new data skips that work.
+Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A mismatch can make the number of entries in an expanded play history differ from its displayed count. Aggregation changes require regenerating the statistics. A routine check with no new data leaves the saved statistics untouched.
 
 ## Automated updates and deployment
 
@@ -64,7 +52,7 @@ Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
-6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The update workflow also calls it after pushing data.  It checks out the current branch tip, stages the public files, inserts the footer version and deploys to GitHub Pages. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
+6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, stages and verifies the public files, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
 
 ### Broadcast status
@@ -90,6 +78,7 @@ Recent episodes are eligible daily through age 28 days. Older ones rotate by epi
 | --- | --- |
 | Last check advanced, data unchanged | Read the update run summary. The next episode may be in the future or awaiting an official tracklist. |
 | Last check did not advance | Check both workflows. A successful check still needs a successful deployment. A deployment alone does not check sources. |
+| Data reached `main` but Pages failed | If only the deploy job failed and the artifact is current and unexpired, use **Re-run failed jobs**. Otherwise run **Deploy Trance Calendar** on `main` to publish the latest commit without fetching episodes again. Separate jobs reduce the risk of [GitHub listing a new artifact too late](https://github.com/actions/deploy-pages/issues/451). |
 | A show stays pending | Compare its `nextEpisode` number and date with the official source and review run warnings. Skipped numbers, unusual article URLs and changed source formats can block later episodes for that show. |
 | A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |

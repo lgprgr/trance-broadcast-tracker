@@ -6,9 +6,6 @@ on:
       timezone: "America/Detroit"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: update-data-${{ github.ref }}
   cancel-in-progress: false
@@ -16,6 +13,8 @@ concurrency:
 jobs:
   update:
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     outputs:
       published: ${{ steps.commit.outputs.published }}
     timeout-minutes: 15
@@ -30,18 +29,23 @@ jobs:
           package-manager-cache: false
       - run: npm test
       - run: npm run update-data
+      - name: Verify refreshed snapshot
+        run: node scripts/check-data.mjs
       - name: Commit refreshed data
         id: commit
         run: |
+          git add data/shows.json data/episodes.json data/stats.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes to publish."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/shows.json data/episodes.json data/stats.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update episode data"
-            git push origin HEAD:main
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          fi
+          git commit -m "Update episode data"
+          git push origin HEAD:main
+          echo "published=true" >> "$GITHUB_OUTPUT"
 
+  # Pushes made with GITHUB_TOKEN don't trigger the Pages push workflow.
   deploy:
     needs: update
     if: needs.update.outputs.published == 'true'

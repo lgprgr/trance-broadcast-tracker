@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { aggregateStats } from "./update-data.mjs";
+
+const directory = process.argv[2] ?? "data";
+const load = name => JSON.parse(readFileSync(join(directory, name + ".json"), "utf8"));
+const { shows, updatedAt, checkedAt } = load("shows");
+const episodes = load("episodes");
+const stats = load("stats");
+
+function validDate(date) {
+  return Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+}
+
+assert.ok(Number.isFinite(Date.parse(checkedAt)) && Number.isFinite(Date.parse(updatedAt)), "Invalid snapshot timestamps");
+assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
+assert.deepEqual(shows.map(show => show.id).sort(), ["abgt", "asot"], "Unexpected show list");
+
+const latest = new Map();
+const seen = new Set();
+for (const { show, date, number, tracklist } of episodes) {
+  const key = show + " " + (number ?? date);
+  assert.ok(shows.some(item => item.id === show), "Unknown show in " + key);
+  assert.ok(validDate(date), "Invalid date for " + key);
+  assert.ok(!seen.has(key), "Duplicate episode " + key);
+  seen.add(key);
+  assert.ok(Array.isArray(tracklist) && tracklist.length > 0, "Missing tracklist for " + key);
+  assert.ok(tracklist.every(t => t.artist?.trim() && t.title?.trim()), "Missing credit in " + key);
+  if (number === null) continue; // Unnumbered specials count towards statistics only.
+  assert.ok(Number.isInteger(number), "Invalid episode number for " + key);
+  if (!latest.has(show) || number > latest.get(show).number) latest.set(show, { number, date });
+}
+
+for (const { id, latestEpisode, nextEpisode } of shows) {
+  const { number, date } = latestEpisode;
+  assert.deepEqual(latest.get(id), { number, date }, "Schedule disagrees with archive for " + id);
+  assert.equal(nextEpisode.number, number + 1, "Invalid next episode for " + id);
+  assert.ok(validDate(nextEpisode.date) && nextEpisode.date > date, "Invalid next date for " + id);
+}
+
+assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");
+console.log("Verified", episodes.length, "episodes and statistics for snapshot", updatedAt);

@@ -8,32 +8,38 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+# Serialize the entire checkout-to-deploy sequence for both callers.
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/main'
-    timeout-minutes: 10
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+    outputs:
+      artifact_name: ${{ env.ARTIFACT_NAME }}
     steps:
       - uses: actions/checkout@v7
         with:
+          # The updater may have pushed data after the triggering commit.
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/configure-pages@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
       - name: Stage public files
         run: |
           mkdir -p public/data
           cp index.html app.js styles.css schedule.js stats.js logo.svg favicon.png apple-touch-icon.png public/
           cp data/{shows,episodes,stats}.json public/data/
+          node scripts/check-data.mjs public/data
       - name: Link the latest stable version in the footer
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
@@ -42,6 +48,23 @@ jobs:
           fi
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.ARTIFACT_NAME }}
           path: public
+
+  # Never look up a just-uploaded artifact in the same job (actions/deploy-pages#451).
+  # A deploy-only retry must use the name from the original build attempt.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
