@@ -144,6 +144,14 @@
         </section>
       </main>
 
+      <div id="track-info" popover role="dialog" aria-labelledby="info-title">
+        <button type="button" class="info-close" popovertarget="track-info" popovertargetaction="hide"
+          aria-label="Close track information" autofocus>×</button>
+        <h3 id="info-title"></h3>
+        <p id="info-artist"></p>
+        <div id="info-details"></div>
+      </div>
+
       <div id="spotify-options" popover aria-label="Spotify destination">
         <p class="control-label">Open Spotify in</p>
         <div class="spotify-choices">
@@ -167,6 +175,7 @@
 
     <script defer src="./schedule.js"></script>
     <script defer src="./stats.js"></script>
+    <script defer src="./track-info.js"></script>
     <script defer src="./app.js"></script>
   </body>
 </html>

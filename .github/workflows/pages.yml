@@ -37,8 +37,9 @@ jobs:
       - name: Stage public files
         run: |
           mkdir -p public/data
-          cp index.html app.js styles.css schedule.js stats.js logo.svg favicon.png apple-touch-icon.png public/
+          cp index.html app.js styles.css schedule.js stats.js track-info.js logo.svg favicon.png apple-touch-icon.png public/
           cp data/{shows,episodes,stats}.json public/data/
+          if [[ -f data/track-info.json ]]; then cp data/track-info.json public/data/; fi
           node scripts/check-data.mjs public/data
       - name: Link the latest stable version in the footer
         run: |

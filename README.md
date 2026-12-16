@@ -34,6 +34,15 @@ The calendar opens on the current year in your browser’s time zone. Choose ano
 
 Unidentified tracks and the standard ASOT intro and outro skip these badges. Different artist credits or inconsistent remix names can affect matches.
 
+### Track information
+
+Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
+
+- **Release timing** compares the earliest saved air date for the exact version with the date of the linked release. A positive gap shows how early the show played it. The label may have issued the recording elsewhere previously. A classic is at least five years old at its latest play in the selected year.
+- **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Both positions can appear together. Select a particular remix for its own date and highlights.
+- **On fire** means at least three consecutive numbered episodes of one show through its latest saved episode. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
+- **Across shows** compares the first appearances in the selected year. Statistics follow the show switches. Episode tracklists include all shows. The popover shows up to two highlights.
+
 ### Listen on YouTube or Spotify
 
 - **Red YouTube icon** opens the official broadcast. A gray icon means a verified link is unavailable. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
@@ -45,7 +54,7 @@ Unidentified tracks and the standard ASOT intro and outro skip these badges. Dif
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
-Each tracklist entry counts as one play, including repeats in an episode. The archive uses the saved broadcast year. Both shows and all three filters start enabled.
+Each tracklist entry counts as one play, including repeats in an episode. The archive uses the saved broadcast year. Both shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
 1. **Shows** limits the plays to the selected shows. With both enabled, the table also shows the split. Selecting neither gives an empty result.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.

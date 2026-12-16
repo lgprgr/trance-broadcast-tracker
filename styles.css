@@ -948,26 +948,83 @@ td:nth-child(2) {
   background: var(--accent);
 }
 
-.spotify-link { display: none; }
-
-/* Keep the icon out of the line height and reclaim its width when hidden. */
-.show-spotify .spotify-link {
-  position: relative;
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  margin-block: -9px;
+.track-actions {
+  display: inline-flex;
   vertical-align: middle;
-  border-radius: 50%;
-  color: #1ed760;
+  margin-left: 2px;
+  white-space: nowrap;
 }
 
+.info-button, .spotify-link, .info-close {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.info-button:is(:hover, :focus-visible),
+.info-close:is(:hover, :focus-visible) {
+  background: rgba(99, 217, 255, 0.12);
+  color: var(--accent);
+}
+
+#track-info {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 17px;
+  width: min(336px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: #232424;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 18px;
+  box-shadow: 0 12px 38px rgba(0,0,0,0.5);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.info-close { float: right; margin: -5px -5px 0 6px; font-size: 21px; }
+#info-title { font-size: 15px; margin: 0; }
+#info-artist { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+#info-details { clear: both; margin-top: 12px; border-top: 1px solid var(--line); }
+#info-details p { display: flex; gap: 9px; margin: 10px 0 0; }
+#info-details a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+#info-details small { display: block; margin-top: 13px; color: var(--muted); font-size: 11px; }
+
+@media (max-width: 600px) {
+  #track-info {
+    inset: auto 0 0;
+    border-radius: 22px 22px 0 0;
+    width: 100%;
+    max-width: none;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  #track-info::backdrop { background: rgba(0,0,0,0.4); }
+}
+
+@media (pointer: coarse) {
+  .info-button, .spotify-link, .info-close { width: 44px; height: 44px; }
+}
+
+.spotify-link {
+  display: none;
+  color: #1ed760;
+}
+.show-spotify .spotify-link { display: inline-grid; }
+
 .spotify-link svg {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 .spotify-link:hover,
@@ -1057,11 +1114,9 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
   font-size: 10px;
 }
 
-.merged-remixes span {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 6px;
+.merged-remixes > span {
+  display: block;
+  max-width: 100%;
   padding: 4px 7px;
   border: 1px solid rgba(99, 217, 255, 0.16);
   border-radius: 9px;
@@ -1070,12 +1125,8 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
   overflow-wrap: anywhere;
 }
 
-.show-spotify .merged-remixes span {
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 2px;
-}
-
 .merged-remixes b {
+  margin-left: 3px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -1288,7 +1339,7 @@ footer a {
     width: 60px;
   }
 
-  .merged-remixes span {
+  .merged-remixes > span {
     min-width: 0;
   }
 }

@@ -226,6 +226,99 @@ function spotifyLink(artist, title) {
     ${spotifyIcon}</a>`;
 }
 
+function trackActions(artist, title, grouped = false) {
+  const spotify = spotifyLink(artist, title);
+  if (TranceStats.isIdTrack({ artist, title })) return spotify;
+  const label = escapeHtml(`Track information for ${title} by ${artist}`);
+  return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
+    data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"
+    aria-label="${label}" aria-haspopup="dialog">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="8" cy="8" r="6.6"/><path d="M8 7v4" stroke-linecap="round"/>
+      <circle cx="8" cy="4.7" r="0.9" fill="currentColor" stroke="none"/>
+    </svg></button>${spotify}</span>`;
+}
+
+const infoIcons = {
+  release: "📅", label: "💿", plays: "🎧", ranks: "🏆", hot: "🔥", early: "💡",
+  classic: "🎂", run: "📻", return: "↩️", shows: "🔄", play: "📻", versions: "🎛️",
+};
+
+function renderTrackInfo(info, scope) {
+  const lines = [];
+  const add = (kind, content) => lines.push(
+    `<p><span aria-hidden="true">${infoIcons[kind]}</span><span>${content}</span></p>`);
+  const { release, label, rankings, summary, facts } = info;
+  if (release) {
+    const date = new Date(release.date).toLocaleDateString("en-US", {
+      month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+    });
+    add("release", `Released ${date} · <a href="${escapeHtml(release.url)}" target="_blank"
+      rel="noopener noreferrer">${escapeHtml(label || "Official release")} ↗</a>`);
+  } else if (label) add("label", escapeHtml(label));
+  if (summary) add("plays", escapeHtml(summary));
+  if (rankings.length) add("ranks", rankings.map(escapeHtml).join("<br>"));
+  for (const [kind, text] of facts) add(kind, escapeHtml(text));
+  $("#info-details").innerHTML = lines.join("") + `<small>${escapeHtml(scope)}</small>`;
+}
+
+function setupTrackInfo(snapshot) {
+  const panel = $("#track-info");
+  let anchor, describe, version, releases = {}, refreshed = 0, loading;
+  function position() {
+    if (!anchor || !panel.matches(":popover-open")) return;
+    if (!anchor.isConnected) return panel.hidePopover();
+    if (matchMedia("(max-width: 600px)").matches) {
+      panel.style.left = panel.style.top = "";
+      return;
+    }
+    const rect = anchor.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight) return panel.hidePopover();
+    const top = rect.bottom + 8 + panel.offsetHeight <= innerHeight - 10
+      ? rect.bottom + 8 : rect.top - panel.offsetHeight - 8;
+    panel.style.top = Math.max(10, top) + "px";
+    panel.style.left = Math.max(10, Math.min(rect.left - 32, innerWidth - panel.offsetWidth - 10)) + "px";
+  }
+  function fill() {
+    const { episodes, stats, shows } = snapshot();
+    const selection = anchor.closest("#statistics") ? state.shows
+      : Object.fromEntries(shows.shows.map(s => [s.id, true]));
+    const ids = Object.keys(selection).filter(id => selection[id]);
+    const key = JSON.stringify([stats.updatedAt, state.year, ids]);
+    if (key !== version) {
+      describe = TranceInfo.create(episodes, stats.years[state.year].tracks, state.year, selection);
+      version = key;
+    }
+    const { artist, title, grouped } = anchor.dataset;
+    const info = describe({ artist, title }, grouped === "true", releases);
+    $("#info-title").textContent = title;
+    $("#info-artist").textContent = artist;
+    $("#info-details").replaceChildren();
+    if (info) renderTrackInfo(info, state.year + " · " + ids.join(" + ").toUpperCase());
+  }
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".info-button");
+    if (!button) return;
+    anchor = button;
+    fill();
+    // Optional release data never holds up the calendar or local statistics.
+    if (!loading && Date.now() - refreshed > 300000) {
+      refreshed = Date.now();
+      loading = fetchJson("./data/track-info.json").then(data => {
+        releases = TranceInfo.validReleases(data);
+        if (anchor?.isConnected && panel.matches(":popover-open")) {
+          fill();
+          position();
+        }
+      }).catch(() => { /* Keep the last verified releases. */ })
+        .finally(() => { loading = null; });
+    }
+  });
+  panel.addEventListener("toggle", position);
+  window.addEventListener("resize", position);
+  window.addEventListener("scroll", position, { passive: true });
+}
+
 function setupSpotify() {
   try {
     if (localStorage.getItem("spotifyMode") === "web") state.spotifyMode = "web";
@@ -295,7 +388,7 @@ function renderTracklist(episode, badges) {
         <article class="track-row">
           <span class="track-number">${String(index + 1).padStart(2, "0")}</span>
           <div>
-            <span class="track-title">${escapeHtml(track.title)}${spotifyLink(track.artist, track.title)} ${firstPlayBadge(badges.get(track))}</span>
+            <span class="track-title">${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${firstPlayBadge(badges.get(track))}</span>
             <span class="track-artist">${escapeHtml(track.artist)}</span>
           </div>
           <div class="track-meta">
@@ -434,7 +527,7 @@ function toggleHistory(button, track, episodes) {
     <li>
       <strong>${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
-      <span>#${position} · ${escapeHtml(track.title)}${spotifyLink(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
+      <span>#${position} · ${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
   row.insertAdjacentHTML("afterend", `<tr class="play-history"><td colspan="3">
     <ol aria-label="Episode history">${list}</ol></td></tr>`);
@@ -443,12 +536,12 @@ function toggleHistory(button, track, episodes) {
 
 function renderStats(stats, episodes) {
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
-  let tracks = TranceStats.applyFilters(yearData.tracks, {
+  let tracks = TranceStats.ranked(TranceStats.applyFilters(yearData.tracks, {
     selectedShows: state.shows,
     hideIds: state.hideIds,
     mergeRemixes: state.mergeRemixes,
     hideSingles: state.hideSingles,
-  });
+  }));
 
   const query = TranceStats.normalize(state.query);
   if (query) {
@@ -465,7 +558,7 @@ function renderStats(stats, episodes) {
         <td colspan="3">
           ${!yearData.totalEpisodes
             ? "No episodes stored for " + state.year + "."
-            : !state.shows.asot && !state.shows.abgt
+            : !Object.values(state.shows).some(Boolean)
               ? "Select a show to see tracks."
             : "No tracks match the current filters."}
         </td>
@@ -482,10 +575,10 @@ function renderStats(stats, episodes) {
     .map(
       (track, index) => `
         <tr data-index="${index}">
-          <td>${String(index + 1).padStart(2, "0")}</td>
+          <td>${String(track.rank).padStart(2, "0")}</td>
           <td>
-            <span class="table-track">${escapeHtml(track.title)}${spotifyLink(track.artist,
-              track.variants?.length === 1 ? track.variants[0].title : track.title)}</span>
+            <span class="table-track">${escapeHtml(track.title)}${trackActions(track.artist,
+              track.variants?.length === 1 ? track.variants[0].title : track.title, track.variants?.length > 1)}</span>
             <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
               ? ` · ${track.occurrence.show.toUpperCase()} ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
               : ""}</span>
@@ -494,7 +587,7 @@ function renderStats(stats, episodes) {
                 ? `<span class="merged-remixes">${track.variants
                     .map(
                       (variant) =>
-                        `<span>${escapeHtml(variant.title)}${spotifyLink(track.artist, variant.title)} <b>${variant.plays}</b></span>`,
+                        `<span>${escapeHtml(variant.title)}${trackActions(track.artist, variant.title)} <b>${variant.plays}</b></span>`,
                     )
                     .join("")}</span>`
                 : ""
@@ -503,10 +596,9 @@ function renderStats(stats, episodes) {
           <td>
             <span class="table-plays">${playButton(track)}</span>
             ${
-              state.shows.asot &&
-              state.shows.abgt &&
-              track.perShow
-                ? `<span class="play-breakdown">${playButton(track, "asot")} ${playButton(track, "abgt")}</span>`
+              Object.values(state.shows).filter(Boolean).length > 1 && track.perShow
+                ? `<span class="play-breakdown">${Object.keys(state.shows).filter(id => state.shows[id])
+                    .map(id => playButton(track, id)).join(" ")}</span>`
                 : ""
             }
           </td>
@@ -635,6 +727,7 @@ async function boot() {
 
   try {
     setupSpotify();
+    setupTrackInfo(() => ({ shows, episodes, stats }));
     await sync();
     checkCalendarYear();
     scheduleMidnight();

@@ -118,7 +118,8 @@
   function applyFilters(tracks, options) {
     let filtered = projectShows(
       tracks,
-      options.selectedShows ?? { asot: true, abgt: true },
+      options.selectedShows ?? Object.fromEntries(tracks.flatMap(track =>
+        (track.shows ?? Object.keys(track.perShow ?? {})).map(id => [id, true]))),
     );
 
     if (options.hideIds) {
@@ -140,6 +141,16 @@
 
   function trackKey(track, grouped = false) {
     return normalize(track.artist) + "|" + normalize(grouped ? baseTitle(track.title) : track.title);
+  }
+
+  // Competition ranks for an already sorted annual table. A tie for
+  // second makes the next rank fourth, regardless of alphabetical order.
+  function ranked(rows) {
+    let rank = 0;
+    return rows.map((row, i) => {
+      if (!i || row.plays !== rows[i - 1].plays) rank = i + 1;
+      return { ...row, rank, tied: row.plays === rows[i + 1]?.plays || rank !== i + 1 };
+    });
   }
 
   function playHistory(episodes, year, row, show = "") {
@@ -187,6 +198,8 @@
   }
 
   root.TranceStats = {
+    trackKey,
+    ranked,
     firstPlays,
     playHistory,
     normalize,

@@ -38,6 +38,8 @@ node scripts/check-data.mjs
 | [schedule.js](schedule.js) | Shared weekly slots, local dates, countdown, confirmation expiry and pending episodes. |
 | [app.js](app.js) | Local times, year selection, pending episodes, data refresh, tracklists, media links and play histories. |
 | [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and Spotify searches. |
+| [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
+| [scripts/update-track-info.mjs](scripts/update-track-info.mjs) | Independent discovery of official release dates and source links in [data/track-info.json](data/track-info.json). |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
 | [data/shows.json](data/shows.json) | Latest saved and next expected numbered episodes, optional announcements, `checkedAt` and `updatedAt`. |
 | [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. Unnumbered specials use a null episode number. |
@@ -54,6 +56,14 @@ Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
 6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, stages and verifies the public files, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
+
+### Track information
+
+[Update track information](.github/workflows/track-info.yml) follows a successful **Update episode data** run on `main`. It can also run manually. It checks out the latest commit, adds new matches to `data/track-info.json` and calls Pages only after successfully pushing changes. A source outage or failed lookup leaves existing entries alone. Release details load on demand and remain separate from the three required calendar files.
+
+Run `npm run update-track-info` locally to check uncached tracks. The importer reads recent singles from Anjunabeats and Anjunadeep, checks individual credits on up to six relevant EPs per catalog and rotates through up to 12 matching Armada URLs from its public music sitemaps. Use `npm run update-track-info -- --backfill` for up to 120 Armada candidates. All lookups use public label pages without AI or API keys.
+
+The keys use the same normalized artist and full title as the annual statistics. Matching also checks the label or imprint and rejects conflicting candidates, future dates and unresolved IDs. Only the date of the linked release is claimed. Coverage is partial, especially for older releases, different artist credits and unusual spelling. The initial cache also includes a manually verified Monstercat single and the Sultan + Shepard remix of Quicksand. To correct a saved date, verify the official source and edit that entry or remove it for rediscovery. Add any new official URL patterns to `validReleases` in `track-info.js`.
 
 ### Broadcast status
 
