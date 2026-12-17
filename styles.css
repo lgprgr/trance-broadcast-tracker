@@ -5,6 +5,7 @@
   --line: rgba(255, 255, 255, 0.12);
   --panel: rgba(24, 24, 23, 0.92);
   --accent: #63d9ff;
+  --abgt-accent: #b5a1ff;
   --purple: #8e72ff;
   --green: #65db86;
   --radius-lg: 26px;
@@ -316,7 +317,7 @@ h2 {
 }
 
 .calendar-event.abgt {
-  --show-color: #b5a1ff;
+  --show-color: var(--abgt-accent);
   background:
     linear-gradient(145deg, rgba(142, 114, 255, 0.12), transparent 45%),
     rgba(255, 255, 255, 0.025);
@@ -1222,6 +1223,7 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
 
 .play-history li + li { border-top: 1px solid var(--line); }
 .play-history strong { color: var(--accent); }
+.play-history strong.abgt { color: var(--abgt-accent); }
 .play-history time { color: var(--muted); font-size: 11px; }
 
 @media (max-width: 600px) {

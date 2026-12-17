@@ -629,7 +629,7 @@ function toggleHistory(button, track, episodes) {
   const plays = TranceStats.playHistory(episodes, state.year, track, button.dataset.history);
   const list = plays.map(({ episode, track, position }) => `
     <li>
-      <strong>${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
+      <strong class="${escapeHtml(episode.show)}">${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
       <span>#${position} · ${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
