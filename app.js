@@ -489,7 +489,8 @@ function renderTracklist(episode, badges) {
 
 function pendingEpisodes(shows, episodes) {
   return shows.shows.flatMap(show => TranceSchedule.calendar(show, Date.now(), visitorZone).pending)
-    .filter(row => !episodes.some(entry => entry.show === row.show && entry.number === row.number));
+    .filter(row => !episodes.some(entry => entry.show === row.show && entry.number === row.number &&
+      (row.number !== null || entry.date === row.date)));
 }
 
 function episodeWeeks(shows, episodes) {

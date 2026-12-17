@@ -69,9 +69,13 @@ The keys use the same normalized artist and full title as the annual statistics.
 
 ### Broadcast status
 
-The daily update and manual refresh save future announcements from verified YouTube channels. An explicit scheduled end or positive upcoming video length can supply `endsAt`. The browser and importer both use the same two-hour default when it is absent. Keep the announcement through its scheduled end even if the video disappears during the show. The last numbered announcement remains in `lastBroadcast` while the tracklist is pending.
+The daily update and manual refresh save verified YouTube announcements up to 35 days ahead. Each show keeps its first active or upcoming broadcast in `announcement`, followed by `laterAnnouncements` in chronological order. After airtime, `pendingBroadcasts` retains verified numbered episodes and recognized ABGT specials until the credits arrive. A failed listing or video request preserves saved broadcasts.
 
-The browser clock handles the countdown, LIVE badge and rollover without an extra workflow or stream request. The minute refresh still checks for published calendar changes. Exercise timing scenarios with `node --test scripts/schedule.test.mjs`.
+The updater recognizes ABGT Best Of parts, Year Mix, named specials and Journey broadcasts. It verifies the recording ID, channel and title and reads the tracklist from the completed recording. It can also recover a missed special from the channel’s recent streams within 35 days of airtime. The London broadcast date determines the annual statistics, even if the title names a different year or the upload was published earlier. Each special has a null episode number. A special occupying a weekly slot advances the next check by one week while preserving the expected episode number. Missing special credits are retried independently of the numbered sequence.
+
+An explicit scheduled end or positive upcoming video length can supply `endsAt`. The browser and importer both use the same two-hour default when it is absent. Keep the announcement through its scheduled end even if the video disappears during the show.
+
+The browser clock handles the countdown, LIVE badge and rollover without an extra workflow or stream request. The minute refresh still checks for published calendar changes. Exercise timing and holiday scenarios with `node --test scripts/schedule.test.mjs scripts/holiday.test.mjs`.
 
 ### Reviewing IDs
 

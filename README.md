@@ -30,11 +30,12 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 **Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
+- The calendar saves verified announcements up to 35 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
 - **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
 - An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
-**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, badges and available recording links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
+**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, badges and available recording links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode or a Group Therapy special can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
 ### What the badges mean
 
@@ -104,7 +105,7 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 
-**Refresh now** opens [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. The other show can still advance.
+**Refresh now** opens [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
 
 The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
 

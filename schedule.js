@@ -34,12 +34,22 @@
     return end > start && end <= start + day ? end : start + 2 * hour;
   }
 
+  function broadcastDate(id, start) {
+    return isoDate(start, zones[id]);
+  }
+
+  function broadcasts(show) {
+    // Older snapshots stored just the latest pending numbered broadcast.
+    return [show.announcement, ...(show.laterAnnouncements ?? []),
+      ...(show.pendingBroadcasts ?? []), show.lastBroadcast].filter(Boolean);
+  }
+
   function slot(show, date, now) {
     const regular = regularStart(show.id, date);
     // A moved broadcast replaces its nearest weekly slot. Keep subsequent
     // projections on their normal weekday, even after an off-day special.
     const matches = item => Math.abs(Date.parse(item?.startsAt) - regular) < week / 2;
-    const announcement = [show.announcement, show.lastBroadcast].find(matches);
+    const announcement = broadcasts(show).find(matches);
     const start = announcement ? Date.parse(announcement.startsAt) : regular;
     const end = broadcastEnd(start, announcement);
     return { start, end, announcement, live: now >= start && now < end, finished: now >= end };
@@ -53,14 +63,18 @@
     // Include the first unimported episode even if an older tracklist has
     // blocked imports. Never invent later numbers by counting elapsed weeks.
     const dates = new Set([next.date]);
-    for (const item of [show.lastBroadcast, show.announcement]) {
-      if (!item?.startsAt) continue;
+    for (const item of broadcasts(show)) {
+      const start = Date.parse(item.startsAt);
+      if (item.specialTitle && now >= broadcastEnd(start, item)) {
+        pending.push({ show: show.id, number: null, title: item.specialTitle,
+          date: broadcastDate(show.id, start), broadcast: item, pending: true });
+      }
       const n = Math.round((Date.parse(item.startsAt) - regularStart(show.id, next.date)) / week);
       if (n >= 0) dates.add(new Date(first + n * week).toISOString().slice(0, 10));
     }
     for (const date of dates) {
       const { start, announcement, finished } = slot(show, date, now);
-      if (!finished) continue;
+      if (!finished || announcement?.specialTitle) continue;
       const number = announcement?.number ?? (date === next.date ? next.number : null);
       if (!number || number < next.number || pending.some(row => row.number === number)) continue;
       const broadcast = (number === next.number && next.broadcast) || announcement;
@@ -85,5 +99,6 @@
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 
-  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, broadcastEnd };
+  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, broadcastEnd,
+    broadcastDate, broadcasts };
 })(globalThis);

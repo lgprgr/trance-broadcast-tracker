@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
 const ABGT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ABGT_CHANNEL;
+const DISCOVERY_WINDOW = 35 * 86400000;
 const ASOT_FEATURES = [
   "Progressive Pick", "Tune of the Week", "Trending Track",
   "Future Favorite", "Service for Dreamers", "Exclusive Premiere",
@@ -349,7 +350,7 @@ export function scheduledBroadcast(player, now, scheduled) {
     ?.offlineSlate?.liveStreamOfflineSlateRenderer;
   const start = live?.startTimestamp ? Date.parse(live.startTimestamp)
     : Number(slate?.scheduledStartTime ?? scheduled) * 1000;
-  if (!(start > +now && start < +now + 8 * 86400000)) return null;
+  if (!(start > +now && start <= +now + DISCOVERY_WINDOW)) return null;
   const event = { title: details.title, videoId: details.videoId, startsAt: new Date(start).toISOString() };
   const end = Date.parse(live?.scheduledEndTime ?? live?.endTimestamp);
   const seconds = Number(details.lengthSeconds);
@@ -361,7 +362,25 @@ export function scheduledBroadcast(player, now, scheduled) {
   return event;
 }
 
-async function findAnnouncement(showId, channel, now, fetchImpl, missing, events) {
+// Recognize the unnumbered formats used by Above & Beyond. A title that
+// merely mentions ABGT (for example, a guest mix or a clip) is insufficient.
+function specialTitle(title) {
+  const name = title?.replace(/ with Above & Beyond$/i, "");
+  const best = name?.match(/^Group Therapy Best Of (\d{4})(?: (?:pt\.?|part)\s*(\d+))?$/i);
+  if (best) return "Best of " + best[1] + (best[2] ? " · Part " + best[2] : "");
+  const other = name?.match(/^Group Therapy ((?:.+ )?Special|Year ?Mix(?: \d{4})?)$/i);
+  if (other) return other[1];
+  if (/^Journey to (?:ABGT\s*\d{3}|Group Therapy Weekender)\b/i.test(name)) {
+    return name.replace(/ pt\.?\s*(\d+)$/i, " · Part $1");
+  }
+}
+
+function matchesShow(id, title) {
+  return showTitles[id].test(title) || (id === "abgt" && specialTitle(title));
+}
+
+async function findAnnouncement(show, channel, now, fetchImpl, missing, events) {
+  const showId = show.id;
   const html = await youtubeHtml(`channel/${channel}/streams`, fetchImpl);
   const data = extractYouTubeInitialData(html);
   if (data.metadata?.channelMetadataRenderer?.externalId !== channel) {
@@ -380,28 +399,45 @@ async function findAnnouncement(showId, channel, now, fetchImpl, missing, events
     const videoId = card?.contentId ?? video?.videoId;
     const title = card?.metadata?.lockupMetadataViewModel?.title?.content ??
       video?.title?.runs?.[0]?.text;
-    if (!videoId || !showTitles[showId].test(title)) continue;
+    if (!videoId || !matchesShow(showId, title)) continue;
     // The newest listing may lack a schedule badge. Verify its actual broadcast time.
     const scheduled = video?.upcomingEventData ||
       /UPCOMING|Scheduled for|Premieres|Notify me/i.test(JSON.stringify(content));
-    const episode = missing.get(episodeNumber(showId, title));
-    if (!episode && checkedLatest && !scheduled) continue;
+    const listedNumber = episodeNumber(showId, title);
+    const episode = missing.get(listedNumber);
+    const special = showId === "abgt" && specialTitle(title);
+    if (!episode && checkedLatest && !scheduled && !special &&
+        !(listedNumber >= show.nextEpisode?.number)) continue;
     checkedLatest = true;
 
-    const watch = await youtubeHtml("watch?v=" + videoId, fetchImpl);
-    const player = parsePlayer(watch);
+    let player;
+    try {
+      player = parsePlayer(await youtubeHtml("watch?v=" + videoId, fetchImpl));
+    } catch (error) {
+      console.warn(`::warning::Could not check ${videoId}. ${error.message}`);
+      continue;
+    }
     const details = player.videoDetails;
     if (details?.channelId !== channel || details.videoId !== videoId ||
-        !showTitles[showId].test(details.title)) continue;
-    const event = scheduledBroadcast(player, now, video?.upcomingEventData?.startTime);
+        !matchesShow(showId, details.title)) continue;
+    const metadata = player.microformat?.playerMicroformatRenderer;
     const number = episodeNumber(showId, details.title);
+    const label = showId === "abgt" && !number && specialTitle(details.title);
+    let event = scheduledBroadcast(player, now, video?.upcomingEventData?.startTime);
+    // Recover an unannounced special even if all pre-show checks were missed.
+    const start = Date.parse(metadata?.liveBroadcastDetails?.startTimestamp);
+    if (!event && label && start <= +now && start >= +now - DISCOVERY_WINDOW &&
+        !details.isUpcoming && !TranceSchedule.broadcasts(show).some(item => item.videoId === videoId)) {
+      event = { title: details.title, videoId, startsAt: new Date(start).toISOString() };
+    }
     if (event) {
       if (number) event.number = number;
+      if (label) event.specialTitle = label;
       events.push(event);
       continue;
     }
-    const metadata = player.microformat?.playerMicroformatRenderer;
-    const date = (metadata?.liveBroadcastDetails?.startTimestamp ?? metadata?.publishDate)?.slice(0, 10);
+    const date = Number.isFinite(start) ? TranceSchedule.broadcastDate(showId, start)
+      : metadata?.publishDate?.slice(0, 10);
     if (episode && episode.number === number && episode.date === date &&
         !details.isUpcoming && !episode.broadcast) {
       episode.broadcast = { title: details.title, videoId };
@@ -480,6 +516,46 @@ export async function updateDurations(shows, episodes, fetchImpl) {
   return changed;
 }
 
+// Keep each verified broadcast through its airtime and, if necessary,
+// through later checks for missing credits. The nearest card stays compatible
+// with clients that only read show.announcement.
+function saveBroadcasts(show, events, now, episodes) {
+  const saved = TranceSchedule.broadcasts(show);
+  const upcoming = [], pending = [];
+  const imported = new Set(episodes.filter(e => e.show === show.id && e.number === null)
+    .map(e => e.date));
+  const claimed = new Set(), videos = new Set();
+  // Prefer fresh listings if a stream was replaced with a new video.
+  for (const event of [...events, ...saved]) {
+    const start = Date.parse(event.startsAt);
+    const date = TranceSchedule.broadcastDate(show.id, start);
+    const key = event.number ?? (event.specialTitle ? date : event.videoId);
+    if (videos.has(event.videoId) || claimed.has(key) ||
+        (event.number != null && event.number < show.nextEpisode?.number) ||
+        (event.specialTitle && imported.has(date))) continue;
+    const old = saved.find(item => item.videoId === event.videoId);
+    if (old?.endsAt && old.startsAt === event.startsAt && !event.endsAt) event.endsAt = old.endsAt;
+    videos.add(event.videoId);
+    claimed.add(key);
+    if (+now < TranceSchedule.broadcastEnd(start, event)) upcoming.push(event);
+    else if (event.number || event.specialTitle) pending.push(event);
+  }
+  const byStart = (a, b) => a.startsAt.localeCompare(b.startsAt);
+  const [first, ...later] = upcoming.sort(byStart);
+  pending.sort(byStart);
+  if (!show.lastBroadcast && isDeepStrictEqual(first, show.announcement) &&
+      isDeepStrictEqual(later, show.laterAnnouncements ?? []) &&
+      isDeepStrictEqual(pending, show.pendingBroadcasts ?? [])) return false;
+  delete show.lastBroadcast;
+  if (first) show.announcement = first;
+  else delete show.announcement;
+  if (later.length) show.laterAnnouncements = later;
+  else delete show.laterAnnouncements;
+  if (pending.length) show.pendingBroadcasts = pending;
+  else delete show.pendingBroadcasts;
+  return true;
+}
+
 export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) {
   let changed = false;
   for (const show of shows.shows) {
@@ -491,9 +567,8 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
       missing.set(pending.number, pending);
     }
     const events = [];
-    const previous = show.announcement;
     const results = await Promise.allSettled(streamChannels[show.id].map(
-      (channel) => findAnnouncement(show.id, channel, now, fetchImpl, missing, events),
+      (channel) => findAnnouncement(show, channel, now, fetchImpl, missing, events),
     ));
     if ([...missing.values()].some((entry) => entry.broadcast)) changed = true;
     for (const result of results) {
@@ -501,29 +576,7 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
         console.warn(`::warning::${show.id} schedule unavailable. ${result.reason.message}`);
       }
     }
-    // Keep the saved schedule through the entire slot, even if the stream
-    // disappears from the channel listing or a refresh runs during the show.
-    const start = Date.parse(previous?.startsAt);
-    if (start <= +now && +now < TranceSchedule.broadcastEnd(start, previous)) continue;
-    if (show.lastBroadcast?.number < pending?.number) {
-      delete show.lastBroadcast;
-      changed = true;
-    }
-    if (previous && start <= +now && previous.number >= pending?.number) {
-      show.lastBroadcast = previous;
-    }
-    const next = events.filter(item => !item.number || item.number >= pending?.number)
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
-    // A later listing can omit the duration it previously supplied.
-    if (next && previous?.endsAt && previous.videoId === next.videoId &&
-        previous.startsAt === next.startsAt && !next.endsAt) next.endsAt = previous.endsAt;
-    if (next && !isDeepStrictEqual(previous, next)) {
-      show.announcement = next;
-      changed = true;
-    } else if (!next && previous && start <= +now) {
-      delete show.announcement;
-      changed = true;
-    }
+    if (saveBroadcasts(show, events, now, episodes)) changed = true;
   }
   return changed;
 }
@@ -758,18 +811,73 @@ export function advanceSchedule(show, episode) {
   };
 }
 
+async function fetchABGTSpecial(event, now, fetchImpl) {
+  const player = parsePlayer(await youtubeHtml("watch?v=" + event.videoId, fetchImpl));
+  const video = player.videoDetails;
+  const live = player.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
+  if (video?.channelId !== ABGT_CHANNEL || video.videoId !== event.videoId ||
+      specialTitle(video.title) !== event.specialTitle || video.isUpcoming ||
+      video.isLive || live?.isLiveNow || Date.parse(live?.endTimestamp) > +now) return null;
+  // The publication date can precede the broadcast by several weeks.
+  const date = TranceSchedule.broadcastDate("abgt", Date.parse(event.startsAt));
+  const actual = Date.parse(live?.startTimestamp);
+  if (Number.isFinite(actual) && (actual > +now || TranceSchedule.broadcastDate("abgt", actual) !== date)) {
+    return null;
+  }
+  const tracklist = parseABGTTracklist(video.shortDescription ?? "");
+  if (!tracklist.length) return null;
+  const broadcast = { title: video.title, videoId: event.videoId };
+  const episode = { show: "abgt", number: null, title: event.specialTitle, date, broadcast,
+    tracklist: tracklist.map(track => ({ ...track, spotifyUrl: getSpotifySearchUrl(track) })) };
+  const seconds = Number(video.lengthSeconds);
+  if (Number.isSafeInteger(seconds) && seconds > 0) {
+    broadcast.durationSeconds = seconds;
+    attachChapters(episode, video.shortDescription);
+    broadcast.chaptersChecked = true;
+  }
+  return episode;
+}
+
+async function collectSpecials(show, episodes, now, fetchImpl, summary) {
+  let changed = false;
+  for (const event of TranceSchedule.broadcasts(show)) {
+    const start = Date.parse(event.startsAt);
+    if (!event.specialTitle || +now < TranceSchedule.broadcastEnd(start, event)) continue;
+    const date = TranceSchedule.broadcastDate(show.id, start);
+    if (episodes.some(e => e.broadcast?.videoId === event.videoId ||
+        (e.show === show.id && e.number === null && e.date === date))) continue;
+    let episode;
+    try {
+      episode = await fetchABGTSpecial(event, now, fetchImpl);
+    } catch (error) {
+      console.warn(`::warning::${event.specialTitle} unavailable. ${error.message}`);
+    }
+    if (!episode) {
+      summary.push(`ABGT ${event.specialTitle} pending. Will retry on the next check.`);
+      continue;
+    }
+    episodes.push(episode);
+    changed = true;
+    summary.push(`ABGT ${episode.title} added with ${episode.tracklist.length} tracks.`);
+  }
+  return changed;
+}
+
 // Keep discovery and reconciliation separate from writing the published files.
-export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
+export async function collectEpisodes(shows, episodes, today, fetchImpl, now = new Date(today + "T23:59:59Z")) {
   const summary = [];
   let changed = false;
 
   for (const show of shows.shows) {
     const name = show.id.toUpperCase();
+    // A missing tracklist must not block the next special or a numbered show.
+    if (show.id === "abgt" && await collectSpecials(show, episodes, now, fetchImpl, summary)) {
+      changed = true;
+    }
     if (show.nextEpisode.date > today) {
       summary.push(
         `${name} is current through ${show.latestEpisode.number}. Next due ${show.nextEpisode.date}.`,
       );
-      continue;
     }
 
     while (show.nextEpisode.date <= today) {
@@ -777,9 +885,18 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
       if (next.number !== show.latestEpisode.number + 1) {
         throw new Error(`Inconsistent ${name} schedule at episode ${next.number}.`);
       }
-      if (now && !TranceSchedule.slot(show, next.date, +now).finished) {
-        summary.push(name + " " + next.number + " has not finished yet.");
+      const slot = TranceSchedule.slot(show, next.date, +now);
+      if (!slot.finished) {
+        summary.push(name + " " + (slot.announcement?.specialTitle ?? next.number) + " has not finished yet.");
         break;
+      }
+      // An already imported special can also occupy this slot when an
+      // earlier numbered tracklist arrives late. Skip the week, not a number.
+      if (show.id === "abgt" && (slot.announcement?.specialTitle ||
+          episodes.some(e => e.show === show.id && e.number === null && e.date === next.date))) {
+        next.date = addDays(next.date, 7);
+        changed = true;
+        continue;
       }
       let episode;
       try {
@@ -788,6 +905,16 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
           : await fetchNextABGTEpisode(next.number, fetchImpl);
       } catch (error) {
         console.warn(`::warning::${name} ${next.number} unavailable. ${error.message}`);
+      }
+      // The feed can date a premiere to the upload. A verified recording
+      // matched after airtime also establishes the date if discovery ran late.
+      const videoId = episode?.broadcast?.videoId;
+      if (show.id === "abgt" && videoId) {
+        if (slot.announcement?.number === next.number && slot.announcement.videoId === videoId) {
+          episode.date = TranceSchedule.broadcastDate(show.id, slot.start);
+        } else if (next.broadcast?.videoId === videoId) {
+          episode.date = next.date;
+        }
       }
       if (!episode || episode.date > today || episode.date <= show.latestEpisode.date) {
         const pending = `${name} ${next.number} pending. Latest saved episode is ${show.latestEpisode.number}.`;
@@ -809,6 +936,7 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
       advanceSchedule(show, episode);
       summary.push(name + " " + episode.number + " added with " + episode.tracklist.length + " tracks.");
     }
+    if (saveBroadcasts(show, [], now, episodes)) changed = true;
   }
   return { changed, summary };
 }
