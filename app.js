@@ -621,6 +621,17 @@ function toggleHistory(button, track, episodes) {
   button.setAttribute("aria-expanded", "true");
 }
 
+function remixFrame(artist, variant) {
+  // The heading already names the song. Keep the complete credit on both actions.
+  const title = variant.title.trim();
+  const suffix = title.slice(TranceStats.baseTitle(title).length).trim();
+  const name = suffix.replace(/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/, "$1$2") || title;
+  return `<span>
+    <span class="remix-name" title="${escapeHtml(title)}">${escapeHtml(name)}</span>
+    <span class="remix-tools">${trackActions(artist, variant.title)}<b>${variant.plays}</b></span>
+  </span>`;
+}
+
 function renderStats(stats, episodes) {
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
   let tracks = TranceStats.ranked(TranceStats.applyFilters(yearData.tracks, {
@@ -672,10 +683,7 @@ function renderStats(stats, episodes) {
             ${
               state.mergeRemixes && track.variants?.length > 1
                 ? `<span class="merged-remixes">${track.variants
-                    .map(
-                      (variant) =>
-                        `<span>${escapeHtml(variant.title)}${trackActions(track.artist, variant.title)} <b>${variant.plays}</b></span>`,
-                    )
+                    .map(variant => remixFrame(track.artist, variant))
                     .join("")}</span>`
                 : ""
             }

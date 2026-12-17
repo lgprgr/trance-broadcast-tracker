@@ -1151,21 +1151,51 @@ button[data-history]:is(:hover, :focus-visible, [aria-expanded="true"]) {
 .merged-remixes {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 7px;
+  gap: 4px;
+  margin-top: 6px;
   color: var(--muted);
   font-size: 10px;
+  line-height: 1.3;
 }
 
+/* Keep both actions and the count together when the version name wraps. */
 .merged-remixes > span {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
   max-width: 100%;
-  padding: 4px 7px;
-  border: 1px solid rgba(99, 217, 255, 0.16);
-  border-radius: 9px;
-  background: rgba(99, 217, 255, 0.07);
-  white-space: normal;
-  overflow-wrap: anywhere;
+  padding-inline: 7px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(99, 217, 255, 0.13);
+  background: rgba(99, 217, 255, 0.05);
+}
+
+.remix-name {
+  flex: 1 1 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  padding-block: 3px;
+}
+
+.remix-tools {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.merged-remixes :is(.info-button, .spotify-link) {
+  width: 24px;
+  height: 24px;
+}
+
+.merged-remixes svg { width: 12px; height: 12px; }
+
+@media (pointer: coarse) {
+  .merged-remixes :is(.info-button, .spotify-link) {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .merged-remixes b {
@@ -1381,13 +1411,11 @@ footer a {
     white-space: normal;
     width: 60px;
   }
-
-  .merged-remixes > span {
-    min-width: 0;
-  }
 }
 
 @media (max-width: 480px) {
+  .merged-remixes > span { width: 100%; }
+
   .calendar-event {
     padding: 14px;
   }
