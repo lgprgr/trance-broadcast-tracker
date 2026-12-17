@@ -8,7 +8,7 @@ An independent fan project for **A State of Trance (ASOT)** with Armin van Buure
 
 The calendar opens on the current year in your browser’s time zone. Choose another year to browse the archive. A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives.
 
-Select **2025** for 52 ASOT broadcasts and 52 Group Therapy broadcasts. The archive summary links to the year's rankings. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
+Select **2025** for 52 ASOT broadcasts and 52 Group Therapy broadcasts. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
@@ -19,7 +19,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 Some broadcasts have only partial credits, especially for guest sets. ASOT 1248 and ABGT 622 and 656 link to [supplementary sources](MAINTENANCE.md#2025-archive) in their tracklists. The statistics count the saved entries.
 
-**Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
+**Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
 - **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.

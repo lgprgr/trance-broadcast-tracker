@@ -417,16 +417,6 @@ footer a:hover {
   color: var(--accent);
 }
 
-.archive-summary {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 14px;
-}
-
 .track-sources {
   margin: 4px 0 12px;
   color: var(--muted);
@@ -434,7 +424,7 @@ footer a:hover {
   line-height: 1.6;
 }
 
-.archive-summary a, .track-sources a {
+.track-sources a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;

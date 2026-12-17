@@ -145,17 +145,37 @@ async function fetchJson(url) {
   return response.json();
 }
 
-function renderShows(shows, stats) {
-  const archive = state.year < String(new Date().getFullYear()) && stats.years[state.year];
-  const heading = archive ? state.year + " archive" : "Upcoming episodes";
-  $("#shows .eyebrow").textContent = heading;
-  $("#shows").setAttribute("aria-label", heading);
-  if (archive?.totalEpisodes) {
-    $("#show-grid").innerHTML = `<div class="archive-summary">
-      <span>${archive.totalEpisodes} episodes · ${archive.totalTrackplays.toLocaleString("en-US")} plays</span>
-      <a href="#statistics">Annual statistics ↓</a></div>`;
+function renderDataStatus(shows) {
+  const localTime = dailyCheck().toLocaleTimeString("en-US", {
+    hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: visitorZone,
+  });
+  $("#schedule").textContent = localTime;
+  for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
+    const field = $(selector);
+    if (!value) {
+      field.textContent = "—";
+      continue;
+    }
+    const date = new Date(value);
+    field.dateTime = value;
+    field.textContent = date.toLocaleString("en-US", {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
+    });
+    field.title = date.toLocaleString("en-US", {
+      dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
+    });
+  }
+}
+
+function renderShows(shows) {
+  renderDataStatus(shows);
+  const panel = $("#shows");
+  panel.hidden = state.year !== String(new Date().getFullYear());
+  if (panel.hidden) {
+    $("#show-grid").replaceChildren();
     return;
   }
+
   const upcoming = shows.shows
     .map((show) => ({ ...show, nextEpisode: upcomingEpisode(show) }))
     .filter((show) => show.nextEpisode?.date.startsWith(state.year));
@@ -185,26 +205,6 @@ function renderShows(shows, stats) {
         `;
       })
       .join("");
-  }
-
-  const localTime = dailyCheck().toLocaleTimeString("en-US", {
-    hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: visitorZone,
-  });
-  $("#schedule").textContent = localTime;
-  for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
-    const field = $(selector);
-    if (!value) {
-      field.textContent = "—";
-      continue;
-    }
-    const date = new Date(value);
-    field.dateTime = value;
-    field.textContent = date.toLocaleString("en-US", {
-      month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
-    });
-    field.title = date.toLocaleString("en-US", {
-      dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
-    });
   }
 }
 
@@ -719,7 +719,7 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
-  renderShows(shows, stats);
+  renderShows(shows);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
   document.querySelectorAll("[data-year]").forEach((button) => {
@@ -743,7 +743,7 @@ async function boot() {
     const key = eventSignature();
     if (force || key !== eventKey) {
       eventKey = key;
-      renderShows(shows, stats);
+      renderShows(shows);
       const pending = pendingSignature();
       if (pendingKey !== pending) {
         pendingKey = pending;
