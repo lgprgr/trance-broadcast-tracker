@@ -238,7 +238,7 @@ function spotifyLink(artist, title) {
 
 function trackActions(artist, title, grouped = false, recordLabel = "") {
   const spotify = spotifyLink(artist, title);
-  if (!recordLabel && TranceStats.isIdTrack({ artist, title })) return spotify;
+  if (TranceStats.isAsotTheme({ title }) || (!recordLabel && TranceStats.isIdTrack({ artist, title }))) return spotify;
   const label = escapeHtml(`Track information for ${title} by ${artist}`);
   return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
     data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"

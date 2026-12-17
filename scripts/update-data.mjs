@@ -243,9 +243,11 @@ export function aggregateStats(episodes, updatedAt) {
     byYear[year] ??= { totalEpisodes: 0, totalTrackplays: 0, tracks: [] };
     const yearData = byYear[year];
     yearData.totalEpisodes += 1;
-    yearData.totalTrackplays += episode.tracklist.length;
 
     for (const [index, track] of episode.tracklist.entries()) {
+      // Keep the original index for ID histories and timestamped chapters.
+      if (TranceStats.isAsotTheme(track)) continue;
+      yearData.totalTrackplays += 1;
       const occurrence = isId(track)
         ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1 }
         : null;

@@ -1,34 +1,10 @@
 {
-  "updatedAt": "2026-12-17T01:43:08.588Z",
+  "updatedAt": "2026-12-17T01:56:57.866Z",
   "years": {
     "2024": {
       "totalEpisodes": 105,
-      "totalTrackplays": 3104,
+      "totalTrackplays": 3076,
       "tracks": [
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Intro)",
-          "plays": 14,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 14
-          },
-          "spotifyUrl": "https://open.spotify.com/track/4kwHfJ9cZbfT3wpxPOzn5V"
-        },
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Outro)",
-          "plays": 14,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 14
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7siilBhPTbsi7KB2WiObCx"
-        },
         {
           "artist": "Ferry Corsten x Marsh",
           "title": "Fulfillment",
@@ -26283,7 +26259,7 @@
     },
     "2025": {
       "totalEpisodes": 104,
-      "totalTrackplays": 3115,
+      "totalTrackplays": 3111,
       "tracks": [
         {
           "artist": "Ferry Corsten presents Gouryella feat. Saskia Lie Atjam",
@@ -29130,30 +29106,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Colyn%20and%20Sultan%20%2B%20Shepard%201973"
-        },
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Intro)",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7IaiMuqv5sm8nhkB7ATZ2s"
-        },
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Outro)",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/6BxDacLplszIc9iU0wFc0z"
         },
         {
           "artist": "Above & Beyond",
@@ -53187,7 +53139,7 @@
     },
     "2026": {
       "totalEpisodes": 100,
-      "totalTrackplays": 3087,
+      "totalTrackplays": 3085,
       "tracks": [
         {
           "artist": "Ronski Speed",
@@ -60200,30 +60152,6 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/S%C3%A9bastien%20L%C3%A9ger%20%26%20Dulus%20A%20Million%20Cascades"
-        },
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Intro)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/3DV1x379X5YbsnVPaxyAnG"
-        },
-        {
-          "artist": "Armin van Buuren",
-          "title": "A State of Trance (Outro)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/6KpMMo1wMOGUoUYJneeNjb"
         },
         {
           "artist": "The Rocketman, Tai Woffinden,  DJ Misjah & DJ Tim",

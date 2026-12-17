@@ -17,7 +17,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
-Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). The statistics count all saved entries, including standard ASOT intros and outros where the show listed them.
+Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
 **Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
@@ -69,7 +69,7 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
-Each tracklist entry counts as one play, including repeats in an episode. The archive uses the saved broadcast year. Both shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
+Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. Both shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
 1. **Shows** limits the plays to the selected shows. With both enabled, the table also shows the split. Selecting neither gives an empty result.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.

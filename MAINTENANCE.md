@@ -47,6 +47,8 @@ node scripts/check-data.mjs
 
 The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation changes require regenerating the statistics. A routine check with no new data leaves the saved statistics untouched.
 
+`TranceStats.isAsotTheme` identifies the standard ASOT intro and outro in every year. Skip those entries when counting plays and calculating rankings, debuts and streaks. Keep them in `episodes.json` so timestamps, ID positions and track numbers still match the broadcast. The annual play total equals the sum of the ranked and unranked song plays, including IDs.
+
 ## Automated updates and deployment
 
 1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It tests the code, runs the updater and commits changed JSON to `main`. The job needs repository contents write access. If the schedule changes, update `dailyCheck()` in `app.js` and the [README](README.md) too.
@@ -104,7 +106,7 @@ ASOT 1154–1205 aired on Thursdays. Group Therapy 560–609 includes [ABGT 600]
 
 ### Roll back 2024
 
-The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-calendar/commit/bd9c570). From a clean and up-to-date `main`, revert just the import and run the checks.
+The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-calendar/commit/bd9c570). The steps below apply to the [original import](https://github.com/lgprgr/trance-calendar/commit/eb68f37). Later changes, including the statistics correction in 20261216.3, touch the same files. Test the revert in a separate checkout before publishing.
 
 ```sh
 archive=$(git log -1 --format=%H --grep='^Add the 2024 ASOT and Group Therapy archive$')

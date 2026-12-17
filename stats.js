@@ -12,6 +12,11 @@
     return /\bid\b/i.test(`${track.artist ?? ""} ${track.title ?? ""}`);
   }
 
+  // Only the standard show themes. Named Year Mix pieces are separate recordings.
+  function isAsotTheme(track) {
+    return /^A State of Trance \((?:Intro|Outro)\)$/i.test(track.title.trim());
+  }
+
   function spotifySearch(artist, title, mode) {
     const query = [artist, title].map(value => value.trim()).join(" ").replace(/\s+/g, " ");
     const prefix = mode === "app" ? "spotify:search:" : "https://open.spotify.com/search/";
@@ -180,7 +185,7 @@
     for (const episode of [...episodes].sort((a, b) => a.date.localeCompare(b.date))) {
       for (const track of episode.tracklist) {
         if (isIdTrack(track) || !normalize(track.artist) || !track.title.trim()) continue;
-        if (/^A State of Trance \(\b(?:Intro|Outro)\)$/i.test(track.title)) continue;
+        if (isAsotTheme(track)) continue;
         const song = trackKey(track, true);
         const version = trackKey(track);
         const aired = versions.get(version) ?? new Set();
@@ -207,6 +212,7 @@
     normalize,
     applyFilters,
     baseTitle,
+    isAsotTheme,
     isIdTrack,
     mergeRemixes,
     projectShows,

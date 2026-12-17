@@ -1,5 +1,5 @@
 (function (root) {
-  const { applyFilters, ranked, trackKey, playHistory, isIdTrack } = root.TranceStats;
+  const { applyFilters, ranked, trackKey, playHistory, isIdTrack, isAsotTheme } = root.TranceStats;
 
   function validReleases(data) {
     const official = /^https:\/\/(?:anjunabeats\.com\/products|anjunadeep\.com\/us\/products|www\.armadamusic\.com\/music|www\.monstercat\.com\/release)\/[\w-]+$/;
@@ -44,7 +44,8 @@
         if (numbered && number !== lastNumber + 1) previous.clear();
         if (numbered) lastNumber = number;
         const annual = date.startsWith(year);
-        for (const key of new Set(tracklist.map(track => trackKey(track)))) {
+        const songs = tracklist.filter(track => !isAsotTheme(track));
+        for (const key of new Set(songs.map(track => trackKey(track)))) {
           if (!byVersion.has(key)) byVersion.set(key, { streaks: [] });
           const item = byVersion.get(key);
           if (!item.first || date < item.first.date) item.first = { date, show: id };

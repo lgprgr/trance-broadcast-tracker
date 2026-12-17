@@ -14,6 +14,29 @@ function make(episodes, shows = { one: true }) {
   return TranceInfo.create(episodes, tracks, "2026", shows);
 }
 
+test("ASOT themes keep their chapter positions without counting as plays or streaks", () => {
+  const track = title => ({ artist: "Armin van Buuren", title });
+  const intro = { ...track("A State of Trance (Intro)"), startSeconds: 0 };
+  const outro = track("A State of Trance (Outro)");
+  const mix = track("The Road Ahead (A State of Trance Year Mix 2024 Intro)");
+  const episodes = [1, 2, 3].map(n => episode("asot", n, [
+    intro, { artist: "ID", title: "ID" }, mix, track("Intro"), track("Outro"), outro,
+  ], "2026-01-0" + n));
+  const { tracks, totalTrackplays } = aggregateStats(episodes, "").years[2026];
+  assert.equal(totalTrackplays, 12);
+  assert.deepEqual(tracks.filter(t => !t.occurrence).map(t => t.title).sort(),
+    ["Intro", "Outro", mix.title]);
+  assert.equal(tracks.find(t => t.occurrence).occurrence.position, 2);
+  const history = TranceStats.playHistory(episodes, "2026", tracks.find(t => t.title === mix.title));
+  assert.deepEqual(history.map(play => play.position), [3, 3, 3]);
+  const describe = make(episodes, { asot: true });
+  for (const theme of [intro, outro]) {
+    assert.deepEqual(describe.highlights(theme, false, {}, episodes[2]).markers, []);
+    assert.equal(TranceStats.firstPlays(episodes).has(theme), false);
+  }
+  assert.equal(episodes[0].tracklist[0].startSeconds, 0);
+});
+
 test("episode popovers keep each published label, even for adjacent unidentified plays", () => {
   const ids = ["Anjunadeep", "Anjunabeats"].map(label => ({ artist: "ID", title: "ID", label }));
   const first = episode("one", 1, [song, ...ids]);

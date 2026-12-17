@@ -4,6 +4,14 @@
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
 
+## [20261216.3](https://github.com/lgprgr/trance-calendar/tree/20261216.3) · December 16, 2026
+
+- Added the 2024 and 2025 archives with 209 broadcasts, annual rankings, play histories and links to available recording timestamps.
+- Limited Upcoming episodes to the current year in the browser’s time zone. Other years open directly on Episode tracklists. The panel moves to the new year at local midnight on January 1.
+- Excluded the standard ASOT intro and outro from annual statistics and streaks across all years. Their tracklist positions and timestamp links are preserved. Named Year Mix pieces still count.
+
+[Compare with 20261216.2](https://github.com/lgprgr/trance-calendar/compare/20261216.2...20261216.3)
+
 ## [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2) · December 16, 2026
 
 - Shortened remix labels in annual statistics. Track information and Spotify searches still use the full title for each version.

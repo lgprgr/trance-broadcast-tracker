@@ -41,7 +41,10 @@ function checkArchive(year, firstThursday, asot, abgt, specials, extraDates = []
     }
   }
   assert.equal(stats.totalEpisodes, archive.length);
-  assert.equal(stats.totalTrackplays, archive.reduce((sum, e) => sum + e.tracklist.length, 0));
+  const songs = archive.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
+  assert.equal(stats.totalTrackplays, songs.length);
+  assert.equal(stats.tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
+  assert.ok(!stats.tracks.some(TranceStats.isAsotTheme));
 }
 
 test("2024 includes both Journey specials, the Saturday 600 concert and the December special", () => {
