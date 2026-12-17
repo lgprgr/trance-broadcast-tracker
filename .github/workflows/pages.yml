@@ -34,12 +34,16 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Test the calendar and historical coverage
+        run: npm test
       - name: Stage public files
         run: |
           mkdir -p public/data
           cp index.html app.js styles.css schedule.js stats.js track-info.js logo.svg favicon.png apple-touch-icon.png public/
-          cp data/{shows,episodes,stats}.json public/data/
-          if [[ -f data/track-info.json ]]; then cp data/track-info.json public/data/; fi
+          for name in shows episodes stats track-info; do
+            if [[ "$name" == track-info && ! -f data/track-info.json ]]; then continue; fi
+            jq -c . "data/$name.json" > "public/data/$name.json"
+          done
           node scripts/check-data.mjs public/data
       - name: Link the latest stable version in the footer
         run: |

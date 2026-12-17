@@ -20,7 +20,8 @@ assert.deepEqual(shows.map(show => show.id).sort(), ["abgt", "asot"], "Unexpecte
 
 const latest = new Map();
 const seen = new Set();
-for (const { show, date, number, tracklist } of episodes) {
+const videos = new Set();
+for (const { show, date, number, tracklist, broadcast } of episodes) {
   const key = show + " " + (number ?? date);
   assert.ok(shows.some(item => item.id === show), "Unknown show in " + key);
   assert.ok(validDate(date), "Invalid date for " + key);
@@ -28,6 +29,17 @@ for (const { show, date, number, tracklist } of episodes) {
   seen.add(key);
   assert.ok(Array.isArray(tracklist) && tracklist.length > 0, "Missing tracklist for " + key);
   assert.ok(tracklist.every(t => t.artist?.trim() && t.title?.trim()), "Missing credit in " + key);
+  if (broadcast?.videoId) {
+    assert.ok(!videos.has(broadcast.videoId), "Recording reused for " + key);
+    videos.add(broadcast.videoId);
+  }
+  // Recent radio articles and video chapters can differ in order. Closed
+  // years get an additional chronological check in archive.test.mjs.
+  for (const { startSeconds } of tracklist) {
+    if (startSeconds == null) continue;
+    assert.ok(Number.isInteger(startSeconds) && startSeconds >= 0 &&
+      startSeconds < broadcast?.durationSeconds, "Timestamp outside recording in " + key);
+  }
   if (number === null) continue; // Unnumbered specials count towards statistics only.
   assert.ok(Number.isInteger(number), "Invalid episode number for " + key);
   if (!latest.has(show) || number > latest.get(show).number) latest.set(show, { number, date });
