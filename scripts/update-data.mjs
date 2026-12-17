@@ -1,4 +1,5 @@
 import "../schedule.js";
+import "../stats.js";
 import { isDeepStrictEqual } from "node:util";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { albumUrl, appleCredits, discoverAlbum, isId, resolveIds } from "./id-resolution.mjs";
@@ -233,10 +234,6 @@ export async function fetchSpotifyTrackUrl(track, fetchImpl = fetch) {
   return match?.external_urls?.spotify ?? null;
 }
 
-function normalizeTrack(track) {
-  return [track.artist, track.title].map(normalizeMatchText).join("|");
-}
-
 export function aggregateStats(episodes, updatedAt) {
   const byYear = {};
   const tracksByKey = new Map();
@@ -252,7 +249,7 @@ export function aggregateStats(episodes, updatedAt) {
       const occurrence = isId(track)
         ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1 }
         : null;
-      const key = occurrence ? null : year + "|" + normalizeTrack(track);
+      const key = occurrence ? null : year + "|" + TranceStats.trackKey(track);
       let entry = tracksByKey.get(key);
       if (!entry) {
         entry = {

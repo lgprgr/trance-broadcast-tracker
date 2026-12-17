@@ -45,7 +45,7 @@ node scripts/check-data.mjs
 | [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. Unnumbered specials use a null episode number. |
 | [data/stats.json](data/stats.json) | Generated annual counts by normalized artist and full title, including per-show totals. The browser applies remix grouping later. |
 
-Keep the normalization in `stats.js` and `scripts/update-data.mjs` consistent. A mismatch can make the number of entries in an expanded play history differ from its displayed count. Aggregation changes require regenerating the statistics. A routine check with no new data leaves the saved statistics untouched.
+The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation changes require regenerating the statistics. A routine check with no new data leaves the saved statistics untouched.
 
 ## Automated updates and deployment
 
@@ -93,6 +93,31 @@ Recent episodes are eligible daily through age 28 days. Older ones rotate by epi
 | A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
+
+## 2025 archive
+
+The saved snapshot includes ASOT 1206–1257 and ABGT 610–658. Group Therapy also aired [Best of 2024, Part 2](https://www.youtube.com/watch?v=G9LBMm3u344), [Anjuna25](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc). Specials use their dates as identifiers. The year selector reads the generated statistics automatically.
+
+The initial import matched each broadcast to the official recording. ASOT used the numbered articles, the official [Year Mix list](https://www.astateoftrance.com/a-state-of-trance-year-mix-2025-tracklist/) and video chapters, including [1239](https://www.youtube.com/watch?v=jTrDP9XX1pQ) and [1240](https://www.youtube.com/watch?v=kNOzAUDEDsE). The Top 50 countdown follows broadcast order. Group Therapy used the channel’s chapter lists. Three broadcasts needed additional sources.
+
+| Episode | Tracklist coverage |
+| --- | --- |
+| ASOT 1248 | The [ADE recording](https://www.youtube.com/watch?v=K68WmN_vseQ) lists DJ sets. The October 23 radio portion uses the [DJ mix](https://music.apple.com/us/album/asot-1248-a-state-of-trance-episode-1248-dj-mix-ade-special/1848401946) and [radio log](https://cuenation.com/?filename=Armin+van+Buuren+-+A+State+of+Trance+1248.cue&folder=asot&page=tracklist). Festival sets outside the radio programme are excluded. |
+| ABGT 622 | [DJ mix](https://music.apple.com/us/album/group-therapy-622-dj-mix/1806670221) and [MixesDB](https://www.mixesdb.com/w/2025-04-04_-_Above_%26_Beyond%2C_Signum_-_Group_Therapy_Radio_%28ABGT_622%29), including Signum’s guest set. |
+| ABGT 656 | [DJ mix](https://music.apple.com/us/album/group-therapy-656-dj-mix/1858660537) and [MixesDB](https://www.mixesdb.com/w/2025-12-05_-_Above_%26_Beyond%2C_Kasablanca_-_Group_Therapy_Radio_%28ABGT_656%29), including Kasablanca’s guest set. |
+
+These editions differ from the videos. Never transfer their elapsed times to YouTube. The archive tests check weekly coverage, specials, recording identities and chapter order. Run `npm test` and `node scripts/check-data.mjs` after corrections. ID reviews and label lookups include older years automatically.
+
+### Roll back the archive
+
+The import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2). On a clean, current `main`, revert the commit that introduced the archive tests. This preserves the earlier stable tag and Git history.
+
+```sh
+archive=$(git log --diff-filter=A -1 --format=%H -- scripts/archive.test.mjs)
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
+After both checks pass, run `git push origin main` to redeploy. If later data updates conflict, abort with `git revert --abort` and preserve those updates when preparing a selective rollback.
 
 ## Historical utilities
 

@@ -145,7 +145,17 @@ async function fetchJson(url) {
   return response.json();
 }
 
-function renderShows(shows) {
+function renderShows(shows, stats) {
+  const archive = state.year < String(new Date().getFullYear()) && stats.years[state.year];
+  const heading = archive ? state.year + " archive" : "Upcoming episodes";
+  $("#shows .eyebrow").textContent = heading;
+  $("#shows").setAttribute("aria-label", heading);
+  if (archive?.totalEpisodes) {
+    $("#show-grid").innerHTML = `<div class="archive-summary">
+      <span>${archive.totalEpisodes} episodes · ${archive.totalTrackplays.toLocaleString("en-US")} plays</span>
+      <a href="#statistics">Annual statistics ↓</a></div>`;
+    return;
+  }
   const upcoming = shows.shows
     .map((show) => ({ ...show, nextEpisode: upcomingEpisode(show) }))
     .filter((show) => show.nextEpisode?.date.startsWith(state.year));
@@ -456,7 +466,11 @@ function trackBadges(track, previous, firstPlay) {
 }
 
 function renderTracklist(episode, badges) {
-  return episode.tracklist
+  const sources = (episode.sources ?? [])
+    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com)\//.test(url))
+    .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
+  const note = sources.length ? `<p class="track-sources">Radio tracklist compiled from ${sources.join(" and ")}. Coverage may be partial.</p>` : "";
+  return note + episode.tracklist
     .map(
       (track, index) => `
         <article class="track-row">
@@ -705,7 +719,7 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
-  renderShows(shows);
+  renderShows(shows, stats);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
   document.querySelectorAll("[data-year]").forEach((button) => {
@@ -729,7 +743,7 @@ async function boot() {
     const key = eventSignature();
     if (force || key !== eventKey) {
       eventKey = key;
-      renderShows(shows);
+      renderShows(shows, stats);
       const pending = pendingSignature();
       if (pendingKey !== pending) {
         pendingKey = pending;

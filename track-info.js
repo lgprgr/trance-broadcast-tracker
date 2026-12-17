@@ -91,6 +91,9 @@
   // Build both standings once per year and show selection. Search, hiding
   // singles and the table's remix toggle never change a recording's rank.
   function create(episodes, tracks, year, selectedShows) {
+    // Keep earlier plays for cross-year streaks and debuts. Later broadcasts
+    // must not change a closed year's final streaks or supply future labels.
+    episodes = episodes.filter(episode => episode.date.slice(0, 4) <= year);
     function standings(merged) {
       const rows = applyFilters(tracks, { selectedShows, hideIds: true, mergeRemixes: merged });
       return new Map(ranked(rows).map(row => [trackKey(row, merged), row]));

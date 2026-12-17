@@ -2,16 +2,22 @@
 
 [Open the calendar](https://lgprgr.github.io/trance-calendar/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The saved archive starts in January 2026.
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The saved archive starts in January 2025.
 
 ## Browse the calendar
 
 The calendar opens on the current year in your browser’s time zone. Choose another year to browse the archive. A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives.
 
+Select **2025** for 52 ASOT broadcasts and 52 Group Therapy broadcasts. The archive summary links to the year's rankings. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
+
+Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
+
 | Show | Regular broadcast | Official tracklist source |
 | --- | --- | --- |
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
+
+Some broadcasts have only partial credits, especially for guest sets. ASOT 1248 and ABGT 622 and 656 link to [supplementary sources](MAINTENANCE.md#2025-archive) in their tracklists. The statistics count the saved entries.
 
 **Upcoming episodes** uses your local date and time. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 

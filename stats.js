@@ -140,7 +140,9 @@
   }
 
   function trackKey(track, grouped = false) {
-    return normalize(track.artist) + "|" + normalize(grouped ? baseTitle(track.title) : track.title);
+    // Some releases have symbol-only titles, including two on ABGT 656.
+    const title = grouped ? baseTitle(track.title) : track.title;
+    return normalize(track.artist) + "|" + (normalize(title) || title.trim());
   }
 
   // Competition ranks for an already sorted annual table. A tie for
@@ -177,7 +179,7 @@
     const versions = new Map();
     for (const episode of [...episodes].sort((a, b) => a.date.localeCompare(b.date))) {
       for (const track of episode.tracklist) {
-        if (isIdTrack(track) || !normalize(track.artist) || !normalize(track.title)) continue;
+        if (isIdTrack(track) || !normalize(track.artist) || !track.title.trim()) continue;
         if (/^A State of Trance \(\b(?:Intro|Outro)\)$/i.test(track.title)) continue;
         const song = trackKey(track, true);
         const version = trackKey(track);

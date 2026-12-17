@@ -102,6 +102,21 @@ test("a streak spanning New Year keeps its length and annual counts stay separat
   assert.deepEqual(info.rankings, []);
 });
 
+test("an archived year keeps its closing streak and cannot inherit a later label", () => {
+  const track = { artist: "Artist", title: "Song" };
+  const episodes = [
+    episode("one", 10, [track], "2025-12-12"),
+    episode("one", 11, [track], "2025-12-19"),
+    episode("one", 12, [track], "2025-12-26"),
+    episode("one", 13, [song], "2026-01-02"),
+  ];
+  const tracks = aggregateStats(episodes, "").years["2025"].tracks;
+  const describe = TranceInfo.create(episodes, tracks, "2025", { one: true });
+  assert.equal(describe(track, false).label, undefined);
+  assert.match(describe.highlights(track, false).markers[0][1], /3 straight ONE episodes \(10–12\)/);
+  assert.match(make(episodes)(song, false).facts[0][1], /4 straight/);
+});
+
 test("reject ambiguous dates, future releases, other versions and mismatched labels", () => {
   const date = "2026-12-08";
   const url = "https://anjunabeats.com/products/123-song";
