@@ -553,9 +553,11 @@ function findYouTubeVideo(data, episodeNumber) {
 }
 
 function asotUrl(number) {
-  // ASOT published 1271 under a duplicate slug for 1269.
-  const slug = number === 1271 ? "1269-2" : number;
-  return "https://www.astateoftrance.com/listen-now-asot-" + slug + "/";
+  // ID reviews revisit old articles, including duplicate WordPress slugs.
+  const base = "https://www.astateoftrance.com/listen-now-asot";
+  if (number >= 1154 && number <= 1158) return base + number + "/";
+  const slug = { 1170: "1170-asot-top-1000-2024", 1192: "1191-2", 1271: "1269-2" }[number];
+  return base + "-" + (slug ?? number) + "/";
 }
 
 async function asotPage(number, fetchImpl) {
@@ -565,7 +567,7 @@ async function asotPage(number, fetchImpl) {
 
   const html = await response.text();
   const pageTitle = cleanHtml(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "");
-  if (!new RegExp("\\bASOT\\s+" + number + "\\b", "i").test(pageTitle)) {
+  if (!new RegExp("\\bASOT\\s*" + number + "\\b", "i").test(pageTitle)) {
     throw new Error("Unexpected page for ASOT " + number);
   }
   return html;

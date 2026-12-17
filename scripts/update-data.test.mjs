@@ -87,6 +87,19 @@ test("ASOT waits for an official tracklist even when Spotify is embedded", async
   await assert.rejects(fetchASOTEpisode(1308, fetchImpl), /Unexpected page/);
 });
 
+test("historical ASOT reviews use the published slug and verify the actual episode number", async () => {
+  for (const [number, suffix] of [[1154, "1154"], [1159, "-1159"], [1170, "-1170-asot-top-1000-2024"],
+    [1192, "-1191-2"], [1271, "-1269-2"]]) {
+    const fetchArticle = url => {
+      assert.equal(url, "https://www.astateoftrance.com/listen-now-asot" + suffix + "/");
+      return new Response(`<title>Listen Now: ASOT${number}</title><li>Artist – Track</li>`);
+    };
+    const result = await fetchASOTEpisode(number, fetchArticle, { airDate: "2024-01-04" });
+    assert.equal(result.number, number);
+  }
+  await assert.rejects(fetchASOTEpisode(1192, () => new Response("<title>ASOT1191</title>")), /Unexpected page/);
+});
+
 test("ASOT parses both hours of a numbered paragraph tracklist", () => {
   assert.deepEqual(parseTracklist(
     "<p>1. Artist &#8211; Title [Label]</p><p>Hour 2</p><p>1. ID-ID</p>",

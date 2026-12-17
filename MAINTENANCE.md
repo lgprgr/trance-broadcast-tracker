@@ -94,6 +94,25 @@ Recent episodes are eligible daily through age 28 days. Older ones rotate by epi
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
+## 2024 archive
+
+ASOT 1154–1205 aired on Thursdays. Group Therapy 560–609 includes [ABGT 600](https://www.youtube.com/watch?v=886D7uuD4sY), recorded on Saturday, October 19 in Mexico City. The video was posted eight days later. Keep the Friday [Journey to ABGT600, Part 2](https://www.youtube.com/watch?v=EyWp8crDWZo) and the Saturday concert in the same week. The other specials are [Part 1](https://www.youtube.com/watch?v=kriGrLbfo4s) on October 11 and [Best of 2024, Part 1](https://www.youtube.com/watch?v=SEiQg1mJvJM) on December 27.
+
+- The import used ASOT’s episode pages and verified recording descriptions. [ASOT 1163](https://www.youtube.com/watch?v=1hsRmyOxtz0) uses the channel’s chapters. [ASOT 1195](https://www.astateoftrance.com/listen-now-asot-1195/) covers the radio tracklist within the ten-hour ADE stream. Its set times do not identify individual tracks.
+- [ABGT 580](https://www.youtube.com/watch?v=zooKP2mzJcc) repeats the same chapter list twice. Count it once. ABGT 599 uses the [official DJ mix](https://music.apple.com/us/album/group-therapy-599-dj-mix/1772044223). No full YouTube recording was verified for that episode. ABGT 600 uses the [published set list](https://watchthedj.com/djvideos/above-beyond--live-at-group-therapy-600-x-hipdromo-de-las-amricas-mexico-city-abgt600-2024) for the main concert. Only chapters from verified official videos supply YouTube time links.
+- Some ASOT articles append a named credit to an ID. The original credit and article link are stored in `resolution` when the replacement is clear. Ambiguous entries stay in the ID review queue.
+
+### Roll back 2024
+
+The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-calendar/commit/bd9c570). From a clean and up-to-date `main`, revert just the import and run the checks.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Add the 2024 ASOT and Group Therapy archive$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
+If later data changes conflict, use `git revert --abort` to keep those changes intact. After a successful rollback and checks, `git push origin main` redeploys the site.
+
 ## 2025 archive
 
 The saved snapshot includes ASOT 1206–1257 and ABGT 610–658. Group Therapy also aired [Best of 2024, Part 2](https://www.youtube.com/watch?v=G9LBMm3u344), [Anjuna25](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc). Specials use their dates as identifiers. The year selector reads the generated statistics automatically.
@@ -108,9 +127,9 @@ The initial import matched each broadcast to the official recording. ASOT used t
 
 These editions differ from the videos. Never transfer their elapsed times to YouTube. The archive tests check weekly coverage, specials, recording identities and chapter order. Run `npm test` and `node scripts/check-data.mjs` after corrections. ID reviews and label lookups include older years automatically.
 
-### Roll back the archive
+### Roll back 2025
 
-The import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2). On a clean, current `main`, revert the commit that introduced the archive tests. This preserves the earlier stable tag and Git history.
+The original import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2). The following procedure applies to that original snapshot. Later integrations including 2024 share the same data files, so revert those changes first if restoring the original release.
 
 ```sh
 archive=$(git log --diff-filter=A -1 --format=%H -- scripts/archive.test.mjs)

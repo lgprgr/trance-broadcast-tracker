@@ -467,9 +467,9 @@ function trackBadges(track, previous, firstPlay) {
 
 function renderTracklist(episode, badges) {
   const sources = (episode.sources ?? [])
-    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com)\//.test(url))
+    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
-  const note = sources.length ? `<p class="track-sources">Radio tracklist compiled from ${sources.join(" and ")}. Coverage may be partial.</p>` : "";
+  const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" and ")}. Coverage may be partial.</p>` : "";
   return note + episode.tracklist
     .map(
       (track, index) => `
@@ -511,7 +511,7 @@ function episodeSubtitle(entry) {
   if (!entry.number) return title.replace(/^Group Therapy\s+/i, "");
   return title
     .replace(/^(?:A State of Trance (?:Episode )?|ASOT\s*#?)\d+\s*[:–—-]?\s*/i, "")
-    .replace(/\s*\(?@astateoftrance\)?$/i, "")
+    .replace(/\s*\(?\s*@astateoftrance\s*\)?$/i, "")
     .replace(/^(?:Above & Beyond: )?Group Therapy \d+\s*/i, "")
     .replace(/^with Above & Beyond and /i, "With ")
     .replace(/^with Above & Beyond - /i, "")

@@ -1292,11 +1292,7 @@ footer a {
   }
 }
 
-@media (max-width: 800px) {
-  .page-shell {
-    width: min(100% - 20px, 1180px);
-  }
-
+@media (max-width: 980px) {
   .site-header {
     min-height: 78px;
     flex-wrap: wrap;
@@ -1330,6 +1326,12 @@ footer a {
   .year-switch button {
     min-width: 58px;
     padding: 8px 10px;
+  }
+}
+
+@media (max-width: 800px) {
+  .page-shell {
+    width: min(100% - 20px, 1180px);
   }
 
   .calendar-panel,
@@ -1461,8 +1463,8 @@ footer a {
   }
 
   .year-switch button {
-    min-width: 50px;
-    padding: 8px;
+    min-width: 44px;
+    padding: 8px 5px;
   }
 
   .calendar-panel,
@@ -1470,4 +1472,9 @@ footer a {
   .statistics-panel {
     padding: 12px;
   }
+}
+
+@media (max-width: 375px) {
+  .year-controls, .year-switch { width: 100%; }
+  .year-switch button { flex: 1; }
 }

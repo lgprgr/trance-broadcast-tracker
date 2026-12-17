@@ -4,24 +4,32 @@ import { readFileSync } from "node:fs";
 import "../stats.js";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const archive = load("episodes").filter(e => e.date.startsWith("2025-"));
-const year = load("stats").years["2025"];
+const episodes = load("episodes");
+const { years } = load("stats");
 
-test("2025 has both weekly broadcasts and the three dated Group Therapy specials", () => {
-  const specials = ["2025-01-03", "2025-11-28", "2025-12-26"];
+function checkArchive(year, firstThursday, asot, abgt, specials, extraDates = []) {
+  const archive = episodes.filter(e => e.date.startsWith(year + "-"));
+  const stats = years[year];
   const videos = new Set();
   for (const show of ["asot", "abgt"]) {
     const rows = archive.filter(e => e.show === show).sort((a, b) => a.date.localeCompare(b.date));
-    assert.equal(rows.length, 52);
-    let number = show === "asot" ? 1206 : 610;
-    for (const [i, row] of rows.entries()) {
-      const day = show === "asot" ? 2 : 3;
-      const date = new Date(Date.UTC(2025, 0, day + 7 * i)).toISOString().slice(0, 10);
-      assert.equal(row.date, date);
-      assert.equal(row.number, specials.includes(date) ? null : number++);
-      assert.match(row.broadcast.videoId, /^[\w-]{11}$/);
-      videos.add(row.broadcast.videoId);
-      assert.ok(row.broadcast.durationSeconds > 0 && row.broadcast.chaptersChecked);
+    const day = firstThursday + (show === "abgt" ? 1 : 0);
+    const dates = Array.from({ length: 52 }, (_, i) =>
+      new Date(Date.UTC(year, 0, day + 7 * i)).toISOString().slice(0, 10));
+    if (show === "abgt") dates.push(...extraDates);
+    assert.deepEqual(rows.map(row => row.date), dates.sort());
+    let number = show === "asot" ? asot : abgt;
+    for (const row of rows) {
+      assert.equal(row.number, specials.includes(row.date) ? null : number++);
+      if (row.broadcast) {
+        assert.match(row.broadcast.videoId, /^[\w-]{11}$/);
+        assert.ok(!videos.has(row.broadcast.videoId));
+        videos.add(row.broadcast.videoId);
+        assert.ok(row.broadcast.durationSeconds > 0 && row.broadcast.chaptersChecked);
+      } else {
+        assert.equal(row.number, 599);
+        assert.ok(row.sources.some(url => url.includes("/group-therapy-599-dj-mix/")));
+      }
       let last = -1;
       for (const track of row.tracklist) {
         assert.match(track.spotifyUrl, /^https:\/\/open\.spotify\.com\/(track|search)\//);
@@ -32,17 +40,26 @@ test("2025 has both weekly broadcasts and the three dated Group Therapy specials
       }
     }
   }
-  assert.equal(videos.size, 104);
-  assert.equal(year.totalEpisodes, archive.length);
-  assert.equal(year.totalTrackplays, archive.reduce((sum, e) => sum + e.tracklist.length, 0));
+  assert.equal(stats.totalEpisodes, archive.length);
+  assert.equal(stats.totalTrackplays, archive.reduce((sum, e) => sum + e.tracklist.length, 0));
+}
+
+test("2024 includes both Journey specials, the Saturday 600 concert and the December special", () => {
+  checkArchive(2024, 4, 1154, 560, ["2024-10-11", "2024-10-18", "2024-12-27"], ["2024-10-19"]);
+  const episode = episodes.find(e => e.show === "abgt" && e.number === 580);
+  assert.equal(episode.tracklist.length, 27, "the repeated chapter list must count only once");
+});
+
+test("2025 has both weekly broadcasts and the three dated Group Therapy specials", () => {
+  checkArchive(2025, 2, 1206, 610, ["2025-01-03", "2025-11-28", "2025-12-26"]);
 });
 
 test("different symbol-only titles have separate rankings and histories", () => {
-  const rows = year.tracks.filter(t => t.artist === "Kasablanca" && ["||", "<<"].includes(t.title));
+  const rows = years[2025].tracks.filter(t => t.artist === "Kasablanca" && ["||", "<<"].includes(t.title));
   assert.equal(rows.length, 2);
   assert.equal(TranceStats.mergeRemixes(rows).length, 2);
   for (const row of rows) {
-    const history = TranceStats.playHistory(archive, "2025", row);
+    const history = TranceStats.playHistory(episodes, "2025", row);
     assert.deepEqual(history.map(p => p.track.title), [row.title]);
   }
 });

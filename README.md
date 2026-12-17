@@ -2,13 +2,13 @@
 
 [Open the calendar](https://lgprgr.github.io/trance-calendar/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The saved archive starts in January 2025.
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The saved archive starts in January 2024.
 
 ## Browse the calendar
 
 The calendar opens on the current year in your browser’s time zone. Choose another year to browse the archive. A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives.
 
-Select **2025** for 52 ASOT broadcasts and 52 Group Therapy broadcasts. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
+Select **2024** for 52 ASOT and 53 Group Therapy broadcasts, including the [Mexico City concert](https://www.youtube.com/watch?v=886D7uuD4sY). **2025** has 52 broadcasts of each show. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
@@ -17,7 +17,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
-Some broadcasts have only partial credits, especially for guest sets. ASOT 1248 and ABGT 622 and 656 link to [supplementary sources](MAINTENANCE.md#2025-archive) in their tracklists. The statistics count the saved entries.
+Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). The statistics count all saved entries, including standard ASOT intros and outros where the show listed them.
 
 **Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
