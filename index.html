@@ -38,7 +38,19 @@
           </div>
           <div class="year-controls">
             <span class="year-label">Year</span>
-            <div class="year-switch" role="group" aria-label="Select year"></div>
+            <div class="year-switch" role="group" aria-label="Select year">
+              <button type="button" id="year-prev" aria-label="Previous year" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+              </button>
+              <button type="button" id="year-current" aria-expanded="false" aria-controls="year-options" disabled>
+                <span aria-live="polite">…</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+              </button>
+              <button type="button" id="year-next" aria-label="Next year" disabled>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+              </button>
+              <div id="year-options" role="group" aria-label="Available years" hidden></div>
+            </div>
           </div>
         </div>
       </header>

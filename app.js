@@ -722,9 +722,15 @@ function renderYear(shows, episodes, stats) {
   renderShows(shows);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
-  document.querySelectorAll("[data-year]").forEach((button) => {
+  const selectedYear = $("#year-current");
+  selectedYear.disabled = false;
+  selectedYear.querySelector("span").textContent = state.year;
+  selectedYear.setAttribute("aria-label", "Choose year, currently " + state.year);
+  const options = $("#year-options");
+  $("#year-prev").disabled = state.year === options.lastElementChild.dataset.year;
+  $("#year-next").disabled = state.year === options.firstElementChild.dataset.year;
+  options.querySelectorAll("[data-year]").forEach((button) => {
     const selected = button.dataset.year === state.year;
-    button.classList.toggle("active", selected);
     button.setAttribute("aria-pressed", String(selected));
   });
 }
@@ -760,6 +766,58 @@ async function boot() {
   }
   let calendarYear = state.year;
 
+  const picker = $(".year-switch");
+  const toggle = $("#year-current");
+  const options = $("#year-options");
+
+  function showYears(open) {
+    options.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      const selected = options.querySelector('[aria-pressed="true"]');
+      options.scrollTop = selected.offsetTop - (options.clientHeight - selected.offsetHeight) / 2;
+      selected.focus({ preventScroll: true });
+    }
+  }
+
+  function selectYear(button) {
+    if (!button) return;
+    const year = button.dataset.year;
+    showYears(false);
+    if (year === state.year) return;
+    const step = document.activeElement;
+    state.year = year;
+    renderYear(shows, episodes, stats);
+    if (step?.disabled) toggle.focus({ preventScroll: true });
+  }
+
+  toggle.addEventListener("click", () => showYears(options.hidden));
+  $("#year-prev").addEventListener("click", () =>
+    selectYear(options.querySelector('[aria-pressed="true"]').nextElementSibling));
+  $("#year-next").addEventListener("click", () =>
+    selectYear(options.querySelector('[aria-pressed="true"]').previousElementSibling));
+  options.addEventListener("click", event => {
+    selectYear(event.target.closest("[data-year]"));
+    toggle.focus({ preventScroll: true });
+  });
+  picker.addEventListener("keydown", event => {
+    if (options.hidden) return;
+    if (event.key === "Escape") {
+      showYears(false);
+      toggle.focus();
+    } else if (event.target.dataset.year) {
+      const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      options.children[[...options.children].indexOf(event.target) + offset]?.focus();
+    }
+  });
+  for (const type of ["pointerdown", "focusin"]) {
+    document.addEventListener(type, event => {
+      if (!options.hidden && !picker.contains(event.target)) showYears(false);
+    });
+  }
+
   function renderYearOptions() {
     const years = new Set([calendarYear, ...Object.keys(stats.years)]);
     for (const show of shows.shows) {
@@ -767,19 +825,17 @@ async function boot() {
       if (next) years.add(next.date.slice(0, 4));
     }
     for (const pending of pendingEpisodes(shows, episodes)) years.add(pending.date.slice(0, 4));
-    $(".year-switch").replaceChildren(...[...years].sort().map((year) => {
+    const focused = options.contains(document.activeElement);
+    options.replaceChildren(...[...years].sort().reverse().map((year) => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.year = year;
-      button.classList.toggle("active", year === state.year);
+      if (year === calendarYear) button.setAttribute("aria-current", "date");
       button.setAttribute("aria-pressed", String(year === state.year));
       button.textContent = year;
-      button.addEventListener("click", () => {
-        state.year = year;
-        renderYear(shows, episodes, stats);
-      });
       return button;
     }));
+    if (focused) showYears(true);
   }
 
   // Follow local New Year even without a new data release. Keep manual
