@@ -467,7 +467,7 @@ function trackBadges(track, previous, firstPlay) {
 
 function renderTracklist(episode, badges) {
   const sources = (episode.sources ?? [])
-    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com)\//.test(url))
+    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
   const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" and ")}. Coverage may be partial.</p>` : "";
   return note + episode.tracklist
@@ -508,15 +508,18 @@ function episodeWeeks(shows, episodes) {
 function episodeSubtitle(entry) {
   const title = entry.broadcast?.title;
   if (!title) return "";
-  if (!entry.number) return title.replace(/^Group Therapy\s+/i, "");
+  if (!entry.number) return entry.title || title.replace(/^Group Therapy\s+/i, "");
   return title
     .replace(/^(?:A State of Trance (?:Episode )?|ASOT\s*#?)\d+\s*[:–—-]?\s*/i, "")
-    .replace(/\s*\(?\s*@astateoftrance\s*\)?$/i, "")
+    .replace(/\s*(?:\(\s*#ASOT\d+\)|[[(]\s*@a\s*state\s*of\s*trance\s*[)\]])/gi, "")
+    .replace(/^(?:Armin van Buuren|(.+?)\s+[-–—]\s+Armin van Buuren)$/i, "$1")
+    .replace(/^[-–—]\s*/, "")
     .replace(/^(?:Above & Beyond: )?Group Therapy \d+\s*/i, "")
     .replace(/^with Above & Beyond and /i, "With ")
     .replace(/^with Above & Beyond - /i, "")
     .replace(/^live at /i, "Live at ")
-    .replace(/\s*\(Official\) #ABGT\d+$/i, "");
+    .replace(/\s*\(Official[^)]*\) #ABGT\d+$/i, "")
+    .trim();
 }
 
 function episodeButton(entry, showId, id) {

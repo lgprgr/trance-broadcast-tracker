@@ -329,7 +329,7 @@ async function youtubeHtml(path, fetchImpl) {
 
 function episodeNumber(showId, title) {
   const pattern = showId === "asot"
-    ? /^(?:A State of Trance (?:Episode )?|ASOT\s*#?)(\d{4})\b/i
+    ? /^(?:A State of Trance (?:Episode )?|ASOT\s*#?)(\d{3,4})\b/i
     : /^(?:Above & Beyond: )?Group Therapy (\d{3,4})\b/i;
   return Number(title?.match(pattern)?.[1]);
 }
@@ -418,7 +418,7 @@ export function attachChapters(episode, description) {
   const keys = episode.tracklist.map(credits);
   let previous = -1;
   for (const raw of description.split(/\r?\n/)) {
-    const line = raw.trim();
+    const line = chapterLine(raw);
     const match = line.match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
     if (!match || (match[1] && Number(match[2]) >= 60)) continue;
     const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
@@ -556,8 +556,18 @@ function findYouTubeVideo(data, episodeNumber) {
 
 function asotUrl(number) {
   // ID reviews revisit old articles, including duplicate WordPress slugs.
-  const base = "https://www.astateoftrance.com/listen-now-asot";
-  if (number >= 1154 && number <= 1158) return base + number + "/";
+  const site = "https://www.astateoftrance.com/";
+  const legacy = {
+    950: "a-state-of-trance-950-pt-1", 967: "asot966-2", 968: "asot967",
+    970: "asot969-2", 994: "asot99", 1006: "asot1005-2", 1074: "asot-1074",
+    1095: "asot1095", 1097: "asot1097", 1123: "listen-now-asot1122-2",
+    1153: "listen-now-asot1153-year-mix-2023",
+  };
+  if (legacy[number]) return site + legacy[number] + "/";
+  if (number <= 1088) return site + "asot" + number + "/";
+  if (number <= 1110) return site + "asot-" + number + "/";
+  const base = site + "listen-now-asot";
+  if (number <= 1158) return base + number + "/";
   const slug = { 1170: "1170-asot-top-1000-2024", 1192: "1191-2", 1271: "1269-2" }[number];
   return base + "-" + (slug ?? number) + "/";
 }
@@ -803,13 +813,21 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now) {
   return { changed, summary };
 }
 
+// Early broadcasts put the time after the credit, in parentheses or brackets.
+function chapterLine(raw) {
+  const line = raw.trim();
+  const suffix = line.match(/^(?:- )?(.+?)\s+[([](\d{2}:\d{2}:\d{2})[)\]]$/);
+  return suffix ? suffix[2] + " " + suffix[1] : line;
+}
+
 function episodeChapters(episode, video) {
   const { show } = episode;
   if (!video.shortDescription || !(Number(video.lengthSeconds) > 0)) return [];
   const tracks = [];
   let previous = -1;
-  for (const line of video.shortDescription.split(/\r?\n/)) {
-    const match = line.trim().match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
+  for (const raw of video.shortDescription.split(/\r?\n/)) {
+    const line = chapterLine(raw);
+    const match = line.match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
     if (!match) continue;
     const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
     if (seconds <= previous || seconds >= Number(video.lengthSeconds) ||
@@ -869,7 +887,8 @@ export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = fa
     if (tracks.length) sources.push({ kind: "youtube", url: "https://www.youtube.com/" + path, tracks });
   }
   if (episode.show === "abgt" && !sources.length) return [];
-  if (episode.show === "asot") {
+  // These historical pages are absent or display a different episode's credits.
+  if (episode.show === "asot" && ![992, 1049, 1098].includes(episode.number)) {
     const html = await asotPage(episode.number, fetchImpl);
     if (!html) return [];
     sources.push({ kind: "article", url: asotUrl(episode.number), tracks: parseTracklist(html) });
@@ -909,7 +928,10 @@ export function dueForReview(episode, now) {
 }
 
 export async function reviewIds(episodes, now, request, all = false) {
-  const queue = episodes.filter(e => e.tracklist.some(isId) && (all || dueForReview(e, now)));
+  const queue = episodes.filter(e => Number.isInteger(e.number) && e.tracklist.some(isId) &&
+    (all || dueForReview(e, now)));
+  // Keep the daily review budget available to new shows as the archive grows.
+  queue.sort((a, b) => b.date.localeCompare(a.date));
   // Rotate a bounded number of optional catalog searches. All due episodes
   // still get their primary source checks, including newly imported ones.
   const unpinned = queue.filter(e => !albumUrl(e) && e.number);

@@ -56,7 +56,7 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. Official prefixes are stored as `feature` or `guest` on each play. They never change the artist, title, statistics key or chapter matching. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
-6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, stages and verifies the public files, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
+6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, runs the tests, compacts the public JSON with `jq -c`, verifies the staged data, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
 
 ### Track information
@@ -82,7 +82,7 @@ The browser clock handles the countdown, LIVE badge and rollover without an extr
 - [Pinned albums](scripts/official-albums.json) and Apple catalog discoveries must match the official artist, episode, DJ mix and release date within two days. Up to six unpinned episodes per run get catalog searches on a rotating basis.
 - Keep the original credit, evidence URLs and check time under `track.resolution` in `data/episodes.json`. Corrections leave the review queue. Unresolved rows in `data/stats.json` have an `occurrence` keyed by show, date, episode and position.
 
-Recent episodes are eligible daily through age 28 days. Older ones rotate by episode number modulo seven against the UTC day number. Three workers take new episodes for up to four minutes. Check the run summary for errors or deferred work. Failures leave those credits unchanged for a future check. To attempt every eligible episode locally, run `npm run update-data -- --review-all-ids` in a disposable checkout. This runs the full updater with a ten-minute ID budget and the same catalog search cap.
+Recent episodes are eligible daily through age 28 days. Older numbered episodes rotate by episode number modulo seven against the UTC day number. The review queue processes the newest eligible broadcasts first. Dated specials need manual credit checks. Three workers take new episodes for up to four minutes. Check the run summary for errors or deferred work. Failures leave those credits unchanged for a future check. To attempt every eligible episode locally, run `npm run update-data -- --review-all-ids` in a disposable checkout. This runs the full updater with a ten-minute ID budget and the same catalog search cap.
 
 ## Troubleshooting
 
@@ -95,6 +95,42 @@ Recent episodes are eligible daily through age 28 days. Older ones rotate by epi
 | A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
+
+## Earlier archives
+
+The 2020–2023 import adds 419 broadcasts with 12,555 tracklist entries. The dates below refer to broadcasts. Video publication dates can be later. Every episode links to its official recording. There are 11,612 chapter links at import. Credits without a usable time remain visible.
+
+| Year | ASOT range | ABGT range | Notes |
+| --- | --- | --- | --- |
+| 2020 | 947–997 | 362–413 | ASOT 950 spans three weeks. [Part 1](https://www.astateoftrance.com/a-state-of-trance-950-pt-1/) carries the number. [Part 2](https://www.astateoftrance.com/asot950-pt-2/) and [Part 3](https://www.astateoftrance.com/asot950-pt-3/) are dated specials. ABGT 400 [aired September 26](https://www.youtube.com/watch?v=IRyR2ZvQIXE). |
+| 2021 | 998–1049 | 414–465 | [ABGT 450](https://www.youtube.com/watch?v=oUq9Io3hXKc) on September 4 shares a week with 449. Two December specials followed 465. |
+| 2022 | 1050–1101 | 466–509 | Eight Friday specials include the two Weekenders, both Journey episodes and both year-end shows. [ABGT 500](https://www.youtube.com/watch?v=JEqySVgNkIA) aired Saturday, October 15. |
+| 2023 | 1102–1153 | 510–559 | ABGT 550 was a regular Friday show. The two Best of 2023 specials aired December 22 and 29. |
+
+### Sources and exceptions
+
+- Use official ASOT articles and channel chapters together. Some early descriptions put timestamps after the credit. Ignore duplicate chapters, invalid times and timestamps beyond the video duration. Preserve the published radio sequence when there are no individual video chapters.
+- [ASOT 992](https://www.youtube.com/watch?v=UlMe3xXqvck) uses the recording and [supplementary credits](https://miroppb.com/ASOT/992). The original page shows 1100. [ASOT 1098](https://www.youtube.com/watch?v=A-wArtkftDI) uses the recording because the article repeats 1099. [ASOT 988](https://www.astateoftrance.com/asot988/) lists the same guest set twice. Count it once.
+- The [ASOT 1000 poll](https://www.astateoftrance.com/asot1000/) covers a much longer countdown. Only the [final 50](https://www.mixesdb.com/w/2021-01-21_-_Armin_van_Buuren_-_A_State_Of_Trance_1000_%28ASOT_Top_1000_-_Final_50%29) belong to the saved broadcast. [ASOT 1049](https://miroppb.com/ASOT/1049) uses the [2021 Year Mix](https://music.apple.com/us/album/a-state-of-trance-year-mix-2021-dj-mix-mixed-by/1596328374). ADE streams can contain additional performances outside the published radio list.
+- [ABGT 488](https://www.youtube.com/watch?v=k92eE50dexE) has no list in its video description. The [radio list](https://tranceattack.net/group-therapy-488/) and [official mix](https://music.apple.com/us/album/group-therapy-488-dj-mix/1631680980) supply the credits. [ABGT 506](https://www.youtube.com/watch?v=u1yw6JYnwsw) lists 28 additional Grafix tracks without individual times. Do not transfer album timings to video links.
+
+### Adding an earlier year
+
+1. Work on a branch based on the latest `main`. Preserve existing episodes, announcements and the schedule. Check official video IDs, channels, broadcast dates, track credits, labels, guest sets and per-track timestamps. Use the broadcast date and a null number for extra parts or unnumbered specials.
+2. Add the year’s expected episode ranges and any moved dates or specials in [archive.test.mjs](scripts/archive.test.mjs). Check unusual WordPress addresses in `asotUrl`. Pin only verified official editions. The year picker reads the keys in the generated statistics and scrolls when needed.
+3. Run the ID and release checks. Rebuild `data/stats.json` with `aggregateStats` and the same new `updatedAt` saved in `data/shows.json`. Preserve `checkedAt` unless the scheduled source check actually ran. Verify that existing annual totals have not changed.
+4. Run `npm test` and `node scripts/check-data.mjs`. Check desktop and mobile year navigation, both remix modes, histories and links. Commit the archive and its tests together so it can be reverted independently.
+
+### Roll back the 2020–2023 import
+
+The picker has a [separate commit](https://github.com/lgprgr/trance-calendar/commit/a336453). To keep it and remove the four added years, test the following in a clean checkout of the updated branch.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Add the 2020 through 2023 ASOT and Group Therapy archives$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
+If later automated updates conflict, run `git revert --abort` and reconcile the data in a separate branch. Publish the checked revert with `git push origin main`.
 
 ## 2024 archive
 

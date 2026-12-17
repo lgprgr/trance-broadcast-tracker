@@ -71,6 +71,26 @@ function asotSchedule() {
   };
 }
 
+test("early episode chapter times can follow the track credit", () => {
+  for (const show of ["abgt", "asot"]) {
+    const tracklist = ["First", "Second"].map(title => ({ artist: "DJ", title }));
+    const episode = { show, tracklist, broadcast: { durationSeconds: 300 } };
+    attachChapters(episode, " - DJ - First (00:00:31)\n - DJ - Second [00:03:15]");
+    assert.deepEqual(tracklist.map(t => t.startSeconds), [31, 195]);
+  }
+});
+
+test("legacy ASOT articles include three-digit numbers and irregular addresses", async () => {
+  for (const [number, slug] of [[947, "asot947"], [967, "asot966-2"], [994, "asot99"],
+    [1091, "asot-1091"], [1123, "listen-now-asot1122-2"], [1153, "listen-now-asot1153-year-mix-2023"]]) {
+    const result = await fetchASOTEpisode(number, url => {
+      assert.equal(url, "https://www.astateoftrance.com/" + slug + "/");
+      return new Response(`<title>ASOT ${number}</title><li>Artist – Track</li>`);
+    }, { airDate: "2020-01-02" });
+    assert.equal(result.number, number);
+  }
+});
+
 test("a historical backfill cannot roll back the current schedule", () => {
   const show = asotSchedule();
   advanceSchedule(show, { number: 1307, date: "2026-12-10" });
