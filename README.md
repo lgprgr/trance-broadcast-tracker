@@ -83,7 +83,7 @@ Each song counts once per appearance, including repeats in an episode. Only the 
 
 1. **Shows** limits the plays to the selected shows. With both enabled, the table also shows the split. Selecting neither gives an empty result.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.
-3. **Merge remixes** groups matching artists and base titles, with counts for each version. Turn it off to rank individual versions.
+3. **Merge remixes** groups matching artists and base titles. When only one version was played on the selected shows, its full credit appears beside the title. When several versions were played, each has its own label and count below the artist. Turn merging off to rank individual versions.
 4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.
 5. **Search** matches artists, titles and merged version names. A match on a remix keeps the whole group visible.
 

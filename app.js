@@ -613,7 +613,7 @@ function playButton(track, show = "") {
   const count = show ? track.perShow[show] ?? 0 : track.plays;
   const text = show ? `${show.toUpperCase()} ${count}` : count;
   if (!count) return `<span>${text}</span>`;
-  const label = `${count} ${show.toUpperCase()} plays of ${track.title} by ${track.artist}`;
+  const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
   return `<button type="button" data-history="${show}" aria-expanded="false"
     aria-label="${escapeHtml(label)}" title="View episode history">${text}</button>`;
 }
@@ -637,6 +637,15 @@ function toggleHistory(button, track, episodes) {
   row.insertAdjacentHTML("afterend", `<tr class="play-history"><td colspan="3">
     <ol aria-label="Episode history">${list}</ol></td></tr>`);
   button.setAttribute("aria-expanded", "true");
+}
+
+function tableTrack(track) {
+  const title = TranceStats.displayTitle(track);
+  const suffix = title.trim().slice(track.title.length).trim();
+  const credit = suffix
+    ? `${escapeHtml(track.title)} <span class="table-version">${escapeHtml(suffix)}</span>`
+    : escapeHtml(title);
+  return `<span class="table-track">${credit}${trackActions(track.artist, title, track.variants?.length > 1)}</span>`;
 }
 
 function remixFrame(artist, variant) {
@@ -693,8 +702,7 @@ function renderStats(stats, episodes) {
         <tr data-index="${index}">
           <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
           <td>
-            <span class="table-track">${escapeHtml(track.title)}${trackActions(track.artist,
-              track.variants?.length === 1 ? track.variants[0].title : track.title, track.variants?.length > 1)}</span>
+            ${tableTrack(track)}
             <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
               ? ` · ${track.occurrence.show.toUpperCase()} ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
               : ""}</span>

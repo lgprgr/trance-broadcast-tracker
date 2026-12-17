@@ -83,6 +83,11 @@
     return merged;
   }
 
+  // Only a group with several versions has separate remix frames.
+  function displayTitle(row) {
+    return row.variants?.length === 1 ? row.variants[0].title : row.title;
+  }
+
   function projectShows(tracks, selectedShows) {
     const enabledShows = Object.entries(selectedShows ?? {})
       .filter(([, enabled]) => enabled)
@@ -212,6 +217,7 @@
     normalize,
     applyFilters,
     baseTitle,
+    displayTitle,
     isAsotTheme,
     isIdTrack,
     mergeRemixes,

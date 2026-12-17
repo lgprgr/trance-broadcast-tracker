@@ -986,6 +986,15 @@ td:nth-child(2) {
   font-weight: 750;
 }
 
+.table-version {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
+  color: #b4d7e1;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+
 .spotify-controls {
   display: flex;
   align-items: center;

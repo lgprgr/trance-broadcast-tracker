@@ -87,6 +87,27 @@ test("mergeRemixes combines matching artist and base title", () => {
   ]);
 });
 
+test("a single visible remix retains the full version credit after show filtering", () => {
+  const tracks = [
+    { artist: "A", title: "Song [Club Mix] (Extended Edit)", plays: 3, shows: ["asot"] },
+    { artist: "A", title: "Song", plays: 2, shows: ["abgt"] },
+  ];
+  const title = selectedShows => stats.displayTitle(stats.applyFilters(tracks,
+    { selectedShows, mergeRemixes: true })[0]);
+  assert.equal(title({ asot: true, abgt: true }), "Song");
+  assert.equal(title({ asot: true }), tracks[0].title);
+  assert.equal(title({ abgt: true }), "Song");
+  assert.equal(stats.displayTitle(tracks[0]), tracks[0].title);
+});
+
+test("In And Out Of Love shows the sole remix in the 2020 combined standings", async () => {
+  const { years } = JSON.parse(await readFile(new URL("../data/stats.json", import.meta.url)));
+  const rows = stats.applyFilters(years[2020].tracks, { mergeRemixes: true, hideSingles: true });
+  const song = rows.find(row => row.title === "In And Out Of Love" && row.artist.includes("Sharon"));
+  assert.equal(stats.displayTitle(song), "In And Out Of Love (ilan Bluestone & Maor Levi Remix)");
+  assert.equal(song.plays, 8);
+});
+
 test("applyFilters hides tracks with one total play", () => {
   const tracks = [
     { artist: "Artist", title: "One", plays: 1, shows: ["asot"] },
