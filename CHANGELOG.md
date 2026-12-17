@@ -4,6 +4,13 @@
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
 
+## [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2) · December 16, 2026
+
+- Shortened remix labels in annual statistics. Track information and Spotify searches still use the full title for each version.
+- Kept each remix’s controls and play count together when its name wraps. On small screens, each version gets its own line.
+
+[Compare with 20261216](https://github.com/lgprgr/trance-calendar/compare/20261216...20261216.2)
+
 ## [20261216](https://github.com/lgprgr/trance-calendar/tree/20261216) · December 16, 2026
 
 - Added track information popovers with record labels, verified release links, play history highlights and separate rankings for individual versions and combined remixes.
