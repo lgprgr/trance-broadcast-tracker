@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T15:51:25.557Z",
+  "updatedAt": "2026-12-17T16:09:00.874Z",
   "shows": [
     {
       "id": "asot",
@@ -17,7 +17,7 @@
         "date": "2026-12-10"
       },
       "announcement": {
-        "title": "A State of Trance Episode 1308 - Guest Mix by Devereaux",
+        "title": "A State of Trance Episode 1308 - Guest Mix by DEVERAUX",
         "videoId": "HA_sR3u2B9U",
         "startsAt": "2026-12-17T19:00:00.000Z",
         "number": 1308
@@ -37,8 +37,14 @@
         "number": 707,
         "title": "Group Therapy 707",
         "date": "2026-12-11"
+      },
+      "announcement": {
+        "title": "Group Therapy 708 with Above & Beyond and Dan Stone",
+        "videoId": "qS0ARlCX60g",
+        "startsAt": "2026-12-18T19:00:00.000Z",
+        "number": 708
       }
     }
   ],
-  "checkedAt": "2026-12-17T03:21:09.625Z"
+  "checkedAt": "2026-12-17T16:09:00.874Z"
 }
