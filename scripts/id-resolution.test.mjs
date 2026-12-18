@@ -155,3 +155,11 @@ test("published statistics and saved ID histories reconcile to the archive", asy
     }
   }
 });
+
+test("archived TATW IDs never search Group Therapy albums or enter the scheduled queue", async () => {
+  const entry = { show: "tatw", date: "2007-06-19", number: 169, tracklist: [id] };
+  const request = () => assert.fail("Unexpected active show request");
+  assert.deepEqual(await reviewEpisode(entry, now.toISOString(), request, true), []);
+  const review = await reviewIds([entry], now, request, true);
+  assert.match(review.summary[0], /0 episodes attempted/);
+});

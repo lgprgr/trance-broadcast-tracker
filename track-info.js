@@ -175,7 +175,7 @@
       const showCount = row.plays > 1 && best?.length !== row.plays;
       if (!visible.length && !showCount && annual.length) {
         const first = annual.at(-1);
-        visible.push(["play", first.show.toUpperCase() + " " + (first.number ?? "special") +
+        visible.push(["play", first.show.toUpperCase() + " " + (first.number ?? first.specialNumber ?? "special") +
           " · Track " + history.find(p => p.episode === first).position + " · " + first.date]);
       }
       return { label, release, rankings, summary: showCount ? summary : "", facts: visible };

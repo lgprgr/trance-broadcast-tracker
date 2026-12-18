@@ -2,7 +2,7 @@
 
 [Open the calendar](https://lgprgr.github.io/trance-calendar/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and **Group Therapy (ABGT)** with Above & Beyond. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the two shows. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. Group Therapy joins on November 10, 2012.
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across all three shows. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
 ## Browse the calendar
 
@@ -10,35 +10,37 @@ The calendar opens on the current year in your browser’s time zone. Use the ar
 
 A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
-| Completed year | ASOT broadcasts | Group Therapy broadcasts |
-| --- | ---: | ---: |
-| 2025 | 52 | 52 |
-| 2024 | 52 | 53 |
-| 2023 | 52 | 52 |
-| 2022 | 52 | 52 |
-| 2021 | 52 | 54 |
-| 2020 | 53 | 52 |
-| 2019 | 52 | 52 |
-| 2018 | 52 | 52 |
-| 2017 | 52 | 53 |
-| 2016 | 52 | 53 |
-| 2015 | 53 | 53 |
-| 2014 | 52 | 52 |
-| 2013 | 52 | 52 |
-| 2012 | 52 | 8 |
-| 2011 | 52 | — |
-| 2010 | 52 | — |
-| 2009 | 53 | — |
-| 2008 | 52 | — |
-| 2007 | 52 | — |
-| 2006 | 52 | — |
-| 2005 | 48 | — |
-| 2004 | 52 | — |
-| 2003 | 51 | — |
-| 2002 | 50 | — |
-| 2001 | 29 | — |
+| Completed year | ASOT | TATW | ABGT |
+| --- | ---: | ---: | ---: |
+| 2025 | 52 | — | 52 |
+| 2024 | 52 | — | 53 |
+| 2023 | 52 | — | 52 |
+| 2022 | 52 | — | 52 |
+| 2021 | 52 | — | 54 |
+| 2020 | 53 | — | 52 |
+| 2019 | 52 | — | 52 |
+| 2018 | 52 | — | 52 |
+| 2017 | 52 | — | 53 |
+| 2016 | 52 | — | 53 |
+| 2015 | 53 | — | 53 |
+| 2014 | 52 | — | 52 |
+| 2013 | 52 | — | 52 |
+| 2012 | 52 | 45 | 8 |
+| 2011 | 52 | 52 | — |
+| 2010 | 52 | 54 | — |
+| 2009 | 53 | 52 | — |
+| 2008 | 52 | 52 | — |
+| 2007 | 52 | 53 | — |
+| 2006 | 52 | 51 | — |
+| 2005 | 48 | 51 | — |
+| 2004 | 52 | 42 | — |
+| 2003 | 51 | — | — |
+| 2002 | 50 | — | — |
+| 2001 | 29 | — | — |
 
-Weeks before the Group Therapy launch show ASOT alone. From 2001 through 2011 the show switches disappear and statistics always use ASOT. Returning to 2012 or later restores your show selection.
+The calendar shows ASOT alone in 2001–2003. The right column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
+
+Cyan identifies ASOT, mint identifies TATW and violet identifies ABGT. Only shows running in the selected year have statistics switches. You can compare all three in 2012. Each switch remembers its setting as you change years. ASOT-only years always display ASOT.
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
@@ -47,7 +49,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
-Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
+Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [TATW](MAINTENANCE.md#trance-around-the-world), [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
 **Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
@@ -64,16 +66,17 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 | Badge | Meaning |
 | --- | --- |
-| New track | First appearance of this artist and base title on either show. |
+| New track | First appearance of this artist and base title on any show. |
 | New remix | First appearance of this identified mix of a previously heard track. |
 | New version | First appearance of the unsuffixed title after another version was played. |
-| New to ASOT / New to ABGT | This version previously appeared on the other show. |
+| New to ASOT / TATW / ABGT | This version previously appeared on another show. |
 
 Unidentified tracks, standard ASOT intros and outros, verified Classics and ABGT Flashbacks skip the “New” badges. Different artist credits or inconsistent remix names can affect matches.
 
 Outlined amber labels come from the show’s published tracklist and apply only to that play.
 
 - **ASOT** marks Tune of the Week, Progressive Pick, Future Favorite, Trending Track, Service for Dreamers and, when specified, Exclusive Premiere or Tune of the Year.
+- **TATW** includes Record of the Week, Web Vote Winner, Stuck in the Box, guest mixes and other documented features. [The archive](MAINTENANCE.md#trance-around-the-world) includes the 169.5 and 349.5 specials.
 - **ABGT** marks Record of the Week, Push the Button, Flashback, Moment of Reflection and First Play. The guest’s name appears once at the start of a labeled Guest Mix. An ordinary ID does not imply First Play. A Flashback can appear without a verified release date.
 
 ### Track information
@@ -89,10 +92,11 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 - **On fire** means at least three consecutive numbered episodes of one show through the episode you are viewing. Statistics show the flame only for an active run through the latest numbered episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
 
-### Listen on YouTube or Spotify
+### Listen on YouTube, Mixcloud or Spotify
 
 - **Red YouTube icon** opens the official broadcast. A gray icon means a verified link is unavailable. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
+- **Mint headphones** open a full TATW episode on Above & Beyond’s Mixcloud. For TATW 350 and 400, expand the tracklist for links to individual DJ sets.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
 - **Spotify switches** above both lists start on and stay synchronized. Click the Spotify logo or **Links** beside either switch to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
@@ -100,9 +104,9 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
-Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. Both shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
+Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
-1. **Shows** limits the plays to the selected shows. With both enabled, the table also shows the split. Selecting neither gives an empty result.
+1. **Shows** limits the plays to the selected shows. With multiple shows enabled, the table also shows the split. Turning off every show gives an empty result.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.
 3. **Merge remixes** groups matching artists and base titles. When only one version was played on the selected shows, its full credit appears beside the title. When several versions were played, each has its own label and count below the artist. Turn merging off to rank individual versions.
 4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.

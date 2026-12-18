@@ -1,3 +1,4 @@
+import "../shows.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,14 +17,18 @@ function validDate(date) {
 
 assert.ok(Number.isFinite(Date.parse(checkedAt)) && Number.isFinite(Date.parse(updatedAt)), "Invalid snapshot timestamps");
 assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
-assert.deepEqual(shows.map(show => show.id).sort(), ["abgt", "asot"], "Unexpected show list");
+const registry = TranceShows.shows;
+const active = Object.keys(registry).filter(id => !registry[id].finale);
+assert.deepEqual(shows.map(show => show.id).sort(), active.sort(), "Unexpected active show list");
 
 const latest = new Map();
 const seen = new Set();
 const videos = new Set();
 for (const { show, date, number, tracklist, broadcast } of episodes) {
   const key = show + " " + (number ?? date);
-  assert.ok(shows.some(item => item.id === show), "Unknown show in " + key);
+  assert.ok(Object.hasOwn(registry, show), "Unknown show in " + key);
+  const { debut, finale } = registry[show];
+  assert.ok(date >= debut && (!finale || date <= finale), "Outside show dates for " + key);
   assert.ok(validDate(date), "Invalid date for " + key);
   assert.ok(!seen.has(key), "Duplicate episode " + key);
   seen.add(key);

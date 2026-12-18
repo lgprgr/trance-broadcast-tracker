@@ -507,7 +507,7 @@ export function attachChapters(episode, description) {
 export async function updateDurations(shows, episodes, fetchImpl) {
   const pending = shows.shows.map(show => ({ ...show.nextEpisode, show: show.id }));
   const missing = [...pending, ...episodes].filter(entry =>
-    entry.broadcast && (!entry.broadcast.durationSeconds || (entry.tracklist && !entry.broadcast.chaptersChecked)) &&
+    streamChannels[entry.show] && entry.broadcast && (!entry.broadcast.durationSeconds || (entry.tracklist && !entry.broadcast.chaptersChecked)) &&
     /^[\w-]{11}$/.test(entry.broadcast.videoId));
   let changed = false;
   for (const episode of missing.slice(0, 10)) {
@@ -1057,7 +1057,7 @@ function albumCredits(html, albumId, number) {
 }
 
 export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = false) {
-  if (!Number.isInteger(episode.number)) return [];
+  if (!streamChannels[episode.show] || !Number.isInteger(episode.number)) return [];
   const sources = [];
   const id = episode.broadcast?.videoId;
   if (/^[\w-]{11}$/.test(id ?? "")) {
@@ -1116,7 +1116,8 @@ export function dueForReview(episode, now) {
 }
 
 export async function reviewIds(episodes, now, request, all = false) {
-  const queue = episodes.filter(e => Number.isInteger(e.number) && e.tracklist.some(isId) &&
+  // Archived predecessors have no live channel or corresponding current DJ mix.
+  const queue = episodes.filter(e => streamChannels[e.show] && Number.isInteger(e.number) && e.tracklist.some(isId) &&
     (all || dueForReview(e, now)));
   // Keep the daily review budget available to new shows as the archive grows.
   queue.sort((a, b) => b.date.localeCompare(a.date));

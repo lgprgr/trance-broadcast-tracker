@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Upcoming episodes, tracklists and annual statistics for A State of Trance and Group Therapy."
+      content="Upcoming episodes, tracklists and annual statistics for A State of Trance, Trance Around the World and Group Therapy."
     />
     <title>Trance Calendar</title>
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -105,18 +105,7 @@
             <div class="stats-control-groups">
               <div class="stats-control-group show-switches">
                 <span class="control-label">Shows</span>
-                <div class="switches-row">
-                  <label class="switch-control">
-                    <input id="show-asot" type="checkbox" checked />
-                    <span class="switch-track" aria-hidden="true"></span>
-                    <span>A State of Trance</span>
-                  </label>
-                  <label class="switch-control">
-                    <input id="show-abgt" type="checkbox" checked />
-                    <span class="switch-track" aria-hidden="true"></span>
-                    <span>Group Therapy</span>
-                  </label>
-                </div>
+                <div class="switches-row"></div>
               </div>
               <div class="stats-control-group filter-switches">
                 <span class="control-label">Filters</span>
@@ -178,13 +167,15 @@
         </p>
         <nav aria-label="Official sources">
           <span>Official sources</span>
-          <a href="https://www.astateoftrance.com/home/" target="_blank" rel="noopener">ASOT ↗</a>
-          <a href="https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams" target="_blank" rel="noopener">ABGT ↗</a>
+          <a data-show="asot" href="https://www.astateoftrance.com/home/" target="_blank" rel="noopener">ASOT ↗</a>
+          <a data-show="tatw" href="https://www.mixcloud.com/aboveandbeyond/above-beyond-tatw-449/" target="_blank" rel="noopener">TATW ↗</a>
+          <a data-show="abgt" href="https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams" target="_blank" rel="noopener">ABGT ↗</a>
         </nav>
         <a href="#page-top">Back to top ↑</a>
       </footer>
     </div>
 
+    <script defer src="./shows.js"></script>
     <script defer src="./schedule.js"></script>
     <script defer src="./stats.js"></script>
     <script defer src="./track-info.js"></script>

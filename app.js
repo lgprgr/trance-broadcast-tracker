@@ -1,40 +1,50 @@
+const SHOWS = TranceShows.shows;
 const state = {
   year: String(new Date().getFullYear()),
   query: "",
-  shows: {
-    asot: true,
-    abgt: true,
-  },
+  shows: Object.fromEntries(Object.keys(SHOWS).map(id => [id, true])),
   hideIds: true,
   mergeRemixes: true,
   hideSingles: true,
   spotifyMode: "app",
 };
 
-const ABGT_DEBUT = "2012-11-10";
-
-// Keep the listener's two-show selection for when they return to a later year.
 function availableShows() {
-  return state.year < ABGT_DEBUT.slice(0, 4) ? ["asot"] : ["asot", "abgt"];
+  return TranceShows.available(state.year);
 }
 
 function selectedShows() {
-  return availableShows().length === 1 ? { asot: true } : state.shows;
+  const ids = availableShows();
+  return Object.fromEntries(ids.map(id => [id, ids.length === 1 || state.shows[id]]));
 }
 
-const SHOWS = {
-  asot: {
-    name: "A State of Trance",
-    host: "Armin van Buuren",
-    logo:
-      "https://www.astateoftrance.com/wp-content/uploads/2025/02/NEW-LOGO-AVB-OCT-2015-PNGwhite.png",
-  },
-  abgt: {
-    name: "Group Therapy",
-    host: "Above & Beyond",
-    logo: "https://www.biggerthanallofus.com/logo.svg",
-  },
-};
+function showLogos(id) {
+  const { logo, artistLogo, host } = SHOWS[id];
+  return `<span class="show-logos">
+    <img class="radio-logo" src="./marks/${logo}" alt="${id.toUpperCase()}" />
+    <img class="artist-logo" src="./marks/${artistLogo}" alt="${escapeHtml(host)}" />
+  </span>`;
+}
+
+function renderShowSwitches() {
+  const ids = availableShows();
+  $(".show-switches").hidden = ids.length === 1;
+  $(".show-switches .switches-row").innerHTML = ids.map(id => `
+    <label class="switch-control" data-show="${id}" title="${escapeHtml(SHOWS[id].name)}">
+      <input id="show-${id}" type="checkbox" value="${id}" ${state.shows[id] ? "checked" : ""}
+        aria-label="${escapeHtml(SHOWS[id].name)}" />
+      <span class="switch-track" aria-hidden="true"></span>
+      <span>${id.toUpperCase()}</span>
+    </label>`).join("");
+}
+
+// Highlight show names in generated facts without interpreting track text as HTML.
+function showText(value) {
+  return escapeHtml(value).replace(/\b[A-Z]{3,}\b/g, name => {
+    const id = name.toLowerCase();
+    return Object.hasOwn(SHOWS, id) ? `<b data-show="${id}">${name}</b>` : name;
+  });
+}
 
 function $(selector) {
   return document.querySelector(selector);
@@ -51,7 +61,7 @@ function escapeHtml(value) {
 
 function formatDate(value, show) {
   const date = new Date(`${value}T12:00:00Z`);
-  const usualDay = show === "asot" ? 4 : 5;
+  const usualDay = SHOWS[show].weekday(value);
   return new Intl.DateTimeFormat("en", {
     weekday: date.getUTCDay() === usualDay ? undefined : "short",
     month: "short",
@@ -198,11 +208,10 @@ function renderShows(shows) {
     $("#show-grid").innerHTML = upcoming
       .map((show) => {
         const next = show.nextEpisode;
-        const artist = SHOWS[show.id];
         return `
-          <article class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : ""}">
+          <article data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : ""}">
             <div class="calendar-event-top">
-              <img class="artist-logo" src="${artist.logo}" alt="${escapeHtml(artist.host)}" />
+              ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
               ${broadcastProgress(next)}
               ${eventStatus(next)}
@@ -293,10 +302,10 @@ function renderTrackInfo(info, scope) {
     add("release", `Released ${date} · <a href="${escapeHtml(release.url)}" target="_blank"
       rel="noopener noreferrer">${escapeHtml(label || "Official release")} ↗</a>`);
   } else if (label) add("label", escapeHtml(label));
-  if (summary) add("plays", escapeHtml(summary));
+  if (summary) add("plays", showText(summary));
   if (rankings.length) add("ranks", rankings.map(escapeHtml).join("<br>"));
-  for (const [kind, text] of facts) add(kind, escapeHtml(text));
-  $("#info-details").innerHTML = lines.join("") + `<small>${escapeHtml(scope)}</small>`;
+  for (const [kind, text] of facts) add(kind, showText(text));
+  $("#info-details").innerHTML = lines.join("") + `<small>${showText(scope)}</small>`;
 }
 
 let trackInfo;
@@ -319,7 +328,7 @@ function setupTrackInfo(snapshot) {
     if (!contexts.has(scope)) {
       const selection = Object.fromEntries(ids.map(id => [id, true]));
       const describe = TranceInfo.create(episodes, stats.years[state.year]?.tracks ?? [], state.year, selection);
-      contexts.set(scope, { describe, scope });
+      contexts.set(scope, { describe, scope, ids });
     }
     return contexts.get(scope);
   }
@@ -360,14 +369,15 @@ function setupTrackInfo(snapshot) {
   }
   function fill() {
     const episode = episodeFor.get(anchor.closest(".episode-tracklist"));
-    const { describe, scope } = context(episode);
+    const { describe, scope, ids } = context(episode);
     const { artist, title, grouped } = anchor.dataset;
     const info = describe(anchor.dataset, grouped === "true", releases, episode);
+    panel.dataset.show = episode?.show ?? (ids.length === 1 ? ids[0] : "");
     $("#info-title").textContent = title;
     $("#info-artist").textContent = artist;
     $("#info-details").replaceChildren();
     if (info) renderTrackInfo(info, episode && TranceStats.isIdTrack(anchor.dataset)
-      ? episode.show.toUpperCase() + " " + (episode.number ?? "special") + " · " + episode.date
+      ? episode.show.toUpperCase() + " " + (episode.number ?? episode.specialNumber ?? "special") + " · " + episode.date
       : scope);
   }
   document.addEventListener("click", event => {
@@ -471,19 +481,25 @@ function trackTimestamp(episode, track) {
 
 function trackBadges(track, previous, firstPlay) {
   const guest = track.guest && track.guest !== previous?.guest;
-  const text = guest ? "Guest Mix · " + track.guest : track.feature;
+  const text = guest ? (track.section ?? "Guest Mix") + " · " + track.guest : track.feature;
   const feature = text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
   const badge = ["Flashback", "ASOT Radio Classic", "Old Skool Classic"].includes(track.feature)
     ? "" : firstPlayBadge(firstPlay);
   return feature || badge ? `<span class="track-badges">${feature}${badge}</span>` : "";
 }
 
+const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/aboveandbeyond\/[\w-]+\/$/;
+
 function renderTracklist(episode, badges) {
   const sources = (episode.sources ?? [])
-    .filter(url => /^https:\/\/(?:music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
+    .filter(url => /^https:\/\/(?:www\.freezenet\.ca|music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
-  const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" and ")}. Coverage may be partial.</p>` : "";
-  return note + episode.tracklist
+  const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" · ")}. Coverage may be partial.</p>` : "";
+  const audio = Object.entries(episode.mixcloud ?? {})
+    .filter(([, url]) => mixcloudUrl.test(url))
+    .map(([set, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(set)} ↗</a>`);
+  const listen = audio.length ? `<p class="track-sources listen">Mixcloud · ${audio.join(" · ")}</p>` : "";
+  return listen + note + episode.tracklist
     .map(
       (track, index) => `
         <article class="track-row">
@@ -506,19 +522,6 @@ function pendingEpisodes(shows, episodes) {
       (row.number !== null || entry.date === row.date)));
 }
 
-function episodeWeeks(shows, episodes) {
-  const rows = [...episodes, ...pendingEpisodes(shows, episodes)];
-  const weeks = new Map();
-  for (const entry of rows.sort((a, b) => b.date.localeCompare(a.date))) {
-    if (!entry.date.startsWith(state.year)) continue;
-    const day = new Date(entry.date);
-    const monday = day.getTime() - ((day.getUTCDay() + 6) % 7) * 86400000;
-    if (!weeks.has(monday)) weeks.set(monday, { asot: [], abgt: [] });
-    weeks.get(monday)[entry.show].push(entry);
-  }
-  return [...weeks.values()];
-}
-
 function episodeSubtitle(entry) {
   const title = entry.broadcast?.title;
   if (!title) return entry.number ? entry.title ?? "" : "";
@@ -538,61 +541,67 @@ function episodeSubtitle(entry) {
 }
 
 function episodeButton(entry, showId, id) {
-  if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
   const subtitle = episodeSubtitle(entry);
-  const name = entry.number ? `Episode ${entry.number}` : subtitle ? "Special" : entry.title;
+  const number = entry.number ?? entry.specialNumber;
+  const name = number ? `${showId.toUpperCase()} ${number}` : subtitle ? "Special" : entry.title;
   const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
     ${subtitle ? `<small title="${escapeHtml(entry.broadcast?.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
     <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
     <span>${status}</span>`;
-  const fallback = SHOWS[showId].name + " " + name;
+  const fallback = SHOWS[showId].name + " " + (number ?? name);
   const summary = entry.pending
     ? `<div class="episode-summary pending">${content}</div>`
     : `<button type="button" class="episode-summary" aria-expanded="false"
         aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
         aria-controls="${id}">${content}</button>`;
-  return `<div class="episode-cell">${summary}${youtubeLink(entry.broadcast, fallback)}</div>`;
+  const recording = entry.mixcloud?.["Full episode"];
+  const link = mixcloudUrl.test(recording)
+    ? `<a class="audio-link" href="${escapeHtml(recording)}" aria-label="Listen to ${name} on Mixcloud"
+        title="Listen on Mixcloud" target="_blank" rel="noopener noreferrer">${infoIcon("plays")}</a>`
+    : youtubeLink(entry.broadcast, fallback);
+  return `<div class="episode-cell" data-show="${showId}">${summary}${link}</div>`;
 }
 
 function renderTracklists(shows, episodes) {
-  const weeks = episodeWeeks(shows, episodes);
+  const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)]);
   const badges = TranceStats.firstPlays(episodes);
-  const showIds = availableShows();
-  const headings = showIds.map((id) => {
-    const show = SHOWS[id];
-    const count = weeks.reduce((total, week) => total + week[id].length, 0);
-    return `<div class="show-column-heading ${id}-column">
-      <img class="artist-logo" src="${show.logo}" alt="${escapeHtml(show.host)}" />
-      <h3>${escapeHtml(show.name)}</h3>
+  const layout = top.length === 1 ? " single-show" : "";
+  function heading(id) {
+    if (!id) return '<div aria-hidden="true"></div>';
+    const count = counts[id];
+    return `<div class="show-column-heading ${id}-column" data-show="${id}">
+      ${showLogos(id)}
+      <h3>${escapeHtml(SHOWS[id].name)}</h3>
       <span class="show-count">${count} ${count === 1 ? "episode" : "episodes"}</span>
     </div>`;
-  }).join("");
+  }
 
   const entries = new Map();
-  const rows = weeks.flatMap(week => {
-    const columns = !week.abgt.length && week.asot[0]?.date < ABGT_DEBUT ? ["asot"] : showIds;
-    // A special and the regular show can both land in the same week.
-    return Array.from({ length: Math.max(week.asot.length, week.abgt.length) }, (_, index) => {
-      const panels = [];
-      const buttons = columns.map((showId) => {
-        const entry = week[showId][index];
-        const id = entry && `tracks-${showId}-${entry.number ?? entry.date}`;
-        if (entry && !entry.pending) {
-          entries.set(id, entry);
-          panels.push(`<div id="${id}" class="episode-tracklist ${showId}" hidden></div>`);
-        }
-        return episodeButton(entry, showId, id);
-      });
-      return `<div class="episode-week${columns.length === 1 ? " single-show" : ""}">${buttons.join("")}${panels.join("")}</div>`;
+  const rows = lines.map(({ entries: cells, changed }) => {
+    const transition = changed.some(Boolean)
+      ? `<div class="show-headings transition">${changed.map(heading).join("")}</div>` : "";
+    const panels = [];
+    const buttons = cells.map((entry, index) => {
+      if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
+      const showId = entry.show;
+      const id = `tracks-${showId}-${entry.number ?? entry.date}`;
+      if (!entry.pending) {
+        entries.set(id, entry);
+        panels.push(`<div id="${id}" class="episode-tracklist ${showId}" data-show="${showId}"
+          style="--column: ${index + 1}" hidden></div>`);
+      }
+      return episodeButton(entry, showId, id);
     });
+    return `${transition}<div class="episode-week${layout}">${buttons.join("")}${panels.join("")}</div>`;
   });
   const grid = $("#tracklist-content");
   // A fresh snapshot may insert a new week. Keep the same episodes open
   // and rebuild their badges against the new annual standings.
   const expanded = [...grid.querySelectorAll(".episode-tracklist:not([hidden])")].map(list => list.id);
-  grid.innerHTML = `<div class="show-headings${showIds.length === 1 ? " single-show" : ""}">${headings}</div>` +
+  grid.style.setProperty("--columns", top.length);
+  grid.innerHTML = `<div class="show-headings${layout}">${top.map(heading).join("")}</div>` +
     (rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>');
   function populate(panel) {
     const episode = entries.get(panel.id);
@@ -627,9 +636,9 @@ function renderTracklists(shows, episodes) {
 function playButton(track, show = "") {
   const count = show ? track.perShow[show] ?? 0 : track.plays;
   const text = show ? `${show.toUpperCase()} ${count}` : count;
-  if (!count) return `<span>${text}</span>`;
+  if (!count) return `<span data-show="${show}">${text}</span>`;
   const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
-  return `<button type="button" data-history="${show}" aria-expanded="false"
+  return `<button type="button" data-show="${show}" data-history="${show}" aria-expanded="false"
     aria-label="${escapeHtml(label)}" title="View episode history">${text}</button>`;
 }
 
@@ -644,8 +653,8 @@ function toggleHistory(button, track, episodes) {
   if (close) return;
   const plays = TranceStats.playHistory(episodes, state.year, track, button.dataset.history);
   const list = plays.map(({ episode, track, position }) => `
-    <li>
-      <strong class="${escapeHtml(episode.show)}">${episode.show.toUpperCase()} ${episode.number ?? "Special"}</strong>
+    <li data-show="${escapeHtml(episode.show)}">
+      <strong class="${escapeHtml(episode.show)}">${episode.show.toUpperCase()} ${episode.number ?? episode.specialNumber ?? "Special"}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
       <span>#${position} · ${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
@@ -676,7 +685,8 @@ function remixFrame(artist, variant) {
 
 function renderStats(stats, episodes) {
   const enabled = selectedShows();
-  $(".show-switches").hidden = availableShows().length === 1;
+  const active = Object.keys(enabled).filter(id => enabled[id]);
+  $("#stats-body").dataset.show = active.length === 1 ? active[0] : "";
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
   let tracks = TranceStats.ranked(TranceStats.applyFilters(yearData.tracks, {
     selectedShows: enabled,
@@ -721,7 +731,7 @@ function renderStats(stats, episodes) {
           <td>
             ${tableTrack(track)}
             <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
-              ? ` · ${track.occurrence.show.toUpperCase()} ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
+              ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
               : ""}</span>
             ${
               state.mergeRemixes && track.variants?.length > 1
@@ -734,8 +744,8 @@ function renderStats(stats, episodes) {
           <td>
             <span class="table-plays">${playButton(track)}</span>
             ${
-              Object.values(enabled).filter(Boolean).length > 1 && track.perShow
-                ? `<span class="play-breakdown">${Object.keys(enabled).filter(id => enabled[id])
+              active.length > 1 && track.perShow
+                ? `<span class="play-breakdown">${active
                     .map(id => playButton(track, id)).join(" ")}</span>`
                 : ""
             }
@@ -748,6 +758,8 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
+  renderShowSwitches();
+  document.body.dataset.lineup = availableShows().join(" ");
   renderShows(shows);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
@@ -937,13 +949,8 @@ async function boot() {
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
-    $("#show-asot").addEventListener("change", (event) => {
-      state.shows.asot = event.target.checked;
-      renderStats(stats, episodes);
-    });
-
-    $("#show-abgt").addEventListener("change", (event) => {
-      state.shows.abgt = event.target.checked;
+    $(".show-switches").addEventListener("change", (event) => {
+      state.shows[event.target.value] = event.target.checked;
       renderStats(stats, episodes);
     });
 

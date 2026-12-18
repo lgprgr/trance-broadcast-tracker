@@ -82,7 +82,7 @@ for (const episode of episodes) {
       const tracks = episode.tracklist.map(({ spotifyUrl, ...track }) => track);
       episode.tracklist = attachSpotifyUrls(tracks, enriched.tracklist);
     }
-  } else {
+  } else if (episode.show === "abgt") {
     episode.tracklist = await Promise.all(
       episode.tracklist.map(async (track) => ({
         ...track,

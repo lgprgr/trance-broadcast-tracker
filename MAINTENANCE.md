@@ -38,6 +38,7 @@ node scripts/check-data.mjs
 | [schedule.js](schedule.js) | Shared weekly slots, local dates, countdown, confirmation expiry and pending episodes. |
 | [app.js](app.js) | Local times, year selection, pending episodes, data refresh, tracklists, media links and play histories. |
 | [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and Spotify searches. |
+| [shows.js](shows.js) | Show identities, date ranges, host columns and the weekly handover. |
 | [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
 | [scripts/update-track-info.mjs](scripts/update-track-info.mjs) | Independent discovery of official release dates and source links in [data/track-info.json](data/track-info.json). |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
@@ -100,6 +101,27 @@ Recent episodes are eligible daily through age 28 days. Older numbered episodes 
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
+## Trance Around the World
+
+The archive contains 452 broadcasts with 9,846 track entries. Episodes 001–450 run from January 13, 2004 to November 10, 2012. The two additional broadcasts are [169.5](https://cuenation.com/?page=cues&folder=tatw) on June 26, 2007 and 349.5 on December 10, 2010. They use a null `number` and a `specialNumber` for display. They contribute plays and leave numbered streaks intact.
+
+- Compare the per-episode [Freezenet tables](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_The_World), [MixesDB index](https://www.mixesdb.com/w/Category:Trance_Around_The_World) and [CueNation listings](https://cuenation.com/?page=cues&folder=tatw). Preserve guest set order, features and version names. Source times can refer to different recordings. Use broadcast dates for live recordings aired later, including 106, 169.5 and 248. Several early weeks had no episode. The regular show moved from Tuesday to Friday with 170.
+- The structured tracklists supply the base credits, including [episode 75](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_075). The other lists supply additional versions, exact label matches and identified plays. Cue timings and MixesDB include three short guest tracks in 322 that Freezenet lists separately. The archive excludes radio jingles and fan recreations. Unknown artists, tracks and mixes retain ID markers. Older archives can disagree about spelling, remixes and guest boundaries.
+- [Episode 450](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_450) includes the two warm-ups and four guest mixes. The closing Above & Beyond performance already appears as ABGT 001. Both belong to the same Saturday. Keep the separate dates for recording and broadcast in mind when comparing lists.
+- The [Above & Beyond Mixcloud profile](https://www.mixcloud.com/aboveandbeyond/) has 54 verified full shows from 395 through 449, excluding 400. The `mixcloud` field uses `Full episode` for these and individual performer names for sets from 350 and 400. No fan uploads or unverified YouTube chapters are used. The existing release lookup includes TATW. Automated episode discovery and ID reviews use only the ongoing shows.
+- Rebuild the affected annual totals with `aggregateStats` whenever correcting an episode. Update the shared snapshot timestamp and run `npm test` and `node scripts/check-data.mjs`. Use the archive commit below to roll back the whole import. If later scheduled updates have changed the same files, retain those broadcasts and regenerate the statistics after resolving conflicts.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Add the Trance Around the World archive and show identities$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
+### Show identities and assets
+
+Register each show in [shows.js](shows.js) with its first air date, optional final date, usual weekday, host column and local marks. A successor shares its predecessor’s column. The year’s shows remain separate in the statistics. Only active shows belong in `data/shows.json` and need a scheduler and official collection logic. Define a distinct accent in [styles.css](styles.css) and bind it to `[data-show]`. Headings, buttons, episodes, popovers and play histories inherit that color. For additional series, light coral (#FF9FA8) and soft gold (#F2D275) are starting points to test against the dark surface. Preserve the common meanings of the red live indicator, Spotify green, award icons and amber feature tags.
+
+The local marks identify their respective shows and artists. The [ASOT emblem](https://www.astateoftrance.com/wp-content/themes/asot/media/images/logo.png) and [Armin wordmark](https://www.astateoftrance.com/wp-content/uploads/2025/02/NEW-LOGO-AVB-OCT-2015-PNGwhite.png) come from ASOT. The [Above & Beyond wordmark](https://www.biggerthanallofus.com/logo.svg) accompanies the historical [TATW](https://www.freezenet.ca/wiki/index.php?title=File:Trance_Around_The_World_show_logo.jpg) and [Group Therapy Radio](https://www.freezenet.ca/wiki/index.php?title=File:Group_Therapy.jpg) badges archived by Freezenet. The Pages build copies `marks/` with the scripts.
+
 ## 2001–2009 archives
 
 The import adds 439 ASOT broadcasts and 10,712 tracklist entries. There are 437 numbered episodes, the [May 18, 2001 pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) and the second week of ASOT 300. Both dated specials use a null episode number. Standard show intros in 252 and 300 stay in the tracklists and are excluded from the 10,710 statistical plays.
@@ -135,7 +157,7 @@ git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
 
 ## 2010–2015 archives
 
-The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode of 2010](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier weeks have one column. Leave the two-show filter preferences intact when displaying an ASOT-only year.
+The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode of 2010](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier Above & Beyond broadcasts appear under TATW. The 2010–2015 figures below describe the original ASOT and ABGT import.
 
 | Year | ASOT | ABGT | Broadcasts | Track entries | Official YouTube recordings | Timestamp links |
 | --- | --- | --- | ---: | ---: | ---: | ---: |

@@ -1,3 +1,4 @@
+import "../shows.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -107,7 +108,7 @@ test("2006–2009 include the replay, both ASOT 300 dates and the full anniversa
   assert.equal(asotEpisode(437).date, "2009-12-31");
 });
 
-test("2010 and 2011 contain only ASOT, including the countdowns and Year Mixes", () => {
+test("2010 and 2011 retain the ASOT countdowns and Year Mixes", () => {
   checkArchive(2010, 438, null, [], { recordings: 0 });
   checkArchive(2011, 490, null, [], { recordings: 0 });
   const countdown = episodes.find(e => e.show === "asot" && e.number === 488);
@@ -227,4 +228,77 @@ test("different symbol-only titles have separate rankings and histories", () => 
     const history = TranceStats.playHistory(episodes, "2025", row);
     assert.deepEqual(history.map(p => p.track.title), [row.title]);
   }
+});
+
+const tatw = episodes.filter(e => e.show === "tatw").sort((a, b) =>
+  a.date.localeCompare(b.date) || a.number - b.number);
+
+test("TATW has all 450 broadcasts in air order and two independently dated specials", () => {
+  const numbered = tatw.filter(e => e.number !== null);
+  assert.deepEqual(numbered.map(e => e.number), Array.from({ length: 450 }, (_, i) => i + 1));
+  assert.deepEqual(tatw.filter(e => e.number === null).map(e => [e.specialNumber, e.date]), [
+    ["169.5", "2007-06-26"], ["349.5", "2010-12-10"],
+  ]);
+  assert.equal(numbered[0].date, "2004-01-13");
+  assert.equal(numbered[0].tracklist[4].feature, "Record of the Week");
+  assert.ok(numbered[5].tracklist.some(t => t.guest === "Pulser"));
+  assert.ok(numbered[74].tracklist.some(t => t.guest === "Oliver Prime"));
+  assert.equal(numbered[300].tracklist.length, 100);
+  assert.equal(numbered[399].tracklist.length, 96);
+  assert.equal(tatw.filter(e => e.mixcloud).length, 56);
+  for (const e of tatw) {
+    assert.ok(e.sources.length);
+    for (const url of Object.values(e.mixcloud ?? {})) {
+      assert.match(url, /^https:\/\/www\.mixcloud\.com\/aboveandbeyond\/[\w-]+\/$/);
+    }
+    for (const t of e.tracklist) {
+      assert.ok(t.artist.trim() && t.title.trim());
+      assert.doesNotMatch(t.artist + " " + t.title, /N\/A|\[\d+\]|Trance Around (?:the )?World - (?:Intro|Outro)/i);
+      assert.match(t.spotifyUrl, /^https:\/\/open\.spotify\.com\/(track|search)\//);
+    }
+  }
+});
+
+test("TATW totals survive both exact and merged annual statistics", () => {
+  for (const [year, count, plays] of [
+    [2004, 42, 793], [2005, 51, 1000], [2006, 51, 1034], [2007, 53, 1131],
+    [2008, 52, 1183], [2009, 52, 1095], [2010, 54, 1301], [2011, 52, 1203], [2012, 45, 1106],
+  ]) {
+    const annual = tatw.filter(e => e.date.startsWith(year));
+    assert.equal(annual.length, count);
+    assert.equal(annual.flatMap(e => e.tracklist).length, plays);
+    for (const mergeRemixes of [false, true]) {
+      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { tatw: true }, mergeRemixes });
+      assert.equal(tracks.reduce((n, t) => n + t.plays, 0), plays);
+      assert.equal(TranceStats.playHistory(annual, String(year), tracks[0]).length, tracks[0].plays);
+    }
+  }
+});
+
+test("the Bangalore handover keeps TATW guests and ABGT 001 in the same column without repeating sets", () => {
+  assert.deepEqual(TranceShows.available("2003"), ["asot"]);
+  assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw"]);
+  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt"]);
+  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt"]);
+  const { top, counts, lines } = TranceShows.calendar("2012", episodes);
+  assert.deepEqual(top, ["asot", "abgt"]);
+  assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
+  const index = lines.findIndex(row => row.changed[1] === "tatw");
+  const last = lines[index].entries[1];
+  const debut = lines[index - 1].entries[1];
+  assert.equal(last.number, 450);
+  assert.equal(debut.number, 1);
+  assert.equal(debut.date, last.date);
+  assert.equal(last.date, "2012-11-10");
+  assert.deepEqual([...new Set(last.tracklist.map(t => t.guest))],
+    ["Praveen Achary", "Pearl", "Jody Wisternoff", "Andrew Bayer", "Norin & Rad", "Mat Zo"]);
+  assert.equal(last.tracklist.length, 71);
+  assert.equal(debut.tracklist[0].title, "Wayfarer");
+  assert.equal(lines.flatMap(row => row.entries.filter(Boolean)).length, 105);
+  const selectedShows = { asot: true, tatw: true, abgt: true };
+  const rows = TranceStats.applyFilters(years[2012].tracks, { selectedShows, mergeRemixes: true });
+  const song = rows.find(t => t.title === "Alchemy");
+  assert.deepEqual(song.perShow, { asot: 3, tatw: 5, abgt: 7 });
+  assert.equal(TranceStats.playHistory(episodes, "2012", song).length, 15);
+  assert.equal(TranceStats.playHistory(episodes, "2012", song, "tatw").length, 5);
 });
