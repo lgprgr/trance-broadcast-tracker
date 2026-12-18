@@ -6,45 +6,45 @@ An independent fan project for **A State of Trance (ASOT)** with Armin van Buure
 
 ## Browse the calendar
 
-The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and a gold dot marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its debut.
+The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and a gold dot marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its first archived year.
 
 On smaller screens, swipe or scroll horizontally while the logos stay in place. With a year focused, use Left and Right to move, Home and End to reach the edges, and Enter to select.
 
 A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
-| Completed year | ASOT | TATW | ABGT |
-| --- | ---: | ---: | ---: |
-| 2025 | 52 | — | 52 |
-| 2024 | 52 | — | 53 |
-| 2023 | 52 | — | 52 |
-| 2022 | 52 | — | 52 |
-| 2021 | 52 | — | 54 |
-| 2020 | 53 | — | 52 |
-| 2019 | 52 | — | 52 |
-| 2018 | 52 | — | 52 |
-| 2017 | 52 | — | 53 |
-| 2016 | 52 | — | 53 |
-| 2015 | 53 | — | 53 |
-| 2014 | 52 | — | 52 |
-| 2013 | 52 | — | 52 |
-| 2012 | 52 | 45 | 8 |
-| 2011 | 52 | 52 | — |
-| 2010 | 52 | 54 | — |
-| 2009 | 53 | 52 | — |
-| 2008 | 52 | 52 | — |
-| 2007 | 52 | 53 | — |
-| 2006 | 52 | 51 | — |
-| 2005 | 48 | 51 | — |
-| 2004 | 52 | 42 | — |
-| 2003 | 51 | — | — |
-| 2002 | 50 | — | — |
-| 2001 | 29 | — | — |
+| Completed year | ASOT | TATW | ABGT | GDJB |
+| --- | ---: | ---: | ---: | ---: |
+| 2025 | 52 | — | 52 | 1 |
+| 2024 | 52 | — | 53 | — |
+| 2023 | 52 | — | 52 | — |
+| 2022 | 52 | — | 52 | — |
+| 2021 | 52 | — | 54 | — |
+| 2020 | 53 | — | 52 | — |
+| 2019 | 52 | — | 52 | — |
+| 2018 | 52 | — | 52 | — |
+| 2017 | 52 | — | 53 | — |
+| 2016 | 52 | — | 53 | — |
+| 2015 | 53 | — | 53 | — |
+| 2014 | 52 | — | 52 | — |
+| 2013 | 52 | — | 52 | — |
+| 2012 | 52 | 45 | 8 | — |
+| 2011 | 52 | 52 | — | — |
+| 2010 | 52 | 54 | — | — |
+| 2009 | 53 | 52 | — | — |
+| 2008 | 52 | 52 | — | — |
+| 2007 | 52 | 53 | — | — |
+| 2006 | 52 | 51 | — | — |
+| 2005 | 48 | 51 | — | — |
+| 2004 | 52 | 42 | — | — |
+| 2003 | 51 | — | — | — |
+| 2002 | 50 | — | — | — |
+| 2001 | 29 | — | — | — |
 
 The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-The switches below the timeline control the upcoming cards, tracklists and annual statistics. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. With more than two columns, select a side preview to rotate the upcoming cards and tracklists together. Both directions loop. With three columns, both sides preview the remaining show, and your choice determines which side it enters from. In archive years the previews sit beside the tracklist headings. Completed shows are ordered by their last saved air date. Annual statistics include all enabled shows even when their columns are off screen.
+The switches below the timeline control the Calendar, tracklists and annual statistics. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
 
-**GDJB preview** includes only [Year in Review 2026, Part 2](https://gdjb.podbean.com/e/yearinreview2026part2/) from December 17. The timeline line shows the broadcast period, and dots indicate loaded years. The logo jumps to 2026. Next broadcasts follow the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Turn off **Hide one-play tracks** to see all 40 tracks when GDJB is selected alone.
+**GDJB preview** includes two 40-track broadcasts, [Year in Review 2025, Part 2](https://gdjb.podbean.com/e/gdjbyearinreview2025part2/) from December 18 and [Year in Review 2026, Part 2](https://gdjb.podbean.com/e/yearinreview2026part2/) from December 17. The timeline shows the broadcast period, and dots indicate loaded years. The logo jumps to 2025. Next broadcasts follow the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Turn off **Hide one-play tracks** to see all 40 tracks when GDJB is selected alone.
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
@@ -55,7 +55,9 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [TATW](MAINTENANCE.md#trance-around-the-world), [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
-**Upcoming episodes** appears only when you select the current year in your browser’s time zone. Other years start with **Episode tracklists**. At local midnight on January 1, the panel moves to the new year. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
+**Calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are GDJB and ASOT. Select the ABGT preview to move to ASOT and ABGT.
+
+The current year follows your browser’s time zone. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
 - The calendar saves verified announcements up to 35 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.

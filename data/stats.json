@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T15:24:22.413Z",
+  "updatedAt": "2026-12-18T16:08:25.493Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -505944,8 +505944,8 @@
       ]
     },
     "2025": {
-      "totalEpisodes": 104,
-      "totalTrackplays": 3111,
+      "totalEpisodes": 105,
+      "totalTrackplays": 3151,
       "tracks": [
         {
           "artist": "Ferry Corsten presents Gouryella feat. Saskia Lie Atjam",
@@ -506832,6 +506832,20 @@
           "spotifyUrl": "https://open.spotify.com/track/1KabkWoBFIj8FOLvcpnxLl"
         },
         {
+          "artist": "Daxson",
+          "title": "Perpetuity",
+          "plays": 4,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 3,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5X7BFLN61xAk9gNrdtOygi"
+        },
+        {
           "artist": "Darren Tate",
           "title": "Polaris",
           "plays": 4,
@@ -507050,6 +507064,20 @@
             "abgt": 3
           },
           "spotifyUrl": "https://open.spotify.com/track/5T68nTLYAKdG4qRAm2a3Gu"
+        },
+        {
+          "artist": "HI-LO & Tai Woffinden",
+          "title": "The Orange Theme",
+          "plays": 4,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 3,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/42fSfKosprEqHXyKSQr1vi"
         },
         {
           "artist": "Trilucid & Brett Gould",
@@ -507318,6 +507346,20 @@
             "asot": 3
           },
           "spotifyUrl": "https://open.spotify.com/track/0hkPdcIiTXCT1WAxbBUiJ5"
+        },
+        {
+          "artist": "BLR",
+          "title": "Bonaire",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/0lIwEMM1rSwddIK94vYOlQ"
         },
         {
           "artist": "anamē & Bri Zoli",
@@ -507956,6 +507998,20 @@
           "spotifyUrl": "https://open.spotify.com/search/J%20Ribbon%20Lifetime"
         },
         {
+          "artist": "Yahel & Victor Ruiz",
+          "title": "Liquid Love",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/1eoxx5yAa6lZHiwEmwK0Oe"
+        },
+        {
           "artist": "Paul Oakenfold & Hernan Cattaneo",
           "title": "London To Buenos Aires",
           "plays": 3,
@@ -508198,18 +508254,6 @@
             "asot": 3
           },
           "spotifyUrl": "https://open.spotify.com/track/6i2yOT5WsFL3fpWhccmbsn"
-        },
-        {
-          "artist": "Daxson",
-          "title": "Perpetuity",
-          "plays": 3,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5X7BFLN61xAk9gNrdtOygi"
         },
         {
           "artist": "Ferry Corsten, KASIA",
@@ -508492,18 +508536,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Station%20To%20Station%20The%20Drums"
         },
         {
-          "artist": "HI-LO & Tai Woffinden",
-          "title": "The Orange Theme",
-          "plays": 3,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 3
-          },
-          "spotifyUrl": "https://open.spotify.com/track/42fSfKosprEqHXyKSQr1vi"
-        },
-        {
           "artist": "Jan Blomqvist, Felix Raphael & Peer Kusiv",
           "title": "The Robot Test",
           "plays": 3,
@@ -508542,6 +508574,20 @@
             "asot": 2
           },
           "spotifyUrl": "https://open.spotify.com/track/2L9J20AfJJ41iRRLPvaiEY"
+        },
+        {
+          "artist": "ilan Bluestone & Giuseppe de Luca",
+          "title": "This Town [Club Mix]",
+          "plays": 3,
+          "shows": [
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/ilan%20Bluestone%20%26%20Giuseppe%20de%20Luca%20This%20Town%20%5BClub%20Mix%5D"
         },
         {
           "artist": "Kryder",
@@ -508622,6 +508668,20 @@
           "spotifyUrl": "https://open.spotify.com/track/79TjtSQL7ziRdjyrclrFsQ"
         },
         {
+          "artist": "Dosem",
+          "title": "Ultrarave",
+          "plays": 3,
+          "shows": [
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Dosem%20Ultrarave"
+        },
+        {
           "artist": "Romain Garcia",
           "title": "Used To",
           "plays": 3,
@@ -508696,6 +508756,20 @@
           "spotifyUrl": "https://open.spotify.com/track/7tKZufuhI9OJHn62mwZ4lb"
         },
         {
+          "artist": "Markus Schulz",
+          "title": "What Remains Of Us",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/7HM6lHV8jLkXosnfcFgav5"
+        },
+        {
           "artist": "Armin van Buuren & Gryffin",
           "title": "What Took You So Long",
           "plays": 3,
@@ -508742,6 +508816,20 @@
             "asot": 3
           },
           "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20Who%20We'd%20Become"
+        },
+        {
+          "artist": "Westbam",
+          "title": "Wizards Of the Sonic (Mark Sherry Remix)",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5yvbC9gwIGvfeTHdVVX2k6"
         },
         {
           "artist": "Cosmic Gate",
@@ -508964,6 +509052,20 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Alexey%20Sonar%20%26%20Ramon%20Daler%20All%20We%20Need"
+        },
+        {
+          "artist": "Daxson",
+          "title": "Amber Horizon (In Search Of Sunrise Mix)",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Daxson%20Amber%20Horizon%20(In%20Search%20Of%20Sunrise%20Mix)"
         },
         {
           "artist": "Grum",
@@ -509228,18 +509330,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Ferry%20Corsten%20Blueprint%20%5BMatt%20Fax%20Remix%5D"
-        },
-        {
-          "artist": "BLR",
-          "title": "Bonaire",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/0lIwEMM1rSwddIK94vYOlQ"
         },
         {
           "artist": "Hausman",
@@ -509508,6 +509598,20 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/1lTtkwp6vHiFonKPVQGo50"
+        },
+        {
+          "artist": "Konstantin Sibold & Adam Sellouk",
+          "title": "Day ‘N’ Night",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/0GENeclTEEWStavIoIIram"
         },
         {
           "artist": "Sasha x Marsh",
@@ -510992,18 +511096,6 @@
           "spotifyUrl": "https://open.spotify.com/search/MaRLo%20%26%20Feenixpawl%20Lighter%20Than%20Air"
         },
         {
-          "artist": "Yahel & Victor Ruiz",
-          "title": "Liquid Love",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/1eoxx5yAa6lZHiwEmwK0Oe"
-        },
-        {
           "artist": "Estiva",
           "title": "Little Love [Icarus Remix]",
           "plays": 2,
@@ -511430,6 +511522,20 @@
           "spotifyUrl": "https://open.spotify.com/search/LEV%20My%20Truth"
         },
         {
+          "artist": "Robert Nickson",
+          "title": "Nine Lives",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/7nM6bjDifx5zWbQXGSw35z"
+        },
+        {
           "artist": "Earthlife",
           "title": "No Far Away",
           "plays": 2,
@@ -511796,6 +511902,34 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Digital%20Drift%20Red%20Kite"
+        },
+        {
+          "artist": "Cristoph & Weska",
+          "title": "Redwood",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/3rajotHlV25AZKHGdWsVVi"
+        },
+        {
+          "artist": "HI-LO",
+          "title": "REESE",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/HI-LO%20REESE"
         },
         {
           "artist": "Morgin Madison & Bertie Scott",
@@ -512780,18 +512914,6 @@
           "spotifyUrl": "https://open.spotify.com/search/L.GU.%20%26%20Pete%20K%20This%20Moment"
         },
         {
-          "artist": "ilan Bluestone & Giuseppe de Luca",
-          "title": "This Town [Club Mix]",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/ilan%20Bluestone%20%26%20Giuseppe%20de%20Luca%20This%20Town%20%5BClub%20Mix%5D"
-        },
-        {
           "artist": "ARTY & Stadiumx feat. Jason Walker",
           "title": "Thousand Lives (Scorz Remix)",
           "plays": 2,
@@ -512948,18 +513070,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Stelios%20Vassiloudis%20%26%20Steven%20Weston%20Two%20Faces"
-        },
-        {
-          "artist": "Dosem",
-          "title": "Ultrarave",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Dosem%20Ultrarave"
         },
         {
           "artist": "DJ Peran & B.O.B. Ltd",
@@ -513182,18 +513292,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Ezequiel%20Arias%20What%20Is%20Music"
         },
         {
-          "artist": "Markus Schulz",
-          "title": "What Remains Of Us",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7HM6lHV8jLkXosnfcFgav5"
-        },
-        {
           "artist": "KI/KI",
           "title": "What’s a Girl to Do in ’25",
           "plays": 2,
@@ -513266,18 +513364,6 @@
             "asot": 2
           },
           "spotifyUrl": "https://open.spotify.com/track/2j14e6nAhdxtCbpeXWRPL8"
-        },
-        {
-          "artist": "Westbam",
-          "title": "Wizards Of the Sonic (Mark Sherry Remix)",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5yvbC9gwIGvfeTHdVVX2k6"
         },
         {
           "artist": "Above & Beyond",
@@ -513676,6 +513762,18 @@
           "spotifyUrl": "https://open.spotify.com/search/UUFO%20vs.%20ReLocate%20%26%20Simon%20Anthony%20Absoluum"
         },
         {
+          "artist": "Layton Giordani, Sarah de Warren & Linney",
+          "title": "Act of God",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Layton%20Giordani%2C%20Sarah%20de%20Warren%20%26%20Linney%20Act%20of%20God"
+        },
+        {
           "artist": "Layton Giordani feat. Linney & Sarah de Warren",
           "title": "Act of God (CamelPhat Remix)",
           "plays": 1,
@@ -513710,6 +513808,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Ti%C3%ABsto%20Adagio%20For%20Strings"
+        },
+        {
+          "artist": "Max Styler & Oscar L",
+          "title": "Addiction",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Max%20Styler%20%26%20Oscar%20L%20Addiction"
         },
         {
           "artist": "28mm",
@@ -514214,18 +514324,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Alex%20M.O.R.P.H.%20%26%20Andrea%20Ribeca%20Amatera"
-        },
-        {
-          "artist": "Daxson",
-          "title": "Amber Horizon (In Search Of Sunrise Mix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Daxson%20Amber%20Horizon%20(In%20Search%20Of%20Sunrise%20Mix)"
         },
         {
           "artist": "deadmau5",
@@ -516244,6 +516342,18 @@
           "spotifyUrl": "https://open.spotify.com/track/1xbU1Ku4pdy0z8SDHqk86b"
         },
         {
+          "artist": "Gabriel & Dresden",
+          "title": "Coil",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Gabriel%20%26%20Dresden%20Coil"
+        },
+        {
           "artist": "Nitrous Oxide & Adam Sobiech",
           "title": "Collide",
           "plays": 1,
@@ -516734,18 +516844,6 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Julian%20Gray%20Dawn%20%5BHausman%20Remix%5D"
-        },
-        {
-          "artist": "Konstantin Sibold & Adam Sellouk",
-          "title": "Day ‘N’ Night",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/0GENeclTEEWStavIoIIram"
         },
         {
           "artist": "MYRNE",
@@ -517624,6 +517722,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Lost%20Minds%20%26%20Factor%20B%20%26%20Lostly%20Echoes%20Of%20A%20Past%20Life"
         },
         {
+          "artist": "Davey Asprey presents kaimira & Poly Powder",
+          "title": "Echoes of the Future (Markus Schulz In Search of Sunrise Rework)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Davey%20Asprey%20presents%20kaimira%20%26%20Poly%20Powder%20Echoes%20of%20the%20Future%20(Markus%20Schulz%20In%20Search%20of%20Sunrise%20Rework)"
+        },
+        {
           "artist": "2nd Chemistry",
           "title": "Echoes Of The Night",
           "plays": 1,
@@ -517756,6 +517866,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Ralph%20Cunneen%20El%20Ritmo"
         },
         {
+          "artist": "Shadow Assembly",
+          "title": "Elarion",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Shadow%20Assembly%20Elarion"
+        },
+        {
           "artist": "Jody Barr",
           "title": "Eleanor",
           "plays": 1,
@@ -517838,6 +517960,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Kyle%20Starkey%20Enrgy"
+        },
+        {
+          "artist": "Markus Schulz",
+          "title": "Enter the Portal",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20Enter%20the%20Portal"
         },
         {
           "artist": "Cold Blue",
@@ -518252,6 +518386,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Yeadon%20%26%20Peter%20Illias%20Fall"
+        },
+        {
+          "artist": "First State featuring Anita Kelsey",
+          "title": "Falling (Dave Neven presents OCATA Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/First%20State%20featuring%20Anita%20Kelsey%20Falling%20(Dave%20Neven%20presents%20OCATA%20Remix)"
         },
         {
           "artist": "York",
@@ -519202,6 +519348,18 @@
           "spotifyUrl": "https://open.spotify.com/search/AR-CO%2C%20Punctual%2C%20New%20Era%20Generation%20Love"
         },
         {
+          "artist": "Markus Schulz x Pavlo Vicci",
+          "title": "Get You Higher",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20x%20Pavlo%20Vicci%20Get%20You%20Higher"
+        },
+        {
           "artist": "Signum",
           "title": "Ghost",
           "plays": 1,
@@ -519626,6 +519784,18 @@
             "number": 1241,
             "position": 11
           }
+        },
+        {
+          "artist": "Robert Nickson presents RAHB",
+          "title": "Heliopause 2025",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Robert%20Nickson%20presents%20RAHB%20Heliopause%202025"
         },
         {
           "artist": "Super8 & Tab",
@@ -524278,6 +524448,18 @@
           "spotifyUrl": "https://open.spotify.com/search/obli%20Loving%20You"
         },
         {
+          "artist": "Marco V",
+          "title": "Loxia",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Marco%20V%20Loxia"
+        },
+        {
           "artist": "DJ IP",
           "title": "Lucid Visions",
           "plays": 1,
@@ -524444,6 +524626,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Ferry%20Corsten%20present%20Gouryella%20feat.%20Saskia%20Lie%20Atjam%20Marama%20(Moon%20%26%20Stars)"
+        },
+        {
+          "artist": "Gouryella featuring Saskia Lie Atjam",
+          "title": "Marama (Moon & Stars)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Gouryella%20featuring%20Saskia%20Lie%20Atjam%20Marama%20(Moon%20%26%20Stars)"
         },
         {
           "artist": "ReOrder & Anewbis",
@@ -524680,6 +524874,18 @@
           "spotifyUrl": "https://open.spotify.com/track/6JOUEIQsKabBRokJ6ueIMU"
         },
         {
+          "artist": "Veerus",
+          "title": "Mind Body Soul",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Veerus%20Mind%20Body%20Soul"
+        },
+        {
           "artist": "Michael Cassette",
           "title": "Mind Of Glass",
           "plays": 1,
@@ -524822,6 +525028,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Elley%20Duh%C3%A9%20%26%20Whethan%20MONEY%20ON%20THE%20DASH%20(Armin%20van%20Buuren%20Remix)"
+        },
+        {
+          "artist": "Markus Schulz x Frankyeffe",
+          "title": "Monolith",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20x%20Frankyeffe%20Monolith"
         },
         {
           "artist": "Cubicore & Linnea Schossow",
@@ -525256,18 +525474,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Jeremy%20Olander%20Nextune"
         },
         {
-          "artist": "Robert Nickson",
-          "title": "Nine Lives",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/7nM6bjDifx5zWbQXGSw35z"
-        },
-        {
           "artist": "Davey Asprey",
           "title": "No Dawn Remains",
           "plays": 1,
@@ -525422,6 +525628,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Tim%20Engelhardt%20North"
+        },
+        {
+          "artist": "Nic Vegter & Raz Nitzan presents Solid Globe",
+          "title": "North Pole (BLR Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Nic%20Vegter%20%26%20Raz%20Nitzan%20presents%20Solid%20Globe%20North%20Pole%20(BLR%20Remix)"
         },
         {
           "artist": "Nic Vegter & Raz Nitzan pres. Solid Globe",
@@ -525710,6 +525928,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20%26%20Gareth%20Emery%20pres.%20OceanLab%20On%20A%20Good%20Day%20(Metropolis)"
+        },
+        {
+          "artist": "RÜFÜS DU SOL",
+          "title": "On My Knees (Cassian Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/R%C3%9CF%C3%9CS%20DU%20SOL%20On%20My%20Knees%20(Cassian%20Remix)"
         },
         {
           "artist": "mor•a•mor",
@@ -526762,6 +526992,18 @@
           "spotifyUrl": "https://open.spotify.com/track/26n2b4nMKeWNFmqmXIMsKQ"
         },
         {
+          "artist": "Neelix & Karla Blum",
+          "title": "Promise",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Neelix%20%26%20Karla%20Blum%20Promise"
+        },
+        {
           "artist": "Matter",
           "title": "Pronoia [Trilucid 2025 Remix]",
           "plays": 1,
@@ -527284,18 +527526,6 @@
           "spotifyUrl": "https://open.spotify.com/track/1yAqORJpr7hfPpIH2lsjG2"
         },
         {
-          "artist": "Cristoph & Weska",
-          "title": "Redwood",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/3rajotHlV25AZKHGdWsVVi"
-        },
-        {
           "artist": "Daniel Wanrooy",
           "title": "Reef",
           "plays": 1,
@@ -527306,18 +527536,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/3F8viZqCm3AaIqraT7QARR"
-        },
-        {
-          "artist": "HI-LO",
-          "title": "REESE",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/HI-LO%20REESE"
         },
         {
           "artist": "Maor Levi",
@@ -529210,6 +529428,18 @@
           "spotifyUrl": "https://open.spotify.com/track/2DASq5aZjjiDwCHbO7b5zN"
         },
         {
+          "artist": "Nemke",
+          "title": "Stampedo",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Nemke%20Stampedo"
+        },
+        {
           "artist": "Nitrous Oxide",
           "title": "Stardust",
           "plays": 1,
@@ -529738,6 +529968,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Cygnus%20X%20%26%20%C3%98rjan%20Nilsen%20Superstring%20(nilsix%20Remix)"
         },
         {
+          "artist": "Danny Avila & Rome Fortune",
+          "title": "Sweating",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Danny%20Avila%20%26%20Rome%20Fortune%20Sweating"
+        },
+        {
           "artist": "Armin van Buuren",
           "title": "Sweet Escape",
           "plays": 1,
@@ -530024,6 +530266,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/1Qz7dUuHwlNE21eGYOPBV8"
+        },
+        {
+          "artist": "Markus Schulz x BLR",
+          "title": "Ten Seconds Before Sunrise",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20x%20BLR%20Ten%20Seconds%20Before%20Sunrise"
         },
         {
           "artist": "Kasablanca",
@@ -530374,6 +530628,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%2C%20MC%20Stretch%20The%20Light%20On%20The%20Other%20Side%20(A%20State%20of%20Trance%20Year%20Mix%202025%20Outro)"
         },
         {
+          "artist": "Massano",
+          "title": "The Lights",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Massano%20The%20Lights"
+        },
+        {
           "artist": "Morgan Page x Will Sparks",
           "title": "The Longest Road Ahead",
           "plays": 1,
@@ -530588,6 +530854,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Darren%20Tate%20%26%20Sam%20Tate%20The%20Start%20%26%20The%20End%20Of%20Me"
+        },
+        {
+          "artist": "Mike EFEX",
+          "title": "The Unseen Path",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Mike%20EFEX%20The%20Unseen%20Path"
         },
         {
           "artist": "Andrew Bayer",
@@ -531034,6 +531312,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Vintage%20Culture%20%26%20The%20Temper%20Trap%20Too%20Far%20Down%20The%20Trap%20(K%C3%B6lsch%20Remix)"
         },
         {
+          "artist": "Jardin Owens",
+          "title": "Too Far Gone",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Jardin%20Owens%20Too%20Far%20Gone"
+        },
+        {
           "artist": "Paradoks & Ellivia",
           "title": "Too Late",
           "plays": 1,
@@ -531044,6 +531334,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Paradoks%20%26%20Ellivia%20Too%20Late"
+        },
+        {
+          "artist": "Bart Skils & Weska",
+          "title": "Torn Clouds",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Bart%20Skils%20%26%20Weska%20Torn%20Clouds"
         },
         {
           "artist": "Blu Attic",
@@ -531400,6 +531702,18 @@
           "spotifyUrl": "https://open.spotify.com/track/3inBeBzr3UQ9atZk2IPT0X"
         },
         {
+          "artist": "Mark Sixma, Orjan Nilsen & Push",
+          "title": "Urban Shakedown (nilsix Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Mark%20Sixma%2C%20Orjan%20Nilsen%20%26%20Push%20Urban%20Shakedown%20(nilsix%20Remix)"
+        },
+        {
           "artist": "Dan Newman x BBYGOOSE",
           "title": "Utopia",
           "plays": 1,
@@ -531650,6 +531964,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Ewan%20Hoo%E2%80%99s%20Army%20feat.%20Leo%20Wood%20Voice%20Recognition"
+        },
+        {
+          "artist": "Anyma, Argy & Son of Son",
+          "title": "Voices in My Head",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Anyma%2C%20Argy%20%26%20Son%20of%20Son%20Voices%20in%20My%20Head"
         },
         {
           "artist": "Anyma, Argy, Son of Son",
@@ -532084,6 +532410,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Yeadon%20What%20Is%20Real"
         },
         {
+          "artist": "Markus Schulz presents Dakota",
+          "title": "What the Night Gave Me",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20presents%20Dakota%20What%20the%20Night%20Gave%20Me"
+        },
+        {
           "artist": "Armin van Buuren & Gryffin",
           "title": "What Took You So Long (Seth Hills Remix)",
           "plays": 1,
@@ -532484,6 +532822,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Kidnap%20Woven"
+        },
+        {
+          "artist": "Space Frog",
+          "title": "X-Ray (Follow Me) (Charles D Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Space%20Frog%20X-Ray%20(Follow%20Me)%20(Charles%20D%20Remix)"
         },
         {
           "artist": "Entasia",

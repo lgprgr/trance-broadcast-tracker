@@ -19,7 +19,7 @@
     },
     gdjb: {
       name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
-      debut: "2002-03-26", archiveFrom: "2026", dateBased: true, weekday: () => 4,
+      debut: "2002-03-26", archiveFrom: "2025", dateBased: true, weekday: () => 4,
       logo: "gdjb.jpg", artistLogo: "markus.png",
     },
   };
@@ -53,12 +53,10 @@
     const first = queue.findIndex(lane => Number.isFinite(lane.next));
     const total = queue.length;
     if (total <= 2) return { ids: queue.flatMap(lane => lane.ids), start: 0, total };
-    const wrap = index => ((index % total) + total) % total;
-    const start = wrap(offset ?? Math.max(0, first));
-    const lane = delta => queue[wrap(start + delta)].ids;
+    const start = Math.max(0, Math.min(total - 2, offset ?? first));
     return {
-      ids: [...lane(0), ...lane(1)], start, total,
-      previous: lane(-1).at(-1), next: lane(2).at(-1),
+      ids: queue.slice(start, start + 2).flatMap(lane => lane.ids), start, total,
+      previous: queue[start - 1]?.ids.at(-1), next: queue[start + 2]?.ids.at(-1),
     };
   }
 

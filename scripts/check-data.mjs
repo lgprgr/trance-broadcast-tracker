@@ -54,8 +54,10 @@ for (const { id, latestEpisode, nextEpisode, preview } of shows) {
   const { number, date } = latestEpisode;
   if (preview) {
     const sample = episodes.filter(e => e.show === id);
-    assert.equal(sample.length, 1);
-    assert.equal(sample[0].date, date);
+    const years = sample.map(e => e.date.slice(0, 4));
+    assert.equal(new Set(years).size, sample.length, "Expected one preview per year for " + id);
+    assert.equal(years.sort()[0], registry[id].archiveFrom);
+    assert.equal(sample.map(e => e.date).sort().at(-1), date);
     assert.equal(Date.parse(nextEpisode.date) - Date.parse(date), 7 * 86400000);
     continue;
   }

@@ -118,15 +118,17 @@ function broadcastProgress(next) {
   return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
-function renderBroadcastTime(instant, today) {
+function renderBroadcastTime(instant, today, airDate) {
+  // Archive dates are broadcast-local calendar days. Only scheduled
+  // instants should shift when the visitor is in a different time zone.
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: visitorZone, weekday: "short", month: "short", day: "numeric",
+    timeZone: airDate ? "UTC" : visitorZone, weekday: "short", month: "short", day: "numeric",
   }).formatToParts(instant);
   const { weekday, month, day } = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const time = new Intl.DateTimeFormat("en-US", {
+  const time = airDate ? airDate.slice(0, 4) : new Intl.DateTimeFormat("en-US", {
     timeZone: visitorZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(instant);
-  return `<time class="calendar-event-date" datetime="${instant.toISOString()}">
+  return `<time class="calendar-event-date" datetime="${airDate ?? instant.toISOString()}">
     <span>${today ? "Today" : weekday}</span><strong>${day}</strong><span>${month}</span>
     <span class="broadcast-time">${time}</span>
   </time>`;
@@ -240,7 +242,7 @@ function turnShows(direction, update) {
     motion.onfinish = () => card.remove();
   }
   for (const preview of wheel.querySelectorAll(".turn-face")) {
-    preview.animate([{ opacity: .2, transform: `rotateY(${direction * 70}deg)` }, { opacity: 1 }], timing);
+    preview.animate([{ opacity: .2, transform: `rotateY(${direction * 70}deg) scale(.8)` }, { opacity: 1 }], timing);
   }
 }
 
@@ -266,12 +268,37 @@ function renderPreview(button, id, event, last) {
   </span>`;
 }
 
+function archiveCard(entry) {
+  const id = entry.show;
+  const number = entry.number ?? entry.specialNumber;
+  const title = number ? `Episode ${number}` : "";
+  const subtitle = [title, episodeSubtitle(entry) || entry.title].filter(Boolean).join(" · ");
+  return `<article class="calendar-event archive-event" data-show="${id}">
+    <div class="calendar-event-top">
+      ${showLogos(id)}
+      ${renderBroadcastTime(new Date(entry.date), false, entry.date)}
+      <span class="confirmation">Last saved</span>
+    </div>
+    <div class="calendar-event-footer">
+      <h3>${escapeHtml(SHOWS[id].name)}</h3>
+      <button type="button" class="open-latest" data-target="tracks-${id}-${entry.number ?? entry.date}"
+        aria-label="Open ${id.toUpperCase()} tracklist for ${entry.date}">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5h12M4 10h7M4 15h4M15 10v7m-3-3 3 3 3-3"/>
+        </svg>
+      </button>
+      <span class="announcement">${escapeHtml(subtitle || `${entry.tracklist.length} tracks`)}</span>
+    </div>
+  </article>`;
+}
+
 function renderShows(shows, episodes) {
   const enabled = selectedShows();
   const ids = Object.keys(enabled).filter(id => enabled[id]);
   const active = state.year === String(new Date().getFullYear());
   const upcoming = new Map();
-  const next = {}, last = {};
+  const next = {}, last = {}, latest = {};
   if (active) {
     for (const show of shows.shows) {
       if (!enabled[show.id]) continue;
@@ -282,15 +309,20 @@ function renderShows(shows, episodes) {
     }
   }
   for (const e of episodes) {
-    if (enabled[e.show] && e.date.startsWith(state.year)) {
-      last[e.show] = Math.max(last[e.show] ?? 0, Date.parse(e.date));
+    if (!enabled[e.show] || !e.date.startsWith(state.year)) continue;
+    const prior = latest[e.show];
+    if (!prior || e.date > prior.date || (e.date === prior.date && e.number > prior.number)) {
+      latest[e.show] = e;
+      last[e.show] = Date.parse(e.date);
     }
   }
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
   document.body.dataset.lineup = pair.ids.join(" ");
   const columns = [...new Set(pair.ids.map(id => SHOWS[id].column))];
-  const cards = pair.ids.map(id => upcoming.get(id)).filter(Boolean);
+  // A handover year has one heading for the latest show in each column.
+  const cards = columns.map(column => pair.ids.findLast(id => SHOWS[id].column === column))
+    .filter(id => upcoming.has(id) || latest[id]);
   $("#show-grid").style.setProperty("--columns", columns.length);
 
   renderDataStatus(shows);
@@ -301,16 +333,25 @@ function renderShows(shows, episodes) {
   for (const [key, id] of [["prev", pair.previous], ["next", pair.next]]) {
     const button = $("#pair-" + key);
     button.hidden = !id;
-    if (!id) continue;
+    if (!id) {
+      button.replaceChildren();
+      button.removeAttribute("data-show");
+      continue;
+    }
     if (button.parentElement !== wheel) {
       if (key === "prev") wheel.prepend(button);
       else wheel.append(button);
-      if (button === focused) button.focus({ preventScroll: true });
     }
     renderPreview(button, id, upcoming.get(id)?.nextEpisode, last[id]);
   }
+  if (focused?.classList.contains("show-turn")) {
+    const target = focused.hidden ? wheel.querySelector(".show-turn:not([hidden])") : focused;
+    target?.focus({ preventScroll: true });
+  }
   $("#show-grid").innerHTML = cards
-      .map((show) => {
+      .map(id => {
+        const show = upcoming.get(id);
+        if (!show) return archiveCard(latest[id]);
         const next = show.nextEpisode;
         return `
           <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : ""}">
@@ -996,12 +1037,22 @@ async function boot() {
     });
 
     function slide(delta) {
+      if (delta < 0 ? !state.pair.previous : !state.pair.next) return;
       state.offset = state.pair.start + delta;
       turnShows(delta, () => {
         renderShows(shows, episodes);
         renderTracklists(shows, episodes);
       });
     }
+    $("#show-grid").onclick = event => {
+      const target = event.target.closest(".open-latest")?.dataset.target;
+      if (!target) return;
+      const button = $("#tracklist-content").querySelector(`[aria-controls="${target}"]`);
+      if (!button) return;
+      if (button.getAttribute("aria-expanded") !== "true") button.click();
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: "start", behavior: "instant" });
+    };
     $("#pair-prev").onclick = () => slide(-1);
     $("#pair-next").onclick = () => slide(1);
 

@@ -374,8 +374,7 @@ h2 {
 
 .show-wheel {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
   margin-top: 16px;
   isolation: isolate;
   overflow: clip;
@@ -383,8 +382,11 @@ h2 {
 }
 .show-wheel:has(.show-turn:not([hidden])) {
   --edge: clamp(70px, 7vw, 92px);
-  grid-template-columns: var(--edge) minmax(0, 1fr) var(--edge);
   gap: 12px;
+}
+.show-wheel > :is(.calendar-list, .show-headings) {
+  min-width: 0;
+  flex: 1;
 }
 .show-wheel .leaving {
   position: absolute;
@@ -393,6 +395,7 @@ h2 {
   z-index: 1;
 }
 .show-turn {
+  flex: 0 0 var(--edge);
   position: relative;
   padding: 0;
   background: none;
@@ -407,7 +410,8 @@ h2 {
 .show-turn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .turn-face {
   position: absolute;
-  inset: 0;
+  /* Leave room for the near edge to grow under perspective. */
+  inset: 4% 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -443,7 +447,7 @@ h2 {
 .show-turn:is(:hover, :focus-visible) .turn-face {
   transform: rotateY(0);
   border-color: var(--accent);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .show-turn:active .turn-face { transform: scale(.96); }
 #tracklist .turn-face { flex-direction: column; gap: 3px; }
@@ -628,6 +632,24 @@ h2 {
   border-top: 1px solid var(--line);
 }
 
+.archive-event { position: relative; }
+.open-latest {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: transparent;
+  color: var(--accent);
+  border: none;
+  cursor: pointer;
+}
+.open-latest svg { width: 20px; height: 20px; }
+.open-latest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+.archive-event:is(:hover, :focus-within) { border-color: var(--accent); }
 .calendar-event h3 {
   color: var(--accent);
   margin: 0;
