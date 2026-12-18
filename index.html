@@ -36,24 +36,35 @@
               aria-label="Refresh now on GitHub. Choose Run workflow on main (opens in a new tab)"
             >Refresh now <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="year-controls">
-            <span class="year-label">Year</span>
-            <div class="year-switch" role="group" aria-label="Select year">
-              <button type="button" id="year-prev" aria-label="Previous year" disabled>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
-              </button>
-              <button type="button" id="year-current" aria-expanded="false" aria-controls="year-options" disabled>
-                <span aria-live="polite">…</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
-              </button>
-              <button type="button" id="year-next" aria-label="Next year" disabled>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
-              </button>
-              <div id="year-options" role="group" aria-label="Available years" hidden></div>
-            </div>
-          </div>
         </div>
       </header>
+
+      <nav class="timeline" aria-label="Broadcast timeline" hidden>
+        <div class="timeline-toolbar">
+          <div class="timeline-modes" role="group" aria-label="Timeline scale">
+            <button type="button" id="view-years" aria-pressed="true">Years</button>
+            <button type="button" id="view-episodes" aria-pressed="false">Episodes</button>
+          </div>
+          <span id="timeline-caption"></span>
+          <button type="button" id="year-today" title="Jump to the current year">Now</button>
+          <div class="year-controls">
+            <button type="button" id="year-prev" aria-label="Previous year">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+            </button>
+            <output id="year-current" aria-live="polite" aria-label="Selected year"></output>
+            <button type="button" id="year-next" aria-label="Next year">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="timeline-chart">
+          <div id="timeline-labels"></div>
+          <div id="timeline-scroll">
+            <div id="year-options" role="group" aria-label="Choose a year"></div>
+            <div id="episode-options" role="group" aria-label="Open an episode" hidden></div>
+          </div>
+        </div>
+      </nav>
 
       <template id="spotify-controls">
         <div class="spotify-controls">
@@ -179,6 +190,7 @@
     <script defer src="./schedule.js"></script>
     <script defer src="./stats.js"></script>
     <script defer src="./track-info.js"></script>
+    <script defer src="./timeline.js"></script>
     <script defer src="./app.js"></script>
   </body>
 </html>

@@ -564,6 +564,10 @@ function episodeButton(entry, showId, id) {
   return `<div class="episode-cell" data-show="${showId}">${summary}${link}</div>`;
 }
 
+function tracklistId(entry) {
+  return `tracks-${entry.show}-${entry.number ?? entry.date}`;
+}
+
 function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)]);
   const badges = TranceStats.firstPlays(episodes);
@@ -586,7 +590,7 @@ function renderTracklists(shows, episodes) {
     const buttons = cells.map((entry, index) => {
       if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
       const showId = entry.show;
-      const id = `tracks-${showId}-${entry.number ?? entry.date}`;
+      const id = tracklistId(entry);
       if (!entry.pending) {
         entries.set(id, entry);
         panels.push(`<div id="${id}" class="episode-tracklist ${showId}" data-show="${showId}"
@@ -763,19 +767,10 @@ function renderYear(shows, episodes, stats) {
   renderShows(shows);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
-  const selectedYear = $("#year-current");
-  selectedYear.disabled = false;
-  selectedYear.querySelector("span").textContent = state.year;
-  selectedYear.setAttribute("aria-label", "Choose year, currently " + state.year);
-  const options = $("#year-options");
-  $("#year-prev").disabled = state.year === options.lastElementChild.dataset.year;
-  $("#year-next").disabled = state.year === options.firstElementChild.dataset.year;
-  options.querySelectorAll("[data-year]").forEach((button) => {
-    const selected = button.dataset.year === state.year;
-    button.setAttribute("aria-pressed", String(selected));
-  });
+  timeline.select(state.year);
 }
 
+let timeline;
 async function boot() {
   let shows, episodes, stats;
   let loading = false;
@@ -796,10 +791,6 @@ async function boot() {
         pendingKey = pending;
         renderTracklists(shows, episodes);
       }
-      const years = shows.shows.map(show => upcomingEpisode(show)?.date.slice(0, 4));
-      if (years.some(year => year && !document.querySelector(`[data-year="${year}"]`))) {
-        renderYearOptions();
-      }
     }
     for (const clock of document.querySelectorAll("[data-start]")) {
       clock.textContent = TranceSchedule.countdown(Number(clock.dataset.start) - Date.now());
@@ -807,77 +798,18 @@ async function boot() {
   }
   let calendarYear = state.year;
 
-  const picker = $(".year-switch");
-  const toggle = $("#year-current");
-  const options = $("#year-options");
-
-  function showYears(open) {
-    options.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    if (open) {
-      const selected = options.querySelector('[aria-pressed="true"]');
-      options.scrollTop = selected.offsetTop - (options.clientHeight - selected.offsetHeight) / 2;
-      selected.focus({ preventScroll: true });
-    }
-  }
-
-  function selectYear(button) {
-    if (!button) return;
-    const year = button.dataset.year;
-    showYears(false);
+  timeline = TranceTimeline.create(year => {
     if (year === state.year) return;
-    const step = document.activeElement;
     state.year = year;
     renderYear(shows, episodes, stats);
-    if (step?.disabled) toggle.focus({ preventScroll: true });
-  }
-
-  toggle.addEventListener("click", () => showYears(options.hidden));
-  $("#year-prev").addEventListener("click", () =>
-    selectYear(options.querySelector('[aria-pressed="true"]').nextElementSibling));
-  $("#year-next").addEventListener("click", () =>
-    selectYear(options.querySelector('[aria-pressed="true"]').previousElementSibling));
-  options.addEventListener("click", event => {
-    selectYear(event.target.closest("[data-year]"));
-    toggle.focus({ preventScroll: true });
+  }, episode => {
+    const id = tracklistId(episode);
+    const button = document.querySelector(`[aria-controls="${id}"]`);
+    if (!button) return;
+    if (button.getAttribute("aria-expanded") !== "true") button.click();
+    button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: "start", behavior: "instant" });
   });
-  picker.addEventListener("keydown", event => {
-    if (options.hidden) return;
-    if (event.key === "Escape") {
-      showYears(false);
-      toggle.focus();
-    } else if (event.target.dataset.year) {
-      const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[event.key];
-      if (!offset) return;
-      event.preventDefault();
-      options.children[[...options.children].indexOf(event.target) + offset]?.focus();
-    }
-  });
-  for (const type of ["pointerdown", "focusin"]) {
-    document.addEventListener(type, event => {
-      if (!options.hidden && !picker.contains(event.target)) showYears(false);
-    });
-  }
-
-  function renderYearOptions() {
-    const years = new Set([calendarYear, ...Object.keys(stats.years)]);
-    for (const show of shows.shows) {
-      const next = upcomingEpisode(show);
-      if (next) years.add(next.date.slice(0, 4));
-    }
-    for (const pending of pendingEpisodes(shows, episodes)) years.add(pending.date.slice(0, 4));
-    const focused = options.contains(document.activeElement);
-    options.replaceChildren(...[...years].sort().reverse().map((year) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.year = year;
-      if (year === calendarYear) button.setAttribute("aria-current", "date");
-      button.setAttribute("aria-pressed", String(year === state.year));
-      button.textContent = year;
-      return button;
-    }));
-    if (focused) showYears(true);
-  }
 
   // Follow local New Year even without a new data release. Keep manual
   // selections intact during ordinary refreshes throughout the year.
@@ -886,7 +818,7 @@ async function boot() {
     if (calendarYear === year) return;
     calendarYear = year;
     state.year = year;
-    renderYearOptions();
+    timeline.load(episodes, calendarYear);
     renderYear(shows, episodes, stats);
   }
 
@@ -925,7 +857,7 @@ async function boot() {
       stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();
-      renderYearOptions();
+      timeline.load(episodes, calendarYear);
       renderYear(shows, episodes, stats);
     } finally {
       loading = false;
