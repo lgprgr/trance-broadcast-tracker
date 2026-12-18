@@ -16,6 +16,18 @@ const episode = () => ({
   broadcast: { videoId: "abcdefghijk" },
 });
 
+test("early ASOT reviews use the saved official article and verify its episode number", async () => {
+  const url = "https://www.astateoftrance.com/episode-700-part-one-for-the-fans-by-the-fans/";
+  const entry = { show: "asot", number: 700, date: "2015-01-29", tracklist: [id],
+    sources: ["https://www.astateoftrance.com.example.org/episode-700/", url] };
+  await assert.rejects(reviewEpisode(entry, now, async requested => {
+    assert.equal(requested, url);
+    return new Response("<title>Episode 701</title>");
+  }), /Unexpected page for ASOT 700/);
+  const tracks = parseTracklist("<li><strong>Armin van Buuren</strong>Together [ASOT]</li>", 700);
+  assert.equal(tracks[0].title, "Together");
+});
+
 test("ASOT accepts compact ID separators without parsing arbitrary menu links", () => {
   const tracks = parseTracklist("<li>Shop - Contact</li><li>ID-ID</li><li>ID- ID</li><li>ID – ID</li>");
   assert.equal(tracks.length, 3);

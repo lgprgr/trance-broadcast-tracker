@@ -59,7 +59,7 @@ function cleanHtml(value) {
 
 export function parseTracklist(html, number) {
   // The old site used bold artist credits with no separator before the song.
-  if (number >= 747 && number <= 946) {
+  if (number >= 438 && number <= 946) {
     html = html.replace(/<br\s*\/?\s*>/gi, "</p><p>")
       .replace(/<\/(?:strong|b)>\s*(?:&nbsp;\s*)*(?=[^<\s])/gi, "</strong> – ")
       .replace(/ – (?:&#8211;|&#8212;|–|—|-)\s*/g, " – ");
@@ -631,7 +631,7 @@ function asotUrl(number) {
     1153: "listen-now-asot1153-year-mix-2023",
   };
   if (legacy[number]) return site + legacy[number] + "/";
-  if (number >= 747 && number <= 776) return site + "episode-" + number + "/";
+  if (number >= 438 && number <= 776) return site + "episode-" + number + "/";
   if (number >= 777 && number <= 928) return site + "a-state-of-trance-episode-" + number + "/";
   if (number >= 929 && number <= 936) return site + "a-state-of-trance-" + number + "/";
   if (number >= 937 && number <= 942) return site + "asot-" + number + "/";
@@ -643,8 +643,8 @@ function asotUrl(number) {
   return base + "-" + (slug ?? number) + "/";
 }
 
-async function asotPage(number, fetchImpl) {
-  const response = await fetchImpl(asotUrl(number));
+async function asotPage(number, fetchImpl, url = asotUrl(number)) {
+  const response = await fetchImpl(url);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("ASOT " + number + " returned " + response.status);
 
@@ -1036,9 +1036,13 @@ export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = fa
   if (episode.show === "abgt" && !sources.length) return [];
   // These historical pages are absent or display a different episode's credits.
   if (episode.show === "asot" && ![796, 845, 846, 896, 992, 1049, 1098].includes(episode.number)) {
-    const html = await asotPage(episode.number, fetchImpl);
+    // Many early articles have one-off slugs. Only revisit the official site.
+    const saved = episode.number < 747 && episode.sources?.find(url =>
+      /^https:\/\/www\.astateoftrance\.com\/[a-z0-9-]+\/$/.test(url));
+    const url = saved || asotUrl(episode.number);
+    const html = await asotPage(episode.number, fetchImpl, url);
     if (!html) return [];
-    sources.push({ kind: "article", url: asotUrl(episode.number), tracks: parseTracklist(html, episode.number) });
+    sources.push({ kind: "article", url, tracks: parseTracklist(html, episode.number) });
     const album = html.match(/https:\/\/open\.spotify\.com\/embed\/album\/([a-zA-Z0-9]{22})\b/)?.[1];
     if (album) {
       const response = await fetchImpl("https://open.spotify.com/embed/album/" + album);

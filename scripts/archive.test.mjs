@@ -7,7 +7,7 @@ const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, imp
 const episodes = load("episodes");
 const { years } = load("stats");
 
-function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [] } = {}) {
+function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [], recordings } = {}) {
   const archive = episodes.filter(e => e.date.startsWith(year + "-"));
   const stats = years[year];
   const videos = new Set();
@@ -19,6 +19,7 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
     day.setUTCDate(1 + (weekday - day.getUTCDay() + 7) % 7);
     for (; day.getUTCFullYear() === year; day.setUTCDate(day.getUTCDate() + 7)) {
       const date = day.toISOString().slice(0, 10);
+      if (show === "abgt" && date < "2012-11-09") continue;
       dates.push(moved[date] ?? date);
     }
     if (show === "abgt") dates.push(...extra);
@@ -27,8 +28,8 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
     for (const row of rows) {
       assert.equal(row.number, specials.includes(row.date) ? null : number++);
       if (!row.broadcast) {
-        assert.ok(unlinked.includes(row.number ?? row.date), "Missing recording for " + row.date);
-        assert.ok(row.sources?.some(url => /^https:\/\/(?:tranceattack\.net|www\.mixesdb\.com|www\.astateoftrance\.com|music\.apple\.com)\//.test(url)));
+        assert.ok(recordings != null || unlinked.includes(row.number ?? row.date), "Missing recording for " + row.date);
+        assert.ok(row.sources?.some(url => /^https:\/\/(?:cuenation\.com|miroppb\.com|tranceattack\.net|www\.mixesdb\.com|www\.astateoftrance\.com|music\.apple\.com)\//.test(url)));
       } else {
         assert.match(row.broadcast.videoId, /^[\w-]{11}$/);
         assert.ok(!videos.has(row.broadcast.videoId));
@@ -45,12 +46,44 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
       }
     }
   }
+  if (recordings != null) assert.equal(videos.size, recordings);
   assert.equal(stats.totalEpisodes, archive.length);
   const songs = archive.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
   assert.equal(stats.totalTrackplays, songs.length);
   assert.equal(stats.tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
   assert.ok(!stats.tracks.some(TranceStats.isAsotTheme));
 }
+
+test("2010 and 2011 contain only ASOT, including the countdowns and Year Mixes", () => {
+  checkArchive(2010, 438, null, [], { recordings: 0 });
+  checkArchive(2011, 490, null, [], { recordings: 0 });
+  const countdown = episodes.find(e => e.show === "asot" && e.number === 488);
+  assert.equal(countdown.tracklist.length, 20);
+  assert.equal(countdown.tracklist.at(-1).title, "Right Back");
+  assert.equal(episodes.find(e => e.show === "asot" && e.number === 489).tracklist.length, 88);
+});
+
+test("2012 starts Group Therapy on November 10 and keeps unknown credits out of the rankings", () => {
+  checkArchive(2012, 542, 1, [], { moved: { "2012-11-09": "2012-11-10" }, recordings: 2 });
+  assert.equal(episodes.filter(e => e.show === "abgt" && e.date < "2013").length, 8);
+  assert.ok(!years[2012].tracks.some(t => t.title === "Unknown Title"));
+});
+
+test("2013 includes the guest special and ABGT 050 at Alexandra Palace", () => {
+  checkArchive(2013, 594, 9, ["2013-10-18"], { moved: { "2013-10-25": "2013-10-26" }, recordings: 24 });
+});
+
+test("2014 includes all three ASOT 650 broadcasts, the guest special and ABGT 100", () => {
+  checkArchive(2014, 646, 60, ["2014-02-06", "2014-02-13", "2014-10-10"],
+    { moved: { "2014-10-17": "2014-10-18" }, recordings: 21 });
+});
+
+test("2015 includes three ASOT 700 parts, consecutive ABGT 149 and 150, and Best of 2015", () => {
+  checkArchive(2015, 696, 111, ["2015-02-05", "2015-02-12", "2015-12-25"],
+    { extra: ["2015-09-26"], recordings: 26 });
+  const sydney = episodes.find(e => e.show === "abgt" && e.number === 150);
+  assert.equal(sydney.tracklist.filter(t => t.startSeconds != null).length, 27);
+});
 
 test("2016 includes Wembley, three ASOT 750 shows and the Saturday ABGT 200", () => {
   checkArchive(2016, 747, 163, [

@@ -11,6 +11,17 @@ const state = {
   spotifyMode: "app",
 };
 
+const ABGT_DEBUT = "2012-11-10";
+
+// Keep the listener's two-show selection for when they return to a later year.
+function availableShows() {
+  return state.year < ABGT_DEBUT.slice(0, 4) ? ["asot"] : ["asot", "abgt"];
+}
+
+function selectedShows() {
+  return availableShows().length === 1 ? { asot: true } : state.shows;
+}
+
 const SHOWS = {
   asot: {
     name: "A State of Trance",
@@ -296,13 +307,14 @@ function setupTrackInfo(snapshot) {
   let anchor, version, releases = {}, refreshed = 0;
 
   function context(episode) {
-    const { episodes, stats, shows } = snapshot();
+    const { episodes, stats } = snapshot();
     const key = stats.updatedAt + state.year;
     if (version !== key) {
       contexts.clear();
       version = key;
     }
-    const ids = shows.shows.map(s => s.id).filter(id => episode || state.shows[id]);
+    const selectionForStats = selectedShows();
+    const ids = availableShows().filter(id => episode || selectionForStats[id]);
     const scope = state.year + " · " + ids.join(" + ").toUpperCase();
     if (!contexts.has(scope)) {
       const selection = Object.fromEntries(ids.map(id => [id, true]));
@@ -547,7 +559,7 @@ function episodeButton(entry, showId, id) {
 function renderTracklists(shows, episodes) {
   const weeks = episodeWeeks(shows, episodes);
   const badges = TranceStats.firstPlays(episodes);
-  const showIds = ["asot", "abgt"];
+  const showIds = availableShows();
   const headings = showIds.map((id) => {
     const show = SHOWS[id];
     const count = weeks.reduce((total, week) => total + week[id].length, 0);
@@ -560,10 +572,11 @@ function renderTracklists(shows, episodes) {
 
   const entries = new Map();
   const rows = weeks.flatMap(week => {
+    const columns = !week.abgt.length && week.asot[0]?.date < ABGT_DEBUT ? ["asot"] : showIds;
     // A special and the regular show can both land in the same week.
     return Array.from({ length: Math.max(week.asot.length, week.abgt.length) }, (_, index) => {
       const panels = [];
-      const buttons = showIds.map((showId) => {
+      const buttons = columns.map((showId) => {
         const entry = week[showId][index];
         const id = entry && `tracks-${showId}-${entry.number ?? entry.date}`;
         if (entry && !entry.pending) {
@@ -572,14 +585,14 @@ function renderTracklists(shows, episodes) {
         }
         return episodeButton(entry, showId, id);
       });
-      return `<div class="episode-week">${buttons.join("")}${panels.join("")}</div>`;
+      return `<div class="episode-week${columns.length === 1 ? " single-show" : ""}">${buttons.join("")}${panels.join("")}</div>`;
     });
   });
   const grid = $("#tracklist-content");
   // A fresh snapshot may insert a new week. Keep the same episodes open
   // and rebuild their badges against the new annual standings.
   const expanded = [...grid.querySelectorAll(".episode-tracklist:not([hidden])")].map(list => list.id);
-  grid.innerHTML = `<div class="show-headings">${headings}</div>` +
+  grid.innerHTML = `<div class="show-headings${showIds.length === 1 ? " single-show" : ""}">${headings}</div>` +
     (rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>');
   function populate(panel) {
     const episode = entries.get(panel.id);
@@ -662,9 +675,11 @@ function remixFrame(artist, variant) {
 }
 
 function renderStats(stats, episodes) {
+  const enabled = selectedShows();
+  $(".show-switches").hidden = availableShows().length === 1;
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
   let tracks = TranceStats.ranked(TranceStats.applyFilters(yearData.tracks, {
-    selectedShows: state.shows,
+    selectedShows: enabled,
     hideIds: state.hideIds,
     mergeRemixes: state.mergeRemixes,
     hideSingles: state.hideSingles,
@@ -685,7 +700,7 @@ function renderStats(stats, episodes) {
         <td colspan="3">
           ${!yearData.totalEpisodes
             ? "No episodes stored for " + state.year + "."
-            : !Object.values(state.shows).some(Boolean)
+            : !Object.values(enabled).some(Boolean)
               ? "Select a show to see tracks."
             : "No tracks match the current filters."}
         </td>
@@ -719,8 +734,8 @@ function renderStats(stats, episodes) {
           <td>
             <span class="table-plays">${playButton(track)}</span>
             ${
-              Object.values(state.shows).filter(Boolean).length > 1 && track.perShow
-                ? `<span class="play-breakdown">${Object.keys(state.shows).filter(id => state.shows[id])
+              Object.values(enabled).filter(Boolean).length > 1 && track.perShow
+                ? `<span class="play-breakdown">${Object.keys(enabled).filter(id => enabled[id])
                     .map(id => playButton(track, id)).join(" ")}</span>`
                 : ""
             }

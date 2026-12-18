@@ -100,6 +100,36 @@ Recent episodes are eligible daily through age 28 days. Older numbered episodes 
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
+## 2010–2015 archives
+
+The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode in the archive](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier weeks have one column. Leave the two-show filter preferences intact when displaying an ASOT-only year.
+
+| Year | ASOT | ABGT | Broadcasts | Track entries | Official YouTube recordings | Timestamp links |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 2010 | 438–489 | — | 52 | 1,177 | 0 | 0 |
+| 2011 | 490–541 | — | 52 | 1,247 | 0 | 0 |
+| 2012 | 542–593 | 001–008 | 60 | 1,566 | 2 | 1 |
+| 2013 | 594–645 | 009–059 | 104 | 2,893 | 24 | 0 |
+| 2014 | 646–695 | 060–110 | 104 | 3,002 | 21 | 25 |
+| 2015 | 696–746 | 111–162 | 106 | 3,176 | 26 | 27 |
+
+### Early broadcasts and source checks
+
+- Use broadcast dates. A site publication date can fall a day later, and some Group Therapy recordings were uploaded years after airing. The [MixesDB index](https://www.mixesdb.com/w/Category:Group_Therapy_Radio_\(Show\)) and [CueNation](https://cuenation.com/?page=cues&folder=abgt) help check dates, missing credits and guest sets. Use the main Above & Beyond performance on concert dates.
+- The guest specials on October 18, 2013 and October 10, 2014 precede [ABGT 050](https://www.youtube.com/watch?v=j1ODunl7Amc) and [100](https://www.youtube.com/watch?v=10utJGbQQLs). Both concerts moved to Saturday. ABGT 149 aired on September 25, 2015 and [150](https://www.youtube.com/watch?v=DDQWoe8AoUs) followed the next day. [Best of 2015](https://www.youtube.com/watch?v=ZPwnbry5iwk) aired on December 25.
+- [ASOT 650](https://www.astateoftrance.com/episode-650-live-from-moscow/) and [700](https://www.astateoftrance.com/episode-700-part-one-for-the-fans-by-the-fans/) each cover three Thursdays. Parts two and three use dated entries. Keep the weekly radio lists separate from festival side events, warmups and satellite bonus hours. The [450](https://miroppb.com/ASOT/450), [489](https://miroppb.com/ASOT/489) and [526](https://miroppb.com/ASOT/526) lists illustrate the different sections.
+- Early ASOT posts use varied addresses. Preserve the official article URL in `sources` for subsequent ID checks. Countdowns follow air order, which can run in reverse of the [published ranking](https://www.astateoftrance.com/episode-488/). Treat “Unknown Artist” and “Unknown Title” as IDs and keep any known part of the credit.
+- At import, 405 broadcasts had tracklists without verified full official videos. The source links inside each tracklist document where the credits came from. Use Spotify searches when a direct track link is unavailable. Only add timestamp links for verified positions in the linked recording.
+
+### Roll back the 2010–2015 import
+
+Start from a clean branch. If later refreshes conflict, abort the revert and reconcile the newer data separately.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Add the 2010 through 2015 ASOT and Group Therapy archives$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
 ## 2016–2019 archives
 
 The import adds 418 broadcasts and 12,250 tracklist entries. The year picker, histories, first appearances, streaks and annual statistics use the same archive as newer seasons.
