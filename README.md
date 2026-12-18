@@ -57,11 +57,11 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 **Broadcast calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are ASOT and GDJB. Select the ABGT preview to move to GDJB and ABGT.
 
-The current year follows your browser’s time zone. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
+The current year follows your browser’s time zone. **Today** highlights the card on the day of the broadcast. In the final hour, a minutes-and-seconds countdown appears and the card border pulses in the show’s color. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
 - The calendar saves verified announcements up to 35 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
-- **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
+- **LIVE** follows the schedule. At the saved start time the border pulses red and the badge shows the expected local end time, for example **LIVE until 4 PM**. Reduced motion keeps both highlights steady.
 - An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
 **Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Use the icons beside the episode for replays. Expand it for track order, artists, badges and individual song links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode or a Group Therapy special can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.

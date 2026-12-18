@@ -18,17 +18,20 @@ const player = (live, details) => ({
   microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { startTimestamp: instant(0), ...live } } },
 });
 
-test("local today and a rolling 24-hour countdown are independent", () => {
+test("local today and the final-hour countdown are independent", () => {
   const card = (ms, tz = zone) => calendar(show(), start - ms, tz).upcoming;
-  assert.equal(card(86400001).countdown, false);
-  assert.equal(card(86400000).countdown, true);
+  assert.equal(card(3600001).countdown, false);
+  assert.equal(card(3600000).countdown, true);
   assert.equal(card(86400000).today, false);
   assert.equal(card(10 * 3600000).today, true);
   assert.equal(card(10 * 3600000, "Asia/Tokyo").today, false);
-  assert.equal(countdown(86400000), "24:00:00");
-  assert.equal(countdown(3599001), "01:00:00");
-  assert.equal(countdown(1), "00:00:01");
-  assert.equal(countdown(-100), "00:00:00");
+  assert.equal(card(1).countdown, true);
+  assert.equal(card(0).countdown, false);
+  assert.equal(countdown(3600000), "60:00");
+  assert.equal(countdown(3599001), "60:00");
+  assert.equal(countdown(3599000), "59:59");
+  assert.equal(countdown(1), "00:01");
+  assert.equal(countdown(-100), "00:00");
 });
 
 test("weekly slot shows LIVE for exactly two hours without any announcement", () => {

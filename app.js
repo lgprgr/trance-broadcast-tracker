@@ -87,7 +87,11 @@ function upcomingEpisode(show, now = Date.now()) {
 
 function eventStatus(next, scheduled) {
   if (next.live) {
-    return '<strong class="on-air" data-tip="Based on the broadcast schedule" aria-label="Live according to schedule">Live</strong>';
+    const end = new Date(next.end);
+    const localEnd = end.toLocaleTimeString("en-US", {
+      hour: "numeric", minute: "2-digit", timeZone: visitorZone,
+    }).replace(":00", "");
+    return `<strong class="on-air" data-tip="Based on the broadcast schedule">LIVE <span>until <time datetime="${end.toISOString()}">${localEnd}</time></span></strong>`;
   }
   if (scheduled) return '<span class="confirmation">Scheduled</span>';
   return next.announcement
@@ -96,12 +100,6 @@ function eventStatus(next, scheduled) {
 }
 
 function broadcastProgress(next) {
-  if (next.live) {
-    const end = new Date(next.end).toLocaleTimeString("en-US", {
-      hour: "numeric", minute: "2-digit", timeZone: visitorZone,
-    });
-    return `<span class="start-in">Until <time>${end}</time></span>`;
-  }
   if (!next.countdown) return "";
   const label = next.announcement ? "Starts in" : "Expected in";
   return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
@@ -352,7 +350,7 @@ function renderShows(shows, episodes) {
         if (!show) return archiveCard(latest[id]);
         const next = show.nextEpisode;
         return `
-          <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : ""}">
+          <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
