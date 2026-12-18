@@ -1486,18 +1486,6 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
 }
 .show-spotify .spotify-link { display: inline-grid; }
 .chapter-link:is(:hover, :focus-visible) { background: #ff234025; }
-.spotify-link[data-spotify-id=""] { position: relative; }
-.spotify-link .search-badge {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  left: calc(50% + 1px);
-  top: calc(50% + 1px);
-  background: #191e24;
-  border-radius: 50%;
-  color: var(--ink);
-}
-
 .spotify-link svg {
   width: 14px;
   height: 14px;

@@ -391,17 +391,13 @@ const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
       </g>
     </svg>`;
 
-let spotifyIds = new Map();
-
 function spotifyLink(artist, title) {
   if (TranceStats.isIdTrack({ artist, title }) || TranceStats.isAsotTheme({ title })) return "";
-  const id = spotifyIds.get(TranceStats.trackKey({ artist, title }));
-  const label = escapeHtml(id ? `Open ${artist} – ${title} on Spotify` : `Search Spotify for ${artist} – ${title}`);
-  const url = TranceStats.spotifyDestination(artist, title, state.spotifyMode, id);
-  return `<a class="spotify-link" data-spotify-id="${id || ""}" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
+  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
+  const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
+  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
     ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-    ${spotifyIcon}${id ? "" : `<svg class="search-badge" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4"/><path d="m10 10 3.5 3.5"/></svg>`}</a>`;
+    ${spotifyIcon}</a>`;
 }
 
 function trackActions(artist, title, grouped = false, recordLabel = "", chapter) {
@@ -587,7 +583,7 @@ function setupSpotify() {
     markDestination();
     // Keep the current scroll position, open tracklists and play histories.
     document.querySelectorAll(".spotify-link").forEach(link => {
-      link.href = TranceStats.spotifyDestination(link.dataset.artist, link.dataset.title, mode, link.dataset.spotifyId);
+      link.href = TranceStats.spotifySearch(link.dataset.artist, link.dataset.title, mode);
       if (mode === "web") {
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1146,7 +1142,6 @@ async function boot() {
       }
       shows = latest;
       episodes = rows;
-      spotifyIds = TranceStats.spotifyTracks(rows);
       stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();

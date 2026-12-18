@@ -143,18 +143,6 @@ function spotifyEntity(html) {
   return JSON.parse(match[1])?.props?.pageProps?.state?.data?.entity;
 }
 
-export function parseSpotifyTracklist(html) {
-  const tracks = spotifyEntity(html)?.trackList ?? [];
-  return tracks.map((track) => ({
-    artist: track.subtitle ?? "",
-    title: track.title ?? "",
-    label: "",
-    spotifyUrl: track.uri?.startsWith("spotify:track:")
-      ? `https://open.spotify.com/track/${track.uri.slice("spotify:track:".length)}`
-      : null,
-  }));
-}
-
 function normalizeMatchText(value) {
   return String(value)
     .toLowerCase()
@@ -162,97 +150,6 @@ function normalizeMatchText(value) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
-}
-
-function spotifyTitleKey(title) {
-  return normalizeMatchText(
-    String(title)
-      .replace(/\s*\(ASOT\s+\d+\)/gi, "")
-      .replace(/\s*\[(Tune Of The Week|Service For Dreamers|Progressive Pick|Future Favorite)\]$/i, ""),
-  );
-}
-
-function spotifyTrackKey(track) {
-  const title = spotifyTitleKey(track.title);
-  const artists = track.artist.split(/(?:\s+(?:feat\.?|ft\.?|x|&|vs\.?)\s+|,\s+)/i)
-    .map(normalizeMatchText)
-    .filter((artist, index) => !index || !title.includes(artist + " remix"));
-  return artists.join("|") + "|" + title;
-}
-
-export function attachSpotifyUrls(tracklist, spotifyTracks) {
-  const spotifyByKey = new Map();
-  spotifyTracks.forEach((track) => {
-    const key = spotifyTrackKey(track);
-    if (track.spotifyUrl?.includes("/track/") && !spotifyByKey.has(key)) {
-      spotifyByKey.set(key, track.spotifyUrl);
-    }
-  });
-
-  return tracklist.map((track) => {
-    const key = spotifyTrackKey(track);
-    const exact = /\bid\b/i.test(key) ? null : spotifyByKey.get(key);
-    return { ...track, spotifyUrl: exact ?? track.spotifyUrl ?? getSpotifySearchUrl(track) };
-  });
-}
-
-export function getSpotifySearchUrl(track) {
-  return `https://open.spotify.com/search/${encodeURIComponent(
-    `${track.artist} ${track.title}`,
-  )}`;
-}
-
-let spotifyAccessToken;
-let spotifyTokenExpiresAt = 0;
-
-async function getSpotifyAccessToken(fetchImpl) {
-  const clientId = process.env.SPOTIFY_CLIENT_ID;
-  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return null;
-
-  if (spotifyAccessToken && Date.now() < spotifyTokenExpiresAt) {
-    return spotifyAccessToken;
-  }
-
-  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
-  const response = await fetchImpl("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${credentials}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: "grant_type=client_credentials",
-  });
-  if (!response.ok) return null;
-
-  const data = await response.json();
-  spotifyAccessToken = data.access_token;
-  spotifyTokenExpiresAt = Date.now() + (data.expires_in - 60) * 1000;
-  return spotifyAccessToken;
-}
-
-export async function fetchSpotifyTrackUrl(track, fetchImpl = fetch) {
-  const token = await getSpotifyAccessToken(fetchImpl);
-  if (!token) return null;
-
-  const query = encodeURIComponent(`${track.artist} ${track.title}`);
-  const response = await fetchImpl(
-    `https://api.spotify.com/v1/search?q=${query}&type=track&limit=5`,
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
-  if (!response.ok) return null;
-
-  const data = await response.json();
-  const expectedKey = spotifyTrackKey(track);
-  const match = (data.tracks?.items ?? []).find((item) => {
-    const itemKey = spotifyTrackKey({
-      artist: item.artists?.map((artist) => artist.name).join(", ") ?? "",
-      title: item.name ?? "",
-    });
-    return itemKey === expectedKey;
-  });
-
-  return match?.external_urls?.spotify ?? null;
 }
 
 export function aggregateStats(episodes, updatedAt) {
@@ -281,7 +178,6 @@ export function aggregateStats(episodes, updatedAt) {
           plays: 0,
           shows: [],
           perShow: {},
-          spotifyUrl: track.spotifyUrl ?? null,
         };
         if (occurrence) entry.occurrence = occurrence;
         else tracksByKey.set(key, entry);
@@ -290,14 +186,6 @@ export function aggregateStats(episodes, updatedAt) {
       entry.plays += 1;
       if (!entry.shows.includes(episode.show)) entry.shows.push(episode.show);
       entry.perShow[episode.show] = (entry.perShow[episode.show] ?? 0) + 1;
-      if (
-        track.spotifyUrl &&
-        (!entry.spotifyUrl ||
-          entry.spotifyUrl.includes("/search/") &&
-            track.spotifyUrl.includes("/track/"))
-      ) {
-        entry.spotifyUrl = track.spotifyUrl;
-      }
     }
   }
 
@@ -695,28 +583,11 @@ export function earlyAsotDate(number) {
   return addDays(date, (number - first) * 7);
 }
 
-export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
+export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate } = {}) {
   const html = await asotPage(number, fetchImpl);
   if (!html) return null;
   const tracklist = parseTracklist(html, number);
   if (!tracklist.length) return null;
-  let spotifyTracks = [];
-  const spotifyMatch = html.match(
-    /open\.spotify\.com\/embed\/album\/([A-Za-z0-9]+)/,
-  );
-
-  if (enrichSpotify && spotifyMatch) {
-    try {
-      const spotifyResponse = await fetchImpl(
-        `https://open.spotify.com/embed/album/${spotifyMatch[1]}`,
-      );
-      if (!spotifyResponse.ok) throw new Error(`HTTP ${spotifyResponse.status}`);
-      spotifyTracks = parseSpotifyTracklist(await spotifyResponse.text());
-    } catch (error) {
-      console.warn(`Spotify embed for ASOT ${number} unavailable. ${error.message}`);
-    }
-  }
-
   airDate ??= earlyAsotDate(number);
   // ASOT 1304 aired a week before its official article was posted.
   if (number === 1304) airDate = "2026-11-19";
@@ -729,7 +600,7 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enr
     show: "asot",
     number,
     date: airDate ?? previousThursday(publishedMatch[1]),
-    tracklist: attachSpotifyUrls(tracklist, spotifyTracks),
+    tracklist,
   };
 }
 
@@ -764,16 +635,6 @@ export function parseABGTFeed(xml, number) {
     return episode;
   }
   return null;
-}
-
-async function addABGTSpotifyLinks(episode, fetchImpl) {
-  const tracklist = await Promise.all(
-    episode.tracklist.map(async (track) => {
-      const exact = await fetchSpotifyTrackUrl(track, fetchImpl).catch(() => null);
-      return { ...track, spotifyUrl: exact ?? getSpotifySearchUrl(track) };
-    }),
-  );
-  return { ...episode, tracklist };
 }
 
 async function fetchABGTVideo(number, fetchImpl) {
@@ -822,14 +683,13 @@ async function readABGTVideo(videoId, number, fetchImpl) {
 }
 
 export async function fetchABGTEpisode(number, fetchImpl = fetch) {
-  const episode = await fetchABGTVideo(number, fetchImpl);
-  return addABGTSpotifyLinks(episode, fetchImpl);
+  return fetchABGTVideo(number, fetchImpl);
 }
 
 export async function fetchNewYearSpecial(fetchImpl = fetch) {
   const episode = await readABGTVideo("tnHqqsZ_OqI", null, fetchImpl);
   if (episode.date !== "2026-01-02") throw new Error("Unexpected ABGT special date.");
-  return addABGTSpotifyLinks({ ...episode, title: "Best of 2025 · Part 2" }, fetchImpl);
+  return { ...episode, title: "Best of 2025 · Part 2" };
 }
 
 export async function fetchNextABGTEpisode(number, fetchImpl = fetch) {
@@ -852,10 +712,7 @@ export async function fetchNextABGTEpisode(number, fetchImpl = fetch) {
       return null;
     }
   }
-  return {
-    ...episode,
-    tracklist: episode.tracklist.map(track => ({ ...track, spotifyUrl: getSpotifySearchUrl(track) })),
-  };
+  return episode;
 }
 
 export function advanceSchedule(show, episode) {
@@ -885,8 +742,7 @@ async function fetchABGTSpecial(event, now, fetchImpl) {
   const tracklist = parseABGTTracklist(video.shortDescription ?? "");
   if (!tracklist.length) return null;
   const broadcast = { title: video.title, videoId: event.videoId };
-  const episode = { show: "abgt", number: null, title: event.specialTitle, date, broadcast,
-    tracklist: tracklist.map(track => ({ ...track, spotifyUrl: getSpotifySearchUrl(track) })) };
+  const episode = { show: "abgt", number: null, title: event.specialTitle, date, broadcast, tracklist };
   const seconds = Number(video.lengthSeconds);
   if (Number.isSafeInteger(seconds) && seconds > 0) {
     broadcast.durationSeconds = seconds;
@@ -1111,9 +967,7 @@ export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = fa
       if (tracks.length) sources.push({ kind: "apple", url, tracks });
     }
   }
-  const changes = resolveIds(episode, sources, checkedAt);
-  for (const { replacement } of changes) replacement.spotifyUrl = getSpotifySearchUrl(replacement);
-  return changes;
+  return resolveIds(episode, sources, checkedAt);
 }
 
 export function dueForReview(episode, now) {

@@ -7,14 +7,11 @@ import {
   advanceSchedule,
   attachChapters,
   aggregateStats,
-  attachSpotifyUrls,
   collectEpisodes,
   fetchNextABGTEpisode,
-  getSpotifySearchUrl,
   parseABGTFeed,
   fetchASOTEpisode,
   parseABGTTracklist,
-  parseSpotifyTracklist,
   parseTracklist,
   updateAnnouncements,
   updateData,
@@ -218,67 +215,6 @@ test("parseTracklist extracts numbered tracks and labels", () => {
   ]);
 });
 
-test("parseSpotifyTracklist reads embedded Spotify track data", () => {
-  const html = `
-    <script id="__NEXT_DATA__">
-      {"props":{"pageProps":{"state":{"data":{"entity":{"trackList":[
-        {"title":"Intro","subtitle":"Artist","uri":"spotify:track:abc123"}
-      ]}}}}}}
-    </script>
-  `;
-
-  assert.deepEqual(parseSpotifyTracklist(html), [
-    {
-      artist: "Artist",
-      title: "Intro",
-      label: "",
-      spotifyUrl: "https://open.spotify.com/track/abc123",
-    },
-  ]);
-});
-
-test("attachSpotifyUrls matches ASOT titles and artists", () => {
-  const tracklist = [
-    {
-      artist: "Young Parisians feat. Ben Lost",
-      title: "Jump The Next Train (Omar Sherif Remix)",
-      label: "",
-    },
-  ];
-  const spotifyTracks = [
-    {
-      artist: "Young Parisians, Ben Lost, Omar Sherif",
-      title: "Jump The Next Train (ASOT 1306) - Omar Sherif Remix",
-      label: "",
-      spotifyUrl: "https://open.spotify.com/track/abc123",
-    },
-  ];
-
-  assert.equal(
-    attachSpotifyUrls(tracklist, spotifyTracks)[0].spotifyUrl,
-    "https://open.spotify.com/track/abc123",
-  );
-});
-
-test("Spotify matching requires the credited collaborators and recording version", () => {
-  const source = { artist: "Artist, Guest", title: "Song (Club Mix)", spotifyUrl: "https://open.spotify.com/track/abc" };
-  const results = attachSpotifyUrls([
-    { artist: "Artist & Guest", title: "Song (Club Mix)" },
-    { artist: "Artist & Other", title: "Song (Club Mix)" },
-    { artist: "Artist & Guest", title: "Song (Radio Mix)" },
-  ], [source]);
-  assert.equal(results[0].spotifyUrl, source.spotifyUrl);
-  assert.equal(results[1].spotifyUrl, getSpotifySearchUrl(results[1]));
-  assert.equal(results[2].spotifyUrl, getSpotifySearchUrl(results[2]));
-});
-
-test("getSpotifySearchUrl creates a public fallback", () => {
-  assert.equal(
-    getSpotifySearchUrl({ artist: "Artist", title: "Track Name" }),
-    "https://open.spotify.com/search/Artist%20Track%20Name",
-  );
-});
-
 test("parseABGTTracklist handles timestamps and show markers", () => {
   const description = `
 Tracklist:
@@ -358,7 +294,7 @@ test("ABGT falls back to the video page's alternate metadata", async () => {
   assert.equal(episode.date, "2026-12-11");
   assert.equal(episode.broadcast.videoId, "abc");
   assert.equal(episode.tracklist[0].title, "Track");
-  assert.equal(episode.tracklist[0].spotifyUrl, getSpotifySearchUrl(episode.tracklist[0]));
+  assert.ok(!("spotifyUrl" in episode.tracklist[0]));
 });
 
 test("missing YouTube metadata leaves ABGT pending so ASOT can proceed", async (t) => {
@@ -407,7 +343,6 @@ test("aggregateStats normalizes and counts repeated tracks", () => {
             artist: "Artist",
             title: "Track",
             label: "",
-            spotifyUrl: "https://open.spotify.com/track/abc123",
           },
         ],
       },
@@ -420,7 +355,6 @@ test("aggregateStats normalizes and counts repeated tracks", () => {
             artist: "Artist",
             title: "Track",
             label: "",
-            spotifyUrl: "https://open.spotify.com/search/Artist%20Track",
           },
         ],
       },
@@ -435,10 +369,7 @@ test("aggregateStats normalizes and counts repeated tracks", () => {
     asot: 1,
     abgt: 1,
   });
-  assert.equal(
-    stats.years["2027"].tracks[0].spotifyUrl,
-    "https://open.spotify.com/track/abc123",
-  );
+  assert.ok(!("spotifyUrl" in stats.years["2027"].tracks[0]));
 });
 
 test("only a data change advances the snapshot version, every check advances checkedAt", async (t) => {
@@ -520,7 +451,7 @@ test("ABGT supports zero, guest markers and repeats only with enough timestamps"
   assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [0, 60, 3784]);
 });
 
-test("daily ASOT import skips Spotify album requests and supplies a search URL", async () => {
+test("daily ASOT import keeps the full search credit without storing a Spotify URL", async () => {
   const requests = [];
   const episode = await fetchASOTEpisode(1307, async url => {
     requests.push(url);
@@ -528,7 +459,8 @@ test("daily ASOT import skips Spotify album requests and supplies a search URL",
       '<iframe src="https://open.spotify.com/embed/album/abc"></iframe>');
   }, { airDate: "2026-12-10" });
   assert.equal(requests.length, 1);
-  assert.equal(episode.tracklist[0].spotifyUrl, "https://open.spotify.com/search/Artist%20Song%20(Club%20Mix)");
+  assert.equal(episode.tracklist[0].title, "Song (Club Mix)");
+  assert.ok(!("spotifyUrl" in episode.tracklist[0]));
 });
 
 test("feature labels belong to the published play and never to an unmarked ID", () => {

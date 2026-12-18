@@ -33,6 +33,7 @@ for (const { show, date, number, tracklist, broadcast } of episodes) {
   assert.ok(!seen.has(key), "Duplicate episode " + key);
   seen.add(key);
   assert.ok(Array.isArray(tracklist) && tracklist.length > 0, "Missing tracklist for " + key);
+  assert.ok(tracklist.every(t => !("spotifyUrl" in t)), "Stored Spotify URL in " + key);
   assert.ok(tracklist.every(t => t.artist?.trim() && t.title?.trim()), "Missing credit in " + key);
   if (broadcast?.videoId) {
     assert.ok(!videos.has(broadcast.videoId), "Recording reused for " + key);

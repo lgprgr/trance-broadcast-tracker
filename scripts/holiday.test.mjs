@@ -106,7 +106,7 @@ test("late Christmas credits do not block January, consume 709 or duplicate annu
   assert.equal(january.title, "Best of 2026 · Part 2");
   assert.equal(january.date, "2027-01-01");
   assert.equal(january.tracklist[0].startSeconds, 64);
-  assert.match(january.tracklist[0].spotifyUrl, /spotify.com\/search\//);
+  assert.ok(!("spotifyUrl" in january.tracklist[0]));
   add("numbered709", "2027-01-08", "709");
   await check("2027-01-07T23:00Z");
   finish("numbered709");

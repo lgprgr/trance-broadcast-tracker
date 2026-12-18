@@ -52,7 +52,7 @@ export function gdjbEpisode(date, url, title, description) {
     if (!pair && text !== "ID") throw Error("Unrecognized GDJB credit at " + match[1]);
     const artist = pair?.[1] ?? "ID";
     const name = pair?.[2] ?? "ID";
-    const track = { artist, title: name, spotifyUrl: TranceStats.spotifySearch(artist, name, "web") };
+    const track = { artist, title: name };
     if (guest) track.guest = guest;
     if (feature) track.feature = feature.replace("Deeper Shdaes", "Deeper Shades");
     tracklist.push(track);

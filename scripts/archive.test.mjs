@@ -69,7 +69,7 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
       }
       let last = -1;
       for (const track of row.tracklist) {
-        assert.match(track.spotifyUrl, /^https:\/\/open\.spotify\.com\/(track|search)\//);
+        assert.ok(!("spotifyUrl" in track));
         if (track.startSeconds == null) continue;
         assert.ok(Number.isInteger(track.startSeconds) && last < track.startSeconds &&
           track.startSeconds < row.broadcast.durationSeconds, row.date + " " + track.title);
@@ -280,7 +280,7 @@ test("TATW has all 450 broadcasts in air order and two independently dated speci
     for (const t of e.tracklist) {
       assert.ok(t.artist.trim() && t.title.trim());
       assert.doesNotMatch(t.artist + " " + t.title, /N\/A|\[\d+\]|Trance Around (?:the )?World - (?:Intro|Outro)/i);
-      assert.match(t.spotifyUrl, /^https:\/\/open\.spotify\.com\/(track|search)\//);
+      assert.ok(!("spotifyUrl" in t));
     }
   }
 });
@@ -385,6 +385,6 @@ test("GDJB covers every Thursday through the 2026 Year in Review", () => {
     const total = entries => entries.reduce((n, e) => n + e.tracklist.length, 0);
     assert.equal(total(rows.filter(e => e.date <= "2026-12-17")), year === "2025" ? 1659 : 1618);
     assert.equal(tracks.reduce((n, t) => n + t.plays, 0), total(rows));
-    assert.ok(entry.tracklist.every(t => !t.artist.includes("&amp;") && t.spotifyUrl));
+    assert.ok(entry.tracklist.every(t => !t.artist.includes("&amp;") && !("spotifyUrl" in t)));
   }
 });

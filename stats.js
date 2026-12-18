@@ -18,28 +18,10 @@
   }
 
   function spotifySearch(artist, title, mode) {
-    const query = [artist, title].map(value => value.trim()).join(" ").replace(/\s+/g, " ");
+    const query = [artist, title].join(" ").normalize("NFC")
+      .replace(/[\u200B\uFEFF]/g, "").replace(/\s+/g, " ").trim();
     const prefix = mode === "app" ? "spotify:search:" : "https://open.spotify.com/search/";
     return prefix + encodeURIComponent(query);
-  }
-
-  function spotifyTracks(episodes) {
-    const ids = new Map();
-    for (const episode of episodes) {
-      for (const track of episode.tracklist) {
-        const id = /^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})$/.exec(track.spotifyUrl)?.[1];
-        if (!id || isIdTrack(track) || isAsotTheme(track)) continue;
-        const key = trackKey(track);
-        // Conflicting releases must stay searches, regardless of import order.
-        ids.set(key, ids.has(key) && ids.get(key) !== id ? null : id);
-      }
-    }
-    return ids;
-  }
-
-  function spotifyDestination(artist, title, mode, id) {
-    if (!id || !/^[A-Za-z0-9]{22}$/.test(id)) return spotifySearch(artist, title, mode);
-    return (mode === "app" ? "spotify:track:" : "https://open.spotify.com/track/") + id;
   }
 
   function hasChapter(episode, track) {
@@ -274,8 +256,6 @@
     mergeRemixes,
     projectShows,
     spotifySearch,
-    spotifyTracks,
-    spotifyDestination,
     hasChapter,
     rankingChapters,
   };

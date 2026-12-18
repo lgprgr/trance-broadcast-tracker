@@ -205,20 +205,11 @@ test("first plays use chronological archive order, versions and prior plays on e
   ]);
 });
 
-test("Spotify destinations require a unique saved track ID for the exact version", () => {
-  const id = "11S5c5jbD40wos2DPOYigf";
-  const song = { artist: "Artist", title: "Song", spotifyUrl: "https://open.spotify.com/track/" + id };
-  const remix = { ...song, title: "Song (Remix)" };
-  const ids = stats.spotifyTracks([{ tracklist: [
-    song, remix, { ...song, spotifyUrl: song.spotifyUrl.replace("11", "22") }, song,
-    { ...song, title: "ID" }, { ...song, title: "Fake", spotifyUrl: song.spotifyUrl + "/extra" },
-  ] }]);
-  assert.equal(ids.size, 2);
-  assert.equal(ids.get(stats.trackKey(song)), null);
-  assert.equal(ids.get(stats.trackKey(remix)), id);
-  assert.equal(stats.spotifyDestination("A", "B", "web", id), song.spotifyUrl);
-  assert.equal(stats.spotifyDestination("A", "B", "app", id), "spotify:track:" + id);
-  assert.equal(stats.spotifyDestination("A", "B", "app", ""), "spotify:search:A%20B");
+test("Spotify searches normalize whitespace and keep Unicode and encoded punctuation intact", () => {
+  const args = ["  Cafe\u0301\u200B & 星 ", "  100% + #1?  [A/B\nRemix] "];
+  const query = encodeURIComponent("Café & 星 100% + #1? [A/B Remix]");
+  assert.equal(stats.spotifySearch(...args, "web"), "https://open.spotify.com/search/" + query);
+  assert.equal(stats.spotifySearch(...args, "app"), "spotify:search:" + query);
 });
 
 test("ranking jumps honor the exact version, enabled shows, year and individual IDs", () => {

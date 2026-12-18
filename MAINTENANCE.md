@@ -212,7 +212,7 @@ The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT epi
 - The guest specials on October 18, 2013 and October 10, 2014 precede [ABGT 050](https://www.youtube.com/watch?v=j1ODunl7Amc) and [100](https://www.youtube.com/watch?v=10utJGbQQLs). Both concerts moved to Saturday. ABGT 149 aired on September 25, 2015 and [150](https://www.youtube.com/watch?v=DDQWoe8AoUs) followed the next day. [Best of 2015](https://www.youtube.com/watch?v=ZPwnbry5iwk) aired on December 25.
 - [ASOT 650](https://www.astateoftrance.com/episode-650-live-from-moscow/) and [700](https://www.astateoftrance.com/episode-700-part-one-for-the-fans-by-the-fans/) each cover three Thursdays. Parts two and three use dated entries. Keep the weekly radio lists separate from festival side events, warmups and satellite bonus hours. The [450](https://miroppb.com/ASOT/450), [489](https://miroppb.com/ASOT/489) and [526](https://miroppb.com/ASOT/526) lists illustrate the different sections.
 - Early ASOT posts use varied addresses. Preserve the official article URL in `sources` for subsequent ID checks. Countdowns follow air order, which can run in reverse of the [published ranking](https://www.astateoftrance.com/episode-488/). Treat “Unknown Artist” and “Unknown Title” as IDs and keep any known part of the credit.
-- At import, 405 broadcasts had tracklists without verified full official videos. The source links inside each tracklist document where the credits came from. Use Spotify searches when a direct track link is unavailable. Only add timestamp links for verified positions in the linked recording.
+- At import, 405 broadcasts had tracklists without verified full official videos. The source links inside each tracklist document where the credits came from. Use Spotify searches for identified songs. Only add timestamp links for verified positions in the linked recording.
 
 ### Roll back the 2010–2015 import
 
@@ -338,7 +338,7 @@ After both checks pass, run `git push origin main` to redeploy. If later data up
 These scripts use `curl` and rewrite the saved files. Run them only in a disposable copy for a specific maintenance task. Neither is part of the daily workflow.
 
 - [`npm run backfill-2026`](scripts/backfill-2026.mjs) imports fixed historical ranges, ASOT 1258–1306 and ABGT 659–706, plus the January 2 special *Best of 2025 Part 2*. The special counts toward 2026 and does not advance the numbered schedule. The script replaces matching tracklists and can discard timestamps or recording metadata. It is not a full rebuild of today’s archive.
-- [`npm run enrich-spotify`](scripts/enrich-spotify.mjs) updates legacy `spotifyUrl` fields. It can use `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` for optional lookups. `spotifyTracks` accepts only canonical Spotify track URLs with a 22-character ID. It indexes the full artist and version across the snapshot. Missing or conflicting IDs fall back to labeled searches. This command is unnecessary for normal use.
+- Spotify searches are generated in the browser by `TranceStats.spotifySearch`. Store artist and full version title only. The snapshot validator rejects stored Spotify URLs on tracks. Keep the album credits used as evidence for ID resolution separate from listening links.
 
 ## Publish a stable version
 
