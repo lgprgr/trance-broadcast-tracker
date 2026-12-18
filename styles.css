@@ -23,7 +23,6 @@
 body[data-lineup~="gdjb"] { --companion: var(--gdjb-accent); }
 [data-show="gdjb"] .radio-logo {
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--accent), 0 0 12px #ffb37525;
 }
 [data-show="abgt"] { --accent: var(--abgt-accent); }
 
@@ -501,7 +500,6 @@ h2 {
 [data-show="abgt"] .radio-logo {
   mix-blend-mode: screen;
   border-radius: 50%;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 .show-logos::before {
   content: "";

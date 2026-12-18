@@ -177,7 +177,8 @@ function renderDataStatus(shows) {
     field.textContent = date.toLocaleString("en-US", {
       month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
     });
-    field.dataset.tip = date.toLocaleString("en-US", {
+    const detail = selector === "#last-check" ? "Full source check started" : "Archive changed, including manual edits";
+    field.dataset.tip = detail + " · " + date.toLocaleString("en-US", {
       dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
     });
   }
@@ -518,7 +519,7 @@ function setupTrackInfo(snapshot) {
     $("#info-details").replaceChildren();
     if (info) renderTrackInfo(info, episode && TranceStats.isIdTrack(anchor.dataset)
       ? episode.show.toUpperCase() + (SHOWS[episode.show].dateBased ? "" : " " + (episode.number ?? episode.specialNumber ?? "special")) + " · " + episode.date
-      : scope);
+      : "Annual stats · " + scope);
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".info-button");

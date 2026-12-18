@@ -87,6 +87,8 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 ### Track information
 
+The **Annual stats** line lists the selected year and enabled shows used for rankings. Open **Plays** to see which shows actually played the track.
+
 Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off and stays highlighted while its popover is open. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
 
 Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across all shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
@@ -140,8 +142,8 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 | Header | What it tells you |
 | --- | --- |
-| Last checked | Start of the most recently published full check, even when nothing changed or a source was unavailable. |
-| Data updated | Last change to the full episode and statistics snapshot. |
+| Last full check | Start of the most recently published full check, even when nothing changed or a source was unavailable. |
+| Archive updated | Last change to the episode and statistics snapshot. A manual correction or backfill can be newer than the last full check. |
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 
