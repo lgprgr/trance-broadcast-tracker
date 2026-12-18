@@ -11,6 +11,8 @@
 
   function releaseFact(first, last, release) {
     if (!release || !first) return;
+    const classic = classicFact(last, release);
+    if (classic) return classic;
     // Catalogs give a calendar date, not a time of day. Compare UTC date
     // strings from the archive so the visitor's time zone cannot change it.
     const days = (Date.parse(release.date) - Date.parse(first.date)) / 86400000;
@@ -18,7 +20,6 @@
       return ["early", first.show.toUpperCase() + " played this " + days +
         (days === 1 ? " day" : " days") + " before this release."];
     }
-    return classicFact(last, release);
   }
 
   function classicFact(last, release) {
@@ -129,22 +130,30 @@
     const groups = standings(true);
     const playsByVersion = activity(episodes, year, selectedShows);
 
-    function rankingsFor(track, grouped) {
-      const version = grouped ? null : versions.get(trackKey(track));
-      const group = groups.get(trackKey(track, true));
-      const rankings = [];
-      for (const [entry, name] of [[version, "This version"], [group, "Remixes combined"]]) {
-        if (!entry || entry.rank > 3 || entry.plays < 3) continue;
-        rankings.push(name + " " + (entry.tied ? "tied " : "") + "#" + entry.rank);
-      }
-      return rankings;
+    function ranking(track, merged) {
+      const entry = merged ? groups.get(trackKey(track, true)) : versions.get(trackKey(track));
+      if (!entry || entry.rank > 3 || entry.plays < 3) return;
+      const name = merged ? "Remixes combined" : "This version";
+      return name + " " + (entry.tied ? "tied " : "") + "#" + entry.rank;
     }
 
-    function highlights(track, grouped, releases = {}, episode) {
+    function rankingsFor(track, grouped) {
+      return [!grouped && ranking(track, false), ranking(track, true)].filter(Boolean);
+    }
+
+    function highlights(track, grouped, releases = {}, episode, merged = grouped) {
       const key = trackKey(track);
       const item = playsByVersion.get(key);
-      if (grouped || !item?.last || isIdTrack(track)) return { markers: [], classic: false };
-      if (!episode) return { markers: annualHighlights(item, releases[key]), classic: false };
+      if (isIdTrack(track) || isAsotTheme(track)) return { markers: [], classic: false };
+      if (!episode) {
+        // A merged row can still be a single version. Use the displayed
+        // standings for the trophy, and exact versions for all other facts.
+        const rank = ranking(track, merged);
+        const markers = !grouped && item?.last ? annualHighlights(item, releases[key]) : [];
+        if (rank) markers.splice(markers[0]?.[0] === "hot" ? 1 : 0, 0, ["ranks", year + " · " + rank]);
+        return { markers: markers.slice(0, 3), classic: false };
+      }
+      if (grouped || !item?.last) return { markers: [], classic: false };
 
       const run = item.streaks.find(r => r.id === episode.show && r.number === sequence(episode));
       const timing = classicFact(episode, releases[key]);

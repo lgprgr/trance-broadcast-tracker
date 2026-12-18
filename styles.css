@@ -977,15 +977,15 @@ button.episode-summary:hover,
 }
 
 .stats-toolbar {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 10px;
   margin: 18px 0 12px;
 }
 
 .search-control {
-  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   cursor: text;
 }
@@ -1157,6 +1157,8 @@ a.brand:hover .brand-logo { filter: brightness(1.2); }
   .calendar-event { grid-column: var(--slot); }
 }
 .filter-switches {
+  flex: 1;
+  min-width: 0;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--companion) 8%, transparent), transparent 75%),
     rgba(255, 255, 255, 0.035);
@@ -1755,12 +1757,15 @@ footer {
   .footer-links nav a[data-show] { text-align: left; padding: 10px 0; }
 }
 
-@media (max-width: 1160px) {
-  .filter-switches { flex: 1; }
-  .stats-toolbar {
-    display: grid;
-  }
+@media (min-width: 961px) {
+  .filter-switches .switches-row { justify-content: space-between; }
+}
 
+@media (max-width: 960px) {
+  .stats-toolbar { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1160px) {
   .switches-row {
     flex-wrap: wrap;
     gap: 10px 16px;

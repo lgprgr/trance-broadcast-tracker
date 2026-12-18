@@ -483,7 +483,7 @@ function setupTrackInfo(snapshot) {
       const row = number.closest(".track-row, tr");
       const button = row.querySelector(".track-title .info-button, .table-track .info-button");
       if (!button) continue;
-      const { markers, classic } = describe.highlights(button.dataset, button.dataset.grouped === "true", releases, episode);
+      const { markers, classic } = describe.highlights(button.dataset, button.dataset.grouped === "true", releases, episode, state.mergeRemixes);
       row.classList.toggle("is-classic", classic);
       number.querySelector(".track-highlights")?.remove();
       if (markers.length) {
