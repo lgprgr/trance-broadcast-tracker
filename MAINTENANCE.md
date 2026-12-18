@@ -37,7 +37,7 @@ node scripts/check-data.mjs
 | [index.html](index.html), [styles.css](styles.css) | Page structure, controls, responsive layout and footer placeholder. |
 | [schedule.js](schedule.js) | Shared weekly slots, local dates, countdown, confirmation expiry and pending episodes. |
 | [app.js](app.js) | Local times, year selection, pending episodes, data refresh, tracklists, media links and play histories. |
-| [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and Spotify searches. |
+| [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and track playback matching. |
 | [timeline.js](timeline.js) | Year range, show lines and keyboard navigation. |
 | [shows.js](shows.js) | Show identities, date ranges, host columns and the weekly handover. |
 | [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
@@ -135,9 +135,11 @@ git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
 
 ### Listening links
 
+Keep live players on upcoming cards and episode recordings on episode rows. Archived cards open tracklists. Keep tracklist source credits separate from playback. The ranking view builds `rankingChapters` from the current year and enabled shows. The newest valid chapter for each version wins. IDs match only their own episode position. A heading shared by several versions has no playback action. Compare the timestamp against **Plays** before publishing.
+
 The daily episode updater checks the latest 100 public uploads on each of the [Armin van Buuren](https://api.mixcloud.com/ArminvanBuuren/cloudcasts/?limit=100) and [Above & Beyond](https://api.mixcloud.com/aboveandbeyond/cloudcasts/?limit=100) Mixcloud profiles. For a historical backfill, follow each catalog’s paging.next URLs, collect all pages and call matchMixcloud once per show. Use the official episode numbers because historical uploads can share a publication date. Preserve separate broadcast dates for multiweek ASOT specials. Existing links survive source failures. Ambiguous recordings require manual review.
 
-The independent [TATW podcast feed](https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml) supplies 468 audio enclosures for 450 numbered shows. Match the number and part in each title to the enclosure filename and store the published URL in archiveAudio. Keep the guest sets already on Mixcloud. The archive host rate-limits batch requests. Check the feed instead of downloading the media. DI.FM links point to schedules only. GDJB’s player is separate from its Podbean replay.
+The independent [TATW podcast feed](https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml) supplies 468 audio enclosures for 450 numbered shows. Match the number and part in each title to the enclosure filename and store the published URL in archiveAudio. Keep the guest sets already on Mixcloud. The archive host rate-limits batch requests. Check the feed instead of downloading the media. DI.FM schedule links live in the footer. GDJB’s player is separate from its Podbean replay.
 
 ### Adding a show
 
@@ -336,7 +338,7 @@ After both checks pass, run `git push origin main` to redeploy. If later data up
 These scripts use `curl` and rewrite the saved files. Run them only in a disposable copy for a specific maintenance task. Neither is part of the daily workflow.
 
 - [`npm run backfill-2026`](scripts/backfill-2026.mjs) imports fixed historical ranges, ASOT 1258–1306 and ABGT 659–706, plus the January 2 special *Best of 2025 Part 2*. The special counts toward 2026 and does not advance the numbered schedule. The script replaces matching tracklists and can discard timestamps or recording metadata. It is not a full rebuild of today’s archive.
-- [`npm run enrich-spotify`](scripts/enrich-spotify.mjs) updates legacy `spotifyUrl` fields. It can use `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` for optional lookups. The current interface builds searches from artist and title and ignores these stored URLs. This command is unnecessary for normal use.
+- [`npm run enrich-spotify`](scripts/enrich-spotify.mjs) updates legacy `spotifyUrl` fields. It can use `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` for optional lookups. `spotifyTracks` accepts only canonical Spotify track URLs with a 22-character ID. It indexes the full artist and version across the snapshot. Missing or conflicting IDs fall back to labeled searches. This command is unnecessary for normal use.
 
 ## Publish a stable version
 

@@ -23,6 +23,52 @@
     return prefix + encodeURIComponent(query);
   }
 
+  function spotifyTracks(episodes) {
+    const ids = new Map();
+    for (const episode of episodes) {
+      for (const track of episode.tracklist) {
+        const id = /^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})$/.exec(track.spotifyUrl)?.[1];
+        if (!id || isIdTrack(track) || isAsotTheme(track)) continue;
+        const key = trackKey(track);
+        // Conflicting releases must stay searches, regardless of import order.
+        ids.set(key, ids.has(key) && ids.get(key) !== id ? null : id);
+      }
+    }
+    return ids;
+  }
+
+  function spotifyDestination(artist, title, mode, id) {
+    if (!id || !/^[A-Za-z0-9]{22}$/.test(id)) return spotifySearch(artist, title, mode);
+    return (mode === "app" ? "spotify:track:" : "https://open.spotify.com/track/") + id;
+  }
+
+  function hasChapter(episode, track) {
+    const seconds = track.startSeconds;
+    const video = episode.broadcast;
+    return Number.isSafeInteger(seconds) && seconds >= 0 && seconds < video?.durationSeconds &&
+      /^[\w-]{11}$/.test(video.videoId);
+  }
+
+  function chapterKey(track, slot) {
+    return slot ? JSON.stringify([slot.show, slot.date, slot.number, slot.position]) : trackKey(track);
+  }
+
+  // One pass per ranking view, independent of the number of songs displayed.
+  function rankingChapters(episodes, year, enabled) {
+    const chapters = new Map();
+    for (const episode of episodes) {
+      if (!enabled[episode.show] || !episode.date.startsWith(year) || !episode.broadcast) continue;
+      episode.tracklist.forEach((track, index) => {
+        if (!hasChapter(episode, track)) return;
+        const slot = isIdTrack(track) ? { ...episode, position: index + 1 } : null;
+        const key = chapterKey(track, slot);
+        const previous = chapters.get(key);
+        if (!previous || previous.episode.date < episode.date) chapters.set(key, { episode, track });
+      });
+    }
+    return (artist, title, slot) => chapters.get(chapterKey({ artist, title }, slot));
+  }
+
   function baseTitle(title) {
     let result = String(title).trim();
     let previous;
@@ -228,5 +274,9 @@
     mergeRemixes,
     projectShows,
     spotifySearch,
+    spotifyTracks,
+    spotifyDestination,
+    hasChapter,
+    rankingChapters,
   };
 })(globalThis);

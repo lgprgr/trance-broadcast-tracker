@@ -1101,7 +1101,6 @@ button.episode-summary:hover,
   background: #ffffff25;
 }
 .switches-row .logo-toggle + .logo-toggle::before { position: absolute; left: 0; }
-span:is(.youtube-link, .audio-link),
 [data-tip]:not(a, button, label, button *) { cursor: default; }
 a[href], button:enabled { cursor: pointer; }
 a.brand:hover .brand-logo { filter: brightness(1.2); }
@@ -1315,7 +1314,6 @@ td:nth-child(2) {
 .service[data-service="spotify"] { --accent: #1ed760; }
 .service[data-service="mixcloud"] { --accent: #aebeff; }
 .service[data-service="podbean"] { --accent: var(--gdjb-accent); }
-.service[data-service="di"] { --accent: #86cfff; }
 .service[data-service="archive"] { --accent: var(--tatw-accent); }
 [data-service="youtube"] .toggle-face { color: #ff2944; }
 [data-service="spotify"] .logo-toggle { min-width: 40px; padding: 0 8px; }
@@ -1347,20 +1345,16 @@ td:nth-child(2) {
 .recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }
 .recording-menu a:hover { background: #ffffff12; }
 button.audio-link { padding: 0; cursor: pointer; background: transparent; border: 0; }
-.di-mark { border: 1px solid; border-radius: 4px; padding: 2px 3px; font: 800 11px/1 system-ui; }
-.audio-link.di { color: #86cfff; }
 .audio-link.mixcloud { color: #aebeff; }
 .media-links .audio-link .fact-icon { width: 18px; height: 18px; color: inherit; }
-.media-links span.audio-link { color: #787e89; }
-.archive-event .media-links > :is(.youtube-link, .audio-link) { position: relative; z-index: 1; }
 @media (max-width: 440px) {
   .calendar-event-footer { column-gap: 3px; }
   .calendar-event-footer .media-links > :is(.audio-link,.youtube-link) { width: 28px; }
 }
 .hide-youtube :is(.youtube-link,.track-timestamp,footer a[data-show="abgt"]),
-.hide-di .audio-link.di, .hide-live :is(.audio-link.live,footer a[data-show="gdjb"]),
+.hide-live :is(.audio-link.live,footer a[data-show="gdjb"]),
 .hide-podbean .audio-link.podbean, .hide-archive .audio-link.archive,
-.hide-mixcloud :is(.audio-link.mixcloud,.listen.mixcloud,footer a[data-show="tatw"]) { display: none; }
+.hide-mixcloud :is(.audio-link.mixcloud,footer a[data-show="tatw"]) { display: none; }
 
 :is(.tracklists-panel, .statistics-panel) .panel-heading {
   display: flex;
@@ -1420,7 +1414,7 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
   white-space: nowrap;
 }
 
-.info-button, .spotify-link, .info-close {
+.info-button, .spotify-link, .chapter-link, .info-close {
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -1483,7 +1477,7 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
 }
 
 @media (pointer: coarse) {
-  .info-button, .spotify-link, .info-close { width: 44px; height: 44px; }
+  .info-button, .spotify-link, .chapter-link, .info-close { width: 44px; height: 44px; }
 }
 
 .spotify-link {
@@ -1491,6 +1485,18 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
   color: #1ed760;
 }
 .show-spotify .spotify-link { display: inline-grid; }
+.chapter-link:is(:hover, :focus-visible) { background: #ff234025; }
+.spotify-link[data-spotify-id=""] { position: relative; }
+.spotify-link .search-badge {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  left: calc(50% + 1px);
+  top: calc(50% + 1px);
+  background: #191e24;
+  border-radius: 50%;
+  color: var(--ink);
+}
 
 .spotify-link svg {
   width: 14px;
@@ -1602,7 +1608,7 @@ b[data-show], footer [data-show],
   line-height: 1.3;
 }
 
-/* Keep both actions and the count together when the version name wraps. */
+/* Keep actions and the count together when the version name wraps. */
 .merged-remixes > span {
   display: flex;
   flex-wrap: wrap;
@@ -1628,7 +1634,7 @@ b[data-show], footer [data-show],
   margin-left: auto;
 }
 
-.merged-remixes :is(.info-button, .spotify-link) {
+.merged-remixes :is(.info-button, .spotify-link, .chapter-link) {
   width: 24px;
   height: 24px;
 }
@@ -1636,7 +1642,7 @@ b[data-show], footer [data-show],
 .merged-remixes svg { width: 12px; height: 12px; }
 
 @media (pointer: coarse) {
-  .merged-remixes :is(.info-button, .spotify-link) {
+  .merged-remixes :is(.info-button, .spotify-link, .chapter-link) {
     width: 32px;
     height: 32px;
   }

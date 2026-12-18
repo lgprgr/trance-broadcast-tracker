@@ -64,7 +64,7 @@ The current year follows your browser’s time zone. **Today** highlights the ca
 - **LIVE** follows the schedule. The card turns red at the saved start time and shows the expected local end time. The dot pulses unless you prefer reduced motion.
 - An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
-**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Expand an episode to see the track order, artists, badges and available recording links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode or a Group Therapy special can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
+**Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Use the icons beside the episode for replays. Expand it for track order, artists, badges and individual song links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode or a Group Therapy special can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
 ### What the badges mean
 
@@ -102,15 +102,17 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 
 Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon with an underline means on. A gray icon means off. Hover or use keyboard focus to see the full name. The browser remembers your choices when local storage is available.
 
-- **DI** opens the station schedule for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
-- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Gray headphones mean a podcast replay is pending. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
+The calendar offers live players only. Archived cards jump to the last saved tracklist. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
+
+- **DI.FM schedules** in the footer list airtimes for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
+- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 
-- **Red YouTube icon** opens the official broadcast. A gray icon means a verified link is unavailable. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
-- **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
+- **Red YouTube icon** opens the official broadcast. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
+- **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
-- **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
-- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- **Green Spotify icon** opens a specific track when the archive has one unambiguous Spotify ID. A small magnifying glass means it searches for the artist and full version instead. Unidentified tracks and standard ASOT intros and outros have no Spotify action. In merged rankings, choose a specific version for playback.
+- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:track:` or `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
 Icon hints appear after 300 ms on hover or keyboard focus. Press Escape to dismiss them. Dimmed service and show switches can be turned back on. Unavailable replays and disabled calendar arrows stay quiet. Informational badges explain their meaning without a hand cursor.
 

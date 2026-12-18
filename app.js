@@ -130,12 +130,11 @@ function youtubeIcon(width, height) {
   </svg>`;
 }
 
-function youtubeLink(broadcast, fallback) {
+function youtubeLink(broadcast, fallback, live = false) {
   const name = escapeHtml(broadcast?.title || fallback);
   const icon = youtubeIcon(19, 14);
   if (!/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
-    const label = `YouTube link unavailable for ${name}`;
-    return `<span class="youtube-link" role="img" aria-label="${label}">${icon}</span>`;
+    return "";
   }
   const seconds = broadcast.durationSeconds;
   const minutes = Math.round(seconds / 60);
@@ -145,7 +144,7 @@ function youtubeLink(broadcast, fallback) {
   const runtime = seconds >= 135 * 60
     ? `<span class="runtime">${Math.floor(minutes / 60)}h ${minutes % 60}m</span>`
     : "";
-  const label = `Watch ${name} on YouTube${exact} (opens in a new tab)`;
+  const label = `Watch ${name}${live ? " live" : ""} on YouTube${exact} (opens in a new tab)`;
   return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${broadcast.videoId}"
     target="_blank" rel="noopener noreferrer" aria-label="${label}">${icon}${runtime}</a>`;
 }
@@ -278,7 +277,6 @@ function archiveCard(entry) {
     <div class="calendar-event-footer">
       <h3>${escapeHtml(SHOWS[id].name)}</h3>
       <div class="media-links">
-        ${replayLinks(entry)}
         <button type="button" class="open-latest" data-target="tracks-${id}-${entry.number ?? entry.date}"
           aria-label="Open ${id.toUpperCase()} tracklist for ${entry.date}">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -393,17 +391,23 @@ const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
       </g>
     </svg>`;
 
+let spotifyIds = new Map();
+
 function spotifyLink(artist, title) {
-  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
-  const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
-  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
+  if (TranceStats.isIdTrack({ artist, title }) || TranceStats.isAsotTheme({ title })) return "";
+  const id = spotifyIds.get(TranceStats.trackKey({ artist, title }));
+  const label = escapeHtml(id ? `Open ${artist} – ${title} on Spotify` : `Search Spotify for ${artist} – ${title}`);
+  const url = TranceStats.spotifyDestination(artist, title, state.spotifyMode, id);
+  return `<a class="spotify-link" data-spotify-id="${id || ""}" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
     ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-    ${spotifyIcon}</a>`;
+    ${spotifyIcon}${id ? "" : `<svg class="search-badge" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4"/><path d="m10 10 3.5 3.5"/></svg>`}</a>`;
 }
 
-function trackActions(artist, title, grouped = false, recordLabel = "") {
-  const spotify = spotifyLink(artist, title);
-  if (TranceStats.isAsotTheme({ title }) || (!recordLabel && TranceStats.isIdTrack({ artist, title }))) return spotify;
+function trackActions(artist, title, grouped = false, recordLabel = "", chapter) {
+  const spotify = grouped ? "" : spotifyLink(artist, title);
+  const links = spotify + (chapter ? trackTimestamp(chapter.episode, chapter.track, true) : "");
+  if (TranceStats.isAsotTheme({ title }) || (!recordLabel && TranceStats.isIdTrack({ artist, title }))) return links;
   const label = escapeHtml(`Track information for ${title} by ${artist}`);
   return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
     data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"
@@ -411,7 +415,7 @@ function trackActions(artist, title, grouped = false, recordLabel = "") {
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
       <circle cx="8" cy="8" r="6.6"/><path d="M8 7v4" stroke-linecap="round"/>
       <circle cx="8" cy="4.7" r="0.9" fill="currentColor" stroke="none"/>
-    </svg></button>${spotify}</span>`;
+    </svg></button>${links}</span>`;
 }
 
 // Use the same shapes and colours for compact markers and their explanations.
@@ -583,7 +587,7 @@ function setupSpotify() {
     markDestination();
     // Keep the current scroll position, open tracklists and play histories.
     document.querySelectorAll(".spotify-link").forEach(link => {
-      link.href = TranceStats.spotifySearch(link.dataset.artist, link.dataset.title, mode);
+      link.href = TranceStats.spotifyDestination(link.dataset.artist, link.dataset.title, mode, link.dataset.spotifyId);
       if (mode === "web") {
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -596,18 +600,17 @@ function setupSpotify() {
   });
 }
 
-function trackTimestamp(episode, track) {
+function trackTimestamp(episode, track, compact = false) {
+  if (!TranceStats.hasChapter(episode, track)) return "";
   const seconds = track.startSeconds;
   const video = episode.broadcast;
-  if (!Number.isSafeInteger(seconds) || seconds < 0 || !(seconds < video?.durationSeconds) ||
-      !/^[\w-]{11}$/.test(video.videoId)) return "";
   const pad = value => String(value).padStart(2, "0");
   const hours = Math.floor(seconds / 3600);
   const time = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
-  const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube (opens in a new tab)`;
-  return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
+  const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube · ${episode.show.toUpperCase()} ${episode.number ?? episode.date} (opens in a new tab)`;
+  return `<a class="track-timestamp${compact ? " chapter-link" : ""}" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
     target="_blank" rel="noopener noreferrer" aria-label="${label}">
-    ${youtubeIcon(16, 12)}${time}</a>`;
+    ${youtubeIcon(16, 12)}${compact ? "" : time}</a>`;
 }
 
 function trackBadges(track, previous, firstPlay) {
@@ -624,7 +627,6 @@ const services = {
   spotify: ["Spotify", spotifyIcon],
   mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
   podbean: ["Podbean", infoIcon("plays")],
-  di: ["DI.FM", '<b class="di-mark">DI</b>'],
   live: ["GDJB live", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
   archive: ["TATW archive", infoIcon("plays")],
 };
@@ -712,7 +714,7 @@ function setupStreams() {
       </label>${settings}
     </div>`;
   }
-  list.innerHTML = [["youtube", "spotify", "mixcloud", "di"], ["podbean", "live", "archive"]]
+  list.innerHTML = [["youtube", "spotify", "mixcloud"], ["podbean", "live", "archive"]]
     .map(keys => `<div class="service-group">${keys.map(service).join("")}</div>`).join("");
   const inputs = [...list.querySelectorAll("input")];
   try {
@@ -742,7 +744,7 @@ let recordingMenu = 0;
 function audioLink(key, label, url) {
   const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}"`;
   const icon = services[key][1];
-  if (!url) return `<span ${attrs} role="img">${icon}</span>`;
+  if (!url) return "";
   return `<a ${attrs} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${icon}</a>`;
 }
 
@@ -767,7 +769,7 @@ function recordings(entry, key, links, pattern) {
 function replayLinks(entry) {
   if (entry.show === "gdjb") {
     const podcast = entry.sources?.find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
-    return audioLink("podbean", podcast ? "Listen on Podbean · " + entry.date : "Podbean replay pending", podcast);
+    return audioLink("podbean", "Listen on Podbean · " + entry.date, podcast);
   }
   const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, SHOWS[entry.show].name + " " + (entry.number ?? entry.date));
   return video + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
@@ -775,12 +777,10 @@ function replayLinks(entry) {
 }
 
 function upcomingLinks(show, next) {
-  const station = { asot: "a-state-of-trance", abgt: "group-therapy", gdjb: "global-dj-broadcast" }[show.id];
-  const primary = show.id === "gdjb"
-    ? audioLink("podbean", "Podbean replay available after publication") +
-      audioLink("live", "GDJB live player · Thursdays at noon Eastern", "https://www.markusschulz.com/gdjb.html")
-    : youtubeLink(next.announcement, show.name);
-  return primary + (station ? audioLink("di", show.name + " · DI.FM radio schedule", "https://www.di.fm/shows/" + station) : "");
+  if (show.id === "gdjb") {
+    return audioLink("live", "GDJB live player · Thursdays at noon Eastern", "https://www.markusschulz.com/gdjb.html");
+  }
+  return youtubeLink(next.announcement, show.name, true);
 }
 
 function renderTracklist(episode, badges) {
@@ -788,11 +788,7 @@ function renderTracklist(episode, badges) {
     .filter(url => /^https:\/\/(?:www\.freezenet\.ca|music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
   const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" · ")}. Coverage may be partial.</p>` : "";
-  const audio = Object.entries(episode.mixcloud ?? {})
-    .filter(([, url]) => mixcloudUrl.test(url))
-    .map(([set, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(set)} ↗</a>`);
-  const listen = audio.length ? `<p class="track-sources listen mixcloud">Mixcloud · ${audio.join(" · ")}</p>` : "";
-  return listen + note + episode.tracklist
+  return note + episode.tracklist
     .map(
       (track, index) => `
         <article class="track-row">
@@ -958,23 +954,25 @@ function toggleHistory(button, track, episodes) {
   button.setAttribute("aria-expanded", "true");
 }
 
-function tableTrack(track) {
+function tableTrack(track, chapterFor) {
   const title = TranceStats.displayTitle(track);
   const suffix = title.trim().slice(track.title.length).trim();
   const credit = suffix
     ? `${escapeHtml(track.title)} <span class="table-version">${escapeHtml(suffix)}</span>`
     : escapeHtml(title);
-  return `<span class="table-track">${credit}${trackActions(track.artist, title, track.variants?.length > 1)}</span>`;
+  const grouped = track.variants?.length > 1;
+  const chapter = grouped ? null : chapterFor(track.artist, title, track.occurrence);
+  return `<span class="table-track">${credit}${trackActions(track.artist, title, grouped, "", chapter)}</span>`;
 }
 
-function remixFrame(artist, variant) {
+function remixFrame(artist, variant, chapterFor) {
   // The heading already names the song. Keep the complete credit on both actions.
   const title = variant.title.trim();
   const suffix = title.slice(TranceStats.baseTitle(title).length).trim();
   const name = suffix.replace(/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/, "$1$2") || title;
   return `<span>
     <span class="remix-name" data-tip="${escapeHtml(title)}">${escapeHtml(name)}</span>
-    <span class="remix-tools">${trackActions(artist, variant.title)}<b>${variant.plays}</b></span>
+    <span class="remix-tools">${trackActions(artist, variant.title, false, "", chapterFor(artist, variant.title))}<b>${variant.plays}</b></span>
   </span>`;
 }
 
@@ -1021,6 +1019,7 @@ function renderStats(stats, episodes) {
     return;
   }
 
+  const chapterFor = TranceStats.rankingChapters(episodes, state.year, enabled);
   $("#stats-body").onclick = event => {
     const button = event.target.closest("button[data-history]");
     if (button) toggleHistory(button, tracks[button.closest("tr").dataset.index], episodes);
@@ -1031,14 +1030,14 @@ function renderStats(stats, episodes) {
         <tr data-index="${index}">
           <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
           <td>
-            ${tableTrack(track)}
+            ${tableTrack(track, chapterFor)}
             <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
               ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? (SHOWS[track.occurrence.show].dateBased ? track.occurrence.date : "Special")} · #${track.occurrence.position}`
               : ""}</span>
             ${
               state.mergeRemixes && track.variants?.length > 1
                 ? `<span class="merged-remixes">${track.variants
-                    .map(variant => remixFrame(track.artist, variant))
+                    .map(variant => remixFrame(track.artist, variant, chapterFor))
                     .join("")}</span>`
                 : ""
             }
@@ -1147,6 +1146,7 @@ async function boot() {
       }
       shows = latest;
       episodes = rows;
+      spotifyIds = TranceStats.spotifyTracks(rows);
       stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();
