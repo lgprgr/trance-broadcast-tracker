@@ -1,8 +1,26 @@
 # Stable versions
 
-[Live tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Release procedure](MAINTENANCE.md#publish-a-stable-version)
+[Live tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release procedure](MAINTENANCE.md#publish-a-stable-version)
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
+
+## [20261218](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218) · December 18, 2026
+
+- Renamed the project **Trance Broadcast Tracker (TBT)**. Update bookmarks to [the new site](https://lgprgr.github.io/trance-broadcast-tracker/). The old Pages address no longer serves the tracker.
+- Extended the archive back to the ASOT pilot in 2001 and added Above & Beyond’s TATW and ABGT history plus GDJB from January 2025. This tag contains 2,619 broadcasts and 70,621 counted plays.
+- Added a responsive year timeline, show filters, bounded paired navigation and historical calendar cards. Annual rankings include every enabled show in the selected year.
+- Added independent listening preferences, live destinations, podcast replays, multipart recordings and daily Mixcloud checks. Improved single-remix credits, play histories and minimum-play filtering.
+- Added GDJB podcast imports, queued announcements and separate ABGT holiday handling. Pages validates the compact archive before publishing.
+- Added a [maintainer handoff](docs/HANDOFF.md) with data contracts, correction steps and troubleshooting.
+
+| Show | Broadcasts at this tag | Most recent saved broadcast |
+| --- | ---: | --- |
+| ASOT | 1,324 | 1308 · December 17, 2026 |
+| TATW | 452 | 450 · November 10, 2012 |
+| ABGT | 740 | 707 · December 11, 2026 |
+| GDJB | 103 | December 17, 2026 |
+
+[Compare with 20261216.3](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261216.3...20261218)
 
 ## [20261216.3](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.3) · December 16, 2026
 

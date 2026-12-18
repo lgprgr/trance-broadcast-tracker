@@ -1,6 +1,6 @@
 # <img src="logo.svg" alt="TBT" width="40" align="center"> Trance Broadcast Tracker (TBT)
 
-[Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
+[Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
 An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, plus Markus Schulz’s **Global DJ Broadcast (GDJB)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
@@ -114,7 +114,7 @@ Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon w
 
 ## Explore annual track rankings
 
-To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
+To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select an individual show count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
 Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows, **Hide IDs** and **Merge remixes** start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
@@ -128,7 +128,7 @@ Each song counts once per appearance, including repeats in an episode. Only the 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-The daily update also checks for newly published credits. Episodes with IDs are revisited daily for the first 28 days and weekly after that. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
+The daily update also checks for newly published credits. Numbered ASOT and ABGT episodes with IDs are eligible for review daily for the first 28 days and weekly after that. GDJB checks matching lists in the rolling podcast feed. TATW and unnumbered ASOT and ABGT specials need manual review. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
 
 ## When the data changes
 
@@ -155,4 +155,4 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the local tracker](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment.
 
-Use `npm test` to run the tests. No package installation or build step is required. See the [maintenance guide](MAINTENANCE.md) for local data checks, troubleshooting and releases.
+Use `npm test` to run the tests. No package installation or build step is required. Start with the [developer handoff](docs/HANDOFF.md) for architecture, safe changes and diagnostics. The [maintenance guide](MAINTENANCE.md) covers collection, historical sources, troubleshooting and releases.

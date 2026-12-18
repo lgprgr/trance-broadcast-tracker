@@ -1,8 +1,8 @@
 # Maintaining Trance Broadcast Tracker
 
-[Visitor guide](README.md) · [Stable versions](CHANGELOG.md) · [Workflow runs](https://github.com/lgprgr/trance-broadcast-tracker/actions)
+[Developer handoff](docs/HANDOFF.md) · [Visitor guide](README.md) · [Stable versions](CHANGELOG.md) · [Workflow runs](https://github.com/lgprgr/trance-broadcast-tracker/actions)
 
-The site serves static files from GitHub Pages. The updater collects episode data from the official sources. The browser reads published JSON, calculates the local schedule and applies the selected filters.
+New to the project? Start with the [data flow and repair walkthrough](docs/HANDOFF.md#follow-one-broadcast). The site serves static files from GitHub Pages. The updater collects episode data from the official sources. The browser reads published JSON, calculates the local schedule and applies the selected filters.
 
 ## Local checks
 
@@ -55,8 +55,8 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 
 ## Automated updates and deployment
 
-1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It tests the code, runs the updater and commits changed JSON to `main`. The job needs repository contents write access. If the schedule changes, update `dailyCheck()` in `app.js` and the [README](README.md) too.
-2. For each show the updater checks numbered episodes in sequence through the current UTC date. It stops that show at the first missing or inconsistent result. A source failure can leave a pending episode while the other show advances. An inconsistent sequence of episode numbers fails the run.
+1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It tests the code, runs the updater and commits changed JSON to `main`. The job needs repository contents write access. If the schedule changes, update this guide and the [README](README.md). The header shows the actual last check and content update in the visitor’s time zone.
+2. For ASOT and ABGT the updater checks numbered episodes in sequence through the current UTC date. GDJB follows the [date-based podcast rules](#show-identities-and-assets). TATW is a closed archive. A missing numbered episode stops that numbered sequence while other shows can advance. An inconsistent sequence of episode numbers fails the run.
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. Official prefixes are stored as `feature` or `guest` on each play. They never change the artist, title, statistics key or chapter matching. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
@@ -73,7 +73,7 @@ The keys use the same normalized artist and full title as the annual statistics.
 
 ### Broadcast status
 
-The daily update and manual refresh save verified YouTube announcements up to 35 days ahead. Each show keeps its first active or upcoming broadcast in `announcement`, followed by `laterAnnouncements` in chronological order. After airtime, `pendingBroadcasts` retains verified numbered episodes and recognized ABGT specials until the credits arrive. A failed listing or video request preserves saved broadcasts.
+Scheduled and manually dispatched runs check ASOT and ABGT for verified YouTube announcements up to 35 days ahead. Each of these shows keeps its first active or upcoming broadcast in `announcement`, followed by `laterAnnouncements` in chronological order. After airtime, `pendingBroadcasts` retains verified numbered episodes and recognized ABGT specials until the credits arrive. A failed listing or video request preserves saved broadcasts.
 
 The updater recognizes ABGT Best Of parts, Year Mix, named specials and Journey broadcasts. It verifies the recording ID, channel and title and reads the tracklist from the completed recording. It can also recover a missed special from the channel’s recent streams within 35 days of airtime. The London broadcast date determines the annual statistics, even if the title names a different year or the upload was published earlier. Each special has a null episode number. A special occupying a weekly slot advances the next check by one week while preserving the expected episode number. Missing special credits are retried independently of the numbered sequence.
 
@@ -90,19 +90,33 @@ The browser clock handles the countdown, LIVE badge and rollover without an extr
 - [Pinned albums](scripts/official-albums.json) and Apple catalog discoveries must match the official artist, episode, DJ mix and release date within two days. Up to six unpinned episodes per run get catalog searches on a rotating basis.
 - Keep the original credit, evidence URLs and check time under `track.resolution` in `data/episodes.json`. Corrections leave the review queue. Unresolved rows in `data/stats.json` have an `occurrence` keyed by show, date, episode and position.
 
-Recent episodes are eligible daily through age 28 days. Older numbered episodes rotate by episode number modulo seven against the UTC day number. The review queue processes the newest eligible broadcasts first. Dated specials need manual credit checks. Three workers take new episodes for up to four minutes. Check the run summary for errors or deferred work. Failures leave those credits unchanged for a future check. To attempt every eligible episode locally, run `npm run update-data -- --review-all-ids` in a disposable checkout. This runs the full updater with a ten-minute ID budget and the same catalog search cap.
+Recent numbered ASOT and ABGT episodes are eligible daily through age 28 days. Older numbered episodes rotate by episode number modulo seven against the UTC day number. The review queue processes the newest eligible broadcasts first. ASOT and ABGT specials and TATW need manual credit checks. GDJB has a separate feed-based review. Three workers take new episodes for up to four minutes. Check the run summary for errors or deferred work. Failures leave those credits unchanged for a future check. To attempt every eligible episode locally, run `npm run update-data -- --review-all-ids` in a disposable checkout. This runs the full updater with a ten-minute ID budget and the same catalog search cap.
+
+### Workflow dependencies and recovery
+
+| Workflow | Trigger and write scope | Operational checks |
+| --- | --- | --- |
+| `update-data.yml` | Scheduled or manually dispatched on `main`. Contents write for the three core JSON files. | 15-minute job. Check source warnings, review counts, snapshot validation and the commit step. A check-only commit is expected. |
+| `track-info.yml` | A successful **Update episode data** run on `main` or manual dispatch. Contents write for `data/track-info.json`. | Eight-minute job. The `workflow_run` dependency uses the upstream workflow’s display name. Update both files if renaming it. An unchanged cache skips deployment. |
+| `pages.yml` | Push to `main`, manual dispatch or a reusable call from either writer after a push. | Five-minute build and 12-minute deployment. Build needs contents read. Deployment uses Pages write, OIDC identity token write and the `github-pages` environment. |
+
+The three workflows use separate concurrency groups. Pages serializes deployments. The two data writers can still race another push. If a push fails, inspect the latest commit and rerun the affected workflow from current `main`. A failed build can leave newer JSON on GitHub than the public site. Check the build checkout and deployment before manually editing any data.
+
+For a fresh deployment, configure GitHub Pages to use GitHub Actions and allow the two update jobs to push to `main` under the repository’s branch rules. No personal token is required by the current workflows. Keep the public project path, repository homepage, sharing image URL and documentation links consistent. The build uses `GITHUB_REPOSITORY` for the stable link. Only staged files reach Pages.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | Last check advanced, data unchanged | Read the update run summary. The next episode may be in the future or awaiting an official tracklist. |
-| Last check did not advance | Check both workflows. A successful check still needs a successful deployment. A deployment alone does not check sources. |
+| Last check did not advance | Check the episode updater and its Pages jobs. A successful check still needs a successful deployment. A deployment alone does not check sources. |
 | Data reached `main` but Pages failed | If only the deploy job failed and the artifact is current and unexpired, use **Re-run failed jobs**. Otherwise run **Deploy Trance Broadcast Tracker** on `main` to publish the latest commit without fetching episodes again. Separate jobs reduce the risk of [GitHub listing a new artifact too late](https://github.com/actions/deploy-pages/issues/451). |
 | A show stays pending | Compare its `nextEpisode` number and date with the official source and review run warnings. Skipped numbers, unusual article URLs and changed source formats can block later episodes for that show. |
 | A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
+
+For a layer-by-layer diagnosis and the exact local rebuild command, see [the handoff](docs/HANDOFF.md#data-contracts-and-safe-corrections). Before using an old rollback example, inspect the original diff and test in a disposable branch. Whole-file restores from a historical commit can discard later shows, recordings and corrections.
 
 ## Trance Around the World
 
@@ -124,6 +138,13 @@ git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
 The daily episode updater checks the latest 100 public uploads on each of the [Armin van Buuren](https://api.mixcloud.com/ArminvanBuuren/cloudcasts/?limit=100) and [Above & Beyond](https://api.mixcloud.com/aboveandbeyond/cloudcasts/?limit=100) Mixcloud profiles. For a historical backfill, follow each catalog’s paging.next URLs, collect all pages and call matchMixcloud once per show. Use the official episode numbers because historical uploads can share a publication date. Preserve separate broadcast dates for multiweek ASOT specials. Existing links survive source failures. Ambiguous recordings require manual review.
 
 The independent [TATW podcast feed](https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml) supplies 468 audio enclosures for 450 numbered shows. Match the number and part in each title to the enclosure filename and store the published URL in archiveAudio. Keep the guest sets already on Mixcloud. The archive host rate-limits batch requests. Check the feed instead of downloading the media. DI.FM links point to schedules only. GDJB’s player is separate from its Podbean replay.
+
+### Adding a show
+
+1. Register the show, date range, host column, weekday, marks and accent. Decide whether the archive begins after the actual debut. Check the timeline jump, footer, shared column behavior and show filters.
+2. For an active series, add the schedule record and source-local zone and time. Implement its own discovery and collection paths before enabling it. Audit `streamChannels`, `updateAnnouncements`, `collectEpisodes`, `reviewIds` and `refreshRecordings`. Existing ASOT and ABGT fallbacks are show-specific.
+3. For another date-based show, generalize the GDJB-specific Thursday start date in `check-data.mjs`, the pending logic in `schedule.js` and the sequence calculation in `track-info.js`. Define explicit rules for specials, missed weeks and same-day collisions. For an ended show, keep it out of the active schedule.
+4. Add verified source links, service preferences and media patterns where appropriate. Check `upcomingLinks`, `replayLinks`, `renderTracklist` and the CSS visibility rules. Add regression tests for overlapping years, numbering, missing credits, replay URLs and annual totals. Follow [Adding an earlier year](#adding-an-earlier-year) for the archive import.
 
 ### Show identities and assets
 
@@ -321,7 +342,7 @@ These scripts use `curl` and rewrite the saved files. Run them only in a disposa
 
 1. Run the tests and snapshot check. Preview the tracker on desktop and mobile. Check a tracklist, both Spotify modes, the YouTube timestamps and the merged and unmerged play histories.
 2. Add a summary to [CHANGELOG.md](CHANGELOG.md). Use `YYYYMMDD` for the first stable tag of the day and `YYYYMMDD.2`, `YYYYMMDD.3` and so on for subsequent releases. Preserve existing tags.
-3. Commit the release changes on `main`. Check `git status -sb` and `git log -1 --oneline`, then use the following commands for the first release of the day. For a later release, set `version` to the full suffixed tag instead.
+3. Fetch `origin/main` and the tags. Check `git ls-remote --tags origin "refs/tags/$(date +%Y%m%d)*"` for collisions. Reconcile any newer automated commits and repeat the checks if the snapshot changed. Commit the release changes on `main`. Check `git status -sb` and `git log -1 --oneline`, then use the following commands for the first release of the day. For a later release, set `version` to the full suffixed tag instead.
 
 ```sh
 version=$(date +%Y%m%d)
@@ -329,6 +350,6 @@ git tag -a "$version" -m "Trance Broadcast Tracker $version (stable)"
 git push --atomic origin main "refs/tags/$version"
 ```
 
-4. Verify the [deployment](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) and open the footer link on the [live site](https://lgprgr.github.io/trance-broadcast-tracker/). A tag-only push does not trigger deployment. In that case, run **Deploy Trance Broadcast Tracker** on `main` or wait for the next successful update.
+4. Verify the remote tag object with `git ls-remote --tags origin "refs/tags/$version*"`. The peeled `^{}` entry must match the release commit. Verify the [deployment](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) and open the footer link on the [live site](https://lgprgr.github.io/trance-broadcast-tracker/). A tag-only push does not trigger deployment. In that case, run **Deploy Trance Broadcast Tracker** on `main` or wait for the next successful update.
 
 The badge uses the highest version-sorted date tag reachable from `main`. It identifies the latest stable release even when later changes have been deployed. The private npm package version and the data timestamps are independent of this badge.
