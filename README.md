@@ -100,7 +100,7 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 
 ### Live radio and recordings
 
-Use **Streams** next to Spotify to show or hide listening links. Select **Streams ▾** to choose individual services. The browser saves those preferences locally when possible. Spotify track searches work independently.
+The first row of switches selects shows. The second row controls listening links for each service independently. The browser remembers your choices when local storage is available.
 
 - **DI** opens the station schedule for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
 - **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Gray headphones mean a podcast replay is pending. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
@@ -110,7 +110,7 @@ Use **Streams** next to Spotify to show or hide listening links. Select **Stream
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
-- The **Spotify links** switch at the right of the show controls starts on and applies to tracklists, rankings and play histories. Click the Spotify logo or **Links** to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- The **Spotify** switch starts on and applies to tracklists, rankings and play histories. Click the Spotify logo to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
 ## Explore annual track rankings
 

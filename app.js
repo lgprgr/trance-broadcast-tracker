@@ -574,12 +574,6 @@ function setupSpotify() {
   try {
     if (localStorage.getItem("spotifyMode") === "web") state.spotifyMode = "web";
   } catch { /* Storage may be unavailable in private browsing. */ }
-  const toggle = $("#spotify-links");
-  const updateLinks = () => document.body.classList.toggle("show-spotify", toggle.checked);
-  updateLinks();
-  toggle.addEventListener("change", updateLinks);
-  $(".spotify-settings").insertAdjacentHTML("afterbegin", spotifyIcon);
-
   const options = $("#spotify-options");
   function markDestination() {
     for (const choice of options.querySelectorAll("[data-mode]")) {
@@ -635,44 +629,48 @@ function trackBadges(track, previous, firstPlay) {
 
 const services = {
   youtube: ["YouTube", youtubeIcon(19, 14)],
-  di: ["DI.FM · Radio schedule", '<b class="di-mark">DI</b>'],
-  live: ["GDJB · Live player", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
+  spotify: ["Spotify", spotifyIcon],
   mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
-  podbean: ["Podbean · GDJB", infoIcon("plays")],
-  archive: ["TATW podcast archive", infoIcon("plays")],
+  podbean: ["Podbean", infoIcon("plays")],
+  di: ["DI.FM", '<b class="di-mark">DI</b>'],
+  live: ["GDJB live", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
+  archive: ["TATW archive", infoIcon("plays")],
 };
 
 function setupStreams() {
-  const master = $("#stream-links");
   const list = $("#service-list");
-  list.innerHTML = Object.entries(services).map(([key, [label, icon]]) => `
-    <label class="switch-control">
-      <input type="checkbox" value="${key}" checked>
-      <span class="switch-track" aria-hidden="true"></span>
-      <span class="service-mark ${key}" aria-hidden="true">${icon}</span>${label}
-    </label>`).join("");
+  list.innerHTML = Object.entries(services).map(([key, [label, icon]]) => {
+    const mark = key === "spotify"
+      ? `<button type="button" class="spotify-settings" popovertarget="spotify-options"
+          aria-label="Choose Spotify app or web player" title="Choose Spotify app or web player">${icon}</button>`
+      : `<label for="${key}-links" class="service-mark" aria-hidden="true">${icon}</label>`;
+    return `<div class="service" data-service="${key}">
+      <label class="switch-control" for="${key}-links">
+        <input type="checkbox" id="${key}-links" value="${key}" checked>
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+      ${mark}
+      <label for="${key}-links">${label}</label>
+    </div>`;
+  }).join("");
   const inputs = [...list.querySelectorAll("input")];
   try {
     const saved = JSON.parse(localStorage.getItem("streamOptions"));
-    master.checked = saved?.enabled !== false;
-    for (const input of inputs) input.checked = saved?.[input.value] !== false;
+    // The former master switch never controlled Spotify.
+    for (const input of inputs) {
+      input.checked = saved?.[input.value] !== false && (input.value === "spotify" || saved?.enabled !== false);
+    }
   } catch { /* Storage is optional. */ }
   function apply() {
-    const choices = { enabled: master.checked };
-    for (const input of inputs) {
-      choices[input.value] = input.checked;
-      document.body.classList.toggle("hide-" + input.value, !master.checked || !input.checked);
+    const choices = {};
+    for (const { value, checked } of inputs) {
+      choices[value] = checked;
+      if (value === "spotify") document.body.classList.toggle("show-spotify", checked);
+      else document.body.classList.toggle("hide-" + value, !checked);
     }
     try { localStorage.setItem("streamOptions", JSON.stringify(choices)); } catch { /* Session only. */ }
   }
-  master.addEventListener("change", () => {
-    if (master.checked && !inputs.some(input => input.checked)) inputs.forEach(input => input.checked = true);
-    apply();
-  });
-  list.addEventListener("change", () => {
-    master.checked = inputs.some(input => input.checked);
-    apply();
-  });
+  list.addEventListener("change", apply);
   apply();
 }
 

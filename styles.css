@@ -1040,9 +1040,6 @@ button.episode-summary::after {
 }
 
 .show-switches {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   margin-top: 12px;
   padding: 6px 12px;
   border: 1px solid var(--line);
@@ -1057,8 +1054,8 @@ button.episode-summary::after {
   .calendar-event { grid-column: var(--slot); }
 }
 @media (max-width: 520px) {
-  .show-switches { padding-inline: 8px; gap: 5px; }
-  .show-switches .switches-row { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 12px; }
+  .show-switches { padding-inline: 8px; }
+  .show-switches .switches-row { justify-content: space-between; gap: 2px 6px; }
   .show-switches .switch-control { gap: 4px; font-size: 10px; }
   .show-switches .switch-track { zoom: .84; }
 }
@@ -1244,39 +1241,60 @@ td:nth-child(2) {
   font-weight: 500;
 }
 
-.link-controls, .stream-controls, .media-links {
+.media-links, .service { display: flex; align-items: center; }
+#service-list {
   display: flex;
-  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
 }
-.link-controls {
-  margin-left: auto;
-  flex: none;
-  gap: 12px;
+.service { gap: 5px; white-space: nowrap; font-size: 11px; }
+.service label { display: flex; align-items: center; min-height: 32px; cursor: pointer; }
+.service[data-service="youtube"] { --accent: #ff6778; }
+.service[data-service="spotify"] { --accent: #1ed760; }
+.service[data-service="mixcloud"] { --accent: #aebeff; }
+.service[data-service="podbean"] { --accent: var(--gdjb-accent); }
+.service[data-service="di"] { --accent: #86cfff; }
+.service[data-service="archive"] { --accent: var(--tatw-accent); }
+.service-mark, .spotify-settings {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
 }
-.stream-controls { gap: 6px; }
-.stream-settings {
-  padding: 0;
+.service[data-service="youtube"] .service-mark { color: #ff2340; }
+.service:has(input:not(:checked)) { color: var(--muted); }
+.service:has(input:not(:checked)) .service-mark { opacity: .55; }
+.spotify-settings {
   background: transparent;
   border: 0;
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 11px;
+  border-radius: 6px;
+  padding: 0 4px;
+  margin: 0 -4px;
   min-height: 32px;
+  cursor: pointer;
 }
-.stream-settings:is(:hover,:focus-visible) { color: var(--accent); }
-#stream-options p, .recording-menu p { margin: 0 0 7px; }
-#service-list label { min-height: 35px; }
-.service-mark { display: grid; place-items: center; width: 22px; color: var(--accent); }
-.service-mark.youtube { color: #ff2340; }
-.service-mark.podbean { --accent: var(--gdjb-accent); }
-.service-mark.archive { --accent: var(--tatw-accent); }
+.spotify-settings svg { width: 17px; height: 17px; }
+.spotify-settings:is(:hover,:focus-visible) { background: #1ed76020; }
+@media (max-width: 960px) {
+  #service-list { display: grid; grid-template-columns: repeat(4, max-content); gap: 0 20px; }
+}
+@media (max-width: 600px) {
+  #service-list { grid-template-columns: repeat(2, 1fr); gap: 0 10px; }
+  .service { font-size: 10px; gap: 4px; }
+  .service-mark, .spotify-settings { width: 22px; }
+  .spotify-settings { margin: 0; padding: 0; }
+}
+.recording-menu p { margin: 0 0 7px; }
 .recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }
 .recording-menu a:hover { background: #ffffff12; }
 button.audio-link { padding: 0; cursor: pointer; background: transparent; border: 0; }
 button.audio-link:hover { background: #ffffff15; }
 .di-mark { border: 1px solid; border-radius: 4px; padding: 2px 3px; font: 800 11px/1 system-ui; }
-.audio-link.di, .service-mark.di { color: #86cfff; }
-.audio-link.mixcloud, .service-mark.mixcloud { color: #aebeff; }
+.audio-link.di { color: #86cfff; }
+.audio-link.mixcloud { color: #aebeff; }
 .media-links .audio-link .fact-icon { width: 18px; height: 18px; color: inherit; }
 .media-links span.audio-link { color: #787e89; }
 .archive-event .media-links > :is(a,button.audio-link) { position: relative; z-index: 1; }
@@ -1284,11 +1302,6 @@ button.audio-link:hover { background: #ffffff15; }
   .episode-cell:has(.media-links > :is(.youtube-link, .audio-link) + .audio-link) .episode-summary {
     padding-right: 89px;
   }
-}
-@media (max-width: 670px) {
-  .link-controls { flex-direction: column; align-items: start; gap: 0; border-left: 1px solid var(--line); padding-left: 9px; }
-  .link-controls .spotify-controls { border: none; padding-left: 0; gap: 6px; }
-  .show-switches .switches-row { display: grid; grid-template-columns: repeat(2,max-content); }
 }
 @media (max-width: 440px) {
   .calendar-event-footer { column-gap: 3px; }
@@ -1298,17 +1311,6 @@ button.audio-link:hover { background: #ffffff15; }
 .hide-di .audio-link.di, .hide-live :is(.audio-link.live,footer a[data-show="gdjb"]),
 .hide-podbean .audio-link.podbean, .hide-archive .audio-link.archive,
 .hide-mixcloud :is(.audio-link.mixcloud,.listen.mixcloud,footer a[data-show="tatw"]) { display: none; }
-
-.spotify-controls {
-  --accent: #1ed760;
-  flex: none;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 26px;
-}
 
 :is(.tracklists-panel, .statistics-panel) .panel-heading {
   display: flex;
@@ -1321,28 +1323,7 @@ button.audio-link:hover { background: #ffffff15; }
   margin: 0;
 }
 
-.spotify-settings {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 26px;
-  padding: 0;
-  color: var(--ink);
-  font-size: 11px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.spotify-settings svg {
-  width: 15px;
-  height: 15px;
-  color: #1ed760;
-}
-
-.spotify-settings:hover { color: var(--accent); }
-
-:is(#spotify-options, #stream-options, .recording-menu) {
+:is(#spotify-options, .recording-menu) {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1351,7 +1332,7 @@ button.audio-link:hover { background: #ffffff15; }
 }
 
 @supports (top: anchor(bottom)) {
-  :is(#spotify-options, #stream-options, .recording-menu) {
+  :is(#spotify-options, .recording-menu) {
     position-anchor: auto;
     inset: calc(anchor(bottom) + 5px) anchor(right) auto auto;
     margin: 0;
@@ -1876,8 +1857,6 @@ footer a {
 }
 
 @media (max-width: 370px) {
-  .spotify-controls { gap: 3px; padding-left: 6px; }
-  .spotify-settings { font-size: 0; gap: 0; justify-content: center; min-width: 24px; }
   .show-switches .switches-row { gap: 6px; }
   .show-switches .switch-control { gap: 4px; }
   .remix-name { flex-basis: 100%; }
