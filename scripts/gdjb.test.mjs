@@ -17,7 +17,8 @@ function run(schedule, episodes, xml, at = "2026-12-31T20:00:00Z") {
     async () => new Response(xml), new Date(at));
 }
 
-test("early publications wait until the broadcast ends and duplicate posts do not count", async () => {
+test("early publications wait until the broadcast ends and duplicate posts do not count", async t => {
+  t.mock.method(console, "warn", () => {});
   const schedule = show(), episodes = [];
   const feed = item(23, tracks + "<br>Guest &amp; Friends<br>01. A - B [Highlight]<br>Back with Markus Schulz<br>11. D - E") + item(23);
   await run(schedule, episodes, feed, "2026-12-24T18:59:00Z");
@@ -33,7 +34,8 @@ test("early publications wait until the broadcast ends and duplicate posts do no
   assert.throws(() => parseFeed(item(21)), /No dated/);
 });
 
-test("a missing week stays due while later entries load and ID corrections remain possible", async () => {
+test("a missing week stays due while later entries load and ID corrections remain possible", async t => {
+  t.mock.method(console, "warn", () => {});
   const schedule = show(), episodes = [];
   await run(schedule, episodes, item(31) + item(24, "1. Artist - Title"));
   assert.equal(schedule.nextEpisode.date, "2026-12-24");

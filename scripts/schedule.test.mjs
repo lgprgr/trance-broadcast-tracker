@@ -100,7 +100,8 @@ test("older missing tracklists stay separate and the latest schedule survives ro
   assert.equal(calendar(s, start + 400 * 86400000, zone).upcoming.date.slice(0, 4), "2028");
 });
 
-test("GDJB follows Eastern noon and retries missing broadcasts without inferring numbers", async () => {
+test("GDJB follows Eastern noon and retries missing broadcasts without inferring numbers", async t => {
+  t.mock.method(console, "warn", () => {});
   assert.equal(regularStart("gdjb", "2026-07-02"), Date.parse("2026-07-02T16:00:00Z"));
   const sample = { id: "gdjb", nextEpisode: { date: "2026-12-24", number: null } };
   const now = new Date("2026-12-24T19:01:00Z");
