@@ -99,3 +99,18 @@ test("older missing tracklists stay separate and the latest schedule survives ro
   assert.deepEqual(calendar(s, +after, zone).pending.map(t => t.number), [707, 708]);
   assert.equal(calendar(s, start + 400 * 86400000, zone).upcoming.date.slice(0, 4), "2028");
 });
+
+test("GDJB previews follow Eastern noon with no inferred numbers or automatic imports", async () => {
+  assert.equal(regularStart("gdjb", "2026-07-02"), Date.parse("2026-07-02T16:00:00Z"));
+  const sample = { id: "gdjb", preview: true, nextEpisode: { date: "2026-12-24", number: null } };
+  const now = new Date("2026-12-24T19:01:00Z");
+  const { pending, upcoming } = calendar(sample, +now, zone);
+  assert.equal(upcoming.start, Date.parse("2026-12-31T17:00:00Z"));
+  assert.deepEqual(pending, []);
+  let requests = 0;
+  const request = () => { requests++; };
+  const schedule = { shows: [sample] };
+  await updateAnnouncements(schedule, now, request);
+  await collectEpisodes(schedule, [], "2026-12-24", request, now);
+  assert.equal(requests, 0);
+});

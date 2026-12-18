@@ -50,8 +50,15 @@ for (const { show, date, number, tracklist, broadcast } of episodes) {
   if (!latest.has(show) || number > latest.get(show).number) latest.set(show, { number, date });
 }
 
-for (const { id, latestEpisode, nextEpisode } of shows) {
+for (const { id, latestEpisode, nextEpisode, preview } of shows) {
   const { number, date } = latestEpisode;
+  if (preview) {
+    const sample = episodes.filter(e => e.show === id);
+    assert.equal(sample.length, 1);
+    assert.equal(sample[0].date, date);
+    assert.equal(Date.parse(nextEpisode.date) - Date.parse(date), 7 * 86400000);
+    continue;
+  }
   assert.deepEqual(latest.get(id), { number, date }, "Schedule disagrees with archive for " + id);
   assert.equal(nextEpisode.number, number + 1, "Invalid next episode for " + id);
   assert.ok(validDate(nextEpisode.date) && nextEpisode.date > date, "Invalid next date for " + id);

@@ -4,7 +4,7 @@
   const hour = 3600000;
   const day = 24 * hour;
   const week = 7 * day;
-  const zones = { asot: "Europe/Amsterdam", abgt: "Europe/London" };
+  const zones = { gdjb: "America/New_York", asot: "Europe/Amsterdam", abgt: "Europe/London" };
 
   const hourFormats = new Map();
   const dateFormats = new Map();
@@ -26,7 +26,7 @@
   }
 
   function regularStart(id, date) {
-    return eveningTime(date, zones[id], id === "asot" ? 20 : 19);
+    return eveningTime(date, zones[id], { asot: 20, abgt: 19, gdjb: 12 }[id]);
   }
 
   function broadcastEnd(start, announcement) {

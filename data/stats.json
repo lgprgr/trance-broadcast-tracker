@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T13:46:01.356Z",
+  "updatedAt": "2026-12-18T15:24:22.413Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -532824,8 +532824,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 100,
-      "totalTrackplays": 3085,
+      "totalEpisodes": 101,
+      "totalTrackplays": 3125,
       "tracks": [
         {
           "artist": "Ronski Speed",
@@ -534230,6 +534230,22 @@
           "spotifyUrl": "https://open.spotify.com/search/Eric%20Luttrell%20LOVE"
         },
         {
+          "artist": "Adam Beyer & Mark Reeve",
+          "title": "Love Within",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Adam%20Beyer%20%26%20Mark%20Reeve%20Love%20Within"
+        },
+        {
           "artist": "Simon Gregory",
           "title": "Luminosity",
           "plays": 3,
@@ -534442,6 +534458,20 @@
           "spotifyUrl": "https://open.spotify.com/search/Phillip%20Castle%20%26%20LESSISLESS%20Open%20Skies"
         },
         {
+          "artist": "Ferry Corsten",
+          "title": "Persiste",
+          "plays": 3,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5uY58WLo4B80sIvvLnSIeR"
+        },
+        {
           "artist": "C-Systems",
           "title": "Pillars of Light",
           "plays": 3,
@@ -534590,6 +534620,36 @@
             "abgt": 3
           },
           "spotifyUrl": "https://open.spotify.com/search/Grum%20%26%20Amba%20Shepherd%20Slow%20Motion"
+        },
+        {
+          "artist": "Elysian",
+          "title": "Sparks In The Night [Ciaran McAuley Remix]",
+          "plays": 3,
+          "shows": [
+            "abgt",
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 1,
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/2rcZvZ8Xec48rxWzoPJT2i"
+        },
+        {
+          "artist": "Orkidea",
+          "title": "Stop The Rock",
+          "plays": 3,
+          "shows": [
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 2,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Orkidea%20Stop%20The%20Rock"
         },
         {
           "artist": "Armin van Buuren x Omiki feat. Josh Cumbee",
@@ -535324,6 +535384,20 @@
           "spotifyUrl": "https://open.spotify.com/search/Matt%20Fax%20x%20Solarstone%20Ascended%20Cities%20(Ferry%20Corsten%20Mash%20Up)"
         },
         {
+          "artist": "Kryder",
+          "title": "Ascension",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5vNFfqqhApn1J0IE0rIyZy"
+        },
+        {
           "artist": "OLING",
           "title": "Ashram",
           "plays": 2,
@@ -535870,6 +535944,20 @@
           "spotifyUrl": "https://open.spotify.com/search/Harry%20Diamond%20feat.%20Alix%20Desire"
         },
         {
+          "artist": "Solarstone vs. Sirocco",
+          "title": "Destination (Effen Remix)",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/1eBD9Xg5Cba1lDe90fEmDY"
+        },
+        {
           "artist": "Alper Cetin",
           "title": "Devotion",
           "plays": 2,
@@ -536096,6 +536184,20 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Tinlicker%20%26%20Helsloot%20Edge%20Of%20Forever"
+        },
+        {
+          "artist": "Eli Brown",
+          "title": "Electrify",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Eli%20Brown%20Electrify"
         },
         {
           "artist": "Johan Vilborg",
@@ -537012,6 +537114,20 @@
           "spotifyUrl": "https://open.spotify.com/search/Pole%20Position%20feat.%20Steven%20Jones%20In%20Your%20Mind%20%5BTim%20Engelhardt%20Remix%5D"
         },
         {
+          "artist": "Sander van Doorn",
+          "title": "Inside This Room",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Sander%20van%20Doorn%20Inside%20This%20Room"
+        },
+        {
           "artist": "Kryder",
           "title": "Interstellar (Cornfield Chase)",
           "plays": 2,
@@ -537304,6 +537420,20 @@
           "spotifyUrl": "https://open.spotify.com/track/5rvp5xwYQ12nB5yffSF5Op"
         },
         {
+          "artist": "OTTAGON & Giuseppe Ottaviani",
+          "title": "Linking People",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/05fLJG6myRdqcrgbv1e3j8"
+        },
+        {
           "artist": "Paul Webster & Yasmin Jane",
           "title": "Live Forever",
           "plays": 2,
@@ -537410,20 +537540,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Oliver%20Smith%20%26%20Susie%20Ledge%20Love%20Is%20A%20Feeling%20%5BOliver%20Smith%20Club%20Mix%5D"
-        },
-        {
-          "artist": "Adam Beyer & Mark Reeve",
-          "title": "Love Within",
-          "plays": 2,
-          "shows": [
-            "asot",
-            "abgt"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Adam%20Beyer%20%26%20Mark%20Reeve%20Love%20Within"
         },
         {
           "artist": "Phynn x David Forbes",
@@ -537774,6 +537890,20 @@
           "spotifyUrl": "https://open.spotify.com/search/nilsix%2C%20Orjan%20Nilsen%2C%20and%20Mark%20Sixma%20Nostalgia"
         },
         {
+          "artist": "Markus Schulz, C-Systems, Ana Diaz",
+          "title": "Nothing Without Me",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%2C%20C-Systems%2C%20Ana%20Diaz%20Nothing%20Without%20Me"
+        },
+        {
           "artist": "DT8 Project & Simon Gregory",
           "title": "Now & Forever",
           "plays": 2,
@@ -537976,18 +538106,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Dusky%20Percy%20Veering"
-        },
-        {
-          "artist": "Ferry Corsten",
-          "title": "Persiste",
-          "plays": 2,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5uY58WLo4B80sIvvLnSIeR"
         },
         {
           "artist": "Sultan + Shepard",
@@ -538204,6 +538322,20 @@
             "asot": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/Ahmed%20Helmy%20%26%20Doppenberg%20pres.%20HEL%3ABRG%20Revelation"
+        },
+        {
+          "artist": "Markus Schulz & Daxson",
+          "title": "Reverence (Robert Nickson Remix)",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/0Tqbzw7dE2V65gK7izJjO9"
         },
         {
           "artist": "LAR & Taylr Renee",
@@ -538446,6 +538578,20 @@
           "spotifyUrl": "https://open.spotify.com/search/CVMRN%20%26%20Ro%20Silhouette"
         },
         {
+          "artist": "Plastic Boy",
+          "title": "Silver Bath (Charles D Remix)",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/5LMAJwMqHDQkVmbc8TLKTu"
+        },
+        {
           "artist": "YORK x Glenn Morrison x Skye Silansky",
           "title": "Silver On My Skin",
           "plays": 2,
@@ -538676,20 +538822,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Eelke%20Klein%20%26%20Eleonora%20Space%20Keeper"
         },
         {
-          "artist": "Elysian",
-          "title": "Sparks In The Night [Ciaran McAuley Remix]",
-          "plays": 2,
-          "shows": [
-            "abgt",
-            "asot"
-          ],
-          "perShow": {
-            "abgt": 1,
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/2rcZvZ8Xec48rxWzoPJT2i"
-        },
-        {
           "artist": "Susana",
           "title": "Standing With The Light",
           "plays": 2,
@@ -538748,18 +538880,6 @@
             "abgt": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/ANUQRAM%20%26%20Sense%20IS%20Steady%20Breakin%20%5BIlias%20Katelanos%20Remix%5D"
-        },
-        {
-          "artist": "Orkidea",
-          "title": "Stop The Rock",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Orkidea%20Stop%20The%20Rock"
         },
         {
           "artist": "Spencer Brown",
@@ -538872,6 +538992,20 @@
           "spotifyUrl": "https://open.spotify.com/search/ARTBAT%2C%20SIX40TWO%20Take%20You%20There"
         },
         {
+          "artist": "Mike EFEX",
+          "title": "Talk To Me",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/1szcGEafUYmpSHjI76j2GE"
+        },
+        {
           "artist": "ANOTR & 54 Ultra",
           "title": "Talk To You (Eli Brown Bootleg)",
           "plays": 2,
@@ -538882,6 +539016,20 @@
             "asot": 2
           },
           "spotifyUrl": "https://open.spotify.com/search/ANOTR%20%26%2054%20Ultra%20Talk%20To%20You%20(Eli%20Brown%20Bootleg)"
+        },
+        {
+          "artist": "Marco V",
+          "title": "Teaser",
+          "plays": 2,
+          "shows": [
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/track/68FsvIUa3npxWIcRRpjR4b"
         },
         {
           "artist": "Alex M.O.R.P.H. & Paul Denton",
@@ -540596,6 +540744,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Deadmau5%20Arguru%20(Little%20Foot%20Remix)"
         },
         {
+          "artist": "Argy & Omnya",
+          "title": "Aria (Omiki Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Argy%20%26%20Omnya%20Aria%20(Omiki%20Remix)"
+        },
+        {
           "artist": "Argy, Omnya",
           "title": "Aria vs Armin van Buuren – Communication",
           "plays": 1,
@@ -540702,18 +540862,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/19%3A26%20x%20Mariz%20Ascension"
-        },
-        {
-          "artist": "Kryder",
-          "title": "Ascension",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5vNFfqqhApn1J0IE0rIyZy"
         },
         {
           "artist": "John Grand x Sendr",
@@ -542672,6 +542820,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Maddix%20Coming%20Home"
         },
         {
+          "artist": "Eli Brown x Pan-Pot",
+          "title": "Coming in Heavy",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Eli%20Brown%20x%20Pan-Pot%20Coming%20in%20Heavy"
+        },
+        {
           "artist": "Nifra & Frank Spector",
           "title": "Comme Un Reve",
           "plays": 1,
@@ -543080,6 +543240,18 @@
           "spotifyUrl": "https://open.spotify.com/track/6psQLDvMnMMG7szIUOhplr"
         },
         {
+          "artist": "Drunken Kong",
+          "title": "Dark Days",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Drunken%20Kong%20Dark%20Days"
+        },
+        {
           "artist": "Robert Babicz",
           "title": "Dark Flower [Joris Voorn Remix]",
           "plays": 1,
@@ -543294,18 +543466,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%2C%20Ferry%20Corsten%2C%20Rank%201%20%26%20Ruben%20de%20Ronde%20Destination%20(ASOT%202024%20Anthem)"
-        },
-        {
-          "artist": "Solarstone vs. Sirocco",
-          "title": "Destination (Effen Remix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/1eBD9Xg5Cba1lDe90fEmDY"
         },
         {
           "artist": "Jan Blomqvist & Rodriguez Jr.",
@@ -543702,6 +543862,18 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Grum%20feat.%20Natalie%20Shay%20Don%E2%80%99t%20Look%20Down"
+        },
+        {
+          "artist": "Tiësto featuring Olivia Sebastianell",
+          "title": "Don't Lose Your Head",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Ti%C3%ABsto%20featuring%20Olivia%20Sebastianell%20Don't%20Lose%20Your%20Head"
         },
         {
           "artist": "Tiësto feat. Olivia Sebastianelli",
@@ -544148,16 +544320,16 @@
           "spotifyUrl": "https://open.spotify.com/search/Kryder%20Eivissa"
         },
         {
-          "artist": "Eli Brown",
-          "title": "Electrify",
+          "artist": "CIRCA96 x Ton TB",
+          "title": "Electronic Malfunction",
           "plays": 1,
           "shows": [
-            "asot"
+            "gdjb"
           ],
           "perShow": {
-            "asot": 1
+            "gdjb": 1
           },
-          "spotifyUrl": "https://open.spotify.com/search/Eli%20Brown%20Electrify"
+          "spotifyUrl": "https://open.spotify.com/search/CIRCA96%20x%20Ton%20TB%20Electronic%20Malfunction"
         },
         {
           "artist": "Farius",
@@ -545160,6 +545332,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Cosmic%20Gate%20Fire%20Wire%20(Dan%20Harrison%20Remix)"
+        },
+        {
+          "artist": "First State",
+          "title": "First State (Mike EFEX Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/First%20State%20First%20State%20(Mike%20EFEX%20Remix)"
         },
         {
           "artist": "Signum",
@@ -551342,18 +551526,6 @@
           "spotifyUrl": "https://open.spotify.com/track/1VOLJwOqbVkMSrCNAYTmp8"
         },
         {
-          "artist": "Sander van Doorn",
-          "title": "Inside This Room",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Sander%20van%20Doorn%20Inside%20This%20Room"
-        },
-        {
           "artist": "Nicolas June vs R.O.O.S.",
           "title": "Instant Sucker (ALT1 Mashup)",
           "plays": 1,
@@ -551424,6 +551596,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Armin%20van%20Buuren%20Into%20The%20Known%20(A%20State%20of%20Trance%202027%20Anthem)"
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "Into the Light",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Above%20%26%20Beyond%20Into%20the%20Light"
         },
         {
           "artist": "Beatsole",
@@ -552326,18 +552510,6 @@
           "spotifyUrl": "https://open.spotify.com/search/Soundprank%20Liminal%20Spaces"
         },
         {
-          "artist": "OTTAGON & Giuseppe Ottaviani",
-          "title": "Linking People",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/05fLJG6myRdqcrgbv1e3j8"
-        },
-        {
           "artist": "Frankyeffe",
           "title": "Liquid Clouds",
           "plays": 1,
@@ -552456,6 +552628,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/2Ty2mB8xh1lK6b5kjUkBSz"
+        },
+        {
+          "artist": "SELENA (KR)",
+          "title": "Lose Myself",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/SELENA%20(KR)%20Lose%20Myself"
         },
         {
           "artist": "Mia Mendi & Blake Light",
@@ -552938,6 +553122,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Maywave%20Mahuru"
         },
         {
+          "artist": "Nemke",
+          "title": "Maia",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Nemke%20Maia"
+        },
+        {
           "artist": "Richard Durand",
           "title": "Make Me Scream",
           "plays": 1,
@@ -552972,6 +553168,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/27FW1ApAetqzKfCBlKlAip"
+        },
+        {
+          "artist": "Daxson",
+          "title": "Manifesto",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Daxson%20Manifesto"
         },
         {
           "artist": "Ferry Corsten pres. Gouryella feat. Saskia Lie Atjam",
@@ -553694,6 +553902,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Andrew%20Rayel%20pres.%20EXTASIA%20feat.%20Diandra%20Faye%20My%20Ocean%20(Richard%20Durand%20Remix)"
         },
         {
+          "artist": "Andrew Rayel presents EXTASIA featuring Diandra Faye",
+          "title": "My Ocean (Richard Durand Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Andrew%20Rayel%20presents%20EXTASIA%20featuring%20Diandra%20Faye%20My%20Ocean%20(Richard%20Durand%20Remix)"
+        },
+        {
           "artist": "JXR",
           "title": "Myakka",
           "plays": 1,
@@ -554042,6 +554262,18 @@
           "spotifyUrl": "https://open.spotify.com/track/5TtTWaPLqSiIcS7MtP9Yzq"
         },
         {
+          "artist": "Arctic Barbers",
+          "title": "New Dawn",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Arctic%20Barbers%20New%20Dawn"
+        },
+        {
           "artist": "T78",
           "title": "New Horizon",
           "plays": 1,
@@ -554328,18 +554560,6 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Hessian%20%26%20ALLKNIGHT%20Nothing%20Less"
-        },
-        {
-          "artist": "Markus Schulz, C-Systems, Ana Diaz",
-          "title": "Nothing Without Me",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%2C%20C-Systems%2C%20Ana%20Diaz%20Nothing%20Without%20Me"
         },
         {
           "artist": "Mees Salomé, Thysma",
@@ -555044,6 +555264,18 @@
           "spotifyUrl": "https://open.spotify.com/search/John%20Grand%20Palermo"
         },
         {
+          "artist": "Eli Brown",
+          "title": "Panic Attack",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Eli%20Brown%20Panic%20Attack"
+        },
+        {
           "artist": "Mauro Picotto & T78",
           "title": "Papaye",
           "plays": 1,
@@ -555716,6 +555948,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Paul%20Oakenfold%20x%20Daxson%20x%20RAM%20RAMsterdam%20(Taken%20from%20Mission%20Underground)"
         },
         {
+          "artist": "Markus Schulz",
+          "title": "Rave Generator",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20Rave%20Generator"
+        },
+        {
           "artist": "Maddix & Bassjackers",
           "title": "Rave Therapy",
           "plays": 1,
@@ -555986,6 +556230,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Ben%20Gold%20Rest%20of%20Our%20Lives%20(Paul%20Webster%20Remix)%20(Outro%20Mix)"
         },
         {
+          "artist": "Argy, Paul Oakenfold & Planet Perfecto Knights",
+          "title": "ResuRection",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Argy%2C%20Paul%20Oakenfold%20%26%20Planet%20Perfecto%20Knights%20ResuRection"
+        },
+        {
           "artist": "ARGY x Paul Oakenfold x Planet Perfecto Knights",
           "title": "ResuRection (Taken from Mission Underground)",
           "plays": 1,
@@ -556056,18 +556312,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/0tbde9MidKAb5oK7op9Uk3"
-        },
-        {
-          "artist": "Markus Schulz & Daxson",
-          "title": "Reverence (Robert Nickson Remix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/0Tqbzw7dE2V65gK7izJjO9"
         },
         {
           "artist": "Pete K",
@@ -556310,6 +556554,18 @@
           "spotifyUrl": "https://open.spotify.com/search/The%20Rocketman%20%26%20TMPL%20Round%20%26%20Round"
         },
         {
+          "artist": "The Quest",
+          "title": "Round Trip",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/The%20Quest%20Round%20Trip"
+        },
+        {
           "artist": "Dusky",
           "title": "Royal Mint",
           "plays": 1,
@@ -556464,6 +556720,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Chicane%20feat.%20Moya%20Brennan%20Saltwater"
+        },
+        {
+          "artist": "Chicane featuring Moya Brennan",
+          "title": "Saltwater (UMEK & Danny Avila Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Chicane%20featuring%20Moya%20Brennan%20Saltwater%20(UMEK%20%26%20Danny%20Avila%20Remix)"
         },
         {
           "artist": "Chicane feat. Moya Brennan",
@@ -556716,6 +556984,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/0dKwgENd7NnvyCIP8uKg8j"
+        },
+        {
+          "artist": "Markus Schulz",
+          "title": "Second Tomorrow",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20Second%20Tomorrow"
         },
         {
           "artist": "Marie Vaunt",
@@ -557250,18 +557530,6 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Plastic%20Boy%20Silver%20Bath"
-        },
-        {
-          "artist": "Plastic Boy",
-          "title": "Silver Bath (Charles D Remix)",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/5LMAJwMqHDQkVmbc8TLKTu"
         },
         {
           "artist": "Plastic Boy",
@@ -558650,6 +558918,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Daniel%20Kandi%20pres.%20Timmus%20Symphonica"
         },
         {
+          "artist": "Zimmz & Pleasurekraft",
+          "title": "Sympoiesis",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Zimmz%20%26%20Pleasurekraft%20Sympoiesis"
+        },
+        {
           "artist": "The Thrillseekers",
           "title": "Synesthesia (Ferry Corsten Remix)",
           "plays": 1,
@@ -558836,18 +559116,6 @@
           "spotifyUrl": "https://open.spotify.com/track/3vW5zNoGwxB2TzRsMzdsWC"
         },
         {
-          "artist": "Mike EFEX",
-          "title": "Talk To Me",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/1szcGEafUYmpSHjI76j2GE"
-        },
-        {
           "artist": "T78, Caroline Roxy",
           "title": "Tame My Demons",
           "plays": 1,
@@ -558870,18 +559138,6 @@
             "abgt": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/AFFKT%20Tarabi"
-        },
-        {
-          "artist": "Marco V",
-          "title": "Teaser",
-          "plays": 1,
-          "shows": [
-            "asot"
-          ],
-          "perShow": {
-            "asot": 1
-          },
-          "spotifyUrl": "https://open.spotify.com/track/68FsvIUa3npxWIcRRpjR4b"
         },
         {
           "artist": "Progression x Ruben de Ronde x Daniel Wanrooy",
@@ -559220,6 +559476,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Trilucid%20%26%20Esque%20The%20Key"
         },
         {
+          "artist": "UMEK",
+          "title": "The Last Bow",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/UMEK%20The%20Last%20Bow"
+        },
+        {
           "artist": "Orjan Nilsen",
           "title": "The Late Anthem (Way Too Late mix)",
           "plays": 1,
@@ -559400,6 +559668,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Ciaran%20McAuley%20%26%20Shelby%20Merry%20The%20Party%20(Taken%20from%20Finding%20Me)"
         },
         {
+          "artist": "Rex Mundi vs. Ronski Speed & Sir Adrian",
+          "title": "The Perspective Space (Markus Schulz In Search of Sunrise Remix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Rex%20Mundi%20vs.%20Ronski%20Speed%20%26%20Sir%20Adrian%20The%20Perspective%20Space%20(Markus%20Schulz%20In%20Search%20of%20Sunrise%20Remix)"
+        },
+        {
           "artist": "Goodboys & Korolova",
           "title": "The Present",
           "plays": 1,
@@ -559470,6 +559750,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/Ultra%20Shock%20x%20Giuseppe%20Ottaviani%20The%20sound%20of%20E"
+        },
+        {
+          "artist": "Giuseppe Ottaviani & Ultra Shock",
+          "title": "The Sound of E",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Giuseppe%20Ottaviani%20%26%20Ultra%20Shock%20The%20Sound%20of%20E"
         },
         {
           "artist": "Giuseppe Ottaviani x Ultra Shock",
@@ -559578,6 +559870,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/search/ilan%20Bluestone%20The%20Waves%20(Sarah%20de%20Warren%20Remix)"
+        },
+        {
+          "artist": "Markus Schulz",
+          "title": "The West End",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Markus%20Schulz%20The%20West%20End"
         },
         {
           "artist": "Ashibah",
@@ -560486,6 +560790,18 @@
           "spotifyUrl": "https://open.spotify.com/search/HI-LO%20United%20in%20Trance%20vs%20Orjan%20Nilsen%20%E2%80%93%20Amsterdam%20vs%20Armin%20van%20Buuren%20%26%20Martin%20Garrix%20feat.%20Libby%20Whitehouse%20%E2%80%93%20Sleepless%20Nights%20(AvB%20Mashup)"
         },
         {
+          "artist": "Tao Andra",
+          "title": "Unity",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Tao%20Andra%20Unity"
+        },
+        {
           "artist": "Chris Metcalfe & Sue McLaren",
           "title": "Universal Healing",
           "plays": 1,
@@ -560894,6 +561210,18 @@
           "spotifyUrl": "https://open.spotify.com/search/Leaving%20Laurel%20we%20carried%20one%20another"
         },
         {
+          "artist": "Faithless",
+          "title": "We Come 1 (Adam Beyer Alt Mix)",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/Faithless%20We%20Come%201%20(Adam%20Beyer%20Alt%20Mix)"
+        },
+        {
           "artist": "Essential DJ-Team",
           "title": "We Hate To Rock (onTune Remix)",
           "plays": 1,
@@ -561060,6 +561388,18 @@
             "asot": 1
           },
           "spotifyUrl": "https://open.spotify.com/track/5VHHotDtcGA2qug1ZRqcqK"
+        },
+        {
+          "artist": "The Thrillseekers",
+          "title": "When Darkness Falls",
+          "plays": 1,
+          "shows": [
+            "gdjb"
+          ],
+          "perShow": {
+            "gdjb": 1
+          },
+          "spotifyUrl": "https://open.spotify.com/search/The%20Thrillseekers%20When%20Darkness%20Falls"
         },
         {
           "artist": "Paul van Dyk & Ciaran McAuley",

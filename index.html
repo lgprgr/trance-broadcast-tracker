@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Upcoming episodes, tracklists and annual statistics for A State of Trance, Trance Around the World and Group Therapy."
+      content="Upcoming episodes, tracklists and annual statistics for A State of Trance, Trance Around the World, Group Therapy and Global DJ Broadcast."
     />
     <title>Trance Calendar</title>
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -57,6 +57,14 @@
         </div>
       </template>
       <main id="top">
+        <div class="show-switches" hidden>
+          <div class="switches-row" role="group" aria-label="Enabled shows"></div>
+          <nav class="pair-nav" aria-label="Visible shows" hidden>
+            <button type="button" id="pair-prev" aria-label="Previous show">‹</button>
+            <span id="pair-position" aria-live="polite"></span>
+            <button type="button" id="pair-next" aria-label="Next show">›</button>
+          </nav>
+        </div>
         <section class="calendar-panel" id="shows" aria-label="Upcoming episodes">
           <div class="panel-heading">
             <div>
@@ -94,10 +102,6 @@
               </span>
             </label>
             <div class="stats-control-groups">
-              <div class="stats-control-group show-switches">
-                <span class="control-label">Shows</span>
-                <div class="switches-row"></div>
-              </div>
               <div class="stats-control-group filter-switches">
                 <span class="control-label">Filters</span>
                 <div class="switches-row">
@@ -160,6 +164,7 @@
           <span>Official sources</span>
           <a data-show="asot" href="https://www.astateoftrance.com/home/" target="_blank" rel="noopener">ASOT ↗</a>
           <a data-show="tatw" href="https://www.mixcloud.com/aboveandbeyond/above-beyond-tatw-449/" target="_blank" rel="noopener">TATW ↗</a>
+          <a data-show="gdjb" href="https://www.markusschulz.com/gdjb.html" target="_blank" rel="noopener">GDJB ↗</a>
           <a data-show="abgt" href="https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams" target="_blank" rel="noopener">ABGT ↗</a>
         </nav>
         <a href="#page-top">Back to top ↑</a>

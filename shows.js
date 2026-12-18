@@ -17,22 +17,51 @@
       debut: "2012-11-10", weekday: () => 5,
       logo: "abgt.jpg", artistLogo: "above-beyond.svg",
     },
+    gdjb: {
+      name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
+      debut: "2002-03-26", archiveFrom: "2026", dateBased: true, weekday: () => 4,
+      logo: "gdjb.jpg", artistLogo: "markus.png",
+    },
   };
 
   function available(year) {
     return Object.keys(shows).filter(id => {
       const { debut, finale } = shows[id];
-      return debut <= year + "-12-31" && (!finale || finale >= year + "-01-01");
+      return (!shows[id].archiveFrom || year >= shows[id].archiveFrom) && debut <= year + "-12-31" && (!finale || finale >= year + "-01-01");
     });
   }
 
-  function calendar(year, rows) {
-    const ids = available(year);
+  // Keep consecutive shows by the same host in one lane during a handover.
+  // Completed lanes precede the upcoming queue. Start at the first live or
+  // upcoming lane unless the visitor has moved the window manually.
+  function windowFor(ids, next, last, offset = null) {
+    const lanes = new Map();
+    for (const id of ids) {
+      const key = shows[id].column;
+      if (!lanes.has(key)) lanes.set(key, { ids: [], next: Infinity, last: 0 });
+      const lane = lanes.get(key);
+      lane.ids.push(id);
+      lane.next = Math.min(lane.next, next[id] ?? Infinity);
+      lane.last = Math.max(lane.last, last[id] ?? 0);
+    }
+    const queue = [...lanes.values()].sort((a, b) => {
+      if (a.next === Infinity && b.next === Infinity) return a.last - b.last;
+      if (a.next === Infinity) return -1;
+      if (b.next === Infinity) return 1;
+      return a.next - b.next;
+    });
+    const first = queue.findIndex(lane => Number.isFinite(lane.next));
+    const total = queue.length;
+    const start = Math.max(0, Math.min(total - 2, offset ?? Math.max(0, first)));
+    return { ids: queue.slice(start, start + 2).flatMap(lane => lane.ids), start, total };
+  }
+
+  function calendar(year, rows, ids = available(year)) {
     const columns = [...new Set(ids.map(id => shows[id].column))];
     const counts = Object.fromEntries(ids.map(id => [id, 0]));
     const weeks = new Map();
     // Descending air date. For one event shared by two shows, put the successor first.
-    const annual = rows.filter(e => e.date.startsWith(year)).sort((a, b) =>
+    const annual = rows.filter(e => e.date.startsWith(year) && ids.includes(e.show)).sort((a, b) =>
       b.date.localeCompare(a.date) || shows[b.show].debut.localeCompare(shows[a.show].debut) ||
       b.number - a.number);
     for (const entry of annual) {
@@ -60,5 +89,5 @@
     return { top, counts, lines };
   }
 
-  root.TranceShows = { shows, available, calendar };
+  root.TranceShows = { shows, available, calendar, windowFor };
 })(globalThis);

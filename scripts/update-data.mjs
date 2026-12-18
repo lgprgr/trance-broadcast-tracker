@@ -577,6 +577,7 @@ function saveBroadcasts(show, events, now, episodes) {
 export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) {
   let changed = false;
   for (const show of shows.shows) {
+    if (show.preview) continue;
     const missing = new Map(episodes
       .filter((entry) => entry.show === show.id && entry.number && !entry.broadcast)
       .map((entry) => [entry.number, entry]));
@@ -924,6 +925,7 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
   let changed = false;
 
   for (const show of shows.shows) {
+    if (show.preview) continue;
     const name = show.id.toUpperCase();
     // A missing tracklist must not block the next special or a numbered show.
     if (show.id === "abgt" && await collectSpecials(show, episodes, now, fetchImpl, summary)) {

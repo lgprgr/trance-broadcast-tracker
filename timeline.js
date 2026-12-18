@@ -61,9 +61,10 @@
       labels.innerHTML = ids.map(id => {
         const show = shows[id];
         const start = yearOf(show.debut);
+        const target = show.archiveFrom ?? start;
         const period = start + "–" + (show.finale ? yearOf(show.finale).slice(2) : "");
-        return `<button type="button" data-show="${id}" data-debut="${start}"
-          title="${show.name} · Go to ${start}" aria-label="Jump to ${show.name} in ${start}">
+        return `<button type="button" data-show="${id}" data-debut="${target}"
+          title="${show.name} · Go to ${target}" aria-label="Jump to ${show.name} in ${target}">
           <img class="radio-logo" src="./marks/${show.logo}" alt="">
           <span>${id.toUpperCase()}<small>${period}</small></span></button>`;
       }).join("");

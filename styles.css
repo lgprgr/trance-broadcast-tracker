@@ -7,6 +7,7 @@
   --accent: #63d9ff;
   --asot-accent: #63d9ff;
   --tatw-accent: #6de4bc;
+  --gdjb-accent: #ffb375;
   --abgt-accent: #b5a1ff;
   --companion: var(--abgt-accent);
   --purple: #8e72ff;
@@ -18,6 +19,12 @@
 /* Show surfaces inherit a single accent. Page controls retain their own blue. */
 [data-show="asot"] { --accent: var(--asot-accent); }
 [data-show="tatw"] { --accent: var(--tatw-accent); }
+[data-show="gdjb"] { --accent: var(--gdjb-accent); }
+body[data-lineup~="gdjb"] { --companion: var(--gdjb-accent); }
+[data-show="gdjb"] .radio-logo {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 12px #ffb37525;
+}
 [data-show="abgt"] { --accent: var(--abgt-accent); }
 
 body[data-lineup="asot"] { --companion: var(--asot-accent); }
@@ -933,14 +940,52 @@ button.episode-summary::after {
     rgba(255, 255, 255, 0.035);
 }
 
-.show-switches[hidden] {
-  display: none;
+.show-switches:not([hidden]), .pair-nav:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-
 .show-switches {
-  background:
-    linear-gradient(135deg, rgba(99, 217, 255, 0.08), transparent 75%),
-    rgba(255, 255, 255, 0.035);
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(110deg, #1b2129, #17191e 55%, #1b1923);
+}
+.show-switches .switches-row { flex-wrap: wrap; }
+.show-switches .switch-control { min-height: 32px; }
+.show-switches label:has(:disabled) { cursor: default; }
+.pair-nav {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pair-nav button {
+  background: #ffffff09;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  padding: 0 0 3px;
+  font-size: 24px;
+  cursor: pointer;
+}
+.pair-nav button:enabled:hover { color: var(--accent); border-color: currentColor; }
+.pair-nav button:disabled { opacity: .35; cursor: default; }
+@media (min-width: 801px) {
+  .calendar-list { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .calendar-event { grid-column: var(--slot); }
+}
+@media (max-width: 520px) {
+  .show-switches { padding-inline: 8px; }
+  .show-switches:not([hidden]), .pair-nav:not([hidden]) { gap: 5px; }
+  .show-switches .switches-row { gap: 2px 8px; }
+  .show-switches .switch-control { gap: 4px; font-size: 10px; }
+  .show-switches .switch-track { zoom: .84; }
+  .pair-nav { font-size: 10px; }
 }
 
 .filter-switches {
@@ -1280,7 +1325,7 @@ td:nth-child(2) {
   border-left: 1px solid var(--line);
   color: var(--muted);
   font-size: 10px;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 button[data-history] {
@@ -1444,6 +1489,7 @@ footer a {
 }
 
 @media (max-width: 1160px) {
+  .filter-switches { flex: 1; }
   .stats-toolbar {
     display: grid;
   }

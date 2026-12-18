@@ -328,3 +328,39 @@ test("the Bangalore handover keeps TATW guests and ABGT 001 in the same column w
   assert.equal(TranceStats.playHistory(episodes, "2012", song).length, 15);
   assert.equal(TranceStats.playHistory(episodes, "2012", song, "tatw").length, 5);
 });
+
+test("five parallel shows slide one column at a time, with completed shows before the live pair", t => {
+  const { shows, windowFor, calendar } = TranceShows;
+  shows.early = { column: "early", debut: "2002-01-01" };
+  shows.late = { column: "late", debut: "2003-01-01" };
+  t.after(() => { delete shows.early; delete shows.late; });
+  const ids = ["asot", "abgt", "gdjb", "early", "late"];
+  const next = { asot: 30, abgt: 10, gdjb: 20, late: 40 };
+  const last = { early: 1, late: 2, asot: 3, gdjb: 4, abgt: 5 };
+  assert.deepEqual(windowFor(ids, next, last), { ids: ["abgt", "gdjb"], start: 1, total: 5 });
+  assert.deepEqual(windowFor(ids, { ...next, early: 50 }, last).ids, ["abgt", "gdjb"]);
+  assert.deepEqual(windowFor(ids, {}, last).ids, ["early", "late"]);
+  const rows = ids.map(show => ({ show, date: "2026-01-01" }));
+  const ordered = ["early", "abgt", "gdjb", "asot", "late"];
+  for (let start = 0; start < 4; start++) {
+    const pair = windowFor(ids, next, last, start);
+    const expected = ordered.slice(start, start + 2);
+    assert.deepEqual(pair.ids, expected);
+    const { top, lines } = calendar("2026", rows, pair.ids);
+    assert.deepEqual(top, expected);
+    assert.deepEqual(lines[0].entries.map(e => e.show), expected);
+  }
+  assert.deepEqual(windowFor(["gdjb"], next, last, 3), { ids: ["gdjb"], start: 0, total: 1 });
+  assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 2);
+});
+
+test("GDJB preview contains one dated broadcast and all forty plays", () => {
+  const sample = episodes.filter(e => e.show === "gdjb");
+  assert.equal(sample.length, 1);
+  assert.equal(sample[0].date, "2026-12-17");
+  assert.equal(sample[0].tracklist.length, 40);
+  assert.equal(sample[0].tracklist.at(-1).title, "Into the Light");
+  const tracks = TranceStats.applyFilters(years["2026"].tracks, { selectedShows: { gdjb: true } });
+  assert.equal(tracks.reduce((n, t) => n + t.plays, 0), 40);
+  assert.ok(!TranceShows.available("2025").includes("gdjb"));
+});
