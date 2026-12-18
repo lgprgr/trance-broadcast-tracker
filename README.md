@@ -42,9 +42,9 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 
 The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-The switches below the timeline control the Calendar, tracklists and annual statistics. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
+The switches below the timeline control the broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
 
-**GDJB preview** includes two 40-track broadcasts, [Year in Review 2025, Part 2](https://gdjb.podbean.com/e/gdjbyearinreview2025part2/) from December 18 and [Year in Review 2026, Part 2](https://gdjb.podbean.com/e/yearinreview2026part2/) from December 17. The timeline shows the broadcast period, and dots indicate loaded years. The logo jumps to 2025. Next broadcasts follow the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Turn off **Hide one-play tracks** to see all 40 tracks when GDJB is selected alone.
+**GDJB preview** includes two 40-track broadcasts, [Year in Review 2025, Part 2](https://gdjb.podbean.com/e/gdjbyearinreview2025part2/) from December 18 and [Year in Review 2026, Part 2](https://gdjb.podbean.com/e/yearinreview2026part2/) from December 17. The timeline shows the broadcast period, and dots indicate loaded years. The logo jumps to 2025. Next broadcasts follow the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Selecting GDJB alone automatically shows all 40 tracks in either year.
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
@@ -55,7 +55,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [TATW](MAINTENANCE.md#trance-around-the-world), [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
-**Calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are GDJB and ASOT. Select the ABGT preview to move to ASOT and ABGT.
+**Broadcast calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are GDJB and ASOT. Select the ABGT preview to move to ASOT and ABGT.
 
 The current year follows your browser’s time zone. **Today** highlights the card on the day of the broadcast. A countdown appears during the final 24 hours. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
@@ -104,23 +104,23 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open a full TATW episode on Above & Beyond’s Mixcloud. For TATW 350 and 400, expand the tracklist for links to individual DJ sets.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
-- **Spotify switches** above both lists start on and stay synchronized. Click the Spotify logo or **Links** beside either switch to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- The **Spotify links** switch at the right of the show controls starts on and applies to tracklists, rankings and play histories. Click the Spotify logo or **Links** to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
-## Explore annual statistics
+## Explore annual track rankings
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select the ASOT or ABGT count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
-Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
+Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows, **Hide IDs** and **Merge remixes** start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
 1. **Shows** limits the plays to the selected shows. With multiple shows enabled, **Plays** lists each show’s count on a separate line. Select the total for all plays or an individual count for that show’s history. Rotating the carousel keeps the statistics selection unchanged.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.
 3. **Merge remixes** groups matching artists and base titles. When only one version was played on the selected shows, its full credit appears beside the title. When several versions were played, each has its own label and count below the artist. Turn merging off to rank individual versions.
-4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.
+4. **Minimum plays** starts at **3+**. When the highest count is two, it starts at **2+**. When the highest count is one, **All** is the only option. The range follows the year, enabled shows and remix grouping. A manual choice stays in effect while browsing, temporarily dropping to the highest available count when necessary.
 5. **Search** matches artists, titles and merged version names. A match on a remix keeps the whole group visible.
 
 ### Unidentified tracks
 
-To see unresolved plays, turn off **Hide IDs** and **Hide one-play tracks**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
+To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
 The daily update and **Refresh now** also check for newly published credits. Episodes with IDs are revisited daily for the first 28 days and weekly after that. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
 

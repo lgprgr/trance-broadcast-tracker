@@ -1040,12 +1040,10 @@ button.episode-summary::after {
     rgba(255, 255, 255, 0.035);
 }
 
-.show-switches:not([hidden]) {
+.show-switches {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.show-switches {
   margin-top: 12px;
   padding: 6px 12px;
   border: 1px solid var(--line);
@@ -1060,8 +1058,7 @@ button.episode-summary::after {
   .calendar-event { grid-column: var(--slot); }
 }
 @media (max-width: 520px) {
-  .show-switches { padding-inline: 8px; }
-  .show-switches:not([hidden]) { gap: 5px; }
+  .show-switches { padding-inline: 8px; gap: 5px; }
   .show-switches .switches-row { gap: 2px 8px; }
   .show-switches .switch-control { gap: 4px; font-size: 10px; }
   .show-switches .switch-track { zoom: .84; }
@@ -1072,6 +1069,41 @@ button.episode-summary::after {
     linear-gradient(135deg, color-mix(in srgb, var(--companion) 8%, transparent), transparent 75%),
     rgba(255, 255, 255, 0.035);
 }
+
+.minimum-plays {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.minimum-plays::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+.minimum-plays select {
+  appearance: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  background: #18232a;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 9px;
+  min-width: 64px;
+  min-height: 30px;
+  padding: 4px 25px 4px 10px;
+  cursor: pointer;
+}
+.minimum-plays select:disabled { opacity: .75; cursor: default; }
+.minimum-plays select:focus-visible { outline: 2px solid var(--accent); }
 
 .control-label {
   color: var(--muted);
@@ -1214,6 +1246,11 @@ td:nth-child(2) {
 }
 
 .spotify-controls {
+  --accent: #1ed760;
+  margin-left: auto;
+  flex: none;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1775,7 +1812,9 @@ footer a {
 }
 
 @media (max-width: 370px) {
-  .show-switches .switches-row { justify-content: space-between; gap: 6px; }
+  .spotify-controls { gap: 3px; padding-left: 6px; }
+  .spotify-settings { font-size: 0; gap: 0; justify-content: center; min-width: 24px; }
+  .show-switches .switches-row { gap: 6px; }
   .show-switches .switch-control { gap: 4px; }
   .remix-name { flex-basis: 100%; }
 }

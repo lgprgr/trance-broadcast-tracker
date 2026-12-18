@@ -7,7 +7,7 @@ const state = {
   shows: Object.fromEntries(Object.keys(SHOWS).map(id => [id, true])),
   hideIds: true,
   mergeRemixes: true,
-  hideSingles: true,
+  minPlays: 3,
   spotifyMode: "app",
 };
 
@@ -31,10 +31,10 @@ function showLogos(id) {
 function renderShowSwitches() {
   const ids = availableShows();
   if (ids.length > 1 && !ids.some(id => state.shows[id])) state.shows[ids[0]] = true;
-  $(".show-switches").hidden = ids.length === 1;
+  const enabled = selectedShows();
   $(".show-switches .switches-row").innerHTML = ids.map(id => `
     <label class="switch-control" data-show="${id}" title="${escapeHtml(SHOWS[id].name)}">
-      <input id="show-${id}" type="checkbox" value="${id}" ${state.shows[id] ? "checked" : ""}
+      <input id="show-${id}" type="checkbox" value="${id}" ${enabled[id] ? "checked" : ""}
         aria-label="${escapeHtml(SHOWS[id].name)}" />
       <span class="switch-track" aria-hidden="true"></span>
       <span>${id.toUpperCase()}</span>
@@ -43,7 +43,7 @@ function renderShowSwitches() {
 }
 
 function lockLastSwitch() {
-  const inputs = [...document.querySelectorAll(".show-switches input")];
+  const inputs = [...document.querySelectorAll(".show-switches .switches-row input")];
   const only = inputs.filter(input => input.checked).length === 1;
   for (const input of inputs) input.disabled = only && input.checked;
 }
@@ -565,19 +565,11 @@ function setupSpotify() {
   try {
     if (localStorage.getItem("spotifyMode") === "web") state.spotifyMode = "web";
   } catch { /* Storage may be unavailable in private browsing. */ }
-  const template = $("#spotify-controls");
-  document.body.classList.toggle("show-spotify", template.content.querySelector(".spotify-toggle").checked);
-  for (const id of ["tracklist", "statistics"]) {
-    const heading = $(`#${id} .panel-heading`);
-    heading.append(template.content.cloneNode(true));
-    const toggle = heading.querySelector(".spotify-toggle");
-    toggle.id = id === "statistics" ? "spotify-links" : "episode-spotify-links";
-    toggle.addEventListener("change", () => {
-      document.body.classList.toggle("show-spotify", toggle.checked);
-      document.querySelectorAll(".spotify-toggle").forEach(input => input.checked = toggle.checked);
-    });
-    heading.querySelector(".spotify-settings").insertAdjacentHTML("afterbegin", spotifyIcon);
-  }
+  const toggle = $("#spotify-links");
+  const updateLinks = () => document.body.classList.toggle("show-spotify", toggle.checked);
+  updateLinks();
+  toggle.addEventListener("change", updateLinks);
+  $(".spotify-settings").insertAdjacentHTML("afterbegin", spotifyIcon);
 
   const options = $("#spotify-options");
   function markDestination() {
@@ -843,12 +835,21 @@ function renderStats(stats, episodes) {
   const active = Object.keys(enabled).filter(id => enabled[id]);
   $("#stats-body").dataset.show = active.length === 1 ? active[0] : "";
   const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
-  let tracks = TranceStats.ranked(TranceStats.applyFilters(yearData.tracks, {
+  const filtered = TranceStats.applyFilters(yearData.tracks, {
     selectedShows: enabled,
     hideIds: state.hideIds,
     mergeRemixes: state.mergeRemixes,
-    hideSingles: state.hideSingles,
-  }));
+  });
+  // Limit the effective choice without losing it when visiting a smaller archive.
+  const range = TranceStats.playRange(filtered, state.minPlays);
+  const select = $("#min-plays");
+  if (select.options.length !== range.maximum) {
+    select.replaceChildren(...Array.from({ length: range.maximum }, (_, i) =>
+      new Option(i ? `${i + 1}+` : "All", String(i + 1))));
+  }
+  select.disabled = range.maximum === 1;
+  select.value = String(range.minimum);
+  let tracks = TranceStats.ranked(range.tracks);
 
   const query = TranceStats.normalize(state.query);
   if (query) {
@@ -865,8 +866,6 @@ function renderStats(stats, episodes) {
         <td colspan="3">
           ${!yearData.totalEpisodes
             ? "No episodes stored for " + state.year + "."
-            : state.hideSingles && active.length === 1 && active[0] === "gdjb" && !state.query
-              ? "Turn off Hide one-play tracks to see the GDJB preview."
             : "No tracks match the current filters."}
         </td>
       </tr>
@@ -1027,7 +1026,7 @@ async function boot() {
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
-    $(".show-switches").addEventListener("change", (event) => {
+    $(".show-switches .switches-row").addEventListener("change", (event) => {
       state.shows[event.target.value] = event.target.checked;
       state.offset = null;
       lockLastSwitch();
@@ -1071,8 +1070,8 @@ async function boot() {
       renderStats(stats, episodes);
     });
 
-    $("#hide-singles").addEventListener("change", (event) => {
-      state.hideSingles = event.target.checked;
+    $("#min-plays").addEventListener("change", (event) => {
+      state.minPlays = Number(event.target.value);
       renderStats(stats, episodes);
     });
 

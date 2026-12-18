@@ -102,22 +102,33 @@ test("a single visible remix retains the full version credit after show filterin
 
 test("In And Out Of Love shows the sole remix in the 2020 combined standings", async () => {
   const { years } = JSON.parse(await readFile(new URL("../data/stats.json", import.meta.url)));
-  const rows = stats.applyFilters(years[2020].tracks, { mergeRemixes: true, hideSingles: true });
+  const rows = stats.applyFilters(years[2020].tracks, { mergeRemixes: true });
   const song = rows.find(row => row.title === "In And Out Of Love" && row.artist.includes("Sharon"));
   assert.equal(stats.displayTitle(song), "In And Out Of Love (ilan Bluestone & Maor Levi Remix)");
   assert.equal(song.plays, 8);
 });
 
-test("applyFilters hides tracks with one total play", () => {
-  const tracks = [
-    { artist: "Artist", title: "One", plays: 1, shows: ["asot"] },
-    { artist: "Artist", title: "Two", plays: 2, shows: ["asot"] },
-  ];
+test("minimum plays starts at All, then two, then three as the archive grows", () => {
+  const rows = [5, 3, 2, 1].map(plays => ({ plays }));
+  assert.deepEqual({ ...stats.playRange([]) }, { minimum: 1, maximum: 1, tracks: [] });
+  for (const [i, minimum] of [3, 3, 2, 1].entries()) {
+    const range = stats.playRange(rows.slice(i));
+    assert.equal(range.maximum, rows[i].plays);
+    assert.equal(range.minimum, minimum);
+    assert.deepEqual(range.tracks, rows.slice(i).filter(row => row.plays >= minimum));
+  }
+  assert.deepEqual(stats.playRange(rows, 1).tracks, rows);
+  assert.deepEqual(stats.playRange(rows, 4).tracks, [rows[0]]);
+  assert.equal(stats.playRange(rows.slice(2), 5).minimum, 2);
+});
 
-  assert.deepEqual(
-    stats.applyFilters(tracks, { hideSingles: true }).map((track) => track.title),
-    ["Two"],
-  );
+test("minimum plays follows show selection and remix grouping", () => {
+  const songs = ["A", "B"].map(mix => ({ artist: "Artist", title: `Song (${mix} Remix)`,
+    plays: 3, perShow: { asot: 2, abgt: 1 }, shows: ["asot", "abgt"] }));
+  const range = options => stats.playRange(stats.applyFilters(songs, options));
+  assert.equal(range({ mergeRemixes: true }).maximum, 6);
+  assert.equal(range({ selectedShows: { abgt: true }, mergeRemixes: true }).minimum, 2);
+  assert.equal(range({ selectedShows: { abgt: true } }).minimum, 1);
 });
 
 test("show selection is projected before remix merging", () => {

@@ -140,13 +140,17 @@
       filtered = mergeRemixes(filtered);
     }
 
-    if (options.hideSingles) {
-      filtered = filtered.filter((track) => track.plays > 1);
-    }
-
     return filtered.sort(
       (a, b) => b.plays - a.plays || a.title.localeCompare(b.title),
     );
+  }
+
+  // applyFilters sorts by descending plays after show selection and remix grouping.
+  function playRange(sorted, preferred = 3) {
+    const maximum = sorted[0]?.plays ?? 1;
+    const minimum = Math.min(preferred, maximum);
+    const tracks = minimum === 1 ? sorted : sorted.filter(track => track.plays >= minimum);
+    return { maximum, minimum, tracks };
   }
 
   function trackKey(track, grouped = false) {
@@ -216,6 +220,7 @@
     playHistory,
     normalize,
     applyFilters,
+    playRange,
     baseTitle,
     displayTitle,
     isAsotTheme,
