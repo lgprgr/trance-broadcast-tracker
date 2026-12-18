@@ -92,14 +92,17 @@
       const local = isoDate(current.start, zone);
       const remaining = current.start - now;
       return { pending, upcoming: { ...current, date: local, instant: new Date(current.start),
-        today: local === isoDate(now, zone), countdown: remaining > 0 && remaining <= hour } };
+        today: local === isoDate(now, zone), withinDay: remaining > 0 && remaining <= day,
+        countdown: remaining > 0 && remaining <= hour } };
     }
     return { upcoming: null, pending };
   }
 
   function countdown(ms) {
-    const seconds = Math.max(0, Math.ceil(ms / 1000));
-    return [Math.floor(seconds / 60), seconds % 60]
+    if (ms > hour) return Math.floor(ms / hour) + "h";
+    // Keep the last minute visible until the live state takes over.
+    const minutes = Math.max(0, Math.ceil(ms / 60000));
+    return [Math.floor(minutes / 60), minutes % 60]
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 

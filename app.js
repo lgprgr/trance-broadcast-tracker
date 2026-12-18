@@ -100,8 +100,8 @@ function eventStatus(next, scheduled) {
 }
 
 function broadcastProgress(next) {
-  if (!next.countdown) return "";
-  const label = next.announcement ? "Starts in" : "Expected in";
+  if (!next.withinDay) return "";
+  const label = next.countdown ? "Countdown:" : "Starts in";
   return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
@@ -349,8 +349,9 @@ function renderShows(shows, episodes) {
         const show = upcoming.get(id);
         if (!show) return archiveCard(latest[id]);
         const next = show.nextEpisode;
+        const highlight = next.live ? " is-live" : next.withinDay ? " within-day" : "";
         return `
-          <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${next.live ? " is-live" : next.countdown ? " starting-soon" : ""}">
+          <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
@@ -1084,7 +1085,8 @@ async function boot() {
       }
     }
     for (const clock of document.querySelectorAll("[data-start]")) {
-      clock.textContent = TranceSchedule.countdown(Number(clock.dataset.start) - Date.now());
+      const value = TranceSchedule.countdown(Number(clock.dataset.start) - Date.now());
+      if (clock.textContent !== value) clock.textContent = value;
     }
   }
   let calendarYear = state.year;

@@ -57,7 +57,7 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 **Broadcast calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are ASOT and GDJB. Select the ABGT preview to move to GDJB and ABGT.
 
-The current year follows your browser’s time zone. **Today** highlights the card on the day of the broadcast. In the final hour, a minutes-and-seconds countdown appears and the card border pulses in the show’s color. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
+The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
 - The calendar saves verified announcements up to 35 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.

@@ -18,18 +18,31 @@ const player = (live, details) => ({
   microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { startTimestamp: instant(0), ...live } } },
 });
 
-test("local today and the final-hour countdown are independent", () => {
+test("the 24-hour highlight and final-hour pulse are independent of local midnight", () => {
   const card = (ms, tz = zone) => calendar(show(), start - ms, tz).upcoming;
+  assert.equal(card(86400001).withinDay, false);
+  assert.equal(card(86400000).withinDay, true);
+  assert.equal(card(3600001).withinDay, true);
   assert.equal(card(3600001).countdown, false);
+  assert.equal(card(3600000).withinDay, true);
+  assert.equal(card(0).withinDay, false);
   assert.equal(card(3600000).countdown, true);
   assert.equal(card(86400000).today, false);
   assert.equal(card(10 * 3600000).today, true);
   assert.equal(card(10 * 3600000, "Asia/Tokyo").today, false);
   assert.equal(card(1).countdown, true);
   assert.equal(card(0).countdown, false);
-  assert.equal(countdown(3600000), "60:00");
-  assert.equal(countdown(3599001), "60:00");
-  assert.equal(countdown(3599000), "59:59");
+});
+
+test("calendar shows whole hours, then hours and minutes until airtime", () => {
+  assert.equal(countdown(86400000), "24h");
+  assert.equal(countdown(86399000), "23h");
+  assert.equal(countdown(22 * 3600000), "22h");
+  assert.equal(countdown(3600001), "1h");
+  assert.equal(countdown(3600000), "01:00");
+  assert.equal(countdown(59 * minute), "00:59");
+  assert.equal(countdown(58 * minute + 1), "00:59");
+  assert.equal(countdown(58 * minute), "00:58");
   assert.equal(countdown(1), "00:01");
   assert.equal(countdown(-100), "00:00");
 });
