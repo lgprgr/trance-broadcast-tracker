@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T16:39:18.233Z",
+  "updatedAt": "2026-12-18T01:51:50.907Z",
   "shows": [
     {
       "id": "asot",
@@ -16,12 +16,14 @@
         "title": "A State of Trance 1307",
         "date": "2026-12-10"
       },
-      "announcement": {
-        "title": "A State of Trance Episode 1308 - Guest Mix by DEVERAUX",
-        "videoId": "HA_sR3u2B9U",
-        "startsAt": "2026-12-17T19:00:00.000Z",
-        "number": 1308
-      }
+      "pendingBroadcasts": [
+        {
+          "title": "A State of Trance Episode 1308 - Guest Mix by DEVERAUX",
+          "videoId": "HA_sR3u2B9U",
+          "startsAt": "2026-12-17T19:00:00.000Z",
+          "number": 1308
+        }
+      ]
     },
     {
       "id": "abgt",
@@ -60,5 +62,5 @@
       ]
     }
   ],
-  "checkedAt": "2026-12-17T16:39:18.233Z"
+  "checkedAt": "2026-12-18T01:51:50.907Z"
 }
