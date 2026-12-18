@@ -81,16 +81,6 @@ function formatDate(value, show) {
 
 const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Detroit";
 
-const { eveningTime } = TranceSchedule;
-
-function dailyCheck(now = new Date()) {
-  const zone = "America/Detroit";
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(now);
-  const tonight = eveningTime(today, zone, 18);
-  const tomorrow = new Date(tonight + 86400000).toISOString().slice(0, 10);
-  return new Date(tonight > now ? tonight : eveningTime(tomorrow, zone, 18));
-}
-
 function upcomingEpisode(show, now = Date.now()) {
   return TranceSchedule.calendar(show, now, visitorZone).upcoming;
 }
@@ -178,10 +168,6 @@ async function fetchJson(url) {
 }
 
 function renderDataStatus(shows) {
-  const localTime = dailyCheck().toLocaleTimeString("en-US", {
-    hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: visitorZone,
-  });
-  $("#schedule").textContent = localTime;
   for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
     const field = $(selector);
     if (!value) {
@@ -245,9 +231,20 @@ function turnShows(direction, update) {
   }
 }
 
+const turnArrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+
 function renderPreview(button, id, event, last) {
-  const show = SHOWS[id];
   const previous = button.id === "pair-prev";
+  button.disabled = !id;
+  if (!id) {
+    button.removeAttribute("data-show");
+    button.removeAttribute("aria-controls");
+    button.setAttribute("aria-label", previous ? "No previous show" : "No next show");
+    button.innerHTML = `<span class="turn-face" aria-hidden="true">${turnArrow}</span>`;
+    return;
+  }
+  const show = SHOWS[id];
   const date = event?.instant ?? last;
   const when = date ? new Intl.DateTimeFormat("en-US", {
     month: "short", day: "numeric", timeZone: event ? visitorZone : "UTC",
@@ -261,8 +258,7 @@ function renderPreview(button, id, event, last) {
   button.innerHTML = `<span class="turn-face" aria-hidden="true">
     <img class="radio-logo" src="./marks/${show.logo}" alt="">
     <b>${id.toUpperCase()}</b>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    ${turnArrow}
     <span>${when}</span><small>${detail}</small>
   </span>`;
 }
@@ -339,12 +335,8 @@ function renderShows(shows, episodes) {
   const wheel = panel.hidden ? $("#tracklist .show-wheel") : $("#shows .show-wheel");
   for (const [key, id] of [["prev", pair.previous], ["next", pair.next]]) {
     const button = $("#pair-" + key);
-    button.hidden = !id;
-    if (!id) {
-      button.replaceChildren();
-      button.removeAttribute("data-show");
-      continue;
-    }
+    button.hidden = !pair.previous && !pair.next;
+    if (button.hidden) continue;
     if (button.parentElement !== wheel) {
       if (key === "prev") wheel.prepend(button);
       else wheel.append(button);
@@ -352,7 +344,7 @@ function renderShows(shows, episodes) {
     renderPreview(button, id, upcoming.get(id)?.nextEpisode, last[id]);
   }
   if (focused?.classList.contains("show-turn")) {
-    const target = focused.hidden ? wheel.querySelector(".show-turn:not([hidden])") : focused;
+    const target = focused.hidden || focused.disabled ? wheel.querySelector(".show-turn:enabled:not([hidden])") : focused;
     target?.focus({ preventScroll: true });
   }
   $("#show-grid").innerHTML = cards
@@ -681,8 +673,9 @@ function setupStreams() {
     const settings = key === "spotify" ? `
       <button type="button" class="spotify-settings" popovertarget="spotify-options"
         aria-label="Choose Spotify app or web player" data-tip="Spotify · App or Web">
-        <svg viewBox="0 0 12 8" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.6"
-          aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg>
+        <svg viewBox="0 0 12 4" width="12" height="4" fill="currentColor" aria-hidden="true">
+          <circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="10" cy="2" r="1.1"/>
+        </svg>
       </button>` : "";
     return `<div class="service" data-service="${key}">
       <label class="logo-toggle" data-tip="${name}">

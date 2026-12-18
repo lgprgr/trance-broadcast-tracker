@@ -42,7 +42,7 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 
 The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-All shows start enabled. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
+All shows start enabled. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
 **GDJB** includes every weekly broadcast from January 2, 2025 through [December 17, 2026](https://gdjb.podbean.com/e/yearinreview2026part2/), with new tracklists checked daily. The timeline shows the full broadcast period and dots mark loaded years. The logo jumps to 2025. The calendar follows the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Each episode links to the official podcast.
 
@@ -110,7 +110,7 @@ Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon w
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
-- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the arrow beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
 ## Explore annual track rankings
 
@@ -128,7 +128,7 @@ Each song counts once per appearance, including repeats in an episode. Only the 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-The daily update and **Refresh now** also check for newly published credits. Episodes with IDs are revisited daily for the first 28 days and weekly after that. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
+The daily update also checks for newly published credits. Episodes with IDs are revisited daily for the first 28 days and weekly after that. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
 
 ## When the data changes
 
@@ -136,13 +136,12 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 | Header | What it tells you |
 | --- | --- |
-| Daily check | Scheduled time. GitHub may start later. |
-| Last check | Start of the most recently published full check, even when nothing changed or a source was unavailable. |
-| Data changed | Last change to the full episode and statistics snapshot. |
+| Last checked | Start of the most recently published full check, even when nothing changed or a source was unavailable. |
+| Data updated | Last change to the full episode and statistics snapshot. |
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 
-**Refresh now** opens [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
+Maintainers can run [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
 
 The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
 
@@ -154,6 +153,6 @@ From the repository root, serve the checked-in site and data with Python 3.
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local calendar](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment. The local **Refresh now** link still opens the live GitHub workflow.
+Open [the local calendar](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment.
 
 Use `npm test` to run the tests. No package installation or build step is required. See the [maintenance guide](MAINTENANCE.md) for local data checks, troubleshooting and releases.

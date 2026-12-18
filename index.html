@@ -20,23 +20,10 @@
           <img class="brand-logo" src="./logo.svg?v=2" alt="" />
           <strong>Trance Calendar</strong>
         </a>
-        <div class="header-actions">
-          <div class="data-controls">
-            <dl class="data-status">
-              <dt>Daily check</dt><dd id="schedule">Loading…</dd>
-              <dt>Last check</dt><dd><time id="last-check">Loading…</time></dd>
-              <dt>Data changed</dt><dd><time id="data-status">Loading…</time></dd>
-            </dl>
-            <a
-              class="refresh-link"
-              href="https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml"
-              target="_blank"
-              rel="noopener"
-              title="On GitHub, choose Run workflow on main"
-              aria-label="Refresh now on GitHub. Choose Run workflow on main (opens in a new tab)"
-            >Refresh now <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
+        <dl class="data-status">
+          <dt>Last checked</dt><dd><time id="last-check">Loading…</time></dd>
+          <dt>Data updated</dt><dd><time id="data-status">Loading…</time></dd>
+        </dl>
       </header>
 
       <main id="top">
@@ -150,7 +137,6 @@
       </div>
 
       <div id="spotify-options" popover aria-label="Spotify destination">
-        <p class="control-label">Open Spotify in</p>
         <div class="spotify-choices">
           <button type="button" data-mode="app">App</button>
           <button type="button" data-mode="web">Web</button>
