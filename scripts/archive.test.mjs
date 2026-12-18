@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../stats.js";
+import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const episodes = load("episodes");
 const { years } = load("stats");
 
-function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [], recordings } = {}) {
+function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [], recordings, skipped = [] } = {}) {
   const archive = episodes.filter(e => e.date.startsWith(year + "-"));
   const stats = years[year];
   const videos = new Set();
@@ -18,7 +19,10 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
     const day = new Date(Date.UTC(year, 0, 1));
     day.setUTCDate(1 + (weekday - day.getUTCDay() + 7) % 7);
     for (; day.getUTCFullYear() === year; day.setUTCDate(day.getUTCDate() + 7)) {
-      const date = day.toISOString().slice(0, 10);
+      // The pilot and episodes 001–016 went out on Fridays.
+      const friday = show === "asot" && day < Date.UTC(2001, 9, 11);
+      const date = new Date(day.getTime() + (friday ? 86400000 : 0)).toISOString().slice(0, 10);
+      if (date < "2001-05-18" || skipped.includes(date)) continue;
       if (show === "abgt" && date < "2012-11-09") continue;
       dates.push(moved[date] ?? date);
     }
@@ -53,6 +57,55 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
   assert.equal(stats.tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
   assert.ok(!stats.tracks.some(TranceStats.isAsotTheme));
 }
+
+const asotEpisode = number => episodes.find(e => e.show === "asot" && e.number === number);
+
+test("refresh dates agree with every early numbered broadcast", () => {
+  for (let number = 1; number <= 437; number++) {
+    assert.equal(earlyAsotDate(number), asotEpisode(number).date, "ASOT " + number);
+  }
+  assert.equal(earlyAsotDate(null), null);
+  assert.equal(earlyAsotDate(438), null);
+});
+
+test("2001 includes the pilot, the Friday run and the October move to Thursday", () => {
+  checkArchive(2001, 1, null, ["2001-05-18"], {
+    recordings: 0, skipped: ["2001-05-25", "2001-07-06", "2001-07-13", "2001-08-31"],
+  });
+  const pilot = episodes.find(e => e.date === "2001-05-18");
+  assert.equal(pilot.tracklist.length, 18);
+  assert.match(pilot.tracklist[0].title, /Love In Traffic/);
+  assert.equal(asotEpisode(1).date, "2001-06-01");
+  assert.equal(asotEpisode(1).tracklist[7].feature, "ASOT Radio Classic");
+  assert.equal(asotEpisode(23).tracklist[0].artist, "Trancesetters");
+  assert.equal(asotEpisode(24).tracklist[0].artist, "Sasha");
+});
+
+test("2002–2005 preserve the broadcast breaks and the January 2005 airing of Year Mix 2004", () => {
+  checkArchive(2002, 29, null, [], { recordings: 0, skipped: ["2002-06-20", "2002-07-25"] });
+  checkArchive(2003, 79, null, [], { recordings: 0, skipped: ["2003-01-09"] });
+  checkArchive(2004, 130, null, [], { recordings: 0, skipped: ["2004-01-01"] });
+  checkArchive(2005, 182, null, [], {
+    recordings: 0, skipped: ["2005-01-13", "2005-01-20", "2005-01-27", "2005-02-03"],
+  });
+  assert.equal(asotEpisode(137).tracklist.length, 19);
+  assert.equal(asotEpisode(169).tracklist.at(-1).artist, "Fractal Structure");
+  assert.equal(asotEpisode(182).title, "Year Mix 2004");
+  assert.equal(asotEpisode(182).date, "2005-01-06");
+});
+
+test("2006–2009 include the replay, both ASOT 300 dates and the full anniversary weekend", () => {
+  checkArchive(2006, 230, null, [], { recordings: 0 });
+  checkArchive(2007, 282, null, ["2007-05-17"], { recordings: 0 });
+  checkArchive(2008, 333, null, [], { recordings: 0 });
+  checkArchive(2009, 385, null, [], { recordings: 0 });
+  assert.deepEqual(asotEpisode(282).tracklist, asotEpisode(274).tracklist);
+  assert.equal(asotEpisode(300).tracklist.length, 39);
+  assert.equal(episodes.find(e => e.date === "2007-05-17").tracklist.length, 75);
+  assert.equal(asotEpisode(400).tracklist.length, 871);
+  assert.equal(asotEpisode(409).sources[0], "https://www.astateoftrance.com/episode-408-2/");
+  assert.equal(asotEpisode(437).date, "2009-12-31");
+});
 
 test("2010 and 2011 contain only ASOT, including the countdowns and Year Mixes", () => {
   checkArchive(2010, 438, null, [], { recordings: 0 });

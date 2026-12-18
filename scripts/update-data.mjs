@@ -59,18 +59,30 @@ function cleanHtml(value) {
 
 export function parseTracklist(html, number) {
   // The old site used bold artist credits with no separator before the song.
-  if (number >= 438 && number <= 946) {
+  if (number >= 1 && number <= 946) {
     html = html.replace(/<br\s*\/?\s*>/gi, "</p><p>")
       .replace(/<\/(?:strong|b)>\s*(?:&nbsp;\s*)*(?=[^<\s])/gi, "</strong> – ")
       .replace(/ – (?:&#8211;|&#8212;|–|—|-)\s*/g, " – ");
   }
+  // Early playlists sometimes put the feature before the number and
+  // leave no space before the artist/title separator.
+  function articleLine(value) {
+    const text = cleanHtml(value).trim();
+    if (!Number.isInteger(number) || number < 1 || number >= 438) return text;
+    return text.replace(/^(Tune of the Week|Future Favorite|Classic):?\s+(\d+\.)\s*/i, "$2 $1: ")
+      .replace(/^(\d+\.\s+.*?)\s*[-–—]\s+/, "$1 – ");
+  }
   const items = [...html.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
-    .map((match) => ({ tag: match[1].toLowerCase(), text: cleanHtml(match[2]).trim() }))
+    .map((match) => ({ tag: match[1].toLowerCase(), text: articleLine(match[2]) }))
     .filter(({ tag, text }) => /^\d+\.\s/.test(text) || (tag === "li" && (text.includes(" – ") || /^ID\s*[-–—]\s*ID$/i.test(text))))
     .map(({ text }) => text);
 
   return items.map((item) => {
     let { text, ...feature } = readFeature(item.replace(/^\d+\.\s*/, ""), ASOT_FEATURES);
+    if (number < 438 && /^(?:ASOT Radio )?Classic: /i.test(text)) {
+      feature = { feature: "ASOT Radio Classic" };
+      text = text.replace(/^(?:ASOT Radio )?Classic: /i, "");
+    }
     const labelMatch = text.match(/\[([^\]]+)\]\s*$/);
     const label = labelMatch?.[1]?.trim() ?? "";
     text = text.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
@@ -617,6 +629,11 @@ function asotUrl(number) {
   // ID reviews revisit old articles, including duplicate WordPress slugs.
   const site = "https://www.astateoftrance.com/";
   const legacy = {
+    182: "episode-182-yearmix-2004", 228: "episode-228-asot-top-20-2005",
+    229: "episode-229-yearmix-2005", 250: "episode-250-xxl-part-ii",
+    280: "episode-280-top-20-of-2006", 281: "episode-281-yearmix-2006",
+    383: "episode-383-top-20-2008", 384: "episode-384-yearmix-2008",
+    405: "episode-405-2", 409: "episode-408-2",
     778: "a-state-of-trance-episode-778-2", 780: "a-state-of-trance-episode-780-2",
     797: "a-state-of-trance-episode-797-whos-afraid-of-138-special",
     799: "a-state-of-trance-episode-799-2", 800: "a-state-of-trance-episode-800-part-1",
@@ -631,7 +648,10 @@ function asotUrl(number) {
     1153: "listen-now-asot1153-year-mix-2023",
   };
   if (legacy[number]) return site + legacy[number] + "/";
-  if (number >= 438 && number <= 776) return site + "episode-" + number + "/";
+  if ([113, 117, 122, 126, 130, 134, 138, 142, 147, 151, 155, 159, 171, 173, 200].includes(number)) {
+    return site + "episode-" + number + "-xxl/";
+  }
+  if (number >= 1 && number <= 776) return site + "episode-" + String(number).padStart(3, "0") + "/";
   if (number >= 777 && number <= 928) return site + "a-state-of-trance-episode-" + number + "/";
   if (number >= 929 && number <= 936) return site + "a-state-of-trance-" + number + "/";
   if (number >= 937 && number <= 942) return site + "asot-" + number + "/";
@@ -650,11 +670,26 @@ async function asotPage(number, fetchImpl, url = asotUrl(number)) {
 
   const html = await response.text();
   const pageTitle = cleanHtml(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+  const digits = String(number).padStart(3, "0");
   const prefix = number < 947 ? "(?:ASOT\\s*|Episode |A State Of Trance )" : "ASOT\\s*";
-  if (!new RegExp("\\b" + prefix + number + "\\b", "i").test(pageTitle)) {
+  if (!new RegExp("\\b" + prefix + digits + "\\b", "i").test(pageTitle)) {
     throw new Error("Unexpected page for ASOT " + number);
   }
   return html;
+}
+
+// Many archive publication timestamps predate airtime or belong to a later
+// upload. Each row starts a weekly run after a break, day change or special.
+const earlyAsotRuns = [
+  [301, "2007-05-24"], [183, "2005-02-10"], [130, "2004-01-08"],
+  [80, "2003-01-16"], [57, "2002-08-01"], [53, "2002-06-27"],
+  [17, "2001-10-11"], [12, "2001-09-07"], [6, "2001-07-20"], [1, "2001-06-01"],
+];
+
+export function earlyAsotDate(number) {
+  if (!Number.isInteger(number) || number < 1 || number > 437) return null;
+  const [first, date] = earlyAsotRuns.find(([start]) => number >= start);
+  return addDays(date, (number - first) * 7);
 }
 
 export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
@@ -679,6 +714,7 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enr
     }
   }
 
+  airDate ??= earlyAsotDate(number);
   // ASOT 1304 aired a week before its official article was posted.
   if (number === 1304) airDate = "2026-11-19";
   const publishedMatch = html.match(/"datePublished":"([^"]+)"/);
@@ -1039,6 +1075,7 @@ export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = fa
     // Many early articles have one-off slugs. Only revisit the official site.
     const saved = episode.number < 747 && episode.sources?.find(url =>
       /^https:\/\/www\.astateoftrance\.com\/[a-z0-9-]+\/$/.test(url));
+    if ([223, 282, 366].includes(episode.number) && !saved) return [];
     const url = saved || asotUrl(episode.number);
     const html = await asotPage(episode.number, fetchImpl, url);
     if (!html) return [];

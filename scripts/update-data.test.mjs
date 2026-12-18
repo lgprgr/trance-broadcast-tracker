@@ -80,6 +80,22 @@ test("early episode chapter times can follow the track credit", () => {
   }
 });
 
+test("the first ASOT article uses a padded slug, a Friday date and feature-first credits", async () => {
+  const article = `<title>Episode 001 — A State of Trance</title>
+    <script>{"datePublished":"2001-05-31T23:00:00+00:00"}</script>
+    <p>1. Warrior- Voodoo (Oliver Lieb mix)<br />
+    CLASSIC: 8. Ultimate Seduction- Ultimate Seduction</p>`;
+  const first = await fetchASOTEpisode(1, url => {
+    assert.equal(url, "https://www.astateoftrance.com/episode-001/");
+    return new Response(article);
+  });
+  assert.equal(first.date, "2001-06-01");
+  assert.equal(first.tracklist[0].artist, "Warrior");
+  assert.equal(first.tracklist[0].title, "Voodoo (Oliver Lieb mix)");
+  assert.equal(first.tracklist[1].feature, "ASOT Radio Classic");
+  await assert.rejects(fetchASOTEpisode(1, () => new Response("<title>Episode 010</title>")), /Unexpected page/);
+});
+
 test("early ASOT pages separate bold artists from credits and verify reused slugs", async () => {
   const fetchImpl = url => {
     assert.equal(url, "https://www.astateoftrance.com/a-state-of-trance-episode-872-2/");
@@ -95,7 +111,8 @@ test("early ASOT pages separate bold artists from credits and verify reused slug
 });
 
 test("legacy ASOT articles include three-digit numbers and irregular addresses", async () => {
-  for (const [number, slug] of [[947, "asot947"], [967, "asot966-2"], [994, "asot99"],
+  for (const [number, slug] of [[113, "episode-113-xxl"], [182, "episode-182-yearmix-2004"],
+    [409, "episode-408-2"], [947, "asot947"], [967, "asot966-2"], [994, "asot99"],
     [1091, "asot-1091"], [1123, "listen-now-asot1122-2"], [1153, "listen-now-asot1153-year-mix-2023"]]) {
     const result = await fetchASOTEpisode(number, url => {
       assert.equal(url, "https://www.astateoftrance.com/" + slug + "/");

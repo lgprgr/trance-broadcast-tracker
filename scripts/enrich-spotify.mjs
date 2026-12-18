@@ -61,7 +61,8 @@ const [episodes, shows] = await Promise.all([
 ]);
 
 const asotEpisodes = episodes.filter(
-  (episode) => episode.show === "asot",
+  // The 2001–2009 articles have no Spotify embeds. Specials have no numbered URL.
+  (episode) => episode.show === "asot" && episode.number >= 438,
 );
 const enrichedASOT = await mapWithConcurrency(
   asotEpisodes,

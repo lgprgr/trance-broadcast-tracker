@@ -215,7 +215,7 @@ a {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   width: min(292px, 100vw - 24px);
-  max-height: min(300px, 60vh);
+  max-height: min(348px, 60vh);
   overflow-y: auto;
   gap: 6px;
   padding: 12px;

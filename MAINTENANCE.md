@@ -100,9 +100,42 @@ Recent episodes are eligible daily through age 28 days. Older numbered episodes 
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
+## 2001–2009 archives
+
+The import adds 439 ASOT broadcasts and 10,712 tracklist entries. There are 437 numbered episodes, the [May 18, 2001 pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) and the second week of ASOT 300. Both dated specials use a null episode number. Standard show intros in 252 and 300 stay in the tracklists and are excluded from the 10,710 statistical plays.
+
+| Year | ASOT | Broadcasts | Track entries |
+| --- | --- | ---: | ---: |
+| 2001 | Pilot and 001–028 | 29 | 598 |
+| 2002 | 029–078 | 50 | 1,016 |
+| 2003 | 079–129 | 51 | 1,110 |
+| 2004 | 130–181 | 52 | 1,142 |
+| 2005 | 182–229 | 48 | 1,169 |
+| 2006 | 230–281 | 52 | 1,215 |
+| 2007 | 282–332 | 52 | 1,183 |
+| 2008 | 333–384 | 52 | 1,264 |
+| 2009 | 385–437 | 53 | 2,015 |
+
+### Early ASOT sources and dates
+
+- Check the [official episode pages](https://www.astateoftrance.com/episode-001/), [MiroPPB tracklists](https://miroppb.com/ASOT/1) and [MixesDB broadcast index](https://www.mixesdb.com/w/Category%3AA_State_Of_Trance_%28Show%29) together. Each entry links to its sources. Some archives list extra sets or omit credits. These years use Spotify searches. No matching full official YouTube broadcasts were verified at import.
+- The first 16 numbered episodes aired on Fridays. [Episode 017](https://miroppb.com/ASOT/17) moved to Thursday. Keep the weekly run dates in `earlyAsotDate` aligned with the archive tests. The [2004 Year Mix](https://www.astateoftrance.com/episode-182-yearmix-2004/) aired January 6, 2005. Episode 183 followed on February 10.
+- [023](https://www.astateoftrance.com/episode-023/) is the Golden set in Stoke-on-Trent. [024](https://www.astateoftrance.com/episode-024/) is the Passion set in Coalville. Use the Golden credits for 023 even if a mirror duplicates 024. The sets following 137 and 169 belong to other programming. The [359 guest sets](https://www.mixesdb.com/w/2008-07-03_-_VA_%40_Amnesia_-_A_State_Of_Trance_359) are part of that extended show.
+- Use the linked archives for [223](https://miroppb.com/ASOT/223), [282](https://miroppb.com/ASOT/282) and [366](https://miroppb.com/ASOT/366), which lack matching official posts. Episode 282 is a rebroadcast of 274. The official [409 page](https://www.astateoftrance.com/episode-408-2/) uses a second 408 slug.
+- [ASOT 300](https://www.astateoftrance.com/episode-300/) and [part two](https://www.astateoftrance.com/episode-300-part-2/) aired on May 10 and May 17, 2007. [ASOT 400](https://www.astateoftrance.com/episode-400/) is one continuous [72-hour broadcast](https://www.astateoftrance.com/asot-400/) starting April 16, 2009. Its scheduled replays count as plays within that episode.
+
+### Roll back the 2001–2009 import
+
+Use a clean branch. If later data refreshes conflict, abort the revert and reconcile the new data separately.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Complete the ASOT archive from the 2001 pilot through 2009$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
 ## 2010–2015 archives
 
-The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode in the archive](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier weeks have one column. Leave the two-show filter preferences intact when displaying an ASOT-only year.
+The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode of 2010](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier weeks have one column. Leave the two-show filter preferences intact when displaying an ASOT-only year.
 
 | Year | ASOT | ABGT | Broadcasts | Track entries | Official YouTube recordings | Timestamp links |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
