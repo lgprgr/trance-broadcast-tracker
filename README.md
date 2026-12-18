@@ -98,11 +98,17 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 - **On fire** means at least three consecutive episodes of one show (consecutive broadcast Thursdays for GDJB) through the episode you are viewing. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
 
-### Listen on YouTube, Mixcloud or Spotify
+### Live radio and recordings
+
+Use **Streams** next to Spotify to show or hide listening links. Select **Streams ▾** to choose individual services. The browser saves those preferences locally when possible. Spotify track searches work independently.
+
+- **DI** opens the station schedule for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
+- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Gray headphones mean a podcast replay is pending. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
+- **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 
 - **Red YouTube icon** opens the official broadcast. A gray icon means a verified link is unavailable. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
-- **Mint headphones** open a full TATW episode on Above & Beyond’s Mixcloud. For TATW 350 and 400, expand the tracklist for links to individual DJ sets.
+- **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
 - The **Spotify links** switch at the right of the show controls starts on and applies to tracklists, rankings and play histories. Click the Spotify logo or **Links** to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 

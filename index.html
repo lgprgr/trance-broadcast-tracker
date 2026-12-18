@@ -42,13 +42,23 @@
       <main id="top">
         <div class="show-switches">
           <div class="switches-row" role="group" aria-label="Enabled shows"></div>
-          <div class="spotify-controls">
-            <label class="switch-control">
-              <input type="checkbox" id="spotify-links" class="spotify-toggle" checked aria-label="Show Spotify links" />
-              <span class="switch-track" aria-hidden="true"></span>
-            </label>
-            <button type="button" class="spotify-settings" popovertarget="spotify-options"
-              aria-label="Spotify links settings" title="Choose Spotify app or web player">Links</button>
+          <div class="link-controls">
+            <div class="stream-controls">
+              <label class="switch-control">
+                <input type="checkbox" id="stream-links" checked aria-label="Show streaming links" />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+              <button type="button" class="stream-settings" popovertarget="stream-options"
+                aria-label="Choose streaming services">Streams ▾</button>
+            </div>
+            <div class="spotify-controls">
+              <label class="switch-control">
+                <input type="checkbox" id="spotify-links" class="spotify-toggle" checked aria-label="Show Spotify links" />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+              <button type="button" class="spotify-settings" popovertarget="spotify-options"
+                aria-label="Spotify links settings" title="Choose Spotify app or web player">Links</button>
+            </div>
           </div>
         </div>
 
@@ -149,6 +159,10 @@
         <div id="info-details"></div>
       </div>
 
+      <div id="stream-options" popover aria-label="Streaming services">
+        <p class="control-label">Streaming services</p>
+        <div id="service-list"></div>
+      </div>
       <div id="spotify-options" popover aria-label="Spotify destination">
         <p class="control-label">Open Spotify in</p>
         <div class="spotify-choices">

@@ -751,7 +751,7 @@ footer a:hover {
   min-width: 0;
 }
 
-.episode-cell :is(.youtube-link, .audio-link) {
+.episode-cell .media-links {
   position: absolute;
   right: 6px;
   top: calc(50% - 17px);
@@ -759,7 +759,6 @@ footer a:hover {
 
 .episode-cell .youtube-link:has(.runtime) {
   width: 46px;
-  right: 1px;
   align-content: center;
   gap: 3px;
 }
@@ -788,7 +787,7 @@ footer a:hover {
   align-content: center;
   width: 100%;
   height: 100%;
-  padding: 10px 48px 10px 16px;
+  padding: 10px 51px 10px 16px;
   border: 1px solid rgba(255,255,255,0.09);
   border-radius: 12px;
   background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 80%),
@@ -1245,9 +1244,63 @@ td:nth-child(2) {
   font-weight: 500;
 }
 
+.link-controls, .stream-controls, .media-links {
+  display: flex;
+  align-items: center;
+}
+.link-controls {
+  margin-left: auto;
+  flex: none;
+  gap: 12px;
+}
+.stream-controls { gap: 6px; }
+.stream-settings {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 11px;
+  min-height: 32px;
+}
+.stream-settings:is(:hover,:focus-visible) { color: var(--accent); }
+#stream-options p, .recording-menu p { margin: 0 0 7px; }
+#service-list label { min-height: 35px; }
+.service-mark { display: grid; place-items: center; width: 22px; color: var(--accent); }
+.service-mark.youtube { color: #ff2340; }
+.service-mark.podbean { --accent: var(--gdjb-accent); }
+.service-mark.archive { --accent: var(--tatw-accent); }
+.recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }
+.recording-menu a:hover { background: #ffffff12; }
+button.audio-link { padding: 0; cursor: pointer; background: transparent; border: 0; }
+button.audio-link:hover { background: #ffffff15; }
+.di-mark { border: 1px solid; border-radius: 4px; padding: 2px 3px; font: 800 11px/1 system-ui; }
+.audio-link.di, .service-mark.di { color: #86cfff; }
+.audio-link.mixcloud, .service-mark.mixcloud { color: #aebeff; }
+.media-links .audio-link .fact-icon { width: 18px; height: 18px; color: inherit; }
+.media-links span.audio-link { color: #787e89; }
+.archive-event .media-links > :is(a,button.audio-link) { position: relative; z-index: 1; }
+@media (min-width: 801px) {
+  .episode-cell:has(.media-links > :is(.youtube-link, .audio-link) + .audio-link) .episode-summary {
+    padding-right: 89px;
+  }
+}
+@media (max-width: 670px) {
+  .link-controls { flex-direction: column; align-items: start; gap: 0; border-left: 1px solid var(--line); padding-left: 9px; }
+  .link-controls .spotify-controls { border: none; padding-left: 0; gap: 6px; }
+  .show-switches .switches-row { display: grid; grid-template-columns: repeat(2,max-content); }
+}
+@media (max-width: 440px) {
+  .calendar-event-footer { column-gap: 3px; }
+  .calendar-event-footer .media-links > :is(.audio-link,.youtube-link) { width: 28px; }
+}
+.hide-youtube :is(.youtube-link,.track-timestamp,footer a[data-show="abgt"]),
+.hide-di .audio-link.di, .hide-live :is(.audio-link.live,footer a[data-show="gdjb"]),
+.hide-podbean .audio-link.podbean, .hide-archive .audio-link.archive,
+.hide-mixcloud :is(.audio-link.mixcloud,.listen.mixcloud,footer a[data-show="tatw"]) { display: none; }
+
 .spotify-controls {
   --accent: #1ed760;
-  margin-left: auto;
   flex: none;
   padding-left: 12px;
   border-left: 1px solid var(--line);
@@ -1289,7 +1342,7 @@ td:nth-child(2) {
 
 .spotify-settings:hover { color: var(--accent); }
 
-#spotify-options {
+:is(#spotify-options, #stream-options, .recording-menu) {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1298,7 +1351,7 @@ td:nth-child(2) {
 }
 
 @supports (top: anchor(bottom)) {
-  #spotify-options {
+  :is(#spotify-options, #stream-options, .recording-menu) {
     position-anchor: auto;
     inset: calc(anchor(bottom) + 5px) anchor(right) auto auto;
     margin: 0;
@@ -1734,14 +1787,25 @@ footer a {
     text-align: left;
   }
 
-  .episode-cell:has(.runtime) .episode-summary :is(time, span) {
-    padding-right: 36px;
+  .episode-cell .episode-summary span { padding-right: 0; }
+  .episode-cell {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 80%), rgba(255,255,255,.02);
+  }
+  .episode-cell .episode-summary {
+    flex: 1;
+    height: auto;
+    border: 0;
+    background: transparent;
   }
 
-  .episode-cell :is(.youtube-link, .audio-link) {
-    top: auto;
-    bottom: 0;
-    right: 0;
+  .episode-cell .media-links {
+    position: static;
+    align-self: end;
+    padding-right: 5px;
   }
 
   button.episode-summary::after {

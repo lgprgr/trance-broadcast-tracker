@@ -43,6 +43,7 @@ node scripts/check-data.mjs
 | [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
 | [scripts/update-track-info.mjs](scripts/update-track-info.mjs) | Independent discovery of official release dates and source links in [data/track-info.json](data/track-info.json). |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
+| [scripts/recordings.mjs](scripts/recordings.mjs) | Daily public Mixcloud matching for ASOT and ABGT. |
 | [scripts/gdjb.mjs](scripts/gdjb.mjs) | GDJB podcast import, missing weeks and follow-up ID checks. |
 | [data/shows.json](data/shows.json) | Latest saved and next expected episodes, optional announcements, `checkedAt` and `updatedAt`. |
 | [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. GDJB and unnumbered specials use a null episode number. |
@@ -117,6 +118,12 @@ The archive contains 452 broadcasts with 9,846 track entries. Episodes 001–450
 archive=$(git log -1 --format=%H --grep='^Add the Trance Around the World archive and show identities$')
 git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
 ```
+
+### Listening links
+
+The daily episode updater checks the latest 100 public uploads on each of the [Armin van Buuren](https://api.mixcloud.com/ArminvanBuuren/cloudcasts/?limit=100) and [Above & Beyond](https://api.mixcloud.com/aboveandbeyond/cloudcasts/?limit=100) Mixcloud profiles. For a historical backfill, follow each catalog’s paging.next URLs, collect all pages and call matchMixcloud once per show. Use the official episode numbers because historical uploads can share a publication date. Preserve separate broadcast dates for multiweek ASOT specials. Existing links survive source failures. Ambiguous recordings require manual review.
+
+The independent [TATW podcast feed](https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml) supplies 468 audio enclosures for 450 numbered shows. Match the number and part in each title to the enclosure filename and store the published URL in archiveAudio. Keep the guest sets already on Mixcloud. The archive host rate-limits batch requests. Check the feed instead of downloading the media. DI.FM links point to schedules only. GDJB’s player is separate from its Podbean replay.
 
 ### Show identities and assets
 

@@ -1,3 +1,4 @@
+import { refreshRecordings } from "./recordings.mjs";
 import { collectGdjb } from "./gdjb.mjs";
 import "../schedule.js";
 import "../stats.js";
@@ -1172,6 +1173,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
     result.changed = true;
     result.summary.push("Updated recording durations and track timestamps.");
   }
+  if (await refreshRecordings(episodes, request, result.summary)) result.changed = true;
   const review = await reviewIds(episodes, now, request, reviewAll);
   result.changed ||= review.changed;
   result.summary.push(...review.summary);

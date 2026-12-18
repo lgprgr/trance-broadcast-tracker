@@ -281,13 +281,16 @@ function archiveCard(entry) {
     </div>
     <div class="calendar-event-footer">
       <h3>${escapeHtml(SHOWS[id].name)}</h3>
-      <button type="button" class="open-latest" data-target="tracks-${id}-${entry.number ?? entry.date}"
-        aria-label="Open ${id.toUpperCase()} tracklist for ${entry.date}">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5h12M4 10h7M4 15h4M15 10v7m-3-3 3 3 3-3"/>
-        </svg>
-      </button>
+      <div class="media-links">
+        ${replayLinks(entry)}
+        <button type="button" class="open-latest" data-target="tracks-${id}-${entry.number ?? entry.date}"
+          aria-label="Open ${id.toUpperCase()} tracklist for ${entry.date}">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5h12M4 10h7M4 15h4M15 10v7m-3-3 3 3 3-3"/>
+          </svg>
+        </button>
+      </div>
       <span class="announcement">${escapeHtml(subtitle || `${entry.tracklist.length} tracks`)}</span>
     </div>
   </article>`;
@@ -368,7 +371,8 @@ function renderShows(shows, episodes) {
             </div>
             <div class="calendar-event-footer">
               <h3>${escapeHtml(show.name)}</h3>
-              ${SHOWS[show.id].dateBased ? '<span class="announcement">Weekly schedule</span>' : youtubeLink(next.announcement, show.name)}
+              <div class="media-links">${upcomingLinks(show, next)}</div>
+              ${SHOWS[show.id].dateBased ? '<span class="announcement">Weekly schedule</span>' : ""}
               ${renderAnnouncement(next.announcement)}
             </div>
           </article>
@@ -629,7 +633,96 @@ function trackBadges(track, previous, firstPlay) {
   return feature || badge ? `<span class="track-badges">${feature}${badge}</span>` : "";
 }
 
-const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/aboveandbeyond\/[\w-]+\/$/;
+const services = {
+  youtube: ["YouTube", youtubeIcon(19, 14)],
+  di: ["DI.FM · Radio schedule", '<b class="di-mark">DI</b>'],
+  live: ["GDJB · Live player", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
+  mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
+  podbean: ["Podbean · GDJB", infoIcon("plays")],
+  archive: ["TATW podcast archive", infoIcon("plays")],
+};
+
+function setupStreams() {
+  const master = $("#stream-links");
+  const list = $("#service-list");
+  list.innerHTML = Object.entries(services).map(([key, [label, icon]]) => `
+    <label class="switch-control">
+      <input type="checkbox" value="${key}" checked>
+      <span class="switch-track" aria-hidden="true"></span>
+      <span class="service-mark ${key}" aria-hidden="true">${icon}</span>${label}
+    </label>`).join("");
+  const inputs = [...list.querySelectorAll("input")];
+  try {
+    const saved = JSON.parse(localStorage.getItem("streamOptions"));
+    master.checked = saved?.enabled !== false;
+    for (const input of inputs) input.checked = saved?.[input.value] !== false;
+  } catch { /* Storage is optional. */ }
+  function apply() {
+    const choices = { enabled: master.checked };
+    for (const input of inputs) {
+      choices[input.value] = input.checked;
+      document.body.classList.toggle("hide-" + input.value, !master.checked || !input.checked);
+    }
+    try { localStorage.setItem("streamOptions", JSON.stringify(choices)); } catch { /* Session only. */ }
+  }
+  master.addEventListener("change", () => {
+    if (master.checked && !inputs.some(input => input.checked)) inputs.forEach(input => input.checked = true);
+    apply();
+  });
+  list.addEventListener("change", () => {
+    master.checked = inputs.some(input => input.checked);
+    apply();
+  });
+  apply();
+}
+
+const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/(?:aboveandbeyond|ArminvanBuuren)\/(?:[\w-]|%[A-F0-9]{2})+\/$/;
+const archiveUrl = /^https:\/\/cdn\.trancearoundtheworld\.co\.uk\/files\/tatw-\d{3}(?:\.\d+)?\.mp3$/;
+let recordingMenu = 0;
+
+function audioLink(key, label, url) {
+  const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"`;
+  const icon = services[key][1];
+  if (!url) return `<span ${attrs} role="img">${icon}</span>`;
+  return `<a ${attrs} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${icon}</a>`;
+}
+
+function recordings(entry, key, links, pattern) {
+  const sets = Object.entries(links ?? {}).filter(([, url]) => pattern.test(url));
+  if (!sets.length) return "";
+  const name = entry.show.toUpperCase() + " " + (entry.number ?? entry.date);
+  const label = escapeHtml(name + " · " + services[key][0]);
+  if (sets.length === 1) {
+    const [part, url] = sets[0];
+    return audioLink(key, label + " · " + part, url);
+  }
+  const id = "recordings-" + ++recordingMenu;
+  return `<button class="audio-link ${key}" type="button" popovertarget="${id}"
+    title="${label} · Choose a recording" aria-label="${label} · Choose a recording">${services[key][1]}</button>
+    <div class="recording-menu" popover id="${id}">
+      <p class="control-label">${label}</p>
+      ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(part)} ↗</a>`).join("")}
+    </div>`;
+}
+
+function replayLinks(entry) {
+  if (entry.show === "gdjb") {
+    const podcast = entry.sources?.find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
+    return audioLink("podbean", podcast ? "Listen on Podbean · " + entry.date : "Podbean replay pending", podcast);
+  }
+  const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, SHOWS[entry.show].name + " " + (entry.number ?? entry.date));
+  return video + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
+    + recordings(entry, "archive", entry.archiveAudio, archiveUrl);
+}
+
+function upcomingLinks(show, next) {
+  const station = { asot: "a-state-of-trance", abgt: "group-therapy", gdjb: "global-dj-broadcast" }[show.id];
+  const primary = show.id === "gdjb"
+    ? audioLink("podbean", "Podbean replay available after publication") +
+      audioLink("live", "GDJB live player · Thursdays at noon Eastern", "https://www.markusschulz.com/gdjb.html")
+    : youtubeLink(next.announcement, show.name);
+  return primary + (station ? audioLink("di", show.name + " · DI.FM radio schedule", "https://www.di.fm/shows/" + station) : "");
+}
 
 function renderTracklist(episode, badges) {
   const sources = (episode.sources ?? [])
@@ -639,7 +732,7 @@ function renderTracklist(episode, badges) {
   const audio = Object.entries(episode.mixcloud ?? {})
     .filter(([, url]) => mixcloudUrl.test(url))
     .map(([set, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(set)} ↗</a>`);
-  const listen = audio.length ? `<p class="track-sources listen">Mixcloud · ${audio.join(" · ")}</p>` : "";
+  const listen = audio.length ? `<p class="track-sources listen mixcloud">Mixcloud · ${audio.join(" · ")}</p>` : "";
   return listen + note + episode.tracklist
     .map(
       (track, index) => `
@@ -697,16 +790,7 @@ function episodeButton(entry, showId, id) {
     : `<button type="button" class="episode-summary" aria-expanded="false"
         aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
         aria-controls="${id}">${content}</button>`;
-  const recording = entry.mixcloud?.["Full episode"];
-  const podcast = entry.sources?.find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
-  const link = podcast
-    ? `<a class="audio-link" href="${escapeHtml(podcast)}" aria-label="Listen to GDJB on Podbean"
-        title="Listen on Podbean" target="_blank" rel="noopener noreferrer">${infoIcon("plays")}</a>`
-    : mixcloudUrl.test(recording)
-    ? `<a class="audio-link" href="${escapeHtml(recording)}" aria-label="Listen to ${name} on Mixcloud"
-        title="Listen on Mixcloud" target="_blank" rel="noopener noreferrer">${infoIcon("plays")}</a>`
-    : youtubeLink(entry.broadcast, fallback);
-  return `<div class="episode-cell" data-show="${showId}">${summary}${link}</div>`;
+  return `<div class="episode-cell" data-show="${showId}">${summary}<div class="media-links">${replayLinks(entry)}</div></div>`;
 }
 
 // First appearances depend on the snapshot, so rotating the same archive
@@ -1015,6 +1099,7 @@ async function boot() {
   }
 
   try {
+    setupStreams();
     setupSpotify();
     trackInfo = setupTrackInfo(() => ({ shows, episodes, stats }));
     trackInfo.refresh();
