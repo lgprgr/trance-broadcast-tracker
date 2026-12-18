@@ -22,7 +22,7 @@ function selectedShows() {
 
 function showLogos(id) {
   const { logo, artistLogo, host } = SHOWS[id];
-  return `<span class="show-logos">
+  return `<span class="show-logos" data-tip="${escapeHtml(SHOWS[id].name)} · ${escapeHtml(host)}">
     <img class="radio-logo" src="./marks/${logo}" alt="${id.toUpperCase()}" />
     <img class="artist-logo" src="./marks/${artistLogo}" alt="${escapeHtml(host)}" />
   </span>`;
@@ -87,7 +87,7 @@ function upcomingEpisode(show, now = Date.now()) {
 
 function eventStatus(next, scheduled) {
   if (next.live) {
-    return '<strong class="on-air" title="Based on the broadcast schedule" aria-label="Live according to schedule">Live</strong>';
+    return '<strong class="on-air" data-tip="Based on the broadcast schedule" aria-label="Live according to schedule">Live</strong>';
   }
   if (scheduled) return '<span class="confirmation">Scheduled</span>';
   return next.announcement
@@ -135,7 +135,7 @@ function youtubeLink(broadcast, fallback) {
   const icon = youtubeIcon(19, 14);
   if (!/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
     const label = `YouTube link unavailable for ${name}`;
-    return `<span class="youtube-link" role="img" aria-label="${label}" title="${label}">${icon}</span>`;
+    return `<span class="youtube-link" role="img" aria-label="${label}">${icon}</span>`;
   }
   const seconds = broadcast.durationSeconds;
   const minutes = Math.round(seconds / 60);
@@ -147,7 +147,7 @@ function youtubeLink(broadcast, fallback) {
     : "";
   const label = `Watch ${name} on YouTube${exact} (opens in a new tab)`;
   return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${broadcast.videoId}"
-    target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">${icon}${runtime}</a>`;
+    target="_blank" rel="noopener noreferrer" aria-label="${label}">${icon}${runtime}</a>`;
 }
 
 function renderAnnouncement(announcement) {
@@ -156,7 +156,7 @@ function renderAnnouncement(announcement) {
   const subtitle = title.replace(/^(?:A State of Trance|Group Therapy)\s+/i, "")
     .replace(/^(\d+)\s+with Above & Beyond and /i, "Episode $1 · ")
     .replace(/^Episode (\d+)\s+-\s+/i, "Episode $1 · ");
-  return `<span class="announcement" title="${escapeHtml(title)}">${escapeHtml(subtitle)}</span>`;
+  return `<span class="announcement" data-tip="${escapeHtml(title)}">${escapeHtml(subtitle)}</span>`;
 }
 
 async function fetchJson(url) {
@@ -171,6 +171,7 @@ function renderDataStatus(shows) {
   for (const [selector, value] of [["#last-check", shows.checkedAt], ["#data-status", shows.updatedAt]]) {
     const field = $(selector);
     if (!value) {
+      delete field.dataset.tip;
       field.textContent = "—";
       continue;
     }
@@ -179,7 +180,7 @@ function renderDataStatus(shows) {
     field.textContent = date.toLocaleString("en-US", {
       month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
     });
-    field.title = date.toLocaleString("en-US", {
+    field.dataset.tip = date.toLocaleString("en-US", {
       dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
     });
   }
@@ -380,7 +381,7 @@ function firstPlayBadge(label) {
     : label === "New track" ? "First appearance of this track across all shows"
     : "First appearance of this version across all shows";
   return `<span class="first-play ${other ? "show-first" : label === "New track" ? "" : "mix-first"}"
-    title="${explanation} in the saved archive">${label}</span>`;
+    data-tip="${explanation} in the saved archive">${label}</span>`;
 }
 
 const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -395,7 +396,7 @@ const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
 function spotifyLink(artist, title) {
   const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
   const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
-  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}" title="${label}"
+  return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
     ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
     ${spotifyIcon}</a>`;
 }
@@ -491,7 +492,7 @@ function setupTrackInfo(snapshot) {
       number.querySelector(".track-highlights")?.remove();
       if (markers.length) {
         const icons = markers.map(([kind, text]) => `<span class="track-highlight" role="img"
-          aria-label="${escapeHtml(text)}" title="${escapeHtml(text)}">${infoIcon(kind)}</span>`).join("");
+          aria-label="${escapeHtml(text)}">${infoIcon(kind)}</span>`).join("");
         number.insertAdjacentHTML("beforeend", `<span class="track-highlights">${icons}</span>`);
       }
     }
@@ -605,7 +606,7 @@ function trackTimestamp(episode, track) {
   const time = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
   const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube (opens in a new tab)`;
   return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
-    target="_blank" rel="noopener noreferrer" aria-label="${label}" title="${label}">
+    target="_blank" rel="noopener noreferrer" aria-label="${label}">
     ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
@@ -628,38 +629,65 @@ const services = {
   archive: ["TATW archive", infoIcon("plays")],
 };
 
-function setupSelectorTips() {
-  const panel = $(".show-switches");
-  const tip = $("#selector-tip");
-  let timer;
+function setupTooltips() {
+  const tip = $("#hover-tip");
+  const selector = "[data-tip], a[aria-label], button[aria-label]:not(.episode-summary), .track-highlight, .episode-expand";
+  let current, timer, keyboard = false;
+
   function dismiss() {
     clearTimeout(timer);
-    tip.hidden = true;
+    current = null;
+    if (tip.matches(":popover-open")) tip.hidePopover();
   }
+
+  function hint(control) {
+    if (control.matches(".episode-expand, [data-history]")) {
+      const expanded = control.closest("button").getAttribute("aria-expanded") === "true";
+      const detail = control.matches(".episode-expand") ? "tracklist" : "episode history";
+      return (expanded ? "Hide " : "Show ") + detail;
+    }
+    const text = control.dataset.tip || control.getAttribute("aria-label");
+    return text?.replace(/ \(opens in a new tab\)$/, "");
+  }
+
   function reveal(event) {
-    if (event.pointerType === "touch" || (event.type === "focusin" && !event.target.matches(":focus-visible"))) return;
-    const control = event.target.closest("[data-tip]");
-    if (!control || control.contains(event.relatedTarget)) return;
+    if (event.pointerType === "touch" || (event.type === "focusin" && !keyboard)) return;
+    const control = event.target.closest(selector);
+    if (control === current) return;
     dismiss();
+    if (!control || control.matches(":disabled, .logo-toggle:has(:disabled)")) return;
+    current = control;
     timer = setTimeout(() => {
-      if (!control.isConnected) return;
-      const rect = control.getBoundingClientRect();
-      tip.textContent = control.dataset.tip;
-      tip.hidden = false;
+      if (!control.getClientRects().length) return dismiss();
+      const text = hint(control);
+      if (!text) return dismiss();
+      const rect = (control.matches(".open-latest")
+        ? control.closest(".archive-event") : control).getBoundingClientRect();
+      tip.textContent = text;
+      tip.showPopover();
       const x = rect.left + (rect.width - tip.offsetWidth) / 2;
-      tip.style.left = Math.max(6, Math.min(x, innerWidth - tip.offsetWidth - 6)) + "px";
-      tip.style.top = (rect.top > tip.offsetHeight + 10 ? rect.top - tip.offsetHeight - 6 : rect.bottom + 6) + "px";
+      const above = rect.top - tip.offsetHeight - 8;
+      const y = above >= 8 ? above : rect.bottom + 8;
+      tip.style.left = Math.max(8, Math.min(x, document.documentElement.clientWidth - tip.offsetWidth - 8)) + "px";
+      tip.style.top = Math.max(8, Math.min(y, innerHeight - tip.offsetHeight - 8)) + "px";
     }, 300);
   }
-  panel.addEventListener("pointerover", reveal);
-  panel.addEventListener("pointerout", event => {
-    if (!event.target.closest("[data-tip]")?.contains(event.relatedTarget)) dismiss();
-  });
-  panel.addEventListener("focusin", reveal);
-  panel.addEventListener("focusout", dismiss);
-  panel.addEventListener("click", dismiss);
-  document.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
-  window.addEventListener("scroll", dismiss, { passive: true });
+
+  function leave(event) {
+    if (current?.contains(event.target) && !current.contains(event.relatedTarget)) dismiss();
+  }
+  document.addEventListener("pointerover", reveal);
+  document.addEventListener("pointerout", leave);
+  document.addEventListener("focusin", reveal);
+  document.addEventListener("focusout", leave);
+  document.addEventListener("pointerdown", () => { keyboard = false; dismiss(); });
+  document.addEventListener("keydown", event => { keyboard = true; dismiss(); });
+  document.addEventListener("click", dismiss);
+  document.addEventListener("scroll", () => {
+    // Tabbing into view can scroll before the focus hint appears.
+    if (!keyboard || tip.matches(":popover-open")) dismiss();
+  }, true);
+  window.addEventListener("blur", dismiss);
   window.addEventListener("resize", dismiss);
 }
 
@@ -712,7 +740,7 @@ const archiveUrl = /^https:\/\/cdn\.trancearoundtheworld\.co\.uk\/files\/tatw-\d
 let recordingMenu = 0;
 
 function audioLink(key, label, url) {
-  const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"`;
+  const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}"`;
   const icon = services[key][1];
   if (!url) return `<span ${attrs} role="img">${icon}</span>`;
   return `<a ${attrs} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${icon}</a>`;
@@ -729,7 +757,7 @@ function recordings(entry, key, links, pattern) {
   }
   const id = "recordings-" + ++recordingMenu;
   return `<button class="audio-link ${key}" type="button" popovertarget="${id}"
-    title="${label} · Choose a recording" aria-label="${label} · Choose a recording">${services[key][1]}</button>
+    aria-label="${label} · Choose a recording">${services[key][1]}</button>
     <div class="recording-menu" popover id="${id}">
       <p class="control-label">${label}</p>
       ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(part)} ↗</a>`).join("")}
@@ -812,7 +840,7 @@ function episodeButton(entry, showId, id) {
   const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
-    ${subtitle ? `<small title="${escapeHtml(entry.broadcast?.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
+    ${subtitle ? `<small data-tip="${escapeHtml(entry.broadcast?.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
     <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
     <span>${status}</span>`;
   const fallback = SHOWS[showId].name + " " + (number ?? entry.title ?? name);
@@ -820,7 +848,7 @@ function episodeButton(entry, showId, id) {
     ? `<div class="episode-summary pending">${content}</div>`
     : `<button type="button" class="episode-summary" aria-expanded="false"
         aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
-        aria-controls="${id}">${content}</button>`;
+        aria-controls="${id}">${content}<i class="episode-expand" aria-hidden="true"></i></button>`;
   return `<div class="episode-cell" data-show="${showId}">${summary}<div class="media-links">${replayLinks(entry)}</div></div>`;
 }
 
@@ -906,7 +934,7 @@ function playButton(track, show = "") {
   if (!count) return `<span data-show="${show}">${text}</span>`;
   const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
   return `<button type="button" data-show="${show}" data-history="${show}" aria-expanded="false"
-    aria-label="${escapeHtml(label)}" title="View episode history">${text}</button>`;
+    aria-label="${escapeHtml(label)}">${text}</button>`;
 }
 
 function toggleHistory(button, track, episodes) {
@@ -945,7 +973,7 @@ function remixFrame(artist, variant) {
   const suffix = title.slice(TranceStats.baseTitle(title).length).trim();
   const name = suffix.replace(/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/, "$1$2") || title;
   return `<span>
-    <span class="remix-name" title="${escapeHtml(title)}">${escapeHtml(name)}</span>
+    <span class="remix-name" data-tip="${escapeHtml(title)}">${escapeHtml(name)}</span>
     <span class="remix-tools">${trackActions(artist, variant.title)}<b>${variant.plays}</b></span>
   </span>`;
 }
@@ -1130,7 +1158,7 @@ async function boot() {
   }
 
   try {
-    setupSelectorTips();
+    setupTooltips();
     setupStreams();
     setupSpotify();
     trackInfo = setupTrackInfo(() => ({ shows, episodes, stats }));

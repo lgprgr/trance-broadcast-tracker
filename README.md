@@ -112,6 +112,8 @@ Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon w
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
 - The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
+Icon hints appear after 300 ms on hover or keyboard focus. Press Escape to dismiss them. Dimmed service and show switches can be turned back on. Unavailable replays and disabled calendar arrows stay quiet. Informational badges explain their meaning without a hand cursor.
+
 ## Explore annual track rankings
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select an individual show count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.

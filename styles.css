@@ -658,7 +658,8 @@ a.youtube-link {
   color: #ff2340;
 }
 
-a:is(.youtube-link, .audio-link):is(:hover, :focus-visible) {
+a.youtube-link:is(:hover, :focus-visible),
+:is(a, button):is(.audio-link, .open-latest):is(:hover, :focus-visible) {
   background: rgba(255,255,255,0.1);
 }
 
@@ -812,16 +813,17 @@ button.episode-summary:hover,
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-button.episode-summary::after {
+.episode-expand {
   grid-area: 1 / -2;
-  content: "+";
+  font-style: normal;
   line-height: 1;
   text-align: right;
   font-size: 18px;
   color: var(--accent);
 }
 
-.episode-summary[aria-expanded="true"]::after {
+.episode-expand::after { content: "+"; }
+.episode-summary[aria-expanded="true"] .episode-expand::after {
   content: "−";
 }
 
@@ -875,7 +877,7 @@ button.episode-summary::after {
 }
 
 .track-highlights { display: flex; gap: 1px; }
-.track-highlight { display: flex; cursor: help; }
+.track-highlight { display: flex; cursor: default; }
 .fact-icon { flex: none; color: var(--accent); }
 .fact-icon.hot { color: #ff8657; }
 .fact-icon.ranks { color: #ffd065; }
@@ -1089,7 +1091,7 @@ button.episode-summary::after {
   background: var(--accent);
 }
 .logo-toggle:has(:disabled) { cursor: default; }
-.logo-toggle:hover, .spotify-settings:hover { background: #ffffff0b; }
+.logo-toggle:not(:has(:disabled)):hover, .spotify-settings:hover { background: #ffffff0b; }
 .logo-toggle:has(:focus-visible), .spotify-settings:focus-visible { outline: 2px solid var(--accent); }
 .switches-row .logo-toggle + .logo-toggle::before,
 .service + .service::before, .service-group + .service-group::before {
@@ -1099,7 +1101,18 @@ button.episode-summary::after {
   background: #ffffff25;
 }
 .switches-row .logo-toggle + .logo-toggle::before { position: absolute; left: 0; }
-#selector-tip {
+span:is(.youtube-link, .audio-link),
+[data-tip]:not(a, button, label, button *) { cursor: default; }
+a[href], button:enabled { cursor: pointer; }
+a.brand:hover .brand-logo { filter: brightness(1.2); }
+.track-sources a:hover, #track-info a:hover { text-decoration: underline; }
+
+#hover-tip {
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
   position: fixed;
   z-index: 50;
   pointer-events: none;
@@ -1110,7 +1123,7 @@ button.episode-summary::after {
   box-shadow: 0 4px 14px #0005;
   border-radius: 8px;
   font-size: 12px;
-  max-width: calc(100vw - 12px);
+  max-width: min(300px, calc(100vw - 16px));
 }
 @media (min-width: 801px) {
   .calendar-list { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
@@ -1334,13 +1347,12 @@ td:nth-child(2) {
 .recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }
 .recording-menu a:hover { background: #ffffff12; }
 button.audio-link { padding: 0; cursor: pointer; background: transparent; border: 0; }
-button.audio-link:hover { background: #ffffff15; }
 .di-mark { border: 1px solid; border-radius: 4px; padding: 2px 3px; font: 800 11px/1 system-ui; }
 .audio-link.di { color: #86cfff; }
 .audio-link.mixcloud { color: #aebeff; }
 .media-links .audio-link .fact-icon { width: 18px; height: 18px; color: inherit; }
 .media-links span.audio-link { color: #787e89; }
-.archive-event .media-links > :is(a,button.audio-link) { position: relative; z-index: 1; }
+.archive-event .media-links > :is(.youtube-link, .audio-link) { position: relative; z-index: 1; }
 @media (max-width: 440px) {
   .calendar-event-footer { column-gap: 3px; }
   .calendar-event-footer .media-links > :is(.audio-link,.youtube-link) { width: 28px; }
@@ -1812,7 +1824,7 @@ footer a {
     padding-right: 5px;
   }
 
-  button.episode-summary::after {
+  .episode-expand {
     grid-column: 2;
     grid-row: 1;
     line-height: 1;

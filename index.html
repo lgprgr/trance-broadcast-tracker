@@ -41,7 +41,6 @@
             <span id="streams-label">Streams</span>
             <div id="service-list" role="group" aria-labelledby="streams-label"></div>
           </div>
-          <span id="selector-tip" aria-hidden="true" hidden></span>
         </div>
 
         <nav class="timeline" aria-label="Broadcast timeline" hidden>
@@ -154,15 +153,16 @@
         </p>
         <nav aria-label="Official sources">
           <span>Official sources</span>
-          <a data-show="asot" href="https://www.astateoftrance.com/home/" target="_blank" rel="noopener">ASOT ↗</a>
-          <a data-show="tatw" href="https://www.mixcloud.com/aboveandbeyond/above-beyond-tatw-449/" target="_blank" rel="noopener">TATW ↗</a>
-          <a data-show="gdjb" href="https://www.markusschulz.com/gdjb.html" target="_blank" rel="noopener">GDJB ↗</a>
-          <a data-show="abgt" href="https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams" target="_blank" rel="noopener">ABGT ↗</a>
+          <a data-tip="A State of Trance" data-show="asot" href="https://www.astateoftrance.com/home/" target="_blank" rel="noopener">ASOT ↗</a>
+          <a data-tip="Trance Around the World · Mixcloud" data-show="tatw" href="https://www.mixcloud.com/aboveandbeyond/above-beyond-tatw-449/" target="_blank" rel="noopener">TATW ↗</a>
+          <a data-tip="Global DJ Broadcast · Markus Schulz" data-show="gdjb" href="https://www.markusschulz.com/gdjb.html" target="_blank" rel="noopener">GDJB ↗</a>
+          <a data-tip="Group Therapy · YouTube" data-show="abgt" href="https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams" target="_blank" rel="noopener">ABGT ↗</a>
         </nav>
         <a href="#page-top">Back to top ↑</a>
       </footer>
     </div>
 
+    <div id="hover-tip" popover="manual" aria-hidden="true"></div>
     <script defer src="./shows.js"></script>
     <script defer src="./schedule.js"></script>
     <script defer src="./stats.js"></script>

@@ -50,7 +50,7 @@ jobs:
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
           if [ -n "$version" ]; then
-            sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/${GITHUB_REPOSITORY}/tree/$version' target='_blank' rel='noopener noreferrer' title='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
+            sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/${GITHUB_REPOSITORY}/tree/$version' target='_blank' rel='noopener noreferrer' data-tip='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
           fi
       - uses: actions/upload-pages-artifact@v5
         with:

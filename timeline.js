@@ -65,7 +65,7 @@
         const target = show.archiveFrom ?? start;
         const period = start + "–" + (show.finale ? yearOf(show.finale).slice(2) : "");
         return `<button type="button" data-show="${id}" data-debut="${target}"
-          title="${show.name} · Go to ${target}" aria-label="Jump to ${show.name} in ${target}">
+          aria-label="Jump to ${show.name} in ${target}">
           <img class="radio-logo" src="./marks/${show.logo}" alt="">
           <span>${id.toUpperCase()}<small>${period}</small></span></button>`;
       }).join("");
