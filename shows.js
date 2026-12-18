@@ -52,8 +52,14 @@
     });
     const first = queue.findIndex(lane => Number.isFinite(lane.next));
     const total = queue.length;
-    const start = Math.max(0, Math.min(total - 2, offset ?? Math.max(0, first)));
-    return { ids: queue.slice(start, start + 2).flatMap(lane => lane.ids), start, total };
+    if (total <= 2) return { ids: queue.flatMap(lane => lane.ids), start: 0, total };
+    const wrap = index => ((index % total) + total) % total;
+    const start = wrap(offset ?? Math.max(0, first));
+    const lane = delta => queue[wrap(start + delta)].ids;
+    return {
+      ids: [...lane(0), ...lane(1)], start, total,
+      previous: lane(-1).at(-1), next: lane(2).at(-1),
+    };
   }
 
   function calendar(year, rows, ids = available(year)) {

@@ -329,7 +329,7 @@ test("the Bangalore handover keeps TATW guests and ABGT 001 in the same column w
   assert.equal(TranceStats.playHistory(episodes, "2012", song, "tatw").length, 5);
 });
 
-test("five parallel shows slide one column at a time, with completed shows before the live pair", t => {
+test("five parallel shows rotate one column at a time, with completed shows before the live pair", t => {
   const { shows, windowFor, calendar } = TranceShows;
   shows.early = { column: "early", debut: "2002-01-01" };
   shows.late = { column: "late", debut: "2003-01-01" };
@@ -337,19 +337,28 @@ test("five parallel shows slide one column at a time, with completed shows befor
   const ids = ["asot", "abgt", "gdjb", "early", "late"];
   const next = { asot: 30, abgt: 10, gdjb: 20, late: 40 };
   const last = { early: 1, late: 2, asot: 3, gdjb: 4, abgt: 5 };
-  assert.deepEqual(windowFor(ids, next, last), { ids: ["abgt", "gdjb"], start: 1, total: 5 });
+  assert.deepEqual(windowFor(ids, next, last), { ids: ["abgt", "gdjb"], start: 1, total: 5, previous: "early", next: "asot" });
   assert.deepEqual(windowFor(ids, { ...next, early: 50 }, last).ids, ["abgt", "gdjb"]);
   assert.deepEqual(windowFor(ids, {}, last).ids, ["early", "late"]);
   const rows = ids.map(show => ({ show, date: "2026-01-01" }));
   const ordered = ["early", "abgt", "gdjb", "asot", "late"];
-  for (let start = 0; start < 4; start++) {
+  for (let start = -1; start <= ordered.length; start++) {
     const pair = windowFor(ids, next, last, start);
-    const expected = ordered.slice(start, start + 2);
+    const at = delta => ordered[(start + delta + ordered.length) % ordered.length];
+    const expected = [at(0), at(1)];
+    assert.equal(pair.previous, at(-1));
+    assert.equal(pair.next, at(2));
     assert.deepEqual(pair.ids, expected);
     const { top, lines } = calendar("2026", rows, pair.ids);
     assert.deepEqual(top, expected);
     assert.deepEqual(lines[0].entries.map(e => e.show), expected);
   }
+  const three = ids.slice(0, 3);
+  assert.deepEqual(windowFor(three, next, last), {
+    ids: ["abgt", "gdjb"], start: 0, total: 3, previous: "asot", next: "asot",
+  });
+  assert.deepEqual(windowFor(three, next, last, -1).ids, ["asot", "abgt"]);
+  assert.deepEqual(windowFor(three, next, last, 1).ids, ["gdjb", "asot"]);
   assert.deepEqual(windowFor(["gdjb"], next, last, 3), { ids: ["gdjb"], start: 0, total: 1 });
   assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 2);
 });

@@ -198,6 +198,74 @@ function renderDataStatus(shows) {
   }
 }
 
+// Measure the two cards before the swap. The shared card travels between
+// its actual slots (side by side or stacked), while the ends turn on edge.
+function turnShows(direction, update) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
+  const grid = $("#shows").hidden ? $("#tracklist-headings") : $("#show-grid");
+  const wheel = grid.parentElement;
+  wheel.querySelector(".leaving")?.remove();
+  // A second turn may start before the previous one has settled.
+  const before = [...grid.children].map(card => {
+    for (const motion of card.getAnimations()) motion.cancel();
+    return { card, rect: card.getBoundingClientRect() };
+  });
+  update();
+  const after = [...grid.children];
+  const timing = { duration: 420, easing: "cubic-bezier(.22,.72,.22,1)" };
+  const edge = side => `perspective(850px) translateX(${side * 53}%) rotateY(${side * 74}deg) scale(.74)`;
+
+  for (const card of after) {
+    const old = before.find(item => item.card.dataset.show === card.dataset.show);
+    if (old) {
+      const rect = card.getBoundingClientRect();
+      const move = `translate(${old.rect.left - rect.left}px, ${old.rect.top - rect.top}px)`;
+      card.animate([{ transform: move }, { transform: "none" }], timing);
+    } else {
+      card.animate([{ transform: edge(direction), opacity: 0 }, { transform: "none", opacity: 1 }], timing);
+    }
+  }
+  const departed = before.find(({ card }) => !after.some(el => el.dataset.show === card.dataset.show));
+  if (departed) {
+    const { card, rect } = departed;
+    const bounds = wheel.getBoundingClientRect();
+    card.inert = true;
+    card.classList.add("leaving");
+    Object.assign(card.style, {
+      left: rect.left - bounds.left + "px", top: rect.top - bounds.top + "px",
+      width: rect.width + "px", height: rect.height + "px",
+    });
+    wheel.append(card);
+    const motion = card.animate([{ transform: "none", opacity: 1 }, { transform: edge(-direction), opacity: 0 }], timing);
+    motion.onfinish = () => card.remove();
+  }
+  for (const preview of wheel.querySelectorAll(".turn-face")) {
+    preview.animate([{ opacity: .2, transform: `rotateY(${direction * 70}deg)` }, { opacity: 1 }], timing);
+  }
+}
+
+function renderPreview(button, id, event, last) {
+  const show = SHOWS[id];
+  const previous = button.id === "pair-prev";
+  const date = event?.instant ?? last;
+  const when = date ? new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", timeZone: event ? visitorZone : "UTC",
+  }).format(date) : "";
+  const detail = event?.live ? "Live" : event ? new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", minute: "2-digit", timeZone: visitorZone,
+  }).format(date) : "Archive";
+  button.dataset.show = id;
+  button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}, ${when} ${detail}`);
+  button.setAttribute("aria-controls", $("#shows").hidden ? "tracklist" : "shows tracklist");
+  button.innerHTML = `<span class="turn-face" aria-hidden="true">
+    <img class="radio-logo" src="./marks/${show.logo}" alt="">
+    <b>${id.toUpperCase()}</b>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    <span>${when}</span><small>${detail}</small>
+  </span>`;
+}
+
 function renderShows(shows, episodes) {
   const enabled = selectedShows();
   const ids = Object.keys(enabled).filter(id => enabled[id]);
@@ -221,10 +289,6 @@ function renderShows(shows, episodes) {
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
   document.body.dataset.lineup = pair.ids.join(" ");
-  $(".pair-nav").hidden = pair.total <= 2;
-  $("#pair-prev").disabled = !pair.start;
-  $("#pair-next").disabled = pair.start + 2 >= pair.total;
-  $("#pair-position").textContent = pair.total <= 2 ? "" : `${pair.start + 1}–${pair.start + 2} / ${pair.total}`;
   const columns = [...new Set(pair.ids.map(id => SHOWS[id].column))];
   const cards = pair.ids.map(id => upcoming.get(id)).filter(Boolean);
   $("#show-grid").style.setProperty("--columns", columns.length);
@@ -232,6 +296,19 @@ function renderShows(shows, episodes) {
   renderDataStatus(shows);
   const panel = $("#shows");
   panel.hidden = !cards.length;
+  const focused = document.activeElement;
+  const wheel = panel.hidden ? $("#tracklist .show-wheel") : $("#shows .show-wheel");
+  for (const [key, id] of [["prev", pair.previous], ["next", pair.next]]) {
+    const button = $("#pair-" + key);
+    button.hidden = !id;
+    if (!id) continue;
+    if (button.parentElement !== wheel) {
+      if (key === "prev") wheel.prepend(button);
+      else wheel.append(button);
+      if (button === focused) button.focus({ preventScroll: true });
+    }
+    renderPreview(button, id, upcoming.get(id)?.nextEpisode, last[id]);
+  }
   $("#show-grid").innerHTML = cards
       .map((show) => {
         const next = show.nextEpisode;
@@ -594,9 +671,14 @@ function episodeButton(entry, showId, id) {
   return `<div class="episode-cell" data-show="${showId}">${summary}${link}</div>`;
 }
 
+// First appearances depend on the snapshot, so rotating the same archive
+// can reuse them. A data refresh supplies a new array.
+const badgesByArchive = new WeakMap();
+
 function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)], state.pair.ids);
-  const badges = TranceStats.firstPlays(episodes);
+  if (!badgesByArchive.has(episodes)) badgesByArchive.set(episodes, TranceStats.firstPlays(episodes));
+  const badges = badgesByArchive.get(episodes);
   const layout = top.length === 1 ? " single-show" : "";
   function heading(id) {
     if (!id) return '<div aria-hidden="true"></div>';
@@ -631,8 +713,10 @@ function renderTracklists(shows, episodes) {
   // and rebuild their badges against the new annual standings.
   const expanded = [...grid.querySelectorAll(".episode-tracklist:not([hidden])")].map(list => list.id);
   grid.style.setProperty("--columns", top.length);
-  grid.innerHTML = `<div class="show-headings${layout}">${top.map(heading).join("")}</div>` +
-    (rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>');
+  const headings = $("#tracklist-headings");
+  headings.style.setProperty("--columns", top.length);
+  headings.innerHTML = top.map(heading).join("");
+  grid.innerHTML = rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>';
   function populate(panel) {
     const episode = entries.get(panel.id);
     panel.innerHTML = renderTracklist(episode, badges);
@@ -665,7 +749,7 @@ function renderTracklists(shows, episodes) {
 
 function playButton(track, show = "") {
   const count = show ? track.perShow[show] ?? 0 : track.plays;
-  const text = show ? `${show.toUpperCase()} ${count}` : count;
+  const text = show ? `<span>${show.toUpperCase()}</span> <b>${count}</b>` : count;
   if (!count) return `<span data-show="${show}">${text}</span>`;
   const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
   return `<button type="button" data-show="${show}" data-history="${show}" aria-expanded="false"
@@ -772,13 +856,13 @@ function renderStats(stats, episodes) {
             }
           </td>
           <td>
-            <span class="table-plays">${playButton(track)}</span>
+            <span class="plays-cell"><span class="table-plays">${playButton(track)}</span>
             ${
               active.length > 1 && track.perShow
                 ? `<span class="play-breakdown">${active
-                    .map(id => playButton(track, id)).join(" ")}</span>`
+                    .map(id => playButton(track, id)).join("")}</span>`
                 : ""
-            }
+            }</span>
           </td>
         </tr>
       `,
@@ -913,8 +997,10 @@ async function boot() {
 
     function slide(delta) {
       state.offset = state.pair.start + delta;
-      renderShows(shows, episodes);
-      renderTracklists(shows, episodes);
+      turnShows(delta, () => {
+        renderShows(shows, episodes);
+        renderTracklists(shows, episodes);
+      });
     }
     $("#pair-prev").onclick = () => slide(-1);
     $("#pair-next").onclick = () => slide(1);

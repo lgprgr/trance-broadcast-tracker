@@ -59,11 +59,6 @@
       <main id="top">
         <div class="show-switches" hidden>
           <div class="switches-row" role="group" aria-label="Enabled shows"></div>
-          <nav class="pair-nav" aria-label="Visible shows" hidden>
-            <button type="button" id="pair-prev" aria-label="Previous show">‹</button>
-            <span id="pair-position" aria-live="polite"></span>
-            <button type="button" id="pair-next" aria-label="Next show">›</button>
-          </nav>
         </div>
         <section class="calendar-panel" id="shows" aria-label="Upcoming episodes">
           <div class="panel-heading">
@@ -71,7 +66,11 @@
               <p class="eyebrow">Upcoming episodes</p>
             </div>
           </div>
-          <div class="calendar-list" id="show-grid"></div>
+          <div class="show-wheel">
+            <button type="button" class="show-turn" id="pair-prev" hidden></button>
+            <div class="calendar-list" id="show-grid"></div>
+            <button type="button" class="show-turn" id="pair-next" hidden></button>
+          </div>
         </section>
 
         <section class="tracklists-panel" id="tracklist" aria-label="Episode tracklists">
@@ -79,6 +78,9 @@
             <div>
               <p class="eyebrow">Episode tracklists</p>
             </div>
+          </div>
+          <div class="show-wheel">
+            <div class="show-headings" id="tracklist-headings" aria-live="polite"></div>
           </div>
           <div class="tracklists-grid" id="tracklist-content"></div>
         </section>

@@ -42,7 +42,7 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 
 The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-The switches below the timeline control the upcoming cards, tracklists and annual statistics. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. The arrows move one column at a time. Completed shows are ordered by their last saved air date. Annual statistics include all enabled shows even when their columns are off screen.
+The switches below the timeline control the upcoming cards, tracklists and annual statistics. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. With more than two columns, select a side preview to rotate the upcoming cards and tracklists together. Both directions loop. With three columns, both sides preview the remaining show, and your choice determines which side it enters from. In archive years the previews sit beside the tracklist headings. Completed shows are ordered by their last saved air date. Annual statistics include all enabled shows even when their columns are off screen.
 
 **GDJB preview** includes only [Year in Review 2026, Part 2](https://gdjb.podbean.com/e/yearinreview2026part2/) from December 17. The timeline line shows the broadcast period, and dots indicate loaded years. The logo jumps to 2026. Next broadcasts follow the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Turn off **Hide one-play tracks** to see all 40 tracks when GDJB is selected alone.
 
@@ -110,7 +110,7 @@ To find where a song was played, select **2026**, search for **Fiji** and select
 
 Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows and all three filters start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
-1. **Shows** limits the plays to the selected shows. With multiple shows enabled, the table also shows the split. The arrows above the calendar leave the statistics selection unchanged.
+1. **Shows** limits the plays to the selected shows. With multiple shows enabled, **Plays** lists each show’s count on a separate line. Select the total for all plays or an individual count for that show’s history. Rotating the carousel keeps the statistics selection unchanged.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.
 3. **Merge remixes** groups matching artists and base titles. When only one version was played on the selected shows, its full credit appears beside the title. When several versions were played, each has its own label and count below the artist. Turn merging off to rank individual versions.
 4. **Hide one-play tracks** applies after show selection and merging. Turn it off if a song disappears when you narrow the results.
