@@ -80,6 +80,20 @@ test("early episode chapter times can follow the track credit", () => {
   }
 });
 
+test("early ASOT pages separate bold artists from credits and verify reused slugs", async () => {
+  const fetchImpl = url => {
+    assert.equal(url, "https://www.astateoftrance.com/a-state-of-trance-episode-872-2/");
+    return new Response("<title>A State Of Trance Episode 873</title>" +
+      "<li><strong>Fatum</strong>Petra [Armind]</li>" +
+      "<li><strong>Vincent de Moor</strong> &#8211; Fly Away (KhoMha Remix) [Armada]</li>");
+  };
+  const episode = await fetchASOTEpisode(873, fetchImpl, { airDate: "2018-07-19" });
+  assert.deepEqual(episode.tracklist.map(t => [t.artist, t.title]), [
+    ["Fatum", "Petra"], ["Vincent de Moor", "Fly Away (KhoMha Remix)"],
+  ]);
+  await assert.rejects(fetchASOTEpisode(873, () => new Response("<title>Episode 872</title>")), /Unexpected page/);
+});
+
 test("legacy ASOT articles include three-digit numbers and irregular addresses", async () => {
   for (const [number, slug] of [[947, "asot947"], [967, "asot966-2"], [994, "asot99"],
     [1091, "asot-1091"], [1123, "listen-now-asot1122-2"], [1153, "listen-now-asot1153-year-mix-2023"]]) {

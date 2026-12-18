@@ -57,7 +57,13 @@ function cleanHtml(value) {
   );
 }
 
-export function parseTracklist(html) {
+export function parseTracklist(html, number) {
+  // The old site used bold artist credits with no separator before the song.
+  if (number >= 747 && number <= 946) {
+    html = html.replace(/<br\s*\/?\s*>/gi, "</p><p>")
+      .replace(/<\/(?:strong|b)>\s*(?:&nbsp;\s*)*(?=[^<\s])/gi, "</strong> – ")
+      .replace(/ – (?:&#8211;|&#8212;|–|—|-)\s*/g, " – ");
+  }
   const items = [...html.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
     .map((match) => ({ tag: match[1].toLowerCase(), text: cleanHtml(match[2]).trim() }))
     .filter(({ tag, text }) => /^\d+\.\s/.test(text) || (tag === "li" && (text.includes(" – ") || /^ID\s*[-–—]\s*ID$/i.test(text))))
@@ -611,12 +617,24 @@ function asotUrl(number) {
   // ID reviews revisit old articles, including duplicate WordPress slugs.
   const site = "https://www.astateoftrance.com/";
   const legacy = {
+    778: "a-state-of-trance-episode-778-2", 780: "a-state-of-trance-episode-780-2",
+    797: "a-state-of-trance-episode-797-whos-afraid-of-138-special",
+    799: "a-state-of-trance-episode-799-2", 800: "a-state-of-trance-episode-800-part-1",
+    850: "a-state-of-trance-episode-850-part-1", 873: "a-state-of-trance-episode-872-2",
+    886: "a-state-of-trance-episode-886-ade-special",
+    895: "a-state-of-trance-episode-895-tune-of-the-year-countdown",
+    900: "a-state-of-trance-episode-900-part-1-service-for-dreamers-special",
+    945: "asot945-top-50-countdown", 946: "asot-946-year-mix-2019",
     950: "a-state-of-trance-950-pt-1", 967: "asot966-2", 968: "asot967",
     970: "asot969-2", 994: "asot99", 1006: "asot1005-2", 1074: "asot-1074",
     1095: "asot1095", 1097: "asot1097", 1123: "listen-now-asot1122-2",
     1153: "listen-now-asot1153-year-mix-2023",
   };
   if (legacy[number]) return site + legacy[number] + "/";
+  if (number >= 747 && number <= 776) return site + "episode-" + number + "/";
+  if (number >= 777 && number <= 928) return site + "a-state-of-trance-episode-" + number + "/";
+  if (number >= 929 && number <= 936) return site + "a-state-of-trance-" + number + "/";
+  if (number >= 937 && number <= 942) return site + "asot-" + number + "/";
   if (number <= 1088) return site + "asot" + number + "/";
   if (number <= 1110) return site + "asot-" + number + "/";
   const base = site + "listen-now-asot";
@@ -632,7 +650,8 @@ async function asotPage(number, fetchImpl) {
 
   const html = await response.text();
   const pageTitle = cleanHtml(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "");
-  if (!new RegExp("\\bASOT\\s*" + number + "\\b", "i").test(pageTitle)) {
+  const prefix = number < 947 ? "(?:ASOT\\s*|Episode |A State Of Trance )" : "ASOT\\s*";
+  if (!new RegExp("\\b" + prefix + number + "\\b", "i").test(pageTitle)) {
     throw new Error("Unexpected page for ASOT " + number);
   }
   return html;
@@ -641,7 +660,7 @@ async function asotPage(number, fetchImpl) {
 export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, enrichSpotify = false } = {}) {
   const html = await asotPage(number, fetchImpl);
   if (!html) return null;
-  const tracklist = parseTracklist(html);
+  const tracklist = parseTracklist(html, number);
   if (!tracklist.length) return null;
   let spotifyTracks = [];
   const spotifyMatch = html.match(
@@ -1016,10 +1035,10 @@ export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = fa
   }
   if (episode.show === "abgt" && !sources.length) return [];
   // These historical pages are absent or display a different episode's credits.
-  if (episode.show === "asot" && ![992, 1049, 1098].includes(episode.number)) {
+  if (episode.show === "asot" && ![796, 845, 846, 896, 992, 1049, 1098].includes(episode.number)) {
     const html = await asotPage(episode.number, fetchImpl);
     if (!html) return [];
-    sources.push({ kind: "article", url: asotUrl(episode.number), tracks: parseTracklist(html) });
+    sources.push({ kind: "article", url: asotUrl(episode.number), tracks: parseTracklist(html, episode.number) });
     const album = html.match(/https:\/\/open\.spotify\.com\/embed\/album\/([a-zA-Z0-9]{22})\b/)?.[1];
     if (album) {
       const response = await fetchImpl("https://open.spotify.com/embed/album/" + album);

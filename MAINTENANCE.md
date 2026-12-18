@@ -100,6 +100,36 @@ Recent episodes are eligible daily through age 28 days. Older numbered episodes 
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
+## 2016–2019 archives
+
+The import adds 418 broadcasts and 12,250 tracklist entries. The year picker, histories, first appearances, streaks and annual statistics use the same archive as newer seasons.
+
+| Year | ASOT | ABGT | Broadcasts | Track entries | Official YouTube recordings | Timestamp links |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 2016 | 747–796 | 163–212 | 105 | 3,088 | 90 | 27 |
+| 2017 | 797–846 | 213–263 | 105 | 2,978 | 104 | 174 |
+| 2018 | 847–896 | 264–311 | 104 | 3,145 | 101 | 1,780 |
+| 2019 | 897–946 | 312–361 | 104 | 3,039 | 104 | 2,676 |
+
+### Broadcast dates and credits
+
+- ASOT 750, 800, 850 and 900 each span three Thursdays. The first part carries the number. Parts two and three use dated entries. The first three parts are documented on the official [750](https://www.astateoftrance.com/episode-750/), [750 part two](https://www.astateoftrance.com/asot-750-part-two/) and [750 part three](https://www.astateoftrance.com/episode-750-part-three/) pages.
+- The [Wembley performance](https://www.mixesdb.com/w/2015-11-13_-_Above_%26_Beyond_%40_Wembley_Arena%2C_London_%28Group_Therapy_Radio%2C_2016-01-01%29) aired on January 1, 2016. [ABGT 163](https://tranceattack.net/group-therapy-163/) aired January 8 even though the video appeared later. The [second Best of 2016](https://www.youtube.com/watch?v=wmbk0Uhbbf0) is filed under December 30, 2016.
+- [ABGT 200](https://www.youtube.com/watch?v=cS6Hi2Avoww) and [300](https://www.youtube.com/watch?v=Oi0sVRZ_49c) moved to Saturday. [ABGT 249](https://tranceattack.net/group-therapy-249/) and [250](https://www.youtube.com/watch?v=CMXiCR2gQw0) aired on consecutive days in September 2017. The archive also includes both Journey to ABGT300 broadcasts, the [2019 Summer Special](https://www.youtube.com/watch?v=S91yZ_K7w8U) and [Journey to ABGT350](https://www.youtube.com/watch?v=IqAi_EjrWwQ).
+- The 2017 and 2018 Year Mix credits combine the [846](https://miroppb.com/ASOT/846) and [896](https://miroppb.com/ASOT/896) lists with the corresponding [2017](https://music.apple.com/us/album/a-state-of-trance-year-mix-2017/1317127985) and [2018](https://music.apple.com/us/album/a-state-of-trance-year-mix-2018-dj-mix/1444951885) editions. [845](https://miroppb.com/ASOT/845) includes a prior-year recap and a closing track. [945](https://www.astateoftrance.com/asot945-top-50-countdown/) counts only the broadcast top 50 in countdown order.
+- Use the timed list once for ABGT 269. [ASOT 873](https://www.astateoftrance.com/a-state-of-trance-episode-872-2/) uses the second 872 slug and the video adds Estiva’s guest set. End ASOT 931 at Rapid Eye, before the unrelated repeated numbering on the article.
+
+At import, 19 broadcasts had tracklists without verified full official videos. These use the ASOT pages for 747–756 including all three parts of 750, MixesDB for Wembley, and TranceAttack for ABGT [164](https://tranceattack.net/group-therapy-164/), [168](https://tranceattack.net/group-therapy-168/), [249](https://tranceattack.net/group-therapy-249/), [301](https://tranceattack.net/group-therapy-301/), [302](https://tranceattack.net/group-therapy-302/) and [303](https://tranceattack.net/group-therapy-303/). Links appear inside the tracklist. Many earlier descriptions have numbered credits without times. Add timestamps only when the matching recording supplies them.
+
+### Roll back the 2016–2019 import
+
+Start from a clean branch. If later data refreshes conflict, abort the revert and reconcile the newer snapshots separately.
+
+```sh
+archive=$(git log -1 --format=%H --grep='^Add the 2016 through 2019 ASOT and Group Therapy archives$')
+git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
+```
+
 ## Earlier archives
 
 The 2020–2023 import adds 419 broadcasts with 12,555 tracklist entries. The dates below refer to broadcasts. Video publication dates can be later. Every episode links to its official recording. There are 11,612 chapter links at import. Credits without a usable time remain visible.

@@ -7,7 +7,7 @@ const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, imp
 const episodes = load("episodes");
 const { years } = load("stats");
 
-function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [] } = {}) {
+function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [] } = {}) {
   const archive = episodes.filter(e => e.date.startsWith(year + "-"));
   const stats = years[year];
   const videos = new Set();
@@ -26,14 +26,14 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [] } = {
     let number = show === "asot" ? asot : abgt;
     for (const row of rows) {
       assert.equal(row.number, specials.includes(row.date) ? null : number++);
-      if (row.broadcast) {
+      if (!row.broadcast) {
+        assert.ok(unlinked.includes(row.number ?? row.date), "Missing recording for " + row.date);
+        assert.ok(row.sources?.some(url => /^https:\/\/(?:tranceattack\.net|www\.mixesdb\.com|www\.astateoftrance\.com|music\.apple\.com)\//.test(url)));
+      } else {
         assert.match(row.broadcast.videoId, /^[\w-]{11}$/);
         assert.ok(!videos.has(row.broadcast.videoId));
         videos.add(row.broadcast.videoId);
         assert.ok(row.broadcast.durationSeconds > 0 && row.broadcast.chaptersChecked);
-      } else {
-        assert.equal(row.number, 599);
-        assert.ok(row.sources.some(url => url.includes("/group-therapy-599-dj-mix/")));
       }
       let last = -1;
       for (const track of row.tracklist) {
@@ -51,6 +51,41 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [] } = {
   assert.equal(stats.tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
   assert.ok(!stats.tracks.some(TranceStats.isAsotTheme));
 }
+
+test("2016 includes Wembley, three ASOT 750 shows and the Saturday ABGT 200", () => {
+  checkArchive(2016, 747, 163, [
+    "2016-01-01", "2016-02-04", "2016-02-11", "2016-12-23", "2016-12-30",
+  ], {
+    moved: { "2016-09-23": "2016-09-24" },
+    unlinked: ["2016-01-01", "2016-02-04", "2016-02-11", 164, 168,
+      747, 748, 749, 750, 751, 752, 753, 754, 755, 756],
+  });
+  const show = episodes.find(e => e.show === "abgt" && e.number === 163);
+  assert.equal(show.date, "2016-01-08");
+  assert.equal(show.tracklist.at(-1).guest, "Thomas Schwartz & Fausto Fanizza");
+});
+
+test("2017 keeps both ABGT 249 and 250 in one week and both year-end specials", () => {
+  checkArchive(2017, 797, 213, ["2017-02-02", "2017-02-09", "2017-12-22", "2017-12-29"],
+    { extra: ["2017-09-16"], unlinked: [249] });
+});
+
+test("2018 includes both Journey shows and counts the timed list for ABGT 269 once", () => {
+  checkArchive(2018, 847, 264, [
+    "2018-02-01", "2018-02-08", "2018-09-14", "2018-09-21", "2018-12-21", "2018-12-28",
+  ], { moved: { "2018-09-28": "2018-09-29" }, unlinked: [301, 302, 303] });
+  const show = episodes.find(e => e.show === "abgt" && e.number === 269);
+  assert.equal(show.tracklist.length, 30);
+  assert.equal(show.tracklist.at(-1).guest, "Shane 54");
+  assert.equal(episodes.find(e => e.number === 873 && e.show === "asot").tracklist.length, 44);
+});
+
+test("2019 includes the Summer Special and the 50 broadcast tracks of ASOT 945", () => {
+  checkArchive(2019, 897, 312, ["2019-01-31", "2019-02-07", "2019-08-09", "2019-10-04"]);
+  const countdown = episodes.find(e => e.number === 945 && e.show === "asot").tracklist;
+  assert.equal(countdown.length, 50);
+  assert.equal(countdown.at(-1).title, "Lighter Than Air");
+});
 
 test("2020 covers 53 Thursdays, all three ASOT 950 parts and the Thames broadcast", () => {
   checkArchive(2020, 947, 362, ["2020-01-30", "2020-02-06"], {
@@ -86,7 +121,10 @@ test("2023 includes the regular ABGT 550 broadcast and both Best of 2023 special
 });
 
 test("2024 includes both Journey specials, the Saturday 600 concert and the December special", () => {
-  checkArchive(2024, 1154, 560, ["2024-10-11", "2024-10-18", "2024-12-27"], { extra: ["2024-10-19"] });
+  checkArchive(2024, 1154, 560, ["2024-10-11", "2024-10-18", "2024-12-27"],
+    { extra: ["2024-10-19"], unlinked: [599] });
+  const missing = episodes.find(e => e.show === "abgt" && e.number === 599);
+  assert.ok(missing.sources.some(url => url.includes("/group-therapy-599-dj-mix/")));
   const episode = episodes.find(e => e.show === "abgt" && e.number === 580);
   assert.equal(episode.tracklist.length, 27, "the repeated chapter list must count only once");
 });

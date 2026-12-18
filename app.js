@@ -461,7 +461,8 @@ function trackBadges(track, previous, firstPlay) {
   const guest = track.guest && track.guest !== previous?.guest;
   const text = guest ? "Guest Mix · " + track.guest : track.feature;
   const feature = text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
-  const badge = track.feature === "Flashback" ? "" : firstPlayBadge(firstPlay);
+  const badge = ["Flashback", "ASOT Radio Classic", "Old Skool Classic"].includes(track.feature)
+    ? "" : firstPlayBadge(firstPlay);
   return feature || badge ? `<span class="track-badges">${feature}${badge}</span>` : "";
 }
 
@@ -508,14 +509,15 @@ function episodeWeeks(shows, episodes) {
 
 function episodeSubtitle(entry) {
   const title = entry.broadcast?.title;
-  if (!title) return "";
+  if (!title) return entry.number ? entry.title ?? "" : "";
   if (!entry.number) return entry.title || title.replace(/^Group Therapy\s+/i, "");
   return title
     .replace(/^(?:A State of Trance (?:Episode )?|ASOT\s*#?)\d+\s*[:–—-]?\s*/i, "")
-    .replace(/\s*(?:\(\s*#ASOT\d+\)|[[(]\s*@a\s*state\s*of\s*trance\s*[)\]])/gi, "")
+    .replace(/\s*[[(]\s*(?:#ASOT\d+|@a\s*state\s*of\s*trance)\s*[)\]]/gi, "")
     .replace(/^(?:Armin van Buuren|(.+?)\s+[-–—]\s+Armin van Buuren)$/i, "$1")
     .replace(/^[-–—]\s*/, "")
-    .replace(/^(?:Above & Beyond: )?Group Therapy \d+\s*/i, "")
+    .replace(/^(?:Above & Beyond: )?Group Therapy #?\d+\s*/i, "")
+    .replace(/^with Above & Beyond, /i, "With ")
     .replace(/^with Above & Beyond and /i, "With ")
     .replace(/^with Above & Beyond - /i, "")
     .replace(/^live at /i, "Live at ")
@@ -530,7 +532,7 @@ function episodeButton(entry, showId, id) {
   const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
-    ${subtitle ? `<small title="${escapeHtml(entry.broadcast.title)}">${escapeHtml(subtitle)}</small>` : ""}
+    ${subtitle ? `<small title="${escapeHtml(entry.broadcast?.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
     <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
     <span>${status}</span>`;
   const fallback = SHOWS[showId].name + " " + name;
