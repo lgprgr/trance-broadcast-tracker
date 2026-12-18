@@ -1,34 +1,12 @@
 (function (root) {
   const { applyFilters, ranked, trackKey, isIdTrack, isAsotTheme } = root.TranceStats;
 
-  function validReleases(data) {
-    const official = /^https:\/\/(?:anjunabeats\.com\/products|anjunadeep\.com\/us\/products|www\.armadamusic\.com\/music|www\.monstercat\.com\/release)\/[\w-]+$/;
-    const single = /^https:\/\/music\.apple\.com\/us\/album\/[\w%-]+\/[1-9]\d*\?i=[1-9]\d*$/;
-    return Object.fromEntries(Object.entries(data).filter(([, row]) =>
-      typeof row?.url === "string" && (official.test(row.url) || single.test(row.url)) &&
-      /^\d{4}-\d\d-\d\d$/.test(row.date) && Number.isFinite(Date.parse(row.date)) &&
-      new Date(row.date).toISOString().slice(0, 10) === row.date));
-  }
-
-  function releaseFact(first, last, release) {
-    if (!release || !first) return;
-    const classic = classicFact(last, release);
-    if (classic) return classic;
-    // Catalogs give a calendar date, not a time of day. Compare UTC date
-    // strings from the archive so the visitor's time zone cannot change it.
-    const days = (Date.parse(release.date) - Date.parse(first.date)) / 86400000;
-    if (days > 0) {
-      return ["early", first.show.toUpperCase() + " played this " + days +
-        (days === 1 ? " day" : " days") + " before this release."];
-    }
-  }
-
-  function classicFact(last, release) {
-    if (!last || !release) return;
-    let years = Number(last.date.slice(0, 4)) - Number(release.date.slice(0, 4));
-    if (last.date.slice(5) < release.date.slice(5)) years--;
-    if (years >= 5) return ["classic", "Classic · " + last.show.toUpperCase() +
-      " played this " + years + " years after release."];
+  function classicFact(first, last) {
+    if (!first || !last) return;
+    let years = Number(last.date.slice(0, 4)) - Number(first.date.slice(0, 4));
+    if (last.date.slice(5) < first.date.slice(5)) years--;
+    if (years >= 5) return ["classic", "Classic · First archived on " +
+      first.show.toUpperCase() + " on " + first.date + " · " + years + " years before this play."];
   }
 
   // Weekly shows use their own first archived weekday as the origin.
@@ -46,7 +24,16 @@
   // Index once per selection. A missing numbered episode breaks both a run
   // and a possible comeback. Specials and duplicate plays never extend one.
   function activity(episodes, year, selectedShows) {
+    // A version's first archived play is independent of the show switches.
     const byVersion = new Map();
+    for (const episode of episodes) {
+      for (const track of episode.tracklist) {
+        if (isAsotTheme(track) || isIdTrack(track)) continue;
+        const key = trackKey(track);
+        const item = byVersion.get(key);
+        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, streaks: [] });
+      }
+    }
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
       const schedule = episodes.filter(e => e.show === id)
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
@@ -64,7 +51,6 @@
         for (const [index, track] of tracklist.entries()) {
           if (isAsotTheme(track) || isIdTrack(track)) continue;
           const key = trackKey(track);
-          if (!byVersion.has(key)) byVersion.set(key, { streaks: [] });
           const item = byVersion.get(key);
           if (track.label && (!item.labelDate || date > item.labelDate)) {
             item.label = track.label;
@@ -76,7 +62,6 @@
             item.debuts ??= new Map();
             if (!item.debuts.has(id)) item.debuts.set(id, { episode, position: index + 1 });
           }
-          if (!item.first || date < item.first.date) item.first = { date, show: id };
           if (annual && (!item.last || item.last.date < date)) item.last = { date, show: id };
           if (!numbered) continue;
           const prior = previous.get(key);
@@ -108,11 +93,11 @@
 
   // These facts also appear in the popover. Use the index so rendering the
   // whole table doesn't scan the archive once for each row.
-  function annualHighlights(item, release) {
+  function annualHighlights(item) {
     const best = item.streaks[0];
     return [
       best?.active && streakFact(best),
-      releaseFact(item.first, item.last, release),
+      classicFact(item.first, item.last),
       item.comeback && comebackFact(item.comeback),
     ].filter(Boolean);
   }
@@ -142,7 +127,7 @@
       return [!grouped && ranking(track, false), ranking(track, true)].filter(Boolean);
     }
 
-    function highlights(track, grouped, releases = {}, episode, merged = grouped) {
+    function highlights(track, grouped, episode, merged = grouped) {
       const key = trackKey(track);
       const item = playsByVersion.get(key);
       if (isIdTrack(track) || isAsotTheme(track)) return { markers: [], classic: false };
@@ -150,14 +135,14 @@
         // A merged row can still be a single version. Use the displayed
         // standings for the trophy, and exact versions for all other facts.
         const rank = ranking(track, merged);
-        const markers = !grouped && item?.last ? annualHighlights(item, releases[key]) : [];
+        const markers = !grouped && item?.last ? annualHighlights(item) : [];
         if (rank) markers.splice(markers[0]?.[0] === "hot" ? 1 : 0, 0, ["ranks", year + " · " + rank]);
         return { markers: markers.slice(0, 3), classic: false };
       }
       if (grouped || !item?.last) return { markers: [], classic: false };
 
       const run = item.streaks.find(r => r.id === episode.show && r.number === sequence(episode));
-      const timing = classicFact(episode, releases[key]);
+      const timing = classicFact(item.first, episode);
       const rankings = rankingsFor(track, false);
       const marker = run ? ["hot", streakFact(run)[1]]
         : rankings.length ? ["ranks", year + " · " + rankings.join(" · ")]
@@ -165,7 +150,7 @@
       return { markers: marker ? [marker] : [], classic: Boolean(timing) };
     }
 
-    function describe(track, grouped, releases = {}, episode) {
+    function describe(track, grouped, episode) {
       // An ID can have a published label, but never shares history with another ID.
       if (episode && track.label && isIdTrack(track)) {
         return { label: track.label, rankings: [], facts: [] };
@@ -179,21 +164,20 @@
       const summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
         : total + " · " + counts.join(" · ");
       if (grouped) return { summary, rankings, facts: [["versions", row.variants.length +
-        " versions · Select a version for its release details."]] };
+        " versions · Select a version for its details."]] };
 
       const item = playsByVersion.get(key);
       const label = track.label || item?.label;
-      const release = releases[key];
-      if (!item?.debuts) return { label, release, rankings, summary, facts: [] };
+      if (!item?.debuts) return { label, rankings, summary, facts: [] };
       const annual = [...item.debuts.values()].sort((a, b) => a.episode.date.localeCompare(b.episode.date));
       const first = annual[0].episode;
       const { streaks, comeback } = item;
       const current = episode && streaks.find(r => r.id === episode.show && r.number === sequence(episode));
       const best = current || streaks[0];
-      const facts = episode ? [] : annualHighlights(item, release);
+      const facts = episode ? [] : annualHighlights(item);
       if (episode) {
         if (current || best?.active) facts.push(streakFact(best));
-        const timing = releaseFact(item.first, episode, release);
+        const timing = classicFact(item.first, episode);
         if (timing) facts.push(timing);
       }
       const limit = Math.max(2, facts.length);
@@ -212,11 +196,11 @@
         visible.push(["play", first.show.toUpperCase() + (origin(first.show) ? "" : " " + (first.number ?? first.specialNumber ?? "special")) +
           " · Track " + annual[0].position + " · " + first.date]);
       }
-      return { label, release, rankings, summary: showCount ? summary : "", facts: visible };
+      return { label, rankings, summary: showCount ? summary : "", facts: visible };
     }
     describe.highlights = highlights;
     return describe;
   }
 
-  root.TranceInfo = { create, validReleases };
+  root.TranceInfo = { create };
 })(globalThis);

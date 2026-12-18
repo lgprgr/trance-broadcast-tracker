@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T19:38:25.353Z",
+  "updatedAt": "2026-12-18T23:40:41.229Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -499617,8 +499617,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 152,
-      "totalTrackplays": 4738,
+      "totalEpisodes": 153,
+      "totalTrackplays": 4764,
       "tracks": [
         {
           "artist": "Markus Schulz",
@@ -500764,6 +500764,19 @@
           }
         },
         {
+          "artist": "Dan Stone & Nitrous Oxide",
+          "title": "Believe",
+          "plays": 4,
+          "shows": [
+            "asot",
+            "abgt"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 3
+          }
+        },
+        {
           "artist": "Marsh",
           "title": "Beside",
           "plays": 4,
@@ -501887,19 +501900,6 @@
           }
         },
         {
-          "artist": "Dan Stone & Nitrous Oxide",
-          "title": "Believe",
-          "plays": 3,
-          "shows": [
-            "asot",
-            "abgt"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 2
-          }
-        },
-        {
           "artist": "Farius & Parallels",
           "title": "Beyond The Light",
           "plays": 3,
@@ -502480,6 +502480,17 @@
           ],
           "perShow": {
             "gdjb": 3
+          }
+        },
+        {
+          "artist": "kiskadee & Jody Wisternoff & James Grant feat. Ren Ocean",
+          "title": "Friendly Fire [Ezequiel Arias Remix]",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
           }
         },
         {
@@ -505321,6 +505332,17 @@
           }
         },
         {
+          "artist": "Kloset",
+          "title": "Eightfold",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
           "artist": "Kryder",
           "title": "Eivissa",
           "plays": 2,
@@ -505402,6 +505424,17 @@
         {
           "artist": "Boxer & Just Her",
           "title": "Escape The Fire",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
+          "artist": "Parallel Voices",
+          "title": "Everglow",
           "plays": 2,
           "shows": [
             "abgt"
@@ -505769,17 +505802,6 @@
           }
         },
         {
-          "artist": "kiskadee & Jody Wisternoff & James Grant feat. Ren Ocean",
-          "title": "Friendly Fire [Ezequiel Arias Remix]",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          }
-        },
-        {
           "artist": "Tim Green",
           "title": "Furnace Creek",
           "plays": 2,
@@ -505821,6 +505843,17 @@
           ],
           "perShow": {
             "gdjb": 2
+          }
+        },
+        {
+          "artist": "Sultan + Shepard",
+          "title": "Gladiator",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
           }
         },
         {
@@ -505984,6 +506017,17 @@
           }
         },
         {
+          "artist": "L.GU. & JOSEFINA",
+          "title": "Hide",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
           "artist": "Steven Weston & Claxy",
           "title": "Hiding",
           "plays": 2,
@@ -506069,6 +506113,19 @@
           ],
           "perShow": {
             "abgt": 2
+          }
+        },
+        {
+          "artist": "Dan Stone",
+          "title": "Hypnotic",
+          "plays": 2,
+          "shows": [
+            "gdjb",
+            "abgt"
+          ],
+          "perShow": {
+            "gdjb": 1,
+            "abgt": 1
           }
         },
         {
@@ -506209,6 +506266,17 @@
           ],
           "perShow": {
             "asot": 2
+          }
+        },
+        {
+          "artist": "Dosem",
+          "title": "Imagination",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
           }
         },
         {
@@ -506607,6 +506675,17 @@
           }
         },
         {
+          "artist": "PROFF",
+          "title": "Lost In Shinagawa",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
           "artist": "Armin van Buuren x Alle Farben feat. ROSY",
           "title": "Lost in Time",
           "plays": 2,
@@ -506898,6 +506977,19 @@
           ],
           "perShow": {
             "gdjb": 2
+          }
+        },
+        {
+          "artist": "Dan Stone",
+          "title": "Momentum",
+          "plays": 2,
+          "shows": [
+            "gdjb",
+            "abgt"
+          ],
+          "perShow": {
+            "gdjb": 1,
+            "abgt": 1
           }
         },
         {
@@ -508071,6 +508163,17 @@
           }
         },
         {
+          "artist": "Emi Galvan",
+          "title": "Soul Seek",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
           "artist": "Eelke Klein & Eleonora",
           "title": "Space Keeper",
           "plays": 2,
@@ -508650,6 +508753,17 @@
           ],
           "perShow": {
             "asot": 2
+          }
+        },
+        {
+          "artist": "Justin Blau & XIRA",
+          "title": "Tokyo [Above & Beyond’s Broken Mix]",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
           }
         },
         {
@@ -509249,6 +509363,17 @@
           "perShow": {
             "asot": 1,
             "abgt": 1
+          }
+        },
+        {
+          "artist": "Oliver Smith",
+          "title": "You Needed Me",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
           }
         },
         {
@@ -512558,6 +512683,17 @@
           }
         },
         {
+          "artist": "Samuel Dictus",
+          "title": "Catch The Moment",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "ALAT",
           "title": "Catharsis",
           "plays": 1,
@@ -513122,6 +513258,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Dan Stone feat. MØØNE",
+          "title": "Cold",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -515073,17 +515220,6 @@
           }
         },
         {
-          "artist": "Kloset",
-          "title": "Eightfold",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
           "artist": "CIRCA96 X Ton T.B.",
           "title": "Electronic Malfunction",
           "plays": 1,
@@ -515136,6 +515272,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Parallel Voices",
+          "title": "Elsewhere",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -515348,6 +515495,17 @@
           }
         },
         {
+          "artist": "Dosem",
+          "title": "Enerfest",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Das Pharaoh & Nourey",
           "title": "EON",
           "plays": 1,
@@ -515543,17 +515701,6 @@
           ],
           "perShow": {
             "asot": 1
-          }
-        },
-        {
-          "artist": "Parallel Voices",
-          "title": "Everglow",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
           }
         },
         {
@@ -517298,17 +517445,6 @@
           }
         },
         {
-          "artist": "Sultan + Shepard",
-          "title": "Gladiator",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
           "artist": "B Jones",
           "title": "Glow Up",
           "plays": 1,
@@ -518030,6 +518166,17 @@
           }
         },
         {
+          "artist": "Dan Stone feat. Sølare",
+          "title": "Helping Hand",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Super8 & Tab",
           "title": "Helsinki Scorchin’",
           "plays": 1,
@@ -518143,17 +518290,6 @@
           ],
           "perShow": {
             "gdjb": 1
-          }
-        },
-        {
-          "artist": "L.GU. & JOSEFINA",
-          "title": "Hide",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
           }
         },
         {
@@ -518726,17 +518862,6 @@
         {
           "artist": "Rolasoul",
           "title": "Hyperia",
-          "plays": 1,
-          "shows": [
-            "gdjb"
-          ],
-          "perShow": {
-            "gdjb": 1
-          }
-        },
-        {
-          "artist": "Dan Stone",
-          "title": "Hypnotic",
           "plays": 1,
           "shows": [
             "gdjb"
@@ -523430,17 +523555,6 @@
           }
         },
         {
-          "artist": "Dosem",
-          "title": "Imagination",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
           "artist": "Sound Players & ALAT",
           "title": "Impact",
           "plays": 1,
@@ -524252,6 +524366,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Young Parisians feat. Ben Lost",
+          "title": "Jump The Next Train [Das Pharaoh & OS Remix]",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -525355,17 +525480,6 @@
           }
         },
         {
-          "artist": "PROFF",
-          "title": "Lost In Shinagawa",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
           "artist": "Arkham Knights",
           "title": "Lost in Space",
           "plays": 1,
@@ -526441,17 +526555,6 @@
           ],
           "perShow": {
             "asot": 1
-          }
-        },
-        {
-          "artist": "Dan Stone",
-          "title": "Momentum",
-          "plays": 1,
-          "shows": [
-            "gdjb"
-          ],
-          "perShow": {
-            "gdjb": 1
           }
         },
         {
@@ -529136,6 +529239,17 @@
           }
         },
         {
+          "artist": "Fehrplay",
+          "title": "Promiseland",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Andain",
           "title": "Promises (Billy Gillies Remix)",
           "plays": 1,
@@ -531719,6 +531833,17 @@
           }
         },
         {
+          "artist": "Mojave Grey",
+          "title": "Slowly [Desert Mix]",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Kotier",
           "title": "Smalltown Boy",
           "plays": 1,
@@ -532057,17 +532182,6 @@
           ],
           "perShow": {
             "asot": 1
-          }
-        },
-        {
-          "artist": "Emi Galvan",
-          "title": "Soul Seek",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
           }
         },
         {
@@ -534124,6 +534238,17 @@
           }
         },
         {
+          "artist": "Maximo Lasso",
+          "title": "The Only Way Is Through",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Nora en Pure",
           "title": "The Other Side",
           "plays": 1,
@@ -534187,6 +534312,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Estiva & Avenue One",
+          "title": "The Rain",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -534429,6 +534565,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Alex Albrecht",
+          "title": "Third Time Lucky",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -534830,17 +534977,6 @@
         {
           "artist": "Vintage Culture & Eddie Thoneick feat. Kyozo",
           "title": "Together We Are Free",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
-          "artist": "Justin Blau & XIRA",
-          "title": "Tokyo [Above & Beyond’s Broken Mix]",
           "plays": 1,
           "shows": [
             "abgt"
@@ -535353,6 +535489,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Dan Stone",
+          "title": "Unbroken",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
           }
         },
         {
@@ -535881,6 +536028,17 @@
         {
           "artist": "Simon Gregory",
           "title": "Waiting For You",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
+          "artist": "Oliver Smith",
+          "title": "Warehouse",
           "plays": 1,
           "shows": [
             "abgt"
@@ -536801,17 +536959,6 @@
           ],
           "perShow": {
             "gdjb": 1
-          }
-        },
-        {
-          "artist": "Oliver Smith",
-          "title": "You Needed Me",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
           }
         },
         {

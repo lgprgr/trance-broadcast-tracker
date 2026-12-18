@@ -59,7 +59,7 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
-- The calendar saves verified announcements up to 35 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
+- The calendar saves verified announcements up to 15 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
 - **LIVE** follows the schedule. At the saved start time the border pulses red and the badge shows the expected local end time, for example **LIVE until 4 PM**. Reduced motion keeps both highlights steady.
 - An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
@@ -68,7 +68,7 @@ The current year follows your browser’s time zone. **Today** marks the local b
 
 ### What the badges mean
 
-“New” means first seen in the saved archive across all years. It does not establish a release date or a worldwide premiere.
+“New” means first seen in the saved archive across all years.
 
 | Badge | Meaning |
 | --- | --- |
@@ -83,21 +83,20 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 - **ASOT** marks Tune of the Week, Progressive Pick, Future Favorite, Trending Track, Service for Dreamers and, when specified, Exclusive Premiere or Tune of the Year.
 - **TATW** includes Record of the Week, Web Vote Winner, Stuck in the Box, guest mixes and other documented features. [The archive](MAINTENANCE.md#trance-around-the-world) includes the 169.5 and 349.5 specials.
-- **ABGT** marks Record of the Week, Push the Button, Flashback, Moment of Reflection and First Play. The guest’s name appears once at the start of a labeled Guest Mix. An ordinary ID does not imply First Play. A Flashback can appear without a verified release date.
+- **ABGT** marks Record of the Week, Push the Button, Flashback, Moment of Reflection and First Play. A guest’s name appears at the start of a labeled Guest Mix. An ordinary ID does not imply First Play.
 
 ### Track information
 
 The **Annual stats** line lists the selected year and enabled shows used for rankings. Open **Plays** to see which shows actually played the track.
 
-Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off and stays highlighted while its popover is open. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
+Select **ⓘ** for the published label when available and highlights from the archive. Search Discogs opens an external search for the artist and full version title. It appears on individual identified tracks only.
 
-The updater revisits recent plays and older recordings separately. The date refers to the linked label release or matching Apple Music single. A missing date means the tracker has no verified match. Unidentified tracks and groups containing several versions never borrow another recording’s date.
 
 Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across the enabled shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
 
-Annual statistics show up to three icons under the rank, in priority order. A flame marks an active streak, a gold trophy marks a top-three rank with at least three plays, a clock or vinyl record marks an early play or a Classic, and a green arrow marks a comeback. A Classic takes priority over a historical early play. If all four apply, the comeback stays available under **ⓘ**. Hover for a short explanation or open **ⓘ** for details. A merged row with multiple versions keeps version-specific details in the individual information buttons.
+Annual statistics show up to three icons in priority order. A flame marks an active streak, a trophy marks a qualifying top-three rank, a vinyl record marks a Classic and a green arrow marks a comeback. If all four apply, the comeback stays available under **ⓘ**. Multi-version headings only qualify for the trophy.
 
-- **Release timing** compares the earliest saved air date for the exact version with the date of the linked release. A positive gap shows how early the show played it. The label may have issued the recording elsewhere previously. A Classic is at least five years old on the episode date, or at its latest selected play that year in statistics.
+- **Classic** means at least five full years elapsed between the first archived play of that exact version on any show and the episode being viewed. Annual rankings use the last selected play that year. Disabling a show does not erase its historical debut.
 - **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Episode trophies accept either position. Ranking rows use only the displayed mode. Ties qualify in both places. Both positions can appear together. Select a particular remix for its own date and highlights.
 - **On fire** means at least three consecutive episodes of one show (consecutive broadcast Thursdays for GDJB) through the episode you are viewing. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
@@ -136,7 +135,7 @@ Each song counts once per appearance, including repeats in an episode. Only the 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-The daily update also checks for newly published credits. Numbered ASOT and ABGT episodes with IDs are eligible for review daily for the first 28 days and weekly after that. GDJB checks matching lists in the rolling podcast feed. TATW and unnumbered ASOT and ABGT specials need manual review. The updater compares official broadcast tracklists and official album editions against the surrounding songs. Ambiguous matches stay unidentified. Confirmed credits automatically enter the normal rankings and play histories.
+For 14 days the daily updater checks the official ASOT article, ABGT YouTube description or GDJB podcast feed for late credits. Only matching lists can resolve IDs. Older credits and TATW are maintained manually.
 
 ## When the data changes
 

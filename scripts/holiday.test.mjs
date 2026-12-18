@@ -66,9 +66,9 @@ function holiday() {
   return { show, episodes, players, add, finish, failed, requests, check, at };
 }
 
-test("save all announcements within 35 days and roll one card forward without a refresh", async () => {
+test("save all announcements within 15 days and roll one card forward without a refresh", async () => {
   const { show, players, check, at } = holiday();
-  const today = "2026-12-17T16:00Z";
+  const today = "2026-12-17T19:00Z";
   assert.ok(await check(today));
   assert.equal(await check(today), false);
   assert.equal(show.announcement.videoId, regular);
@@ -79,13 +79,13 @@ test("save all announcements within 35 days and roll one card forward without a 
   assert.equal(jan.upcoming.date, "2027-01-01");
   assert.deepEqual(jan.pending.map(e => e.number), [null, 708]);
   const player = players.get(part2);
-  assert.ok(scheduledBroadcast(player, new Date("2026-11-27T19:00:00Z")));
-  assert.equal(scheduledBroadcast(player, new Date("2026-11-27T18:59:59Z")), null);
+  assert.ok(scheduledBroadcast(player, new Date("2026-12-17T19:00:00Z")));
+  assert.equal(scheduledBroadcast(player, new Date("2026-12-17T18:59:59Z")), null);
 });
 
 test("late Christmas credits do not block January, consume 709 or duplicate annual plays", async () => {
   const { show, episodes, check, finish, requests, at, add } = holiday();
-  await check("2026-12-17T16:00Z");
+  await check("2026-12-17T19:00Z");
   finish(regular);
   await check("2026-12-18T23:00Z");
   assert.equal(show.latestEpisode.date, "2026-12-18");
@@ -129,7 +129,7 @@ test("one unavailable video does not hide other announcements and saved specials
   t.mock.method(console, "warn", () => {});
   const { show, check, failed, finish, episodes, players } = holiday();
   failed.add(part2);
-  await check("2026-12-17T16:00Z");
+  await check("2026-12-17T19:00Z");
   assert.equal(show.announcement.videoId, regular);
   assert.deepEqual(show.laterAnnouncements.map(e => e.videoId), [part1]);
   failed.clear();
@@ -170,7 +170,7 @@ test("missed pre-show checks and late numbered credits still recover both specia
 test("two uncredited specials have distinct pending rows even alongside archived specials", async () => {
   const { check, episodes, finish, at } = holiday();
   episodes.push({ show: "abgt", number: null, date: "2026-01-02" });
-  await check("2026-12-17T16:00Z");
+  await check("2026-12-17T19:00Z");
   finish(regular);
   finish(part1, "");
   finish(part2, "");

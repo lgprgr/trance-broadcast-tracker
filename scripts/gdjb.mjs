@@ -94,7 +94,7 @@ export async function collectGdjb(show, episodes, now, request, summary) {
     for (const { date, url, title, description } of items) {
       if (date < TranceShows.shows.gdjb.firstWeeklyDate || !TranceSchedule.slot(show, date, +now).finished) continue;
       const old = saved.get(date);
-      if (old && (!old.sources?.includes(url) || (!old.tracklist.some(TranceStats.isIdTrack) && +now - Date.parse(date) > 14 * day))) continue;
+      if (old && (!old.sources?.includes(url) || +now - Date.parse(date) > 14 * day)) continue;
       try {
         const episode = gdjbEpisode(date, url, title, description);
         if (old) {

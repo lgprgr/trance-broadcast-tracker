@@ -41,8 +41,7 @@ jobs:
           mkdir -p public/data
           cp -R marks public/
           cp index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
-          for name in shows episodes stats track-info; do
-            if [[ "$name" == track-info && ! -f data/track-info.json ]]; then continue; fi
+          for name in shows episodes stats; do
             jq -c . "data/$name.json" > "public/data/$name.json"
           done
           node scripts/check-data.mjs public/data

@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { aggregateStats, collectEpisodes, fetchNextABGTEpisode, parseABGTTracklist,
-  refreshRecent, reviewIds, sourceRequest, updateAnnouncements, updateDurations } from "./update-data.mjs";
-import { matchReleases } from "./update-track-info.mjs";
+  refreshRecent, sourceRequest, updateAnnouncements, updateDurations } from "./update-data.mjs";
 import "../track-info.js";
 
 const now = new Date("2026-12-18T23:00Z");
@@ -48,7 +47,7 @@ test("recent updates append only confirmed tails and keep prior annotations", as
   assert.equal(aggregateStats([episode], now.toISOString()).years[2026].totalTrackplays, 2);
 });
 
-test("late chapters are retried without churning snapshots or starving older recordings", async t => {
+test("late chapters are retried only while missing and recent", async t => {
   t.mock.method(console, "warn", () => {});
   const ep = { show: "abgt", date: "2026-12-18", number: 708, tracklist: [{ ...song }],
     broadcast: { videoId, durationSeconds: 7200, chaptersChecked: true } };
@@ -65,7 +64,7 @@ test("late chapters are retried without churning snapshots or starving older rec
     urls.add(url);
     return new Response(null, { status: 503 });
   }, new Date(+now + day * 86400000));
-  assert.equal(urls.size, rows.length);
+  assert.equal(urls.size, 0);
 });
 
 test("a future weekly date-based source can use local half hours, pending rows and streaks", async t => {
@@ -89,13 +88,6 @@ test("a future weekly date-based source can use local half hours, pending rows a
   await updateAnnouncements(shows, now, request);
   await assert.rejects(collectEpisodes(shows, episodes, "2030-01-22", request), /No episode source/);
   assert.equal(request.mock.callCount(), 0);
-});
-
-test("release matches reject competing labels and preserve symbol-only titles", () => {
-  const a = { ...song, label: "Anjunabeats", url: "https://anjunabeats.com/products/1-a", date: "2026-01-01" };
-  const b = { ...song, label: "Anjunadeep", url: "https://anjunadeep.com/us/products/2-b", date: "2026-01-02" };
-  assert.deepEqual(matchReleases([a, b, a], [a, b], "2026-02-01"), {});
-  assert.deepEqual(matchReleases([{ ...a, title: "+" }], [{ ...a, title: "-" }], "2026-02-01"), {});
 });
 
 test("an early ASOT slot can import before Thursday without shifting the next week", async () => {
@@ -134,22 +126,21 @@ test("rate limits defer watch-page reviews without blocking feeds or future runs
   const url = "https://www.youtube.com/watch?v=" + videoId;
   assert.equal((await request(url)).status, 429);
   await assert.rejects(request(url), /paused/);
-  const row = { show: "abgt", number: 708, date: "2026-12-18",
-    broadcast: { videoId }, tracklist: [{ artist: "ID", title: "ID" }] };
-  const review = await reviewIds([row], now, request);
-  assert.match(review.summary[0], /0 errors, 1 deferred/);
   assert.equal(await (await request("https://www.youtube.com/feeds/videos.xml")).text(), "feed");
   assert.equal(calls.length, 2);
   await sourceRequest(fetchImpl)(url);
   assert.equal(calls.length, 3);
 });
 
-test("historical label review requires an unchanged list and never adds a tail", async () => {
-  const episode = { show: "abgt", number: 708, date: "2026-12-18", broadcast: { videoId },
-    tracklist: [{ ...song }] };
-  const run = text => refreshRecent([episode], new Date("2027-02-01"), () => player({ shortDescription: text }), []);
-  assert.equal(await run("01:00 Artist - Song (Label)\\n02:00 Artist - Extra"), false);
-  assert.equal(episode.tracklist.length, 1);
-  assert.equal(await run("01:00 Artist - Song (Label)"), true);
-  assert.equal(episode.tracklist[0].label, "Label");
+test("recent ID corrections require aligned neighbours and stop after two weeks", async () => {
+  const ep = { show: "abgt", number: 708, date: "2026-12-18", broadcast: { videoId },
+    tracklist: [song, { artist: "ID", title: "ID", startSeconds: 90 }, { ...song, title: "Last" }] };
+  const run = (date, last) => refreshRecent([ep], date, () => player({
+    shortDescription: "01:00 Artist - Song\n01:30 Artist - New\n02:00 Artist - " + last
+  }), []);
+  assert.equal(await run(new Date("2027-01-03"), "Last"), false);
+  assert.equal(await run(now, "Different"), false);
+  assert.equal(await run(now, "Last"), true);
+  assert.equal(ep.tracklist[1].title, "New");
+  assert.equal(ep.tracklist[1].startSeconds, 90);
 });

@@ -55,7 +55,7 @@ test("GDJB runs use consecutive Thursdays and show dates instead of episode numb
     date: "2026-12-" + d, show: "gdjb", number: null, tracklist: [song],
   }));
   const info = TranceInfo.create(episodes, [], "2026", { gdjb: true });
-  const markers = i => info.highlights(song, false, {}, episodes[i]).markers;
+  const markers = i => info.highlights(song, false, episodes[i]).markers;
   assert.match(markers(2)[0][1], /2026-12-03–2026-12-17/);
   assert.deepEqual(markers(3), []);
 });

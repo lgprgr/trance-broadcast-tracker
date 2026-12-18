@@ -6,7 +6,6 @@
   "scripts": {
     "test": "node --test",
     "update-data": "node scripts/update-data.mjs",
-    "update-track-info": "node scripts/update-track-info.mjs",
     "backfill-2026": "node scripts/backfill-2026.mjs"
   }
 }

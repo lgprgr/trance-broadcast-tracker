@@ -2,7 +2,7 @@ import "../shows.js";
 import "../stats.js";
 import "../track-info.js";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { aggregateStats, episodeSources } from "./update-data.mjs";
@@ -12,8 +12,6 @@ const load = name => JSON.parse(readFileSync(join(directory, name + ".json"), "u
 const { shows, updatedAt, checkedAt } = load("shows");
 const episodes = load("episodes");
 const stats = load("stats");
-const releases = existsSync(join(directory, "track-info.json")) ? load("track-info") : {};
-assert.deepEqual(TranceInfo.validReleases(releases), releases, "Invalid release dates or unapproved links");
 
 function validDate(date) {
   return Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
@@ -104,11 +102,10 @@ for (const [year, data] of Object.entries(stats.years)) {
     for (const track of episode.tracklist) {
       if (isIdTrack(track) || isAsotTheme(track)) continue;
       const key = trackKey(track);
-      const panel = describe(track, false, releases, episode);
+      const panel = describe(track, false, episode);
       assert.ok(panel, year + " missing episode panel for " + key);
-      assert.equal(panel.release, releases[key], key);
       if (track.label) assert.equal(panel.label, track.label, key);
-      const { markers, classic } = describe.highlights(track, false, releases, episode);
+      const { markers, classic } = describe.highlights(track, false, episode);
       assert.equal(classic, panel.facts.some(([kind]) => kind === "classic"), key);
       for (const [kind, text] of markers) {
         assert.ok(kind === "ranks" ? panel.rankings.length : panel.facts.some(f => f[1] === text), key);
@@ -123,10 +120,9 @@ for (const [year, data] of Object.entries(stats.years)) {
       const grouped = row.variants?.length > 1;
       const track = { artist: row.artist, title: displayTitle(row) };
       const key = trackKey(track);
-      const panel = describe(track, grouped, releases);
+      const panel = describe(track, grouped);
       assert.ok(panel, year + " missing annual panel for " + key);
-      assert.equal(panel.release, grouped ? undefined : releases[key], key);
-      const { markers } = describe.highlights(track, grouped, releases, undefined, mergeRemixes);
+      const { markers } = describe.highlights(track, grouped, undefined, mergeRemixes);
       assert.ok(markers.length <= 3, key);
       assert.equal(markers.some(([kind]) => kind === "ranks"), row.rank <= 3 && row.plays >= 3, key);
       for (const [kind, text] of markers) {
@@ -138,4 +134,4 @@ for (const [year, data] of Object.entries(stats.years)) {
   }
 }
 console.log("Checked", panels, "episode credits and", rows, "annual rows.",
-  [...known].filter(key => releases[key]).length, "of", known.size, "versions have release dates.");
+  known.size, "distinct identified versions.");

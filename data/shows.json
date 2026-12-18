@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T19:38:25.353Z",
+  "updatedAt": "2026-12-18T23:40:41.229Z",
   "shows": [
     {
       "id": "asot",
@@ -23,28 +23,22 @@
       "host": "Above & Beyond",
       "cadence": "Weekly",
       "nextEpisode": {
+        "number": 709,
+        "title": "Group Therapy 709",
+        "date": "2026-12-25"
+      },
+      "latestEpisode": {
         "number": 708,
         "title": "Group Therapy 708",
         "date": "2026-12-18"
       },
-      "latestEpisode": {
-        "number": 707,
-        "title": "Group Therapy 707",
-        "date": "2026-12-11"
-      },
       "announcement": {
-        "title": "Group Therapy 708 with Above & Beyond and Dan Stone",
-        "videoId": "qS0ARlCX60g",
-        "startsAt": "2026-12-18T19:00:00.000Z",
-        "number": 708
+        "title": "Group Therapy Best Of 2026 pt.1 with Above & Beyond",
+        "videoId": "ZDuXF20o3Xw",
+        "startsAt": "2026-12-25T19:00:00.000Z",
+        "specialTitle": "Best of 2026 · Part 1"
       },
       "laterAnnouncements": [
-        {
-          "title": "Group Therapy Best Of 2026 pt.1 with Above & Beyond",
-          "videoId": "ZDuXF20o3Xw",
-          "startsAt": "2026-12-25T19:00:00.000Z",
-          "specialTitle": "Best of 2026 · Part 1"
-        },
         {
           "title": "Group Therapy Best Of 2026 pt.2 with Above & Beyond",
           "videoId": "Jef9bU3SgzY",
@@ -69,5 +63,5 @@
       }
     }
   ],
-  "checkedAt": "2026-12-18T19:35:31.710Z"
+  "checkedAt": "2026-12-18T23:40:41.229Z"
 }

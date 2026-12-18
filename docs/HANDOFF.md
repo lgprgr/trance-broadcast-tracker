@@ -26,7 +26,7 @@ Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Openi
 
 1. [shows.js](../shows.js) registers every series. [data/shows.json](../data/shows.json) holds only active schedules. [schedule.js](../schedule.js) computes source-local slots and converts instants for visitors. Detroit time controls the collection job, independently of the shows.
 2. [updateData](../scripts/update-data.mjs) checks announcements, rechecks recent credits and collects finished episodes through `episodeSources`. It then checks recording durations and chapters, [Mixcloud](../scripts/recordings.mjs) and unresolved credits. Inspect the run summary for partial failures even if the job succeeded.
-3. [data/episodes.json](../data/episodes.json) is the durable archive. On a content change, `aggregateStats` rebuilds [data/stats.json](../data/stats.json). The job validates before committing. The [Pages workflow](../.github/workflows/pages.yml) validates the compact public copy again. A separate job enriches [release information](../scripts/update-track-info.mjs). See [track information](../MAINTENANCE.md#track-information) for the separate recent and archive queues, timing and cursor recovery. Run `node scripts/check-data.mjs` to rebuild and compare statistics, check every identified episode credit and both annual remix modes with all shows enabled, and report release coverage. This checks internal consistency. Source accuracy still depends on the publisher’s credits.
+3. [data/episodes.json](../data/episodes.json) is the durable archive. On content changes `aggregateStats` rebuilds [data/stats.json](../data/stats.json). The updater and Pages both run `node scripts/check-data.mjs` to compare statistics and check every identified episode credit and both annual modes. See [track information](../MAINTENANCE.md#track-information).
 4. [index.html](../index.html) loads deferred scripts in dependency order. Shared modules expose globals to [app.js](../app.js) and are also imported by Node tests. `sync` polls the schedule and fetches the matching archive and statistics when their version changes. `renderYear` updates the selected view. `tick` maintains the clock independently of imports.
 
 | Show | Regular source-local slot | Collection and identity |
@@ -46,7 +46,6 @@ A verified announcement can override the regular time. Each active weekly show h
 | Each `tracklist` retains source order | Positions in histories and ID evidence are one-based. Keep repeated plays, placeholders and standard ASOT theme rows. Exclude those themes from statistics. Chapter offsets are seconds within the verified recording. |
 | `checkedAt` records a source check | A successful no-change check may update only this field. A manual data correction should preserve it. |
 | `shows.updatedAt` equals `stats.updatedAt` | This value versions the three core files. A recording link correction also requires a new version so open tabs fetch it. Total annual episode counts must equal the archive length. |
-| `track-info.json` loads separately | Missing metadata can suppress release facts without blocking the main page. Use a verified release URL and date. Do not infer release dates from air dates. |
 
 For a correction, capture the source URL, show, date, episode and affected positions. Check the relevant [historical notes](../MAINTENANCE.md#trance-around-the-world) and [ID evidence rules](../MAINTENANCE.md#reviewing-ids). Edit the source record, fix the parser if needed, then rebuild derived data. Keep schedule pointers consistent if a date or number changes. Do not run the network updater just to recalculate totals.
 
@@ -69,7 +68,7 @@ npm test
 git diff --stat
 ```
 
-Statistics include the stored broadcast years plus the snapshot year and next year. The info panel indexes labels, first plays per selected show and streaks once for the active selection. Validate new release sources against `TranceInfo.validReleases` before publication. Check the affected year before and after. Explain unexpected changes in other years before committing. A fresh clone contains the archive. Historical utilities replace selected ranges and cannot reconstruct today's archive from scratch.
+Statistics include the stored broadcast years plus the snapshot year and next year. The info panel indexes labels, first plays per selected show and streaks once for the active selection. Classic uses the earliest archived play of the exact version across all shows, even disabled shows. Check the affected year before and after. Explain unexpected changes in other years before committing. A fresh clone contains the archive. Historical utilities replace selected ranges and cannot reconstruct today's archive from scratch.
 
 ## Browser behavior and change map
 

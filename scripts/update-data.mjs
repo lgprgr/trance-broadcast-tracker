@@ -1,15 +1,13 @@
+import { pathToFileURL } from "node:url";
 import { refreshRecordings } from "./recordings.mjs";
 import { collectGdjb } from "./gdjb.mjs";
 import "../schedule.js";
 import "../stats.js";
 import { isDeepStrictEqual } from "node:util";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
-import { albumUrl, appleCredits, discoverAlbum, isId, resolveIds } from "./id-resolution.mjs";
-import { pathToFileURL } from "node:url";
-
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
 const ABGT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ABGT_CHANNEL;
-const DISCOVERY_WINDOW = 35 * 86400000;
+const DISCOVERY_WINDOW = 15 * 86400000;
 const recent = (entry, now) => {
   const age = +now - Date.parse(entry.date);
   return age >= 0 && age <= 14 * 86400000;
@@ -126,14 +124,6 @@ export function parseABGTTracklist(description) {
     .filter((track) => track.artist && track.title);
 }
 
-function spotifyEntity(html) {
-  const match = html.match(
-    /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/,
-  );
-  if (!match) return null;
-  return JSON.parse(match[1])?.props?.pageProps?.state?.data?.entity;
-}
-
 function normalizeMatchText(value) {
   return String(value)
     .toLowerCase()
@@ -157,7 +147,7 @@ export function aggregateStats(episodes, updatedAt) {
       // Keep the original index for ID histories and timestamped chapters.
       if (TranceStats.isAsotTheme(track)) continue;
       yearData.totalTrackplays += 1;
-      const occurrence = isId(track)
+      const occurrence = TranceStats.isIdTrack(track)
         ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1 }
         : null;
       const key = occurrence ? null : year + "|" + TranceStats.trackKey(track);
@@ -383,7 +373,7 @@ export function attachChapters(episode, description) {
   for (const [key, starts] of times) {
     const matches = episode.tracklist.filter((_, i) => keys[i] === key);
     if (matches.length === starts.length) {
-      matches.forEach((track, i) => { track.startSeconds = starts[i]; });
+      matches.forEach((track, i) => { track.startSeconds ??= starts[i]; });
     }
   }
 }
@@ -391,18 +381,12 @@ export function attachChapters(episode, description) {
 // Read only the linked official recording, never an estimated or live runtime.
 export async function updateDurations(shows, episodes, fetchImpl, now = new Date()) {
   const pending = shows.shows.map(show => ({ ...show.nextEpisode, show: show.id }));
-  const missing = [...pending, ...episodes].filter(entry =>
+  const missing = [...pending, ...episodes.filter(e => recent(e, now))].filter(entry =>
     streamChannels[entry.show] && entry.broadcast &&
-    (!entry.broadcast.durationSeconds || (entry.tracklist && (!entry.broadcast.chaptersChecked || recent(entry, now)))) &&
+    (!entry.broadcast.durationSeconds || entry.tracklist?.some(t => t.startSeconds == null)) &&
     /^[\w-]{11}$/.test(entry.broadcast.videoId));
   let changed = false;
-  // Keep the newest recordings first, but rotate older failures through the
-  // remaining slots so unavailable videos cannot monopolize the daily budget.
-  missing.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  const backlog = missing.slice(5);
-  const offset = Math.floor(+now / 86400000) * 5 % Math.max(1, backlog.length);
-  const queue = missing.slice(0, 5).concat(backlog.slice(offset), backlog.slice(0, offset)).slice(0, 10);
-  for (const episode of queue) {
+  for (const episode of missing) {
     if (fetchImpl.watchLimited) break;
     const { show, broadcast } = episode;
     try {
@@ -479,7 +463,7 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
   for (const show of shows.shows) {
     if (!Object.hasOwn(streamChannels, show.id)) continue;
     const missing = new Map(episodes
-      .filter((entry) => entry.show === show.id && entry.number && !entry.broadcast)
+      .filter((entry) => entry.show === show.id && recent(entry, now) && entry.number && !entry.broadcast)
       .map((entry) => [entry.number, entry]));
     const pending = show.nextEpisode;
     if (pending && !pending.broadcast && pending.date <= now.toISOString().slice(0, 10)) {
@@ -527,7 +511,7 @@ function findYouTubeVideo(data, episodeNumber) {
 }
 
 function asotUrl(number) {
-  // ID reviews revisit old articles, including duplicate WordPress slugs.
+  // Manual imports can revisit old articles, including duplicate WordPress slugs.
   const site = "https://www.astateoftrance.com/";
   const legacy = {
     182: "episode-182-yearmix-2004", 228: "episode-228-asot-top-20-2005",
@@ -826,14 +810,12 @@ async function collectSpecials(show, episodes, now, fetchImpl, summary) {
 export const episodeSources = {
   gdjb: { collect: collectGdjb },
   asot: {
-    reviewIds: true,
     recheck: (episode, request) => fetchASOTEpisode(episode.number, request, { airDate: episode.date }),
     fetchNumber: (next, slot, request) => fetchASOTEpisode(next.number, request, {
       airDate: TranceSchedule.broadcastDate("asot", slot.start),
     }),
   },
   abgt: {
-    reviewIds: true,
     specials: collectSpecials,
     async recheck(episode, request, now) {
       const videoId = episode.broadcast?.videoId;
@@ -851,35 +833,36 @@ export const episodeSources = {
   },
 };
 
-// Revisit recent slots and rotate older missing labels. Never infer reordered or
-// replaced credits, or discard hand corrections and ID evidence.
+// Only accept new names when the same official list still aligns.
 export async function refreshRecent(episodes, now, request, summary) {
   let changed = false;
-  const older = episodes.filter(e => episodeSources[e.show]?.recheck && !recent(e, now) &&
-    Date.parse(e.date) < +now && Number.isInteger(e.number) &&
-    (e.show !== "abgt" || e.broadcast?.videoId) &&
-    e.tracklist.some(t => !t.label && !TranceStats.isIdTrack(t) && !TranceStats.isAsotTheme(t)))
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const offset = Math.floor(+now / 86400000) * 4 % Math.max(1, older.length);
-  const backlog = older.slice(offset).concat(older.slice(0, offset)).slice(0, 4);
-  for (const episode of [...episodes.filter(e => recent(e, now)), ...backlog]) {
+  for (const episode of episodes) {
     const recheck = episodeSources[episode.show]?.recheck;
-    if (!recheck) continue;
+    if (!recheck || !recent(episode, now)) continue;
     const name = episode.show.toUpperCase() + " " + (episode.number ?? episode.date);
     try {
       const fresh = await recheck(episode, request, now);
       if (!fresh) continue;
       const saved = episode.tracklist;
       const incoming = fresh.tracklist;
-      if (backlog.includes(episode) && incoming.length !== saved.length) continue;
-      if (incoming.length < saved.length || saved.some((t, i) =>
-        TranceStats.trackKey(t) !== TranceStats.trackKey(incoming[i]))) {
-        if (incoming.length !== saved.length) console.warn("::warning::" + name + " changed order or length. Kept saved credits for review.");
-        continue;
+      const isId = TranceStats.isIdTrack;
+      const same = i => TranceStats.trackKey(saved[i]) === TranceStats.trackKey(incoming[i]);
+      if (incoming.length < saved.length || saved.some((t, i) => !same(i) &&
+          (!isId(t) || saved.length !== incoming.length))) continue;
+      for (const [i, track] of saved.entries()) {
+        if (!isId(track) || isId(incoming[i])) continue;
+        // Require two known neighbours and preserve any published partial credit.
+        if (![i - 1, i + 1].every(j => saved[j] && !isId(saved[j]) && same(j))) continue;
+        if (!["artist", "title"].every(k => /^ID$/i.test(track[k]) ||
+            TranceStats.normalize(track[k]) === TranceStats.normalize(incoming[i][k]))) continue;
+        track.artist = incoming[i].artist;
+        track.title = incoming[i].title;
+        summary.push(name + " identified track " + (i + 1));
+        changed = true;
       }
       let labels = 0;
       saved.forEach((track, index) => {
-        if (!track.label && incoming[index].label && !TranceStats.isIdTrack(track)) {
+        if (!track.label && incoming[index].label && same(index) && !isId(track)) {
           track.label = incoming[index].label;
           labels++;
         }
@@ -998,153 +981,6 @@ function chapterLine(raw) {
   return suffix ? suffix[2] + " " + suffix[1] : line;
 }
 
-function episodeChapters(episode, video) {
-  const { show } = episode;
-  if (!video.shortDescription || !(Number(video.lengthSeconds) > 0)) return [];
-  const tracks = [];
-  let previous = -1;
-  for (const raw of video.shortDescription.split(/\r?\n/)) {
-    const line = chapterLine(raw);
-    const match = line.match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
-    if (!match) continue;
-    const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
-    if (seconds <= previous || seconds >= Number(video.lengthSeconds) ||
-        (match[1] && Number(match[2]) >= 60)) {
-      tracks.push(null);
-      continue;
-    }
-    previous = seconds;
-    let track;
-    if (show === "abgt") {
-      [track] = parseABGTTracklist(line.trim());
-    } else {
-      const { text } = readFeature(match[4], ASOT_FEATURES);
-      const pair = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-      if (pair) track = { artist: pair[1].trim(), title: pair[2].trim() };
-    }
-    tracks.push(track ? { ...track, startSeconds: seconds } : null);
-  }
-  return tracks;
-}
-
-function albumCredits(html, albumId, number) {
-  const entity = spotifyEntity(html);
-  if (entity?.uri !== "spotify:album:" + albumId ||
-      !new RegExp("^ASOT " + number + "\\b", "i").test(entity.name)) return [];
-  const tracks = [];
-  for (const item of entity.trackList ?? []) {
-    if (/^A State of Trance .* - Outro/i.test(item.title)) break;
-    const title = item.title.replace(new RegExp(" \\(ASOT " + number + "\\)", "i"), "")
-      .replace(/\s*[([]Mixed[)\]]/i, "")
-      .replace(/\s*\[(Tune Of The Week|Service For Dreamers|Progressive Pick|Future Favorite)\]$/i, "")
-      .replace(/ - (.+(?:Mix|Remix|Edit|Rework))$/i, " ($1)");
-    // Spotify includes remixers as artists. Remove only an exact trailing
-    // remixer credit already present in the version name.
-    const artists = (item.subtitle ?? "").split(/,\s*/);
-    const remix = title.match(/\((.+) remix\)$/i);
-    if (artists.length > 1 && remix && normalizeMatchText(artists.at(-1)) === normalizeMatchText(remix[1])) {
-      artists.pop();
-    }
-    const artist = artists.join(", ");
-    tracks.push(artist && title ? { title, artist } : null);
-  }
-  return tracks;
-}
-
-export async function reviewEpisode(episode, checkedAt, fetchImpl, discover = false) {
-  if (!episodeSources[episode.show]?.reviewIds || !Number.isInteger(episode.number)) return [];
-  const sources = [];
-  const id = episode.broadcast?.videoId;
-  if (/^[\w-]{11}$/.test(id ?? "")) {
-    const path = "watch?v=" + id;
-    const { videoDetails } = parsePlayer(await youtubeHtml(path, fetchImpl));
-    if (videoDetails?.videoId !== id || videoDetails.isLive || videoDetails.isUpcoming || !streamChannels[episode.show].includes(videoDetails.channelId) ||
-        episodeNumber(episode.show, videoDetails.title) !== episode.number) return [];
-    const tracks = episodeChapters(episode, videoDetails);
-    if (!tracks.length && episode.show === "abgt") return [];
-    if (tracks.length) sources.push({ kind: "youtube", url: "https://www.youtube.com/" + path, tracks });
-  }
-  if (episode.show === "abgt" && !sources.length) return [];
-  // These historical pages are absent or display a different episode's credits.
-  if (episode.show === "asot" && ![796, 845, 846, 896, 992, 1049, 1098].includes(episode.number)) {
-    // Many early articles have one-off slugs. Only revisit the official site.
-    const saved = episode.number < 747 && episode.sources?.find(url =>
-      /^https:\/\/www\.astateoftrance\.com\/[a-z0-9-]+\/$/.test(url));
-    if ([223, 282, 366].includes(episode.number) && !saved) return [];
-    const url = saved || asotUrl(episode.number);
-    const html = await asotPage(episode.number, fetchImpl, url);
-    if (!html) return [];
-    sources.push({ kind: "article", url, tracks: parseTracklist(html, episode.number) });
-    const album = html.match(/https:\/\/open\.spotify\.com\/embed\/album\/([a-zA-Z0-9]{22})\b/)?.[1];
-    if (album) {
-      const response = await fetchImpl("https://open.spotify.com/embed/album/" + album);
-      if (response.ok) {
-        const tracks = albumCredits(await response.text(), album, episode.number);
-        if (tracks.length) sources.push({ kind: "album", url: "https://open.spotify.com/album/" + album, tracks });
-      }
-    }
-  }
-  let url = albumUrl(episode);
-  if (!url && discover) {
-    try {
-      url = await discoverAlbum(episode, fetchImpl);
-    } catch (error) {
-      console.warn("Optional catalog lookup unavailable.", error.message);
-    }
-  }
-  if (url) {
-    const response = await fetchImpl(url);
-    if (response.ok) {
-      const tracks = appleCredits(episode, await response.text(), url);
-      if (tracks.length) sources.push({ kind: "apple", url, tracks });
-    }
-  }
-  return resolveIds(episode, sources, checkedAt);
-}
-
-export function dueForReview(episode, now) {
-  const day = Math.floor(now.getTime() / 86400000);
-  const age = day - Date.parse(episode.date) / 86400000;
-  return age <= 28 || (episode.number ?? 0) % 7 === day % 7;
-}
-
-export async function reviewIds(episodes, now, request, all = false) {
-  // Archived predecessors have no live channel or corresponding current DJ mix.
-  const queue = episodes.filter(e => episodeSources[e.show]?.reviewIds && Number.isInteger(e.number) && e.tracklist.some(isId) &&
-    (all || dueForReview(e, now)));
-  // Keep the daily review budget available to new shows as the archive grows.
-  queue.sort((a, b) => b.date.localeCompare(a.date));
-  // Rotate a bounded number of optional catalog searches. All due episodes
-  // still get their primary source checks, including newly imported ones.
-  const unpinned = queue.filter(e => !albumUrl(e) && e.number);
-  const offset = Math.floor(now.getTime() / (7 * 86400000)) % Math.max(1, unpinned.length);
-  const lookups = new Set([...unpinned.slice(offset), ...unpinned.slice(0, offset)].slice(0, 6));
-  let resolved = 0, failed = 0, index = 0, deferred = 0;
-  const summary = [];
-  const deadline = Date.now() + (all ? 600000 : 240000);
-  async function worker() {
-    while (index < queue.length && Date.now() < deadline) {
-      const episode = queue[index++];
-      if (episode.broadcast?.videoId && request.watchLimited) {
-        deferred++;
-        continue;
-      }
-      const name = episode.show.toUpperCase() + " " + episode.number;
-      try {
-        const changes = await reviewEpisode(episode, now.toISOString(), request, lookups.has(episode));
-        resolved += changes.length;
-        if (changes.length) summary.push(name + " resolved positions " + changes.map(c => c.index + 1).join(", "));
-      } catch (error) {
-        failed++;
-        console.warn(`::warning::${name} ID review unavailable. ${error.message}`);
-      }
-    }
-  }
-  await Promise.all([worker(), worker(), worker()]);
-  summary.unshift(`ID review: ${index - deferred} episodes attempted, ${resolved} tracks resolved, ${failed} errors, ${queue.length - index + deferred} deferred.`);
-  return { changed: resolved > 0, summary };
-}
-
 export function sourceRequest(fetchImpl) {
   // Discovery, credit reviews and chapter checks often need the same video.
   // Share verified player responses and the channel feed for this run only.
@@ -1165,7 +1001,7 @@ export function sourceRequest(fetchImpl) {
   return request;
 }
 
-export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data", reviewAll = false } = {}) {
+export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data" } = {}) {
   const updatedAt = now.toISOString();
   const [shows, episodes] = await Promise.all([
     readFile(`${directory}/shows.json`, "utf8").then(JSON.parse),
@@ -1174,7 +1010,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   const request = sourceRequest(fetchImpl);
   const announced = await updateAnnouncements(shows, now, request, episodes);
   const summary = [];
-  const extended = await refreshRecent(episodes, now, request, summary);
+  const extended = await refreshRecent(episodes.filter(e => shows.shows.some(show => show.id === e.show)), now, request, summary);
   const result = await collectEpisodes(shows, episodes, updatedAt.slice(0, 10), request, now);
   result.summary.push(...summary);
   result.changed ||= extended;
@@ -1186,10 +1022,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
     result.changed = true;
     result.summary.push("Updated recording durations and track timestamps.");
   }
-  if (await refreshRecordings(episodes, request, result.summary)) result.changed = true;
-  const review = await reviewIds(episodes, now, request, reviewAll);
-  result.changed ||= review.changed;
-  result.summary.push(...review.summary);
+  if (await refreshRecordings(episodes.filter(e => recent(e, now)), request, result.summary)) result.changed = true;
   if (request.watchLimited) {
     result.summary.push("YouTube rate limit reached. Further watch-page checks deferred until a later run.");
   }
@@ -1213,7 +1046,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { summary } = await updateData({ reviewAll: process.argv.includes("--review-all-ids") });
+  const { summary } = await updateData();
   const report = summary.map((line) => `- ${line}\n`).join("");
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {

@@ -429299,5 +429299,186 @@
       "durationSeconds": 7271,
       "chaptersChecked": true
     }
+  },
+  {
+    "show": "abgt",
+    "number": 708,
+    "date": "2026-12-18",
+    "tracklist": [
+      {
+        "artist": "Parallel Voices",
+        "title": "Everglow",
+        "label": "Anjunadeep",
+        "startSeconds": 31
+      },
+      {
+        "artist": "Estiva & Avenue One",
+        "title": "The Rain",
+        "label": "Colorize",
+        "startSeconds": 292
+      },
+      {
+        "artist": "Samuel Dictus",
+        "title": "Catch The Moment",
+        "label": "DAYS like NIGHTS",
+        "startSeconds": 547
+      },
+      {
+        "artist": "Oliver Smith",
+        "title": "You Needed Me",
+        "label": "Anjunabeats",
+        "feature": "Record of the Week",
+        "startSeconds": 843
+      },
+      {
+        "artist": "Dosem",
+        "title": "Imagination",
+        "label": "Anjunadeep",
+        "startSeconds": 1133
+      },
+      {
+        "artist": "Fehrplay",
+        "title": "Promiseland",
+        "label": "Enhanced Progressive",
+        "startSeconds": 1403
+      },
+      {
+        "artist": "Emi Galvan",
+        "title": "Soul Seek",
+        "label": "Colorize",
+        "startSeconds": 1693
+      },
+      {
+        "artist": "PROFF",
+        "title": "Lost In Shinagawa",
+        "label": "Anjunadeep",
+        "startSeconds": 2019
+      },
+      {
+        "artist": "Parallel Voices",
+        "title": "Elsewhere",
+        "label": "Anjunadeep",
+        "startSeconds": 2266
+      },
+      {
+        "artist": "Mojave Grey",
+        "title": "Slowly [Desert Mix]",
+        "label": "Armada",
+        "startSeconds": 2564
+      },
+      {
+        "artist": "L.GU. & JOSEFINA",
+        "title": "Hide",
+        "label": "Colorize",
+        "startSeconds": 2854
+      },
+      {
+        "artist": "Young Parisians feat. Ben Lost",
+        "title": "Jump The Next Train [Das Pharaoh & OS Remix]",
+        "label": "Armada",
+        "startSeconds": 3156
+      },
+      {
+        "artist": "kiskadee & Jody Wisternoff & James Grant feat. Ren Ocean",
+        "title": "Friendly Fire [Ezequiel Arias Remix]",
+        "label": "Anjunadeep",
+        "startSeconds": 3421
+      },
+      {
+        "artist": "Sultan + Shepard",
+        "title": "Gladiator",
+        "label": "This Never Happened",
+        "feature": "Push the Button",
+        "startSeconds": 3717
+      },
+      {
+        "artist": "Maximo Lasso",
+        "title": "The Only Way Is Through",
+        "label": "UV",
+        "startSeconds": 4073
+      },
+      {
+        "artist": "Dosem",
+        "title": "Enerfest",
+        "label": "Anjunadeep",
+        "startSeconds": 4298
+      },
+      {
+        "artist": "Justin Blau & XIRA",
+        "title": "Tokyo [Above & Beyond’s Broken Mix]",
+        "label": "Anjunachill",
+        "startSeconds": 4561
+      },
+      {
+        "artist": "Kloset",
+        "title": "Eightfold",
+        "label": "Anjunabeats",
+        "startSeconds": 4771
+      },
+      {
+        "artist": "Alex Albrecht",
+        "title": "Third Time Lucky",
+        "label": "Anjunadeep",
+        "startSeconds": 4987
+      },
+      {
+        "artist": "Oliver Smith",
+        "title": "Warehouse",
+        "label": "Anjunabeats",
+        "feature": "Flashback",
+        "startSeconds": 5137
+      },
+      {
+        "artist": "Dan Stone",
+        "title": "Momentum",
+        "label": "FSOE",
+        "guest": "DAN STONE",
+        "startSeconds": 5441
+      },
+      {
+        "artist": "Dan Stone",
+        "title": "Hypnotic",
+        "label": "FSOE",
+        "guest": "DAN STONE",
+        "startSeconds": 5813
+      },
+      {
+        "artist": "Dan Stone feat. Sølare",
+        "title": "Helping Hand",
+        "label": "FSOE",
+        "guest": "DAN STONE",
+        "startSeconds": 6179
+      },
+      {
+        "artist": "Dan Stone & Nitrous Oxide",
+        "title": "Believe",
+        "label": "Enhanced Progressive",
+        "guest": "DAN STONE",
+        "startSeconds": 6467
+      },
+      {
+        "artist": "Dan Stone feat. MØØNE",
+        "title": "Cold",
+        "label": "FSOE",
+        "guest": "DAN STONE",
+        "startSeconds": 6709
+      },
+      {
+        "artist": "Dan Stone",
+        "title": "Unbroken",
+        "label": "FSOE",
+        "guest": "DAN STONE",
+        "startSeconds": 6991
+      }
+    ],
+    "broadcast": {
+      "title": "Group Therapy 708 with Above & Beyond and Dan Stone",
+      "videoId": "qS0ARlCX60g",
+      "durationSeconds": 7205,
+      "chaptersChecked": true
+    },
+    "mixcloud": {
+      "Full episode": "https://www.mixcloud.com/aboveandbeyond/group-therapy-708-with-above-beyond-and-dan-stone/"
+    }
   }
 ]
