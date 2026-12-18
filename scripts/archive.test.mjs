@@ -388,3 +388,15 @@ test("GDJB covers every Thursday through the 2026 Year in Review", () => {
     assert.ok(entry.tracklist.every(t => !t.artist.includes("&amp;") && !("spotifyUrl" in t)));
   }
 });
+
+test("multipart ASOT displays one number while keeping each dated tracklist distinct", () => {
+  const labels = TranceShows.multipartLabels(episodes);
+  for (const number of [300, 650, 700, 750, 800, 850, 900, 950]) {
+    const series = [...labels].filter(([, label]) => label.number === number)
+      .sort(([a], [b]) => a.date.localeCompare(b.date));
+    assert.deepEqual(series.map(([, label]) => label.part), number === 300 ? [1, 2] : [1, 2, 3]);
+    assert.equal(series[0][0].number, number);
+    assert.ok(series.slice(1).every(([entry]) => entry.number === null));
+    assert.equal(new Set(series.map(([entry]) => entry.number ?? entry.date)).size, series.length);
+  }
+});

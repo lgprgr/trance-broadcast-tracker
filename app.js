@@ -821,9 +821,15 @@ function episodeSubtitle(entry) {
     .trim();
 }
 
-function episodeButton(entry, showId, id) {
-  const subtitle = episodeSubtitle(entry);
-  const number = entry.number ?? entry.specialNumber;
+function episodeButton(entry, showId, id, multipart) {
+  const number = multipart?.number ?? entry.number ?? entry.specialNumber;
+  let subtitle = episodeSubtitle(entry);
+  if (multipart) {
+    const full = episodeSubtitle({ ...entry, number, title: entry.number ? entry.title : "" });
+    const detail = full.replace(/^\(?(?:part|pt\.?)\s*\d+\)?[\s·–—-]*/i, "")
+      .replace(/\s*[–—-]\s*Armin van Buuren$/i, "").trim();
+    subtitle = [`Part ${multipart.part}`, detail].filter(Boolean).join(" · ");
+  }
   const name = SHOWS[showId].dateBased ? showId.toUpperCase() : number ? `${showId.toUpperCase()} ${number}` : subtitle ? "Special" : entry.title;
   const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
@@ -831,7 +837,7 @@ function episodeButton(entry, showId, id) {
     ${subtitle ? `<small data-tip="${escapeHtml(entry.broadcast?.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
     <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
     <span>${status}</span>`;
-  const fallback = SHOWS[showId].name + " " + (number ?? entry.title ?? name);
+  const fallback = SHOWS[showId].name + " " + (number ?? entry.title ?? name) + (multipart ? " · " + subtitle : "");
   const summary = entry.pending
     ? `<div class="episode-summary pending">${content}</div>`
     : `<button type="button" class="episode-summary" aria-expanded="false"
@@ -848,6 +854,7 @@ function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)], state.pair.ids);
   if (!badgesByArchive.has(episodes)) badgesByArchive.set(episodes, TranceStats.firstPlays(episodes));
   const badges = badgesByArchive.get(episodes);
+  const parts = TranceShows.multipartLabels(episodes);
   const layout = top.length === 1 ? " single-show" : "";
   function heading(id) {
     if (!id) return '<div aria-hidden="true"></div>';
@@ -873,7 +880,7 @@ function renderTracklists(shows, episodes) {
         panels.push(`<div id="${id}" class="episode-tracklist ${showId}" data-show="${showId}"
           style="--column: ${index + 1}" hidden></div>`);
       }
-      return episodeButton(entry, showId, id);
+      return episodeButton(entry, showId, id, parts.get(entry));
     });
     return `${transition}<div class="episode-week${layout}">${buttons.join("")}${panels.join("")}</div>`;
   });

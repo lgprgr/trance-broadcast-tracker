@@ -63,6 +63,25 @@
     };
   }
 
+  // Dated follow-ups must keep their own tracklist IDs and statistics.
+  function multipartLabels(episodes) {
+    const parts = new Map();
+    const series = new Set();
+    for (const episode of episodes) {
+      if (episode.show !== "asot" || episode.number != null) continue;
+      const match = episode.title?.match(/^ASOT (\d+) · Part (\d+)$/i);
+      if (!match) continue;
+      series.add(+match[1]);
+      parts.set(episode, { number: +match[1], part: +match[2] });
+    }
+    for (const episode of episodes) {
+      if (episode.show === "asot" && series.has(episode.number)) {
+        parts.set(episode, { number: episode.number, part: 1 });
+      }
+    }
+    return parts;
+  }
+
   function calendar(year, rows, ids = available(year)) {
     const columns = [...new Set(ids.map(id => shows[id].column))];
     const counts = Object.fromEntries(ids.map(id => [id, 0]));
@@ -96,5 +115,5 @@
     return { top, counts, lines };
   }
 
-  root.TranceShows = { shows, available, calendar, windowFor };
+  root.TranceShows = { shows, available, calendar, windowFor, multipartLabels };
 })(globalThis);
