@@ -39,13 +39,6 @@
         </div>
       </header>
 
-      <nav class="timeline" aria-label="Broadcast timeline" hidden>
-        <div id="timeline-labels"></div>
-        <div id="timeline-scroll">
-          <div id="year-options" role="group" aria-label="Choose a year"></div>
-        </div>
-      </nav>
-
       <main id="top">
         <div class="show-switches">
           <div class="switches-row" role="group" aria-label="Enabled shows"></div>
@@ -58,6 +51,15 @@
               aria-label="Spotify links settings" title="Choose Spotify app or web player">Links</button>
           </div>
         </div>
+
+        <nav class="timeline" aria-label="Broadcast timeline" hidden>
+          <div id="timeline-labels"></div>
+          <div id="timeline-scroll">
+            <div id="year-options" role="group" aria-label="Choose a year"></div>
+          </div>
+        </nav>
+
+        <p id="empty-selection" role="status" hidden></p>
         <section class="calendar-panel" id="shows" aria-label="Broadcast calendar">
           <div class="panel-heading">
             <div>

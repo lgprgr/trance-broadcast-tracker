@@ -26,8 +26,9 @@
     let selected, restoreFocus;
     let visible = 1;
 
-    function load(episodes, current) {
+    function load(episodes, current, enabled = {}) {
       const data = archive(episodes, current);
+      data.ids = data.ids.filter(id => enabled[id] !== false);
       restoreFocus = years.contains(document.activeElement);
       renderLabels(data.ids);
       years.replaceChildren(...data.years.map(year => {

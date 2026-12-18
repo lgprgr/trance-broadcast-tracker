@@ -146,7 +146,7 @@
   }
 
   // applyFilters sorts by descending plays after show selection and remix grouping.
-  function playRange(sorted, preferred = 3) {
+  function playRange(sorted, preferred = 5) {
     const maximum = sorted[0]?.plays ?? 1;
     const minimum = Math.min(preferred, maximum);
     const tracks = minimum === 1 ? sorted : sorted.filter(track => track.plays >= minimum);

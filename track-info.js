@@ -29,6 +29,15 @@
       " played this " + years + " years after release."];
   }
 
+  // GDJB is indexed by broadcast Thursday. A skipped week breaks a run.
+  function sequence(episode) {
+    return episode.show === "gdjb" ? Date.parse(episode.date) / 604800000 : episode.number;
+  }
+
+  function episodeLabel(id, number) {
+    return id === "gdjb" ? new Date(number * 604800000).toISOString().slice(0, 10) : number;
+  }
+
   // Index once per selection. A missing numbered episode breaks both a run
   // and a possible comeback. Specials and duplicate plays never extend one.
   function activity(episodes, year, selectedShows) {
@@ -36,10 +45,12 @@
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
       const schedule = episodes.filter(e => e.show === id)
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
-      const latest = Math.max(...schedule.map(e => e.number ?? -1));
+      const latest = Math.max(...schedule.map(e => sequence(e) ?? -1));
       const previous = new Map();
       let lastNumber;
-      for (const { number, date, tracklist } of schedule) {
+      for (const episode of schedule) {
+        const { date, tracklist } = episode;
+        const number = sequence(episode);
         const numbered = Number.isInteger(number);
         if (numbered && number !== lastNumber + 1) previous.clear();
         if (numbered) lastNumber = number;
@@ -70,12 +81,12 @@
 
   function streakFact(run) {
     return [run.active ? "hot" : "run", (run.active ? "On fire · " : "") +
-      run.length + " straight " + run.id.toUpperCase() + " episodes (" + run.start + "–" + run.number + ")."];
+      run.length + " straight " + run.id.toUpperCase() + " episodes (" + episodeLabel(run.id, run.start) + "–" + episodeLabel(run.id, run.number) + ")."];
   }
 
   function comebackFact(comeback) {
     return ["return", "Back on " + comeback.id.toUpperCase() + " " +
-      comeback.number + " after " + comeback.gap + " episodes away."];
+      episodeLabel(comeback.id, comeback.number) + " after " + comeback.gap + " episodes away."];
   }
 
   // These facts also appear in the popover. Use the index so rendering the
@@ -120,7 +131,7 @@
       if (grouped || !item?.last || isIdTrack(track)) return { markers: [], classic: false };
       if (!episode) return { markers: annualHighlights(item, releases[key]), classic: false };
 
-      const run = item.streaks.find(r => r.id === episode.show && r.number === episode.number);
+      const run = item.streaks.find(r => r.id === episode.show && r.number === sequence(episode));
       const timing = classicFact(episode, releases[key]);
       const rankings = rankingsFor(track, false);
       const marker = run ? ["hot", streakFact(run)[1]]
@@ -152,7 +163,7 @@
       const release = releases[key];
       const item = playsByVersion.get(key);
       const { streaks, comeback } = item;
-      const current = episode && streaks.find(r => r.id === episode.show && r.number === episode.number);
+      const current = episode && streaks.find(r => r.id === episode.show && r.number === sequence(episode));
       const best = current || streaks[0];
       const facts = episode ? [] : annualHighlights(item, release);
       if (episode) {
@@ -175,7 +186,7 @@
       const showCount = row.plays > 1 && best?.length !== row.plays;
       if (!visible.length && !showCount && annual.length) {
         const first = annual.at(-1);
-        visible.push(["play", first.show.toUpperCase() + " " + (first.number ?? first.specialNumber ?? "special") +
+        visible.push(["play", first.show.toUpperCase() + (first.show === "gdjb" ? "" : " " + (first.number ?? first.specialNumber ?? "special")) +
           " · Track " + history.find(p => p.episode === first).position + " · " + first.date]);
       }
       return { label, release, rankings, summary: showCount ? summary : "", facts: visible };

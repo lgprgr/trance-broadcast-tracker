@@ -369,9 +369,9 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
   assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 2);
 });
 
-test("GDJB has one Year in Review preview with forty plays in each loaded year", () => {
+test("GDJB covers every Thursday through the 2026 Year in Review", () => {
   const sample = episodes.filter(e => e.show === "gdjb");
-  assert.equal(sample.length, 2);
+  assert.equal(sample.filter(e => e.date <= "2026-12-17").length, 103);
   assert.ok(!TranceShows.available("2024").includes("gdjb"));
   for (const [date, finale] of [["2025-12-18", "Wizards of the Sonic (Mark Sherry Remix)"],
     ["2026-12-17", "Into the Light"]]) {
@@ -381,7 +381,10 @@ test("GDJB has one Year in Review preview with forty plays in each loaded year",
     assert.equal(entry.tracklist.length, 40);
     assert.equal(entry.tracklist.at(-1).title, finale);
     const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true } });
-    assert.equal(tracks.reduce((n, t) => n + t.plays, 0), 40);
+    const rows = sample.filter(e => e.date.startsWith(year));
+    const total = entries => entries.reduce((n, e) => n + e.tracklist.length, 0);
+    assert.equal(total(rows.filter(e => e.date <= "2026-12-17")), year === "2025" ? 1659 : 1618);
+    assert.equal(tracks.reduce((n, t) => n + t.plays, 0), total(rows));
     assert.ok(entry.tracklist.every(t => !t.artist.includes("&amp;") && t.spotifyUrl));
   }
 });

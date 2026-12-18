@@ -43,8 +43,9 @@ node scripts/check-data.mjs
 | [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
 | [scripts/update-track-info.mjs](scripts/update-track-info.mjs) | Independent discovery of official release dates and source links in [data/track-info.json](data/track-info.json). |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
-| [data/shows.json](data/shows.json) | Latest saved and next expected numbered episodes, optional announcements, `checkedAt` and `updatedAt`. |
-| [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. Unnumbered specials use a null episode number. |
+| [scripts/gdjb.mjs](scripts/gdjb.mjs) | GDJB podcast import, missing weeks and follow-up ID checks. |
+| [data/shows.json](data/shows.json) | Latest saved and next expected episodes, optional announcements, `checkedAt` and `updatedAt`. |
+| [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. GDJB and unnumbered specials use a null episode number. |
 | [data/stats.json](data/stats.json) | Generated annual counts by normalized artist and full title, including per-show totals. The browser applies remix grouping later. |
 
 The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation changes require regenerating the statistics. A routine check with no new data leaves the saved statistics untouched.
@@ -119,7 +120,9 @@ git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
 
 ### Show identities and assets
 
-GDJB has one preview episode per archived year. The [December 18, 2025](https://gdjb.podbean.com/e/gdjbyearinreview2025part2/) and [December 17, 2026](https://gdjb.podbean.com/e/yearinreview2026part2/) editions of Year in Review Part 2 each list tracks 41–80. The calendar counts each as a separate 40-track episode. The [cover](https://pbcdn1.podbean.com/imglogo/image-logo/753195/GDJB-WEEKLY-COVER-ART_cmaqfm.jpg) and [artist mark](https://www.markusschulz.com/logo.png) are stored locally. The schedule uses America/New_York. The `preview` flag skips announcement discovery and collection. Keep it until a date-based importer is available. Expand `archiveFrom` as historical shows are loaded, then update the preview tests and validator.
+GDJB uses the Thursday broadcast date in America/New_York. The initial import covers 103 weeks starting January 2, 2025, with 1,659 plays in 2025 and 1,618 through December 17, 2026. Older descriptions came from the [podcast archive](https://gdjb.podbean.com/). Exclude the [Afterdark compilation](https://gdjb.podbean.com/e/afterdark2025/) because its two halves are already present. The [cover](https://pbcdn1.podbean.com/imglogo/image-logo/753195/GDJB-WEEKLY-COVER-ART_cmaqfm.jpg) and [artist mark](https://www.markusschulz.com/logo.png) are stored locally.
+
+The daily updater reads the [official feed](https://feed.podbean.com/gdjb/feed.xml). Wednesday through Saturday publications map to that Thursday, including the early Christmas 2025 upload. Imports wait for the scheduled end. A missing or malformed list leaves the first gap due for retry while later weeks can still load. Check workflow warnings for skipped entries. If a gap ages out of the rolling feed, recover its description from Podbean and use `gdjbEpisode` with the broadcast date, episode URL, title and description. Only matching lists can resolve previously unknown tracks automatically. Run the snapshot check after repairs.
 
 `TranceShows.windowFor` orders enabled host columns and returns at most two columns’ show IDs. The first visible pair starts at the first upcoming show when possible. Shows without an upcoming episode precede it in last-air-date order. Clamp the start index to the first or last complete pair and show only existing neighbors. Archive cards use the latest saved date in the selected year without converting it to the browser’s time zone. The browser skips the turn animation when the visitor prefers reduced motion. Calendar cards and weekly rows consume the same selection. Statistics consume all enabled IDs. Matching predecessor and successor columns occupy one slot.
 

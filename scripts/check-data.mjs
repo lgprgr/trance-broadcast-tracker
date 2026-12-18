@@ -50,14 +50,21 @@ for (const { show, date, number, tracklist, broadcast } of episodes) {
   if (!latest.has(show) || number > latest.get(show).number) latest.set(show, { number, date });
 }
 
-for (const { id, latestEpisode, nextEpisode, preview } of shows) {
+for (const { id, latestEpisode, nextEpisode } of shows) {
   const { number, date } = latestEpisode;
-  if (preview) {
-    const sample = episodes.filter(e => e.show === id);
-    const years = sample.map(e => e.date.slice(0, 4));
-    assert.equal(new Set(years).size, sample.length, "Expected one preview per year for " + id);
-    assert.equal(years.sort()[0], registry[id].archiveFrom);
-    assert.equal(sample.map(e => e.date).sort().at(-1), date);
+  if (registry[id].dateBased) {
+    const dates = new Map();
+    for (const episode of episodes.filter(e => e.show === id)) {
+      assert.equal(episode.number, null);
+      assert.equal(new Date(episode.date).getUTCDay(), registry[id].weekday(episode.date));
+      dates.set(episode.date, episode.title);
+    }
+    for (let t = Date.parse("2025-01-02"); t <= Date.parse(date); t += 7 * 86400000) {
+      const expected = new Date(t).toISOString().slice(0, 10);
+      assert.ok(dates.has(expected), "Missing " + id + " " + expected);
+    }
+    assert.equal(dates.get(date), latestEpisode.title);
+    assert.ok(!dates.has(nextEpisode.date));
     assert.equal(Date.parse(nextEpisode.date) - Date.parse(date), 7 * 86400000);
     continue;
   }

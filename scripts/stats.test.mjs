@@ -108,10 +108,10 @@ test("In And Out Of Love shows the sole remix in the 2020 combined standings", a
   assert.equal(song.plays, 8);
 });
 
-test("minimum plays starts at All, then two, then three as the archive grows", () => {
+test("minimum plays starts at All, and rises to five as the archive grows", () => {
   const rows = [5, 3, 2, 1].map(plays => ({ plays }));
   assert.deepEqual({ ...stats.playRange([]) }, { minimum: 1, maximum: 1, tracks: [] });
-  for (const [i, minimum] of [3, 3, 2, 1].entries()) {
+  for (const [i, minimum] of [5, 3, 2, 1].entries()) {
     const range = stats.playRange(rows.slice(i));
     assert.equal(range.maximum, rows[i].plays);
     assert.equal(range.minimum, minimum);

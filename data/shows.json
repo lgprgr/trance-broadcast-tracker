@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T16:08:25.493Z",
+  "updatedAt": "2026-12-18T17:10:29.901Z",
   "shows": [
     {
       "id": "asot",
@@ -66,7 +66,6 @@
       "name": "Global DJ Broadcast",
       "host": "Markus Schulz",
       "cadence": "Weekly",
-      "preview": true,
       "latestEpisode": {
         "date": "2026-12-17",
         "title": "Year in Review 2026 · Part 2",

@@ -75,6 +75,10 @@
     for (const date of dates) {
       const { start, announcement, finished } = slot(show, date, now);
       if (!finished || announcement?.specialTitle) continue;
+      if (show.id === "gdjb" && date === next.date) {
+        pending.push({ show: show.id, number: null, date, pending: true });
+        continue;
+      }
       const number = announcement?.number ?? (date === next.date ? next.number : null);
       if (!number || number < next.number || pending.some(row => row.number === number)) continue;
       const broadcast = (number === next.number && next.broadcast) || announcement;

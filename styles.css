@@ -152,7 +152,7 @@ a {
 .timeline {
   --lane: 34px;
   --axis: 32px;
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 14px 18px;
   background: linear-gradient(115deg, #1b2129, #17191e 40%, #1b1923);
   border: 1px solid var(--line);
@@ -1059,7 +1059,7 @@ button.episode-summary::after {
 }
 @media (max-width: 520px) {
   .show-switches { padding-inline: 8px; gap: 5px; }
-  .show-switches .switches-row { gap: 2px 8px; }
+  .show-switches .switches-row { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 12px; }
   .show-switches .switch-control { gap: 4px; font-size: 10px; }
   .show-switches .switch-track { zoom: .84; }
 }

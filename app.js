@@ -7,7 +7,7 @@ const state = {
   shows: Object.fromEntries(Object.keys(SHOWS).map(id => [id, true])),
   hideIds: true,
   mergeRemixes: true,
-  minPlays: 3,
+  minPlays: 5,
   spotifyMode: "app",
 };
 
@@ -17,7 +17,7 @@ function availableShows() {
 
 function selectedShows() {
   const ids = availableShows();
-  return Object.fromEntries(ids.map(id => [id, ids.length === 1 || state.shows[id]]));
+  return Object.fromEntries(ids.map(id => [id, state.shows[id]]));
 }
 
 function showLogos(id) {
@@ -29,9 +29,8 @@ function showLogos(id) {
 }
 
 function renderShowSwitches() {
-  const ids = availableShows();
-  if (ids.length > 1 && !ids.some(id => state.shows[id])) state.shows[ids[0]] = true;
-  const enabled = selectedShows();
+  const ids = Object.keys(SHOWS);
+  const enabled = state.shows;
   $(".show-switches .switches-row").innerHTML = ids.map(id => `
     <label class="switch-control" data-show="${id}" title="${escapeHtml(SHOWS[id].name)}">
       <input id="show-${id}" type="checkbox" value="${id}" ${enabled[id] ? "checked" : ""}
@@ -97,10 +96,11 @@ function upcomingEpisode(show, now = Date.now()) {
   return TranceSchedule.calendar(show, now, visitorZone).upcoming;
 }
 
-function eventStatus(next) {
+function eventStatus(next, scheduled) {
   if (next.live) {
     return '<strong class="on-air" title="Based on the broadcast schedule" aria-label="Live according to schedule">Live</strong>';
   }
+  if (scheduled) return '<span class="confirmation">Scheduled</span>';
   return next.announcement
     ? '<span class="confirmation confirmed">Announced</span>'
     : '<span class="confirmation">Not yet announced</span>';
@@ -318,6 +318,11 @@ function renderShows(shows, episodes) {
   }
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
+  $("#tracklist").hidden = $("#statistics").hidden = !ids.length;
+  const empty = $("#empty-selection");
+  empty.hidden = !!ids.length;
+  empty.textContent = ids.length ? "" :
+    `No enabled shows in ${state.year}. Turn on ${availableShows().map(id => id.toUpperCase()).join(" or ")} above, or choose another year.`;
   document.body.dataset.lineup = pair.ids.join(" ");
   const columns = [...new Set(pair.ids.map(id => SHOWS[id].column))];
   // A handover year has one heading for the latest show in each column.
@@ -359,11 +364,11 @@ function renderShows(shows, episodes) {
               ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
               ${broadcastProgress(next)}
-              ${eventStatus(next)}
+              ${eventStatus(next, SHOWS[show.id].dateBased)}
             </div>
             <div class="calendar-event-footer">
               <h3>${escapeHtml(show.name)}</h3>
-              ${show.preview ? '<span class="announcement">Weekly schedule</span>' : youtubeLink(next.announcement, show.name)}
+              ${SHOWS[show.id].dateBased ? '<span class="announcement">Weekly schedule</span>' : youtubeLink(next.announcement, show.name)}
               ${renderAnnouncement(next.announcement)}
             </div>
           </article>
@@ -521,7 +526,7 @@ function setupTrackInfo(snapshot) {
     $("#info-artist").textContent = artist;
     $("#info-details").replaceChildren();
     if (info) renderTrackInfo(info, episode && TranceStats.isIdTrack(anchor.dataset)
-      ? episode.show.toUpperCase() + " " + (episode.number ?? episode.specialNumber ?? "special") + " · " + episode.date
+      ? episode.show.toUpperCase() + (SHOWS[episode.show].dateBased ? "" : " " + (episode.number ?? episode.specialNumber ?? "special")) + " · " + episode.date
       : scope);
   }
   document.addEventListener("click", event => {
@@ -719,7 +724,7 @@ function renderTracklists(shows, episodes) {
     return `<div class="show-column-heading ${id}-column" data-show="${id}">
       ${showLogos(id)}
       <h3>${escapeHtml(SHOWS[id].name)}</h3>
-      <span class="show-count">${count} ${count === 1 ? "episode" : "episodes"}${SHOWS[id].archiveFrom && count ? " · Preview" : ""}</span>
+      <span class="show-count">${count} ${count === 1 ? "episode" : "episodes"}</span>
     </div>`;
   }
 
@@ -885,7 +890,7 @@ function renderStats(stats, episodes) {
           <td>
             ${tableTrack(track)}
             <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
-              ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? "Special"} · #${track.occurrence.position}`
+              ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? (SHOWS[track.occurrence.show].dateBased ? track.occurrence.date : "Special")} · #${track.occurrence.position}`
               : ""}</span>
             ${
               state.mergeRemixes && track.variants?.length > 1
@@ -963,7 +968,7 @@ async function boot() {
     calendarYear = year;
     state.offset = null;
     state.year = year;
-    timeline.load(episodes, calendarYear);
+    timeline.load(episodes, calendarYear, state.shows);
     renderYear(shows, episodes, stats);
   }
 
@@ -1002,7 +1007,7 @@ async function boot() {
       stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();
-      timeline.load(episodes, calendarYear);
+      timeline.load(episodes, calendarYear, state.shows);
       renderYear(shows, episodes, stats);
     } finally {
       loading = false;
@@ -1030,6 +1035,8 @@ async function boot() {
       state.shows[event.target.value] = event.target.checked;
       state.offset = null;
       lockLastSwitch();
+      timeline.load(episodes, calendarYear, state.shows);
+      timeline.select(state.year);
       renderShows(shows, episodes);
       renderTracklists(shows, episodes);
       renderStats(stats, episodes);
