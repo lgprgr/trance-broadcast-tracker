@@ -1,10 +1,10 @@
-# Trance Calendar
+# <img src="logo.svg" alt="TBT" width="40" align="center"> Trance Broadcast Tracker (TBT)
 
-[Open the calendar](https://lgprgr.github.io/trance-calendar/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
+[Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
 An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, plus Markus Schulz’s **Global DJ Broadcast (GDJB)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
-## Browse the calendar
+## Browse the tracker
 
 The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and a gold dot marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its first archived year.
 
@@ -141,7 +141,7 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 
-Maintainers can run [Update episode data](https://github.com/lgprgr/trance-calendar/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Calendar](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
+Maintainers can run [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Broadcast Tracker](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
 
 The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
 
@@ -153,6 +153,6 @@ From the repository root, serve the checked-in site and data with Python 3.
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local calendar](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment.
+Open [the local tracker](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment.
 
 Use `npm test` to run the tests. No package installation or build step is required. See the [maintenance guide](MAINTENANCE.md) for local data checks, troubleshooting and releases.

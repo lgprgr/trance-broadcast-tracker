@@ -1,14 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-  <title id="title">Trance Calendar</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">Trance Broadcast Tracker · TBT</title>
   <defs>
-    <linearGradient id="spectrum" x1="0" y1="0" x2=".93" y2="1">
-      <stop stop-color="#72f6f5"/>
-      <stop offset=".45" stop-color="#61caff"/>
-      <stop offset="1" stop-color="#a28bff"/>
+    <linearGradient id="spectrum" x1="0" y1="0" x2="1" y2=".86">
+      <stop stop-color="#73ffe1"/>
+      <stop offset=".42" stop-color="#54d6ff"/>
+      <stop offset=".72" stop-color="#85acff"/>
+      <stop offset="1" stop-color="#bd92ff"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="6" width="60" height="56" rx="15" fill="url(#spectrum)"/>
-  <path d="M18 5v8M46 5v8" stroke="#10121c" stroke-width="6" stroke-linecap="round"/>
-  <path d="M12 34v5m10-12v19m10-25v31m10-23v15m10-11v7"
-        fill="none" stroke="#10121c" stroke-width="6" stroke-linecap="round"/>
+  <rect width="100" height="100" rx="24" fill="url(#spectrum)"/>
+  <g fill="#0c1424">
+    <path d="M8 34h26v9h-8v28l-10-7V43H8zM66 34h26v9h-8v21l-10 7V43h-8z"/>
+    <path fill-rule="evenodd" d="M38 34h15q10 0 10 10v6q0 5-4 8 5 2 5 8v6q0 5-5 8l-9 6-12-8zm9 9v11h4q3 0 3-3v-5q0-3-3-3zm0 19v11l3 2 3-2q2-1 2-3v-5q0-3-3-3z"/>
+  </g>
+  <path d="M30 21Q50 4 70 21M39 27Q50 18 61 27" fill="none" stroke="#0c1424" stroke-width="5.5" stroke-linecap="round"/>
 </svg>

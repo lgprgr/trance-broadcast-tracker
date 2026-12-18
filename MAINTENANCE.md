@@ -1,6 +1,6 @@
-# Maintaining Trance Calendar
+# Maintaining Trance Broadcast Tracker
 
-[Visitor guide](README.md) · [Stable versions](CHANGELOG.md) · [Workflow runs](https://github.com/lgprgr/trance-calendar/actions)
+[Visitor guide](README.md) · [Stable versions](CHANGELOG.md) · [Workflow runs](https://github.com/lgprgr/trance-broadcast-tracker/actions)
 
 The site serves static files from GitHub Pages. The updater collects episode data from the official sources. The browser reads published JSON, calculates the local schedule and applies the selected filters.
 
@@ -60,7 +60,7 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed and falls back to an official channel video. The updater checks the Armin van Buuren, ASOT and Above & Beyond stream listings for announcements and missing video links. Official prefixes are stored as `feature` or `guest` on each play. They never change the artist, title, statistics key or chapter matching. The daily job requires no Spotify credentials.
 4. Up to ten eligible recording records are checked per run. The updater verifies the channel and video ID and skips live or upcoming streams. It matches full credits in YouTube descriptions, ignores invalid times and requires matching counts for repeated tracks. `chaptersChecked` means the description was processed, even if no tracks matched.
 5. The same updater reviews unresolved plays, even when no episode was added. A correction advances `updatedAt` and rebuilds the statistics.
-6. [Deploy Trance Calendar](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, runs the tests, compacts the public JSON with `jq -c`, verifies the staged data, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
+6. [Deploy Trance Broadcast Tracker](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, runs the tests, compacts the public JSON with `jq -c`, verifies the staged data, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
 
 ### Track information
@@ -98,7 +98,7 @@ Recent episodes are eligible daily through age 28 days. Older numbered episodes 
 | --- | --- |
 | Last check advanced, data unchanged | Read the update run summary. The next episode may be in the future or awaiting an official tracklist. |
 | Last check did not advance | Check both workflows. A successful check still needs a successful deployment. A deployment alone does not check sources. |
-| Data reached `main` but Pages failed | If only the deploy job failed and the artifact is current and unexpired, use **Re-run failed jobs**. Otherwise run **Deploy Trance Calendar** on `main` to publish the latest commit without fetching episodes again. Separate jobs reduce the risk of [GitHub listing a new artifact too late](https://github.com/actions/deploy-pages/issues/451). |
+| Data reached `main` but Pages failed | If only the deploy job failed and the artifact is current and unexpired, use **Re-run failed jobs**. Otherwise run **Deploy Trance Broadcast Tracker** on `main` to publish the latest commit without fetching episodes again. Separate jobs reduce the risk of [GitHub listing a new artifact too late](https://github.com/actions/deploy-pages/issues/451). |
 | A show stays pending | Compare its `nextEpisode` number and date with the official source and review run warnings. Skipped numbers, unusual article URLs and changed source formats can block later episodes for that show. |
 | A video has no track timestamps | Check the official description, track credits and runtime. The ID review does not replace existing chapter lists. For a corrected description, clear that episode’s `broadcast.chaptersChecked` and old track `startSeconds` values in a disposable copy, run the updater and review the result before publishing. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
@@ -257,7 +257,7 @@ The 2020–2023 import adds 419 broadcasts with 12,555 tracklist entries. The da
 
 ### Roll back the 2020–2023 import
 
-The picker has a [separate commit](https://github.com/lgprgr/trance-calendar/commit/a336453). To keep it and remove the four added years, test the following in a clean checkout of the updated branch.
+The picker has a [separate commit](https://github.com/lgprgr/trance-broadcast-tracker/commit/a336453). To keep it and remove the four added years, test the following in a clean checkout of the updated branch.
 
 ```sh
 archive=$(git log -1 --format=%H --grep='^Add the 2020 through 2023 ASOT and Group Therapy archives$')
@@ -276,7 +276,7 @@ ASOT 1154–1205 aired on Thursdays. Group Therapy 560–609 includes [ABGT 600]
 
 ### Roll back 2024
 
-The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-calendar/commit/bd9c570). The steps below apply to the [original import](https://github.com/lgprgr/trance-calendar/commit/eb68f37). Later changes, including the statistics correction in 20261216.3, touch the same files. Test the revert in a separate checkout before publishing.
+The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-broadcast-tracker/commit/bd9c570). The steps below apply to the [original import](https://github.com/lgprgr/trance-broadcast-tracker/commit/eb68f37). Later changes, including the statistics correction in 20261216.3, touch the same files. Test the revert in a separate checkout before publishing.
 
 ```sh
 archive=$(git log -1 --format=%H --grep='^Add the 2024 ASOT and Group Therapy archive$')
@@ -301,7 +301,7 @@ These editions differ from the videos. Never transfer their elapsed times to You
 
 ### Roll back 2025
 
-The original import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-calendar/tree/20261216.2). The following procedure applies to that original snapshot. Later integrations including 2024 share the same data files, so revert those changes first if restoring the original release.
+The original import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.2). The following procedure applies to that original snapshot. Later integrations including 2024 share the same data files, so revert those changes first if restoring the original release.
 
 ```sh
 archive=$(git log --diff-filter=A -1 --format=%H -- scripts/archive.test.mjs)
@@ -319,16 +319,16 @@ These scripts use `curl` and rewrite the saved files. Run them only in a disposa
 
 ## Publish a stable version
 
-1. Run the tests and snapshot check. Preview the calendar on desktop and mobile. Check a tracklist, both Spotify modes, the YouTube timestamps and the merged and unmerged play histories.
+1. Run the tests and snapshot check. Preview the tracker on desktop and mobile. Check a tracklist, both Spotify modes, the YouTube timestamps and the merged and unmerged play histories.
 2. Add a summary to [CHANGELOG.md](CHANGELOG.md). Use `YYYYMMDD` for the first stable tag of the day and `YYYYMMDD.2`, `YYYYMMDD.3` and so on for subsequent releases. Preserve existing tags.
 3. Commit the release changes on `main`. Check `git status -sb` and `git log -1 --oneline`, then use the following commands for the first release of the day. For a later release, set `version` to the full suffixed tag instead.
 
 ```sh
 version=$(date +%Y%m%d)
-git tag -a "$version" -m "Trance Calendar $version (stable)"
+git tag -a "$version" -m "Trance Broadcast Tracker $version (stable)"
 git push --atomic origin main "refs/tags/$version"
 ```
 
-4. Verify the [deployment](https://github.com/lgprgr/trance-calendar/actions/workflows/pages.yml) and open the footer link on the [live site](https://lgprgr.github.io/trance-calendar/). A tag-only push does not trigger deployment. In that case, run **Deploy Trance Calendar** on `main` or wait for the next successful update.
+4. Verify the [deployment](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) and open the footer link on the [live site](https://lgprgr.github.io/trance-broadcast-tracker/). A tag-only push does not trigger deployment. In that case, run **Deploy Trance Broadcast Tracker** on `main` or wait for the next successful update.
 
 The badge uses the highest version-sorted date tag reachable from `main`. It identifies the latest stable release even when later changes have been deployed. The private npm package version and the data timestamps are independent of this badge.

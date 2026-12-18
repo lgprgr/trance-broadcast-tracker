@@ -1,4 +1,4 @@
-name: Deploy Trance Calendar
+name: Deploy Trance Broadcast Tracker
 
 on:
   push:
@@ -34,13 +34,13 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Test the calendar and historical coverage
+      - name: Test the tracker and historical coverage
         run: npm test
       - name: Stage public files
         run: |
           mkdir -p public/data
           cp -R marks public/
-          cp index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg favicon.png apple-touch-icon.png public/
+          cp index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
           for name in shows episodes stats track-info; do
             if [[ "$name" == track-info && ! -f data/track-info.json ]]; then continue; fi
             jq -c . "data/$name.json" > "public/data/$name.json"
@@ -50,7 +50,7 @@ jobs:
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
           if [ -n "$version" ]; then
-            sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/lgprgr/trance-calendar/tree/$version' target='_blank' rel='noopener noreferrer' title='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
+            sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/${GITHUB_REPOSITORY}/tree/$version' target='_blank' rel='noopener noreferrer' title='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
           fi
       - uses: actions/upload-pages-artifact@v5
         with:
