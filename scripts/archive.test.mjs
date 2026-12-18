@@ -8,11 +8,11 @@ import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const episodes = load("episodes");
-const { years } = load("stats");
+const { years, updatedAt } = load("stats");
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));
-  const { ids, years: axis, byYear } = TranceTimeline.archive(episodes, String(lastAired));
+  const { ids, years: axis, byYear } = TranceTimeline.archive(episodes, String(Math.max(lastAired, new Date(updatedAt).getUTCFullYear())));
   assert.equal(axis[0], "2001");
   assert.deepEqual(ids.slice(0, 3), ["asot", "tatw", "abgt"]);
   for (const year of Object.keys(years)) {

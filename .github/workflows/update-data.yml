@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: update-data-${{ github.ref }}
+  group: tracker-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

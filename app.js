@@ -455,26 +455,22 @@ function renderTrackInfo(info, scope) {
 let trackInfo;
 function setupTrackInfo(snapshot) {
   const panel = $("#track-info");
-  const contexts = new Map();
+  let cached;
   const episodeFor = new WeakMap();
-  let anchor, version, releases = {}, refreshed = 0;
+  let anchor, releases = {}, refreshed = 0;
 
   function context(episode) {
     const { episodes, stats } = snapshot();
-    const key = stats.updatedAt + state.year;
-    if (version !== key) {
-      contexts.clear();
-      version = key;
-    }
     const selectionForStats = selectedShows();
     const ids = Object.keys(selectionForStats).filter(id => selectionForStats[id]);
     const scope = state.year + " · " + ids.join(" + ").toUpperCase();
-    if (!contexts.has(scope)) {
+    if (cached?.scope !== scope || cached.version !== stats.updatedAt) {
       const selection = Object.fromEntries(ids.map(id => [id, true]));
       const describe = TranceInfo.create(episodes, stats.years[state.year]?.tracks ?? [], state.year, selection);
-      contexts.set(scope, { describe, scope, ids });
+      // Each selection indexes the archive. Keep only the active selection.
+      cached = { describe, scope, ids, version: stats.updatedAt };
     }
-    return contexts.get(scope);
+    return cached;
   }
 
   // Only touch the number gutter and archive badges when optional dates

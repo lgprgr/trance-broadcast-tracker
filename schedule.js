@@ -4,20 +4,33 @@
   const hour = 3600000;
   const day = 24 * hour;
   const week = 7 * day;
-  const zones = { gdjb: "America/New_York", asot: "Europe/Amsterdam", abgt: "Europe/London" };
+  const definition = id => root.TranceShows.shows[id];
+  function weeklySlot(id) {
+    const slot = definition(id)?.slot;
+    if (!slot) throw new Error("No weekly schedule for " + id);
+    return slot;
+  }
 
-  const hourFormats = new Map();
+  const formats = new Map();
   const dateFormats = new Map();
 
-  function eveningTime(date, zone, localHour) {
-    const reference = Date.parse(date + "T19:00:00Z");
-    if (!hourFormats.has(zone)) {
-      hourFormats.set(zone, new Intl.DateTimeFormat("en-GB", {
-        timeZone: zone, hour: "2-digit", hourCycle: "h23",
+  // Convert a wall-clock date, including half-hour offsets and local midnight.
+  function eveningTime(date, zone, localHour, minute = 0) {
+    if (!formats.has(zone)) {
+      formats.set(zone, new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
       }));
     }
-    const atReference = hourFormats.get(zone).format(reference);
-    return reference + (localHour - Number(atReference)) * hour;
+    const target = Date.parse(date) + localHour * hour + minute * 60000;
+    let instant = target;
+    for (let i = 0; i < 3; i++) {
+      const parts = Object.fromEntries(formats.get(zone).formatToParts(instant).map(p => [p.type, +p.value]));
+      const delta = target - Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+      if (!delta) return instant;
+      instant += delta;
+    }
+    throw new Error("Nonexistent broadcast time on " + date + " in " + zone);
   }
 
   function isoDate(time, zone) {
@@ -26,16 +39,18 @@
   }
 
   function regularStart(id, date) {
-    return eveningTime(date, zones[id], { asot: 20, abgt: 19, gdjb: 12 }[id]);
+    const { zone, hour, minute } = weeklySlot(id);
+    return eveningTime(date, zone, hour, minute);
   }
 
-  function broadcastEnd(start, announcement) {
+  function broadcastEnd(start, announcement, id) {
     const end = Date.parse(announcement?.endsAt);
-    return end > start && end <= start + day ? end : start + 2 * hour;
+    const duration = definition(id)?.slot?.durationMinutes ?? 120;
+    return end > start && end <= start + day ? end : start + duration * 60000;
   }
 
   function broadcastDate(id, start) {
-    return isoDate(start, zones[id]);
+    return isoDate(start, weeklySlot(id).zone);
   }
 
   function broadcasts(show) {
@@ -51,7 +66,7 @@
     const matches = item => Math.abs(Date.parse(item?.startsAt) - regular) < week / 2;
     const announcement = broadcasts(show).find(matches);
     const start = announcement ? Date.parse(announcement.startsAt) : regular;
-    const end = broadcastEnd(start, announcement);
+    const end = broadcastEnd(start, announcement, show.id);
     return { start, end, announcement, live: now >= start && now < end, finished: now >= end };
   }
 
@@ -65,7 +80,7 @@
     const dates = new Set([next.date]);
     for (const item of broadcasts(show)) {
       const start = Date.parse(item.startsAt);
-      if (item.specialTitle && now >= broadcastEnd(start, item)) {
+      if (item.specialTitle && now >= broadcastEnd(start, item, show.id)) {
         pending.push({ show: show.id, number: null, title: item.specialTitle,
           date: broadcastDate(show.id, start), broadcast: item, pending: true });
       }
@@ -75,14 +90,14 @@
     for (const date of dates) {
       const { start, announcement, finished } = slot(show, date, now);
       if (!finished || announcement?.specialTitle) continue;
-      if (show.id === "gdjb" && date === next.date) {
+      if (definition(show.id).dateBased && date === next.date) {
         pending.push({ show: show.id, number: null, date, pending: true });
         continue;
       }
       const number = announcement?.number ?? (date === next.date ? next.number : null);
       if (!number || number < next.number || pending.some(row => row.number === number)) continue;
       const broadcast = (number === next.number && next.broadcast) || announcement;
-      pending.push({ show: show.id, number, date: isoDate(start, zones[show.id]), broadcast, pending: true });
+      pending.push({ show: show.id, number, date: broadcastDate(show.id, start), broadcast, pending: true });
     }
     const index = Math.max(0, Math.floor((now - first) / week) - 1);
     for (let i = index; i <= index + 3; i++) {

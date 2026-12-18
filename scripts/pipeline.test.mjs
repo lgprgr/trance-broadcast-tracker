@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { aggregateStats, collectEpisodes, fetchNextABGTEpisode, parseABGTTracklist,
+  refreshRecent, updateAnnouncements, updateDurations } from "./update-data.mjs";
+import { matchReleases } from "./update-track-info.mjs";
+import "../track-info.js";
+
+const now = new Date("2026-12-18T23:00Z");
+const song = { artist: "Artist", title: "Song" };
+const videoId = "abcdefghijk";
+const player = (fields = {}) => new Response("var ytInitialPlayerResponse = " + JSON.stringify({
+  videoDetails: { videoId, title: "Group Therapy 708 with Above & Beyond",
+    channelId: "UCVE-ybBDg3UHSUylEVdPAsw", lengthSeconds: "7200",
+    shortDescription: "01:00 Artist - Song", ...fields },
+  microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { startTimestamp: "2026-12-18T19:00Z" } } },
+}) + ";</script>");
+
+test("ABGT uses its verified recording when the feed misses it and preserves an unlabeled remix", async () => {
+  const requests = [];
+  const episode = await fetchNextABGTEpisode(708, url => {
+    requests.push(url);
+    return url.includes("/feeds/") ? new Response("<feed/>") : player();
+  }, { videoId });
+  assert.equal(requests.length, 2);
+  assert.ok(requests[1].endsWith("watch?v=" + videoId));
+  assert.equal(episode.date, "2026-12-18");
+  assert.equal(episode.tracklist[0].title, "Song");
+  assert.deepEqual(parseABGTTracklist("Track list:\n1:02:03 Artist – Song (Club Remix)"),
+    [{ artist: "Artist", title: "Song (Club Remix)", label: "" }]);
+});
+
+test("recent updates append only confirmed tails and keep prior annotations", async t => {
+  t.mock.method(console, "warn", () => {});
+  const episode = { show: "abgt", number: 708, date: "2026-12-18", broadcast: { videoId, chaptersChecked: true },
+    tracklist: [{ ...song, startSeconds: 60, feature: "First Play" }] };
+  const run = shortDescription => refreshRecent([episode], now, () => player({ shortDescription }), []);
+  assert.equal(await run("01:00 Artist - Different\n02:00 Artist - Extra"), false);
+  assert.equal(await run("01:00 Artist - Song\n02:00 Artist - Extra"), true);
+  assert.equal(episode.tracklist[0].startSeconds, 60);
+  assert.equal(episode.tracklist[0].feature, "First Play");
+  assert.equal(episode.broadcast.chaptersChecked, undefined);
+  assert.equal(await run("01:00 Artist - Song"), false);
+  assert.equal(episode.tracklist.length, 2);
+  assert.equal(aggregateStats([episode], now.toISOString()).years[2026].totalTrackplays, 2);
+});
+
+test("late chapters are retried without churning snapshots or starving older recordings", async t => {
+  t.mock.method(console, "warn", () => {});
+  const ep = { show: "abgt", date: "2026-12-18", number: 708, tracklist: [{ ...song }],
+    broadcast: { videoId, durationSeconds: 7200, chaptersChecked: true } };
+  const run = fields => updateDurations({ shows: [] }, [ep], () => player(fields), now);
+  assert.equal(await run(), true);
+  assert.equal(ep.tracklist[0].startSeconds, 60);
+  assert.equal(await run(), false);
+  assert.equal(await run({ lengthSeconds: "30" }), false);
+  assert.equal(ep.broadcast.durationSeconds, 7200);
+  const rows = Array.from({ length: 15 }, (_, i) => ({ show: "abgt", date: "2020-01-01",
+    broadcast: { videoId: String(i).padStart(11, "0") } }));
+  const urls = new Set();
+  for (const day of [0, 1]) await updateDurations({ shows: [] }, rows, url => {
+    urls.add(url);
+    return new Response(null, { status: 503 });
+  }, new Date(+now + day * 86400000));
+  assert.equal(urls.size, rows.length);
+});
+
+test("a future weekly date-based source can use local half hours, pending rows and streaks", async t => {
+  const id = "sample";
+  TranceShows.shows[id] = { slot: { zone: "Asia/Kolkata", hour: 0, minute: 15, durationMinutes: 90 },
+    dateBased: true, firstWeeklyDate: "2030-01-01" };
+  t.after(() => { delete TranceShows.shows[id]; });
+  const show = { id, nextEpisode: { date: "2030-01-22", number: null } };
+  const shows = { shows: [show] };
+  const start = TranceSchedule.regularStart(id, show.nextEpisode.date);
+  assert.equal(new Date(start).toISOString(), "2030-01-21T18:45:00.000Z");
+  assert.equal(TranceSchedule.slot(show, show.nextEpisode.date, start).end, start + 5400000);
+  assert.equal(TranceSchedule.calendar(show, start + 5400000, "UTC").pending[0].date, "2030-01-22");
+  const episodes = ["01","08","15"].map(day => ({ show: id, number: null, date: "2030-01-" + day, tracklist: [song] }));
+  const { years } = aggregateStats(episodes, "2030-01-16T00:00:00Z");
+  assert.equal(years[2031].totalEpisodes, 0);
+  assert.equal(years[2027], undefined);
+  const info = TranceInfo.create(episodes, years[2030].tracks, "2030", { sample: true });
+  assert.match(info(song, false).facts[0][1], /2030-01-01–2030-01-15/);
+  const request = t.mock.fn();
+  await updateAnnouncements(shows, now, request);
+  await assert.rejects(collectEpisodes(shows, episodes, "2030-01-22", request), /No episode source/);
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test("release matches reject competing labels and preserve symbol-only titles", () => {
+  const a = { ...song, label: "Anjunabeats", url: "https://anjunabeats.com/products/1-a", date: "2026-01-01" };
+  const b = { ...song, label: "Anjunadeep", url: "https://anjunadeep.com/us/products/2-b", date: "2026-01-02" };
+  assert.deepEqual(matchReleases([a, b, a], [a, b], "2026-02-01"), {});
+  assert.deepEqual(matchReleases([{ ...a, title: "+" }], [{ ...a, title: "-" }], "2026-02-01"), {});
+});
+
+test("an early ASOT slot can import before Thursday without shifting the next week", async () => {
+  const show = { id: "asot", name: "A State of Trance",
+    latestEpisode: { number: 1308, date: "2026-12-17" },
+    nextEpisode: { number: 1309, date: "2026-12-24" },
+    announcement: { number: 1309, startsAt: "2026-12-23T19:00:00Z", title: "ASOT 1309", videoId } };
+  const episodes = [];
+  await collectEpisodes({ shows: [show] }, episodes, "2026-12-23", () =>
+    new Response("<title>ASOT 1309</title><li>1. Artist - Song</li>"));
+  assert.equal(episodes[0].date, "2026-12-23");
+  assert.equal(episodes[0].broadcast.videoId, videoId);
+  assert.equal(show.nextEpisode.date, "2026-12-31");
+});

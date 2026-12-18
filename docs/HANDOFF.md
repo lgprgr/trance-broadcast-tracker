@@ -25,7 +25,7 @@ Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Openi
 ## Follow one broadcast
 
 1. [shows.js](../shows.js) registers every series. [data/shows.json](../data/shows.json) holds only active schedules. [schedule.js](../schedule.js) computes source-local slots and converts instants for visitors. Detroit time controls the collection job, independently of the shows.
-2. [updateData](../scripts/update-data.mjs) checks announcements and collects finished episodes. It then checks recording durations and chapters, [Mixcloud](../scripts/recordings.mjs) and unresolved credits. Inspect the run summary for partial failures even if the job succeeded.
+2. [updateData](../scripts/update-data.mjs) checks announcements, rechecks recent credits and collects finished episodes through `episodeSources`. It then checks recording durations and chapters, [Mixcloud](../scripts/recordings.mjs) and unresolved credits. Inspect the run summary for partial failures even if the job succeeded.
 3. [data/episodes.json](../data/episodes.json) is the durable archive. On a content change, `aggregateStats` rebuilds [data/stats.json](../data/stats.json). The job validates before committing. The [Pages workflow](../.github/workflows/pages.yml) validates the compact public copy again. A separate job enriches [release information](../scripts/update-track-info.mjs).
 4. [index.html](../index.html) loads deferred scripts in dependency order. Shared modules expose globals to [app.js](../app.js) and are also imported by Node tests. `sync` polls the schedule and fetches the matching archive and statistics when their version changes. `renderYear` updates the selected view. `tick` maintains the clock independently of imports.
 
@@ -36,7 +36,7 @@ Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Openi
 | GDJB | Thursday 12:00 New York | [Podbean importer](../scripts/gdjb.mjs). Thursday date identifies a broadcast. A later week can arrive first. The first gap remains due. |
 | TATW | Historical, ended November 2012 | Saved archive only. Shares the Above & Beyond column with ABGT. Preserve separate statistics and avoid counting the Bangalore closing set twice. |
 
-A verified announcement can override the regular time. The default duration is two hours. A missing tracklist after airtime remains pending. The browser can project the next weekly slot without inventing episode numbers. See [announcement and holiday rules](../MAINTENANCE.md#broadcast-status) and [GDJB source exceptions](../MAINTENANCE.md#show-identities-and-assets).
+A verified announcement can override the regular time. Each active weekly show has a `slot` in `shows.js`. The default duration is two hours. See [adding a show](../MAINTENANCE.md#adding-a-show) for collector contracts, date-based sequences and the required checks. A missing tracklist after airtime remains pending. The browser can project the next weekly slot without inventing episode numbers. See [announcement and holiday rules](../MAINTENANCE.md#broadcast-status) and [GDJB source exceptions](../MAINTENANCE.md#show-identities-and-assets).
 
 ## Data contracts and safe corrections
 
@@ -69,7 +69,7 @@ npm test
 git diff --stat
 ```
 
-Check the affected year before and after. Explain unexpected changes in other years before committing. A fresh clone contains the archive. Historical utilities replace selected ranges and cannot reconstruct today's archive from scratch.
+Statistics include the stored broadcast years plus the snapshot year and next year. The info panel indexes labels, first plays per selected show and streaks once for the active selection. Validate new release sources against `TranceInfo.validReleases` before publication. Check the affected year before and after. Explain unexpected changes in other years before committing. A fresh clone contains the archive. Historical utilities replace selected ranges and cannot reconstruct today's archive from scratch.
 
 ## Browser behavior and change map
 
@@ -102,7 +102,7 @@ The last command uses an authenticated GitHub CLI. The [Actions page](https://gi
 | Blank page or stale year | Browser console and Network panel. Verify the project path and JSON responses, including status and content type. | Compare `updatedAt` and episode totals, reload after deployment, then validate a local checkout of the deployed revision. |
 | Source check ran but data is old | Compare `checkedAt` with `updatedAt`. Inspect the first missing slot, scheduled end and official publication. | For changed markup add a small parser fixture. Preserve the last valid episode and retry. For an expired GDJB feed gap consult the podcast archive. |
 | Statistics disagree | Match year, selected shows, remix mode, minimum, ID visibility and query. Count exact source positions. | Run the snapshot check. A passing stored aggregate with incorrect visible results points to filtering, grouping or rendering. |
-| Missing media | Check service preferences, approved host, matching episode and recording duration. | Inspect the provider separately. DI.FM links are schedules. A Mixcloud outage should preserve older links. Check `chaptersChecked` for timestamps. |
+| Missing media | Check service preferences, approved host, matching episode and recording duration. | Inspect the provider separately. DI.FM links are schedules. A Mixcloud outage should preserve older links. Check `chaptersChecked` and the official description. Recent recordings can receive later chapters for 14 days. |
 | Push rejected or newer automated commit | Fetch and compare `HEAD` with `origin/main`. | Reapply the intended changes to the latest archive and regenerate totals. Avoid force pushes or copying old snapshots over new episodes. |
 | Deploy succeeds but asset is missing | Inspect the public staging list and the deployed URL, including filename case. | Add the file to Pages staging, redeploy and verify over HTTP. A local file can exist without being deployed. |
 

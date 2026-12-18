@@ -1,5 +1,5 @@
 (function (root) {
-  const { applyFilters, ranked, trackKey, playHistory, isIdTrack, isAsotTheme } = root.TranceStats;
+  const { applyFilters, ranked, trackKey, isIdTrack, isAsotTheme } = root.TranceStats;
 
   function validReleases(data) {
     const official = /^https:\/\/(?:anjunabeats\.com\/products|anjunadeep\.com\/us\/products|www\.armadamusic\.com\/music|www\.monstercat\.com\/release)\/[\w-]+$/;
@@ -29,13 +29,16 @@
       " played this " + years + " years after release."];
   }
 
-  // GDJB is indexed by broadcast Thursday. A skipped week breaks a run.
+  // Weekly shows use their own first archived weekday as the origin.
+  const week = 7 * 86400000;
+  const origin = id => root.TranceShows?.shows[id]?.firstWeeklyDate;
   function sequence(episode) {
-    return episode.show === "gdjb" ? Date.parse(episode.date) / 604800000 : episode.number;
+    const start = origin(episode.show);
+    return start ? (Date.parse(episode.date) - Date.parse(start)) / week : episode.number;
   }
 
   function episodeLabel(id, number) {
-    return id === "gdjb" ? new Date(number * 604800000).toISOString().slice(0, 10) : number;
+    return origin(id) ? new Date(Date.parse(origin(id)) + number * week).toISOString().slice(0, 10) : number;
   }
 
   // Index once per selection. A missing numbered episode breaks both a run
@@ -55,10 +58,22 @@
         if (numbered && number !== lastNumber + 1) previous.clear();
         if (numbered) lastNumber = number;
         const annual = date.startsWith(year);
-        const songs = tracklist.filter(track => !isAsotTheme(track));
-        for (const key of new Set(songs.map(track => trackKey(track)))) {
+        const seen = new Set();
+        for (const [index, track] of tracklist.entries()) {
+          if (isAsotTheme(track) || isIdTrack(track)) continue;
+          const key = trackKey(track);
           if (!byVersion.has(key)) byVersion.set(key, { streaks: [] });
           const item = byVersion.get(key);
+          if (track.label && (!item.labelDate || date > item.labelDate)) {
+            item.label = track.label;
+            item.labelDate = date;
+          }
+          if (seen.has(key)) continue;
+          seen.add(key);
+          if (annual) {
+            item.debuts ??= new Map();
+            if (!item.debuts.has(id)) item.debuts.set(id, { episode, position: index + 1 });
+          }
           if (!item.first || date < item.first.date) item.first = { date, show: id };
           if (annual && (!item.last || item.last.date < date)) item.last = { date, show: id };
           if (!numbered) continue;
@@ -156,12 +171,12 @@
       if (grouped) return { summary, rankings, facts: [["versions", row.variants.length +
         " versions · Select a version for its release details."]] };
 
-      const history = playHistory(episodes, "", { ...row, perShow: selectedShows });
-      const plays = history.map(p => p.episode);
-      const annual = plays.filter(e => e.date.startsWith(year));
-      const label = track.label || history.find(p => p.track.label)?.track.label;
-      const release = releases[key];
       const item = playsByVersion.get(key);
+      const label = track.label || item?.label;
+      const release = releases[key];
+      if (!item?.debuts) return { label, release, rankings, summary, facts: [] };
+      const annual = [...item.debuts.values()].sort((a, b) => a.episode.date.localeCompare(b.episode.date));
+      const first = annual[0].episode;
       const { streaks, comeback } = item;
       const current = episode && streaks.find(r => r.id === episode.show && r.number === sequence(episode));
       const best = current || streaks[0];
@@ -174,9 +189,8 @@
       const limit = Math.max(2, facts.length);
       if (best && !current && !best.active) facts.push(streakFact(best));
       if (episode && comeback) facts.push(comebackFact(comeback));
-      if (counts.length > 1) {
-        const first = annual.at(-1);
-        const next = annual.slice().reverse().find(e => e.show !== first.show);
+      if (annual.length > 1) {
+        const next = annual[1].episode;
         const gap = (Date.parse(next.date) - Date.parse(first.date)) / 86400000;
         facts.push(["shows", first.show.toUpperCase() + " and " + next.show.toUpperCase() +
           (gap ? " first played it " + gap + (gap === 1 ? " day" : " days") + " apart in " + year + "."
@@ -185,9 +199,8 @@
       const visible = facts.slice(0, limit);
       const showCount = row.plays > 1 && best?.length !== row.plays;
       if (!visible.length && !showCount && annual.length) {
-        const first = annual.at(-1);
-        visible.push(["play", first.show.toUpperCase() + (first.show === "gdjb" ? "" : " " + (first.number ?? first.specialNumber ?? "special")) +
-          " · Track " + history.find(p => p.episode === first).position + " · " + first.date]);
+        visible.push(["play", first.show.toUpperCase() + (origin(first.show) ? "" : " " + (first.number ?? first.specialNumber ?? "special")) +
+          " · Track " + annual[0].position + " · " + first.date]);
       }
       return { label, release, rankings, summary: showCount ? summary : "", facts: visible };
     }

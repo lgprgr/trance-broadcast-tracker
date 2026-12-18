@@ -1,3 +1,4 @@
+import "../shows.js";
 import "../schedule.js";
 import "../stats.js";
 
@@ -91,16 +92,24 @@ export async function collectGdjb(show, episodes, now, request, summary) {
     summary.push("GDJB checked " + items.length + " podcast entries through " +
       items.map(item => item.date).sort().at(-1) + ".");
     for (const { date, url, title, description } of items) {
-      if (date < "2025-01-02" || !TranceSchedule.slot(show, date, +now).finished) continue;
+      if (date < TranceShows.shows.gdjb.firstWeeklyDate || !TranceSchedule.slot(show, date, +now).finished) continue;
       const old = saved.get(date);
-      if (old && (!old.sources?.includes(url) || !old.tracklist.some(TranceStats.isIdTrack))) continue;
+      if (old && (!old.sources?.includes(url) || (!old.tracklist.some(TranceStats.isIdTrack) && +now - Date.parse(date) > 14 * day))) continue;
       try {
         const episode = gdjbEpisode(date, url, title, description);
         if (old) {
           // Only resolve IDs in a matching list. Preserve any existing enrichment.
-          if (old.tracklist.length !== episode.tracklist.length ||
+          if (old.tracklist.length > episode.tracklist.length ||
               old.tracklist.some((t, i) => !TranceStats.isIdTrack(t) &&
                 TranceStats.trackKey(t) !== TranceStats.trackKey(episode.tracklist[i]))) continue;
+          if (old.tracklist.length < episode.tracklist.length) {
+            if (old.tracklist.some((t, i) => TranceStats.trackKey(t) !== TranceStats.trackKey(episode.tracklist[i]))) continue;
+            const extra = episode.tracklist.slice(old.tracklist.length);
+            old.tracklist.push(...extra);
+            summary.push("GDJB " + date + " appended " + extra.length + " newly published credits.");
+            changed = true;
+            continue;
+          }
           old.tracklist.forEach((track, i) => {
             if (TranceStats.isIdTrack(track) && !TranceStats.isIdTrack(episode.tracklist[i])) {
               old.tracklist[i] = episode.tracklist[i];

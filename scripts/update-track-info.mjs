@@ -1,4 +1,5 @@
 import "../stats.js";
+import "../track-info.js";
 import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
@@ -10,7 +11,7 @@ const armadaLabel = /^(armada\b|a state of trance$|armind$|who.s afraid of 138)/
 
 // Preserve artist order and version names. Only fold credit separators.
 const artistKey = value => normalize(value.replace(/\s+(?:and|x)\s+/gi, " ").replace(/\bft\.?\s+/gi, "feat "));
-const identity = track => artistKey(track.artist) + "|" + normalize(track.title);
+const identity = track => artistKey(track.artist) + "|" + (normalize(track.title) || track.title.trim());
 
 function catalogState(html) {
   const json = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
@@ -78,14 +79,22 @@ export function matchReleases(tracks, releases, today) {
     }
   }
   const matches = {};
+  const ambiguous = new Set();
   for (const track of tracks) {
     if (isIdTrack(track)) continue;
     const found = candidates.get(identity(track))?.filter(release =>
       release.label ? normalize(release.label) === normalize(track.label) :
         armadaLabel.test(track.label));
-    if (found?.length !== 1) continue;
+    if (!found?.length) continue;
+    const key = trackKey(track);
+    if (ambiguous.has(key)) continue;
     const [{ date, url }] = found;
-    matches[trackKey(track)] = { date, url };
+    if (found.length !== 1 || (matches[key] && (matches[key].date !== date || matches[key].url !== url))) {
+      delete matches[key];
+      ambiguous.add(key);
+      continue;
+    }
+    matches[key] = { date, url };
   }
   return matches;
 }
@@ -134,6 +143,9 @@ async function olderSingles(base, music, tracks, now, request, limit) {
 
 export async function discover(tracks, now, request = get, limit = 12) {
   const releases = [];
+  // Bound the work by distinct full credits and label, not annual play count.
+  tracks = [...new Map(tracks.map(t => [JSON.stringify([trackKey(t), normalize(t.label)]), t])).values()];
+  const artists = new Set(tracks.map(t => normalize(t.label) + "|" + artistKey(t.artist)));
   const today = now.toISOString().slice(0, 10);
   for (const base of catalogs) {
     try {
@@ -143,9 +155,9 @@ export async function discover(tracks, now, request = get, limit = 12) {
       if (!found.length && !eps.length) throw new Error("No singles or EPs found");
       releases.push(...found);
       releases.push(...await olderSingles(base, music, tracks, now, request, limit > 12 ? 30 : 2));
-      const relevant = eps.filter(ep => ep.date <= today && tracks.some(t =>
-        normalize(t.label) === normalize(ep.label) && artistKey(t.artist) === artistKey(ep.artist)));
-      for (const ep of relevant.slice(0, 6)) {
+      const relevant = eps.filter(ep => ep.date <= today &&
+        artists.has(normalize(ep.label) + "|" + artistKey(ep.artist)));
+      for (const ep of rotate(relevant, now, 6, 6)) {
         try {
           const details = anjunaReleases(await request(ep.url), base);
           releases.push(...details.filter(t => t.url === ep.url && t.date === ep.date));
@@ -183,7 +195,7 @@ export async function discover(tracks, now, request = get, limit = 12) {
   } catch (error) {
     console.warn("::warning::Armada unavailable. " + error.message);
   }
-  return matchReleases(tracks, releases, today);
+  return TranceInfo.validReleases(matchReleases(tracks, releases, today));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

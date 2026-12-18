@@ -1,15 +1,21 @@
 import "../shows.js";
+import "../stats.js";
+import "../track-info.js";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { aggregateStats } from "./update-data.mjs";
+import { aggregateStats, episodeSources } from "./update-data.mjs";
 
 const directory = process.argv[2] ?? "data";
 const load = name => JSON.parse(readFileSync(join(directory, name + ".json"), "utf8"));
 const { shows, updatedAt, checkedAt } = load("shows");
 const episodes = load("episodes");
 const stats = load("stats");
+if (existsSync(join(directory, "track-info.json"))) {
+  const releases = load("track-info");
+  assert.deepEqual(TranceInfo.validReleases(releases), releases, "Invalid release dates or unapproved links");
+}
 
 function validDate(date) {
   return Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
@@ -53,6 +59,16 @@ for (const { show, date, number, tracklist, broadcast } of episodes) {
 
 for (const { id, latestEpisode, nextEpisode } of shows) {
   const { number, date } = latestEpisode;
+  assert.ok(Object.hasOwn(episodeSources, id), "No episode source for " + id);
+  const slot = registry[id].slot;
+  assert.ok(slot?.zone && Number.isInteger(slot.hour) && slot.hour >= 0 && slot.hour < 24 &&
+    Number.isInteger(slot.minute ?? 0) && (slot.minute ?? 0) >= 0 && (slot.minute ?? 0) < 60,
+    "Invalid weekly slot for " + id);
+  const duration = slot.durationMinutes ?? 120;
+  assert.ok(Number.isInteger(duration) && duration > 0 && duration <= 1440, "Invalid broadcast duration for " + id);
+  assert.ok(validDate(nextEpisode.date) && nextEpisode.date > date, "Invalid next date for " + id);
+  const start = TranceSchedule.regularStart(id, nextEpisode.date);
+  assert.equal(TranceSchedule.broadcastDate(id, start), nextEpisode.date);
   if (registry[id].dateBased) {
     const dates = new Map();
     for (const episode of episodes.filter(e => e.show === id)) {
@@ -60,7 +76,8 @@ for (const { id, latestEpisode, nextEpisode } of shows) {
       assert.equal(new Date(episode.date).getUTCDay(), registry[id].weekday(episode.date));
       dates.set(episode.date, episode.title);
     }
-    for (let t = Date.parse("2025-01-02"); t <= Date.parse(date); t += 7 * 86400000) {
+    assert.ok(validDate(registry[id].firstWeeklyDate), "Missing weekly start for " + id);
+    for (let t = Date.parse(registry[id].firstWeeklyDate); t <= Date.parse(date); t += 7 * 86400000) {
       const expected = new Date(t).toISOString().slice(0, 10);
       assert.ok(dates.has(expected), "Missing " + id + " " + expected);
     }
@@ -71,7 +88,6 @@ for (const { id, latestEpisode, nextEpisode } of shows) {
   }
   assert.deepEqual(latest.get(id), { number, date }, "Schedule disagrees with archive for " + id);
   assert.equal(nextEpisode.number, number + 1, "Invalid next episode for " + id);
-  assert.ok(validDate(nextEpisode.date) && nextEpisode.date > date, "Invalid next date for " + id);
 }
 
 assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");

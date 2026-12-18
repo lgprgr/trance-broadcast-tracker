@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: track-info
+  group: tracker-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,9 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: node --test scripts/track-info.test.mjs
       - run: npm run update-track-info
+      - run: node scripts/check-data.mjs
       - name: Commit new release dates only
         id: commit
         run: |

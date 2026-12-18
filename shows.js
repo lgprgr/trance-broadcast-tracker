@@ -4,6 +4,7 @@
   const shows = {
     asot: {
       name: "A State of Trance", host: "Armin van Buuren", column: "armin",
+      slot: { zone: "Europe/Amsterdam", hour: 20 },
       debut: "2001-05-18", weekday: () => 4,
       logo: "asot.png", artistLogo: "armin.png",
     },
@@ -14,12 +15,14 @@
     },
     abgt: {
       name: "Group Therapy", host: "Above & Beyond", column: "above-beyond",
+      slot: { zone: "Europe/London", hour: 19 },
       debut: "2012-11-10", weekday: () => 5,
       logo: "abgt.jpg", artistLogo: "above-beyond.svg",
     },
     gdjb: {
       name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
-      debut: "2002-03-26", archiveFrom: "2025", dateBased: true, weekday: () => 4,
+      slot: { zone: "America/New_York", hour: 12 },
+      debut: "2002-03-26", archiveFrom: "2025", firstWeeklyDate: "2025-01-02", dateBased: true, weekday: () => 4,
       logo: "gdjb.jpg", artistLogo: "markus.png",
     },
   };
