@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { aggregateStats, collectEpisodes, fetchNextABGTEpisode, parseABGTTracklist,
-  refreshRecent, updateAnnouncements, updateDurations } from "./update-data.mjs";
+  refreshRecent, reviewIds, sourceRequest, updateAnnouncements, updateDurations } from "./update-data.mjs";
 import { matchReleases } from "./update-track-info.mjs";
 import "../track-info.js";
 
@@ -105,4 +105,37 @@ test("an early ASOT slot can import before Thursday without shifting the next we
   assert.equal(episodes[0].date, "2026-12-23");
   assert.equal(episodes[0].broadcast.videoId, videoId);
   assert.equal(show.nextEpisode.date, "2026-12-31");
+});
+
+test("a recent feed entry can extend the same ABGT recording without a watch page", async () => {
+  const episode = { show: "abgt", number: 707, date: "2026-12-11", broadcast: { videoId }, tracklist: [song] };
+  const request = url => {
+    assert.match(url, /youtube\.com\/feeds\//);
+    return new Response(`<entry><yt:channelId>UCVE-ybBDg3UHSUylEVdPAsw</yt:channelId>
+      <yt:videoId>${videoId}</yt:videoId><title>Group Therapy 707 with Above &amp; Beyond</title>
+      <published>2026-12-11T21:00:00Z</published><media:description>00:01 Artist - Song
+      01:20 Artist - Bonus</media:description></entry>`);
+  };
+  assert.equal(await refreshRecent([episode], now, request, []), true);
+  assert.equal(episode.tracklist[1].title, "Bonus");
+});
+
+test("rate limits defer watch-page reviews without blocking feeds or future runs", async () => {
+  const calls = [];
+  const fetchImpl = url => {
+    calls.push(url);
+    return url.includes("/watch?") ? new Response(null, { status: 429 }) : new Response("feed");
+  };
+  const request = sourceRequest(fetchImpl);
+  const url = "https://www.youtube.com/watch?v=" + videoId;
+  assert.equal((await request(url)).status, 429);
+  await assert.rejects(request(url), /paused/);
+  const row = { show: "abgt", number: 708, date: "2026-12-18",
+    broadcast: { videoId }, tracklist: [{ artist: "ID", title: "ID" }] };
+  const review = await reviewIds([row], now, request);
+  assert.match(review.summary[0], /0 errors, 1 deferred/);
+  assert.equal(await (await request("https://www.youtube.com/feeds/videos.xml")).text(), "feed");
+  assert.equal(calls.length, 2);
+  await sourceRequest(fetchImpl)(url);
+  assert.equal(calls.length, 3);
 });

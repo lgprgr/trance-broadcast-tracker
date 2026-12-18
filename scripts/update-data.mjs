@@ -312,6 +312,7 @@ async function findAnnouncement(show, channel, now, fetchImpl, missing, events) 
         !(listedNumber >= show.nextEpisode?.number)) continue;
     checkedLatest = true;
 
+    if (fetchImpl.watchLimited) break;
     let player;
     try {
       player = parsePlayer(await youtubeHtml("watch?v=" + videoId, fetchImpl));
@@ -402,6 +403,7 @@ export async function updateDurations(shows, episodes, fetchImpl, now = new Date
   const offset = Math.floor(+now / 86400000) * 5 % Math.max(1, backlog.length);
   const queue = missing.slice(0, 5).concat(backlog.slice(offset), backlog.slice(0, offset)).slice(0, 10);
   for (const episode of queue) {
+    if (fetchImpl.watchLimited) break;
     const { show, broadcast } = episode;
     try {
       const html = await youtubeHtml("watch?v=" + broadcast.videoId, fetchImpl);
@@ -721,18 +723,20 @@ function numberedRecording(number, videoId, html) {
     broadcast: { title: video.title, videoId }, tracklist };
 }
 
-export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known) {
-  // The channel feed includes tracklists for recent uploads only.
-  let episode;
+async function recentABGT(number, fetchImpl) {
   try {
     const response = await fetchImpl(ABGT_FEED, {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`YouTube feed returned ${response.status}.`);
-    episode = parseABGTFeed(await response.text(), number);
+    return parseABGTFeed(await response.text(), number);
   } catch (error) {
     console.warn(`ABGT ${number} feed unavailable. ${error.message}`);
   }
+}
+
+export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known) {
+  let episode = await recentABGT(number, fetchImpl);
   // A verified announcement survives feed eviction and search indexing delays.
   if (!episode && /^[\w-]{11}$/.test(known?.videoId ?? "")) {
     try {
@@ -838,6 +842,8 @@ export const episodeSources = {
         return fetchABGTSpecial({ videoId, specialTitle: episode.title,
           startsAt: episode.date + "T12:00:00Z" }, now, request);
       }
+      const fromFeed = await recentABGT(episode.number, request);
+      if (fromFeed?.broadcast?.videoId === videoId) return fromFeed;
       return numberedRecording(episode.number, videoId, await youtubeHtml("watch?v=" + videoId, request));
     },
     fetchNumber: (next, slot, request) => fetchNextABGTEpisode(next.number, request,
@@ -1094,12 +1100,16 @@ export async function reviewIds(episodes, now, request, all = false) {
   const unpinned = queue.filter(e => !albumUrl(e) && e.number);
   const offset = Math.floor(now.getTime() / (7 * 86400000)) % Math.max(1, unpinned.length);
   const lookups = new Set([...unpinned.slice(offset), ...unpinned.slice(0, offset)].slice(0, 6));
-  let resolved = 0, failed = 0, index = 0;
+  let resolved = 0, failed = 0, index = 0, deferred = 0;
   const summary = [];
   const deadline = Date.now() + (all ? 600000 : 240000);
   async function worker() {
     while (index < queue.length && Date.now() < deadline) {
       const episode = queue[index++];
+      if (episode.broadcast?.videoId && request.watchLimited) {
+        deferred++;
+        continue;
+      }
       const name = episode.show.toUpperCase() + " " + episode.number;
       try {
         const changes = await reviewEpisode(episode, now.toISOString(), request, lookups.has(episode));
@@ -1112,8 +1122,28 @@ export async function reviewIds(episodes, now, request, all = false) {
     }
   }
   await Promise.all([worker(), worker(), worker()]);
-  summary.unshift(`ID review: ${index} episodes attempted, ${resolved} tracks resolved, ${failed} errors, ${queue.length - index} deferred.`);
+  summary.unshift(`ID review: ${index - deferred} episodes attempted, ${resolved} tracks resolved, ${failed} errors, ${queue.length - index + deferred} deferred.`);
   return { changed: resolved > 0, summary };
+}
+
+export function sourceRequest(fetchImpl) {
+  // Discovery, credit reviews and chapter checks often need the same video.
+  // Share verified player responses and the channel feed for this run only.
+  const pages = new Map();
+  const request = async (url, options) => {
+    const watch = String(url).startsWith("https://www.youtube.com/watch?v=");
+    if (pages.has(url)) return new Response(pages.get(url));
+    if (watch && request.watchLimited) throw new Error("YouTube watch pages paused for this run");
+    const response = await fetchImpl(url, { signal: AbortSignal.timeout(20000), ...options });
+    if (watch && response.status === 429) request.watchLimited = true;
+    if ((!watch && url !== ABGT_FEED) || !response.ok) return response;
+    const html = await response.text();
+    const cacheable = watch ? html.includes('"videoDetails"') && html.includes("ytInitialPlayerResponse")
+      : html.includes("<yt:channelId>" + ABGT_CHANNEL + "</yt:channelId>");
+    if (cacheable && pages.size < 12) pages.set(url, html);
+    return new Response(html);
+  };
+  return request;
 }
 
 export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data", reviewAll = false } = {}) {
@@ -1122,18 +1152,7 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
     readFile(`${directory}/shows.json`, "utf8").then(JSON.parse),
     readFile(`${directory}/episodes.json`, "utf8").then(JSON.parse),
   ]);
-  // Discovery, credit reviews and chapter checks often need the same video.
-  // Share successful watch pages for this run only. Do not cache failed requests.
-  const watchPages = new Map();
-  const request = async (url, options) => {
-    const watch = String(url).startsWith("https://www.youtube.com/watch?v=");
-    if (watchPages.has(url)) return new Response(watchPages.get(url));
-    const response = await fetchImpl(url, { signal: AbortSignal.timeout(20000), ...options });
-    if (!watch || !response.ok) return response;
-    const html = await response.text();
-    if (html.includes("ytInitialPlayerResponse") && watchPages.size < 12) watchPages.set(url, html);
-    return new Response(html);
-  };
+  const request = sourceRequest(fetchImpl);
   const announced = await updateAnnouncements(shows, now, request, episodes);
   const summary = [];
   const extended = await refreshRecent(episodes, now, request, summary);
@@ -1152,6 +1171,9 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   const review = await reviewIds(episodes, now, request, reviewAll);
   result.changed ||= review.changed;
   result.summary.push(...review.summary);
+  if (request.watchLimited) {
+    result.summary.push("YouTube rate limit reached. Further watch-page checks deferred until a later run.");
+  }
   // A completed check can legitimately leave all episode data unchanged.
   shows.checkedAt = updatedAt;
   if (!result.changed) {
