@@ -564,10 +564,6 @@ function episodeButton(entry, showId, id) {
   return `<div class="episode-cell" data-show="${showId}">${summary}${link}</div>`;
 }
 
-function tracklistId(entry) {
-  return `tracks-${entry.show}-${entry.number ?? entry.date}`;
-}
-
 function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)]);
   const badges = TranceStats.firstPlays(episodes);
@@ -590,7 +586,7 @@ function renderTracklists(shows, episodes) {
     const buttons = cells.map((entry, index) => {
       if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
       const showId = entry.show;
-      const id = tracklistId(entry);
+      const id = `tracks-${showId}-${entry.number ?? entry.date}`;
       if (!entry.pending) {
         entries.set(id, entry);
         panels.push(`<div id="${id}" class="episode-tracklist ${showId}" data-show="${showId}"
@@ -802,13 +798,6 @@ async function boot() {
     if (year === state.year) return;
     state.year = year;
     renderYear(shows, episodes, stats);
-  }, episode => {
-    const id = tracklistId(episode);
-    const button = document.querySelector(`[aria-controls="${id}"]`);
-    if (!button) return;
-    if (button.getAttribute("aria-expanded") !== "true") button.click();
-    button.focus({ preventScroll: true });
-    button.scrollIntoView({ block: "start", behavior: "instant" });
   });
 
   // Follow local New Year even without a new data release. Keep manual

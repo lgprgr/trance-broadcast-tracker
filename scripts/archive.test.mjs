@@ -10,18 +10,17 @@ const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, imp
 const episodes = load("episodes");
 const { years } = load("stats");
 
-test("timeline groups every broadcast by its air date, including both shows at the handover", () => {
+test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));
   const { ids, years: axis, byYear } = TranceTimeline.archive(episodes, String(lastAired));
   assert.equal(axis[0], "2001");
   assert.deepEqual(ids.slice(0, 3), ["asot", "tatw", "abgt"]);
-  for (const [year, stats] of Object.entries(years)) {
+  for (const year of Object.keys(years)) {
     assert.ok(axis.includes(year));
-    assert.equal(Object.values(byYear.get(year) ?? {}).flat().length, stats.totalEpisodes, year);
+    const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
+    assert.deepEqual(byYear.get(year) ?? new Set(), new Set(shows), year);
   }
-  const { tatw, abgt } = byYear.get("2012");
-  assert.equal(tatw.find(e => e.number === 450).date, "2012-11-10");
-  assert.equal(abgt.find(e => e.number === 1).date, "2012-11-10");
+  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt"]));
 });
 
 test("timeline starts at the loaded show's debut, spans gaps and rolls forward each January", () => {

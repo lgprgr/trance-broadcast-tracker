@@ -153,19 +153,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.timeline-toolbar, .timeline-modes, .year-controls, .timeline-chart {
-  display: flex;
-  align-items: center;
-}
-
-.timeline-toolbar { gap: 14px; }
-.timeline-modes, .year-controls {
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: #ffffff04;
-  padding: 3px;
-}
-
+.timeline:not([hidden]) { display: flex; align-items: flex-start; }
 .timeline button {
   position: relative;
   padding: 0;
@@ -174,35 +162,11 @@ a {
   color: var(--muted);
   cursor: pointer;
 }
-.timeline button:disabled { opacity: .35; cursor: default; }
 .timeline button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
   z-index: 2;
 }
-.timeline-toolbar button {
-  border-radius: 18px;
-  height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
-  font-weight: 650;
-}
-.timeline-toolbar button:enabled:hover { background: #ffffff12; color: var(--ink); }
-.timeline-modes button[aria-pressed="true"] { color: var(--ink); background: #ffffff1c; }
-#timeline-caption { color: var(--muted); font-size: 12px; }
-#year-today { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--ink); }
-#year-today::before, .axis::after {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffd782;
-}
-#year-today::before { content: ""; }
-.year-controls button { display: grid; place-items: center; width: 32px; padding: 0; }
-.year-controls svg { width: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
-#year-current { color: var(--accent); min-width: 50px; text-align: center; font-weight: 800; font-size: 16px; }
-
-.timeline-chart { align-items: flex-start; margin-top: 10px; }
 #timeline-labels {
   flex: none;
   padding-top: var(--axis);
@@ -245,8 +209,8 @@ a {
   scrollbar-width: thin;
   scrollbar-color: #ffffff35 transparent;
 }
-#year-options:not([hidden]), #episode-options:not([hidden]) { display: flex; }
-#year-options button, #episode-options > div {
+#year-options { display: flex; }
+#year-options button {
   flex: 0 0 calc(100% / var(--visible, 1));
   scroll-snap-align: start;
   box-sizing: border-box;
@@ -268,6 +232,10 @@ a {
   content: "";
   position: absolute;
   bottom: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd782;
   box-shadow: 0 0 0 2px #212630;
 }
 [aria-current="date"] .axis { color: #ffd782; }
@@ -283,7 +251,7 @@ a {
   display: grid;
   place-items: center;
 }
-.rail.active::before, #episode-options button::before {
+.rail.active::before {
   position: absolute;
   left: 0;
   right: 0;
@@ -294,7 +262,7 @@ a {
 .rail.start::before { left: 50%; }
 .rail.end::before { right: 50%; }
 .rail.future::before { border-top-style: dashed; opacity: .55; }
-.rail.aired::after, #episode-options button::after {
+.rail.aired::after {
   position: relative;
   content: "";
   width: 6px;
@@ -303,8 +271,7 @@ a {
   background: #181b20;
   border-radius: 50%;
 }
-[aria-pressed="true"] .rail.aired::after, #year-options button:hover .rail.aired::after,
-#episode-options button:is(:hover, :focus)::after {
+[aria-pressed="true"] .rail.aired::after, #year-options button:hover .rail.aired::after {
   background: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
@@ -325,32 +292,13 @@ a {
   border-bottom-left-radius: 10px;
   mask-image: linear-gradient(transparent, black 55%);
 }
-#episode-options > div { flex: 1 0 84px; }
-#episode-options > div > div { display: flex; height: var(--lane); }
-#episode-options button { display: grid; place-items: center; flex: 1; }
-#episode-options button::after { width: 5px; height: 5px; }
-.episode-summary { scroll-margin-top: 15px; }
-
-@media (max-width: 1100px), (pointer: coarse) {
-  #episode-options > div { flex-basis: 144px; }
-}
 
 @media (max-width: 630px) {
   .timeline { padding: 10px; }
-  .timeline-toolbar { gap: 4px; }
-  .timeline-toolbar button { padding-inline: 9px; }
-  .year-controls button { padding: 0; }
-  #timeline-caption { display: none; }
   #timeline-labels { padding-right: 7px; }
   #timeline-labels small { font-size: 8px; }
   #timeline-labels button { grid-template-columns: 27px 1fr; font-size: 10px; gap: 4px; }
   #timeline-labels .radio-logo, #timeline-labels [data-show="asot"] .radio-logo { width: 26px; }
-}
-
-@media (max-width: 370px) {
-  .timeline-toolbar button { font-size: 11px; padding-inline: 6px; }
-  .year-controls button { width: 27px; padding: 0; }
-  #year-current { min-width: 40px; font-size: 14px; }
 }
 
 .calendar-panel,

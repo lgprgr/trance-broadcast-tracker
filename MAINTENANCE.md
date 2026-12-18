@@ -38,7 +38,7 @@ node scripts/check-data.mjs
 | [schedule.js](schedule.js) | Shared weekly slots, local dates, countdown, confirmation expiry and pending episodes. |
 | [app.js](app.js) | Local times, year selection, pending episodes, data refresh, tracklists, media links and play histories. |
 | [stats.js](stats.js) | Normalization, show selection, remix grouping, filters, first appearances, play matching and Spotify searches. |
-| [timeline.js](timeline.js) | Year range, show lines, monthly broadcast buttons and keyboard navigation. |
+| [timeline.js](timeline.js) | Year range, show lines and keyboard navigation. |
 | [shows.js](shows.js) | Show identities, date ranges, host columns and the weekly handover. |
 | [track-info.js](track-info.js) | Popover facts, release validation and both annual rankings. |
 | [scripts/update-track-info.mjs](scripts/update-track-info.mjs) | Independent discovery of official release dates and source links in [data/track-info.json](data/track-info.json). |
@@ -237,7 +237,7 @@ The 2020–2023 import adds 419 broadcasts with 12,555 tracklist entries. The da
 ### Adding an earlier year
 
 1. Work on a branch based on the latest `main`. Preserve existing episodes, announcements and the schedule. Check official video IDs, channels, broadcast dates, track credits, labels, guest sets and per-track timestamps. Use the broadcast date and a null number for extra parts or unnumbered specials.
-2. Add the year’s expected episode ranges and any moved dates or specials in [archive.test.mjs](scripts/archive.test.mjs). Check unusual WordPress addresses in `asotUrl`. Pin only verified official editions. The timeline starts at the earliest debut of a show in the episode archive and extends through at least the next local calendar year. Each yearly dot indicates saved broadcasts. The monthly view includes one button per saved entry, including specials. Consecutive rows sharing a host column connect when the finale and debut dates match.
+2. Add the year’s expected episode ranges and any moved dates or specials in [archive.test.mjs](scripts/archive.test.mjs). Check unusual WordPress addresses in `asotUrl`. Pin only verified official editions. The timeline starts at the earliest debut of a show in the episode archive and extends through at least the next local calendar year. Each yearly dot indicates saved broadcasts. Consecutive rows sharing a host column connect when the finale and debut dates match.
 3. Run the ID and release checks. Rebuild `data/stats.json` with `aggregateStats` and the same new `updatedAt` saved in `data/shows.json`. Preserve `checkedAt` unless the scheduled source check actually ran. Verify that existing annual totals have not changed.
 4. Run `npm test` and `node scripts/check-data.mjs`. Check desktop and mobile year navigation, both remix modes, histories and links. Commit the archive and its tests together so it can be reverted independently.
 

@@ -6,9 +6,9 @@ An independent fan project for **A State of Trance (ASOT)** with Armin van Buure
 
 ## Browse the calendar
 
-The timeline opens on the current year in your browser’s time zone. Select a year along any show’s line or use the arrows to step through the archive. Blue highlights the selected year. The gold dot marks the current year, and the gold-dot button jumps back to it. Select a show logo to visit its debut. On smaller screens, swipe across the years while the logos stay in place.
+The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and a gold dot marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its debut.
 
-Choose **Episodes** to see the selected year by month. Each dot opens one archived tracklist. Choose **Years** to return to the overview. With the timeline focused, use Left and Right to move, Home and End to reach the edges, and Enter to select.
+On smaller screens, swipe or scroll horizontally while the logos stay in place. With a year focused, use Left and Right to move, Home and End to reach the edges, and Enter to select.
 
 A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
