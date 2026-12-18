@@ -32,11 +32,10 @@ function renderShowSwitches() {
   const ids = Object.keys(SHOWS);
   const enabled = state.shows;
   $(".show-switches .switches-row").innerHTML = ids.map(id => `
-    <label class="switch-control" data-show="${id}" title="${escapeHtml(SHOWS[id].name)}">
+    <label class="logo-toggle" data-show="${id}" data-tip="${escapeHtml(SHOWS[id].name)}">
       <input id="show-${id}" type="checkbox" value="${id}" ${enabled[id] ? "checked" : ""}
         aria-label="${escapeHtml(SHOWS[id].name)}" />
-      <span class="switch-track" aria-hidden="true"></span>
-      <span>${id.toUpperCase()}</span>
+      <span class="toggle-face"><img class="radio-logo" src="./marks/${SHOWS[id].logo}" alt=""></span>
     </label>`).join("");
   lockLastSwitch();
 }
@@ -637,22 +636,63 @@ const services = {
   archive: ["TATW archive", infoIcon("plays")],
 };
 
+function setupSelectorTips() {
+  const panel = $(".show-switches");
+  const tip = $("#selector-tip");
+  let timer;
+  function dismiss() {
+    clearTimeout(timer);
+    tip.hidden = true;
+  }
+  function reveal(event) {
+    if (event.pointerType === "touch" || (event.type === "focusin" && !event.target.matches(":focus-visible"))) return;
+    const control = event.target.closest("[data-tip]");
+    if (!control || control.contains(event.relatedTarget)) return;
+    dismiss();
+    timer = setTimeout(() => {
+      if (!control.isConnected) return;
+      const rect = control.getBoundingClientRect();
+      tip.textContent = control.dataset.tip;
+      tip.hidden = false;
+      const x = rect.left + (rect.width - tip.offsetWidth) / 2;
+      tip.style.left = Math.max(6, Math.min(x, innerWidth - tip.offsetWidth - 6)) + "px";
+      tip.style.top = (rect.top > tip.offsetHeight + 10 ? rect.top - tip.offsetHeight - 6 : rect.bottom + 6) + "px";
+    }, 300);
+  }
+  panel.addEventListener("pointerover", reveal);
+  panel.addEventListener("pointerout", event => {
+    if (!event.target.closest("[data-tip]")?.contains(event.relatedTarget)) dismiss();
+  });
+  panel.addEventListener("focusin", reveal);
+  panel.addEventListener("focusout", dismiss);
+  panel.addEventListener("click", dismiss);
+  document.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
+  window.addEventListener("scroll", dismiss, { passive: true });
+  window.addEventListener("resize", dismiss);
+}
+
 function setupStreams() {
   const list = $("#service-list");
-  list.innerHTML = Object.entries(services).map(([key, [label, icon]]) => {
-    const mark = key === "spotify"
-      ? `<button type="button" class="spotify-settings" popovertarget="spotify-options"
-          aria-label="Choose Spotify app or web player" title="Choose Spotify app or web player">${icon}</button>`
-      : `<label for="${key}-links" class="service-mark" aria-hidden="true">${icon}</label>`;
+  const captions = { podbean: "Podbean", live: "GDJB", archive: "TATW" };
+  const names = { live: "Global DJ Broadcast live", archive: "Trance Around the World archive" };
+  function service(key) {
+    const [label, icon] = services[key];
+    const name = names[key] ?? label;
+    const settings = key === "spotify" ? `
+      <button type="button" class="spotify-settings" popovertarget="spotify-options"
+        aria-label="Choose Spotify app or web player" data-tip="Spotify · App or Web">
+        <svg viewBox="0 0 12 8" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.6"
+          aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg>
+      </button>` : "";
     return `<div class="service" data-service="${key}">
-      <label class="switch-control" for="${key}-links">
-        <input type="checkbox" id="${key}-links" value="${key}" checked>
-        <span class="switch-track" aria-hidden="true"></span>
-      </label>
-      ${mark}
-      <label for="${key}-links">${label}</label>
+      <label class="logo-toggle" data-tip="${name}">
+        <input type="checkbox" id="${key}-links" value="${key}" aria-label="${name}" checked>
+        <span class="toggle-face">${icon}${captions[key] ?? ""}</span>
+      </label>${settings}
     </div>`;
-  }).join("");
+  }
+  list.innerHTML = [["youtube", "spotify", "mixcloud", "di"], ["podbean", "live", "archive"]]
+    .map(keys => `<div class="service-group">${keys.map(service).join("")}</div>`).join("");
   const inputs = [...list.querySelectorAll("input")];
   try {
     const saved = JSON.parse(localStorage.getItem("streamOptions"));
@@ -1097,6 +1137,7 @@ async function boot() {
   }
 
   try {
+    setupSelectorTips();
     setupStreams();
     setupSpotify();
     trackInfo = setupTrackInfo(() => ({ shows, episodes, stats }));

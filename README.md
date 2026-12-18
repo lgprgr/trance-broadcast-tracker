@@ -42,7 +42,7 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 
 The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-All shows start enabled. The switches above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
+All shows start enabled. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, only the way back is shown. Annual statistics include all enabled shows even when their columns are off screen.
 
 **GDJB** includes every weekly broadcast from January 2, 2025 through [December 17, 2026](https://gdjb.podbean.com/e/yearinreview2026part2/), with new tracklists checked daily. The timeline shows the full broadcast period and dots mark loaded years. The logo jumps to 2025. The calendar follows the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Each episode links to the official podcast.
 
@@ -100,7 +100,7 @@ Annual statistics show up to three icons under the rank. A flame marks an active
 
 ### Live radio and recordings
 
-The first row of switches selects shows. The second row controls listening links for each service independently. The browser remembers your choices when local storage is available.
+Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon with an underline means on. A gray icon means off. Hover or use keyboard focus to see the full name. The browser remembers your choices when local storage is available.
 
 - **DI** opens the station schedule for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
 - **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Gray headphones mean a podcast replay is pending. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
@@ -110,7 +110,7 @@ The first row of switches selects shows. The second row controls listening links
 - **YouTube icon with a time** jumps to that track in the recording. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** searches by artist and title. For a merged group, use the icon beside a specific remix to include its version in the search.
-- The **Spotify** switch starts on and applies to tracklists, rankings and play histories. Click the Spotify logo to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the arrow beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
 
 ## Explore annual track rankings
 

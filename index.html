@@ -41,8 +41,15 @@
 
       <main id="top">
         <div class="show-switches">
-          <div class="switches-row" role="group" aria-label="Enabled shows"></div>
-          <div id="service-list" role="group" aria-label="Streaming services"></div>
+          <div class="selector-row">
+            <span id="shows-label">Shows</span>
+            <div class="switches-row" role="group" aria-labelledby="shows-label"></div>
+          </div>
+          <div class="selector-row">
+            <span id="streams-label">Streams</span>
+            <div id="service-list" role="group" aria-labelledby="streams-label"></div>
+          </div>
+          <span id="selector-tip" aria-hidden="true" hidden></span>
         </div>
 
         <nav class="timeline" aria-label="Broadcast timeline" hidden>
