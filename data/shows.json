@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T17:10:29.901Z",
+  "updatedAt": "2026-12-18T17:14:13.981Z",
   "shows": [
     {
       "id": "asot",
@@ -7,23 +7,15 @@
       "host": "Armin van Buuren",
       "cadence": "Weekly",
       "nextEpisode": {
+        "number": 1309,
+        "title": "A State of Trance 1309",
+        "date": "2026-12-24"
+      },
+      "latestEpisode": {
         "number": 1308,
         "title": "A State of Trance 1308",
         "date": "2026-12-17"
-      },
-      "latestEpisode": {
-        "number": 1307,
-        "title": "A State of Trance 1307",
-        "date": "2026-12-10"
-      },
-      "pendingBroadcasts": [
-        {
-          "title": "A State of Trance Episode 1308 - Guest Mix by DEVERAUX",
-          "videoId": "HA_sR3u2B9U",
-          "startsAt": "2026-12-17T19:00:00.000Z",
-          "number": 1308
-        }
-      ]
+      }
     },
     {
       "id": "abgt",
@@ -77,5 +69,5 @@
       }
     }
   ],
-  "checkedAt": "2026-12-18T01:51:50.907Z"
+  "checkedAt": "2026-12-18T17:14:13.981Z"
 }
