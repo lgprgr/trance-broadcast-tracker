@@ -3,8 +3,9 @@
 
   function validReleases(data) {
     const official = /^https:\/\/(?:anjunabeats\.com\/products|anjunadeep\.com\/us\/products|www\.armadamusic\.com\/music|www\.monstercat\.com\/release)\/[\w-]+$/;
+    const single = /^https:\/\/music\.apple\.com\/us\/album\/[\w%-]+\/[1-9]\d*\?i=[1-9]\d*$/;
     return Object.fromEntries(Object.entries(data).filter(([, row]) =>
-      typeof row?.url === "string" && official.test(row.url) &&
+      typeof row?.url === "string" && (official.test(row.url) || single.test(row.url)) &&
       /^\d{4}-\d\d-\d\d$/.test(row.date) && Number.isFinite(Date.parse(row.date)) &&
       new Date(row.date).toISOString().slice(0, 10) === row.date));
   }

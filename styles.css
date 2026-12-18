@@ -978,7 +978,8 @@ button.episode-summary:hover,
 
 .stats-toolbar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, var(--filter-width, 416px)) max-content;
+  justify-content: space-between;
   align-items: stretch;
   gap: 10px;
   margin: 18px 0 12px;
@@ -1755,10 +1756,6 @@ footer {
   .footer-links nav { grid-template-columns: repeat(4, 1fr); }
   .footer-links span { grid-column: 1 / -1; margin: 8px 0 2px; }
   .footer-links nav a[data-show] { text-align: left; padding: 10px 0; }
-}
-
-@media (min-width: 961px) {
-  .filter-switches .switches-row { justify-content: space-between; }
 }
 
 @media (max-width: 960px) {

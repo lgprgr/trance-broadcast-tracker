@@ -444,8 +444,10 @@ function renderTrackInfo(info, scope) {
     const date = new Date(release.date).toLocaleDateString("en-US", {
       month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
     });
-    add("release", `Released ${date} · <a href="${escapeHtml(release.url)}" target="_blank"
-      rel="noopener noreferrer">${escapeHtml(label || "Official release")} ↗</a>`);
+    const apple = release.url.startsWith("https://music.apple.com/");
+    const credit = apple && label ? escapeHtml(label) + " · " : "";
+    add("release", `Released ${date} · ${credit}<a href="${escapeHtml(release.url)}" target="_blank"
+      rel="noopener noreferrer">${apple ? "Apple Music" : escapeHtml(label || "Official release")} ↗</a>`);
   } else if (label) add("label", escapeHtml(label));
   if (summary) add("plays", showText(summary));
   if (rankings.length) add("ranks", rankings.map(escapeHtml).join("<br>"));
@@ -1157,6 +1159,12 @@ async function boot() {
   }
 
   try {
+    // Keep the search frame as wide as the naturally sized filters.
+    const toolbar = $(".stats-toolbar");
+    new ResizeObserver(() => {
+      const width = $(".filter-switches").getBoundingClientRect().width;
+      if (width) toolbar.style.setProperty("--filter-width", width + "px");
+    }).observe($(".filter-switches"));
     setupTooltips();
     setupStreams();
     setupSpotify();

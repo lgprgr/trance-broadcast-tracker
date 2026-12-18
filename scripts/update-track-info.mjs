@@ -176,7 +176,7 @@ export async function discover(tracks, now, request = get, limit = 12) {
     const wanted = new Set(tracks.filter(t => armadaLabel.test(t.label))
       .map(t => normalize(t.title).replaceAll(" ", "-")));
     const urls = new Set();
-    for (const [, page] of pages.slice(0, 5)) {
+    for (const [, page] of [pages[0], ...rotate(pages.slice(1), now, 4, 4)]) {
       const xml = await request(page);
       for (const [, url, slug] of xml.matchAll(/<loc>(https:\/\/www\.armadamusic\.com\/music\/([\w-]+))<\/loc>/g)) {
         if (wanted.has(slug)) urls.add(url);
@@ -198,14 +198,109 @@ export async function discover(tracks, now, request = get, limit = 12) {
   return TranceInfo.validReleases(matchReleases(tracks, releases, today));
 }
 
+const apple = "https://music.apple.com/";
+const eligible = t => !isIdTrack(t) && !TranceStats.isAsotTheme(t) && normalize(t.artist) && t.title.trim();
+
+// Require the exact recording and its own single, never an album, DJ mix
+// or a search result selected by popularity. Reject conflicting dates.
+export function singleRelease(track, results, today) {
+  if (!eligible(track)) return;
+  const hits = [];
+  for (const row of results) {
+    if (row.kind !== "song" || !row.artistName || !row.trackName ||
+        !row.collectionName?.endsWith(" - Single") ||
+        trackKey({ ...track, title: row.collectionName.slice(0, -9) }) !== trackKey(track) ||
+        identity({ artist: row.artistName, title: row.trackName }) !== identity(track) ||
+        !Number.isSafeInteger(row.trackId) || !Number.isSafeInteger(row.collectionId)) continue;
+    const url = row.trackViewUrl?.split("&")[0];
+    if (!url?.startsWith(apple) || !url.endsWith("/" + row.collectionId + "?i=" + row.trackId)) continue;
+    const date = row.releaseDate?.slice(0, 10);
+    if (date <= today && TranceInfo.validReleases({ hit: { date, url } }).hit) hits.push({ date, url });
+  }
+  if (new Set(hits.map(hit => hit.date)).size === 1) return hits[0];
+}
+
+// Alphabetic cursors survive insertions and deletions between runs. Keep
+// separate budgets so recent plays never displace the archive indefinitely.
+export async function reviewCatalog(episodes, saved, now, cursors = {}, request = get, pause = 3200) {
+  const all = new Map(), recent = new Map(), found = {};
+  for (const episode of episodes) {
+    for (const t of episode.tracklist) {
+      if (!eligible(t)) continue;
+      const key = trackKey(t);
+      if (saved[key] && !saved[key].url.startsWith(apple)) continue;
+      all.set(key, t);
+      if (Date.parse(episode.date) >= +now - 14 * 86400000) recent.set(key, t);
+    }
+  }
+  let failures = 0;
+  const tried = new Set();
+  for (const [name, pool, budget] of [["recent", recent, 24], ["archive", all, 36]]) {
+    const keys = [...pool.keys()].sort();
+    const start = Math.max(0, keys.findIndex(k => k > (cursors[name] || "")));
+    let count = 0;
+    for (const key of keys.slice(start).concat(keys.slice(0, start))) {
+      if (count >= budget) break;
+      if (tried.has(key)) continue;
+      if (tried.size && pause) await sleep(pause);
+      const t = pool.get(key);
+      tried.add(key);
+      count++;
+      try {
+        const query = encodeURIComponent(t.artist + " " + t.title);
+        const json = await request("https://itunes.apple.com/search?country=us&entity=song&limit=50&term=" + query);
+        const hit = singleRelease(t, JSON.parse(json).results, now.toISOString().slice(0, 10));
+        if (hit && (!saved[key] || saved[key].url === hit.url)) found[key] = hit;
+        failures = 0;
+      } catch (error) {
+        console.warn("::warning::Single lookup unavailable. " + error.message);
+        if (error.message === "HTTP 429" || ++failures >= 3) return found;
+      }
+      cursors[name] = key;
+    }
+  }
+  console.log("Reviewed", tried.size, "singles including recent plays and older credits.");
+  return found;
+}
+
+export async function refreshLabels(tracks, saved, now, request = get) {
+  const urls = [...new Set(Object.values(saved).map(r => r.url)
+    .filter(url => [...catalogs, armada].some(base => url.startsWith(base + "/"))))].sort();
+  const candidates = [];
+  for (const url of rotate(urls, now, 6, 6)) {
+    try {
+      const html = await request(url);
+      const base = catalogs.find(base => url.startsWith(base + "/"));
+      const items = base ? anjunaReleases(html, base) : [armadaRelease(html, url)];
+      candidates.push(...items.filter(t => t?.url === url));
+    } catch (error) {
+      console.warn("::warning::Release check failed for " + url, error.message);
+    }
+  }
+  return matchReleases(tracks, candidates, now.toISOString().slice(0, 10));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const load = async name => JSON.parse(await readFile("data/" + name + ".json", "utf8"));
   const saved = await load("track-info");
-  const tracks = (await load("episodes")).flatMap(e => e.tracklist)
-    .filter(t => t.label && !isIdTrack(t) && !saved[trackKey(t)]);
-  const found = await discover(tracks, new Date(), get, process.argv.includes("--backfill") ? 120 : 12);
-  console.log("New verified release links:", Object.keys(found).length);
-  if (Object.keys(found).length) {
+  const episodes = await load("episodes");
+  const tracks = episodes.flatMap(e => e.tracklist).filter(t => t.label && eligible(t));
+  const now = new Date();
+  const cursorFile = process.env.REVIEW_CURSOR;
+  const cursors = cursorFile ? JSON.parse(await readFile(cursorFile, "utf8").catch(() => "{}")) : {};
+  const found = {};
+  if (!process.argv.includes("--singles-only")) {
+    const labels = await discover(tracks, now, get, process.argv.includes("--backfill") ? 120 : 12);
+    const reviewed = await refreshLabels(tracks, saved, now);
+    for (const [key, hit] of Object.entries({ ...labels, ...reviewed })) {
+      if (!saved[key] || saved[key].url.startsWith(apple) || saved[key].url === hit.url) found[key] = hit;
+    }
+  }
+  Object.assign(found, await reviewCatalog(episodes, { ...saved, ...found }, now, cursors));
+  if (cursorFile) await writeFile(cursorFile, JSON.stringify(cursors));
+  const changes = Object.keys(found).filter(k => found[k].date !== saved[k]?.date || found[k].url !== saved[k]?.url);
+  console.log("New or corrected release links:", changes.length);
+  if (changes.length) {
     const entries = Object.entries({ ...saved, ...found }).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
     await writeFile("data/track-info.json", JSON.stringify(Object.fromEntries(entries), null, 2) + "\n");
   }

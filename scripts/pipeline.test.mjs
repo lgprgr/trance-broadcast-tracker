@@ -40,6 +40,10 @@ test("recent updates append only confirmed tails and keep prior annotations", as
   assert.equal(episode.tracklist[0].feature, "First Play");
   assert.equal(episode.broadcast.chaptersChecked, undefined);
   assert.equal(await run("01:00 Artist - Song"), false);
+  assert.equal(await run("01:00 Artist - Song (Anjunabeats)\n02:00 Artist - Extra"), true);
+  assert.equal(episode.tracklist[0].label, "Anjunabeats");
+  assert.equal(await run("01:00 Artist - Song (Other)\n02:00 Artist - Extra"), false);
+  assert.equal(episode.tracklist[0].label, "Anjunabeats");
   assert.equal(episode.tracklist.length, 2);
   assert.equal(aggregateStats([episode], now.toISOString()).years[2026].totalTrackplays, 2);
 });
@@ -138,4 +142,14 @@ test("rate limits defer watch-page reviews without blocking feeds or future runs
   assert.equal(calls.length, 2);
   await sourceRequest(fetchImpl)(url);
   assert.equal(calls.length, 3);
+});
+
+test("historical label review requires an unchanged list and never adds a tail", async () => {
+  const episode = { show: "abgt", number: 708, date: "2026-12-18", broadcast: { videoId },
+    tracklist: [{ ...song }] };
+  const run = text => refreshRecent([episode], new Date("2027-02-01"), () => player({ shortDescription: text }), []);
+  assert.equal(await run("01:00 Artist - Song (Label)\\n02:00 Artist - Extra"), false);
+  assert.equal(episode.tracklist.length, 1);
+  assert.equal(await run("01:00 Artist - Song (Label)"), true);
+  assert.equal(episode.tracklist[0].label, "Label");
 });

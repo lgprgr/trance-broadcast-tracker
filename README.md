@@ -91,6 +91,8 @@ The **Annual stats** line lists the selected year and enabled shows used for ran
 
 Select **ⓘ** after an identified title to see its label, a linked release date when verified, and highlights from the archive. The button stays visible when Spotify links are off and stays highlighted while its popover is open. Close the popover with Escape, the close button or a tap outside. On small screens it opens at the bottom.
 
+The updater revisits recent plays and older recordings separately. The date refers to the linked label release or matching Apple Music single. A missing date means the tracker has no verified match. Unidentified tracks and groups containing several versions never borrow another recording’s date.
+
 Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across the enabled shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
 
 Annual statistics show up to three icons under the rank, in priority order. A flame marks an active streak, a gold trophy marks a top-three rank with at least three plays, a clock or vinyl record marks an early play or a Classic, and a green arrow marks a comeback. A Classic takes priority over a historical early play. If all four apply, the comeback stays available under **ⓘ**. Hover for a short explanation or open **ⓘ** for details. A merged row with multiple versions keeps version-specific details in the individual information buttons.

@@ -851,23 +851,42 @@ export const episodeSources = {
   },
 };
 
-// Revisit only the most recent weekly slots. Never infer reordered or
+// Revisit recent slots and rotate older missing labels. Never infer reordered or
 // replaced credits, or discard hand corrections and ID evidence.
 export async function refreshRecent(episodes, now, request, summary) {
   let changed = false;
-  for (const episode of episodes) {
+  const older = episodes.filter(e => episodeSources[e.show]?.recheck && !recent(e, now) &&
+    Date.parse(e.date) < +now && Number.isInteger(e.number) &&
+    (e.show !== "abgt" || e.broadcast?.videoId) &&
+    e.tracklist.some(t => !t.label && !TranceStats.isIdTrack(t) && !TranceStats.isAsotTheme(t)))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const offset = Math.floor(+now / 86400000) * 4 % Math.max(1, older.length);
+  const backlog = older.slice(offset).concat(older.slice(0, offset)).slice(0, 4);
+  for (const episode of [...episodes.filter(e => recent(e, now)), ...backlog]) {
     const recheck = episodeSources[episode.show]?.recheck;
-    if (!recheck || !recent(episode, now)) continue;
+    if (!recheck) continue;
     const name = episode.show.toUpperCase() + " " + (episode.number ?? episode.date);
     try {
       const fresh = await recheck(episode, request, now);
       if (!fresh) continue;
       const saved = episode.tracklist;
       const incoming = fresh.tracklist;
+      if (backlog.includes(episode) && incoming.length !== saved.length) continue;
       if (incoming.length < saved.length || saved.some((t, i) =>
         TranceStats.trackKey(t) !== TranceStats.trackKey(incoming[i]))) {
         if (incoming.length !== saved.length) console.warn("::warning::" + name + " changed order or length. Kept saved credits for review.");
         continue;
+      }
+      let labels = 0;
+      saved.forEach((track, index) => {
+        if (!track.label && incoming[index].label && !TranceStats.isIdTrack(track)) {
+          track.label = incoming[index].label;
+          labels++;
+        }
+      });
+      if (labels) {
+        summary.push(name + " filled " + labels + " missing labels.");
+        changed = true;
       }
       if (incoming.length > saved.length) {
         const extra = incoming.slice(saved.length);

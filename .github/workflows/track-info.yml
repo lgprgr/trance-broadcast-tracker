@@ -6,6 +6,8 @@ on:
     branches: [main]
     types: [completed]
   workflow_dispatch:
+  schedule:
+    - cron: "23 0-20/2 * * *"
 
 concurrency:
   group: tracker-data-${{ github.ref }}
@@ -13,9 +15,9 @@ concurrency:
 
 jobs:
   enrich:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     permissions:
       contents: write
     outputs:
@@ -29,9 +31,22 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node --test scripts/track-info.test.mjs
-      - run: npm run update-track-info
+      - uses: actions/cache@v4
+        with:
+          path: .review-cursor
+          key: release-review-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: release-review-
+      - name: Review recent and archived releases
+        env:
+          REVIEW_CURSOR: .review-cursor
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            npm run update-track-info -- --singles-only
+          else
+            npm run update-track-info
+          fi
       - run: node scripts/check-data.mjs
-      - name: Commit new release dates only
+      - name: Commit verified release changes
         id: commit
         run: |
           git add data/track-info.json

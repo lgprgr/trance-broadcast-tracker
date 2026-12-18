@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import "../stats.js";
 import "../track-info.js";
 import { aggregateStats } from "./update-data.mjs";
-import { anjunaReleases, armadaRelease, discover, matchReleases } from "./update-track-info.mjs";
+import { anjunaReleases, armadaRelease, discover, matchReleases, reviewCatalog, singleRelease, refreshLabels } from "./update-track-info.mjs";
 
 const song = { artist: "Artist", title: "Song", label: "Anjunabeats" };
 const remix = { ...song, title: "Song (DJ Remix)" };
@@ -309,4 +309,72 @@ test("a former prerelease becomes a classic at its fifth anniversary", () => {
   const releases = { [key(song)]: { date: "2021-01-02" } };
   assert.equal(read.highlights(song, false, releases).markers[0][0], "classic");
   assert.equal(read(song, false, releases, plays[1]).facts[0][0], "classic");
+});
+
+const single = {
+  artistName: "Artist", trackName: "Song", collectionName: "Song - Single", kind: "song",
+  trackId: 42, collectionId: 40, trackViewUrl: "https://music.apple.com/us/album/song/40?i=42&uo=4",
+  releaseDate: "2026-01-01T12:00:00Z"
+};
+
+test("catalog requires exact singles, valid IDs and unambiguous published dates", () => {
+  const check = (...hits) => singleRelease(song, hits, "2026-02-01");
+  assert.deepEqual(check(single), { date: "2026-01-01", url: single.trackViewUrl.split("&")[0] });
+  assert.equal(check(single, { ...single, releaseDate: "2026-01-02" }), undefined);
+  for (const patch of [{ artistName: "Someone Else" }, { trackName: remix.title }, { trackId: 43 },
+    { collectionName: "Acoustic" }, { releaseDate: "2026-02-31" }, { releaseDate: "2027-01-01" },
+    { trackViewUrl: "https://fake.example/us/album/song/40?i=42" }]) {
+    assert.equal(check({ ...single, ...patch }), undefined);
+  }
+});
+
+test("new unlabeled tracks and older misses get reviewed, corrected and shown on all plays", async () => {
+  const track = { artist: "Artist", title: "Song" };
+  const now = new Date("2026-01-12");
+  const episodes = [episode("one", 1, [track, { ...track, title: "ID" }]), episode("one", 2, [track])];
+  const review = (saved, results) => reviewCatalog(episodes, saved, now, {}, () => JSON.stringify({ results }), 0);
+  const cursor = {};
+  const saved = await reviewCatalog(episodes, {}, now, cursor, () => JSON.stringify({ results: [] }), 0);
+  assert.deepEqual(saved, {});
+  assert.equal(cursor.recent, key(track));
+  const found = await review(saved, [single]);
+  const corrected = await review(found, [{ ...single, releaseDate: "2026-01-05" }]);
+  const describe = make(episodes);
+  for (const ep of [...episodes, undefined]) {
+    const panel = describe(track, false, corrected, ep);
+    assert.equal(panel.release.date, "2026-01-05");
+    assert.ok(panel.facts.some(f => f[0] === "early"));
+  }
+  const official = { [key(track)]: { url: "https://anjunabeats.com/products/123-song", date: "2026-01-03" } };
+  assert.deepEqual(await review(official, [single]), {});
+});
+
+test("archive review advances independently of recent plays and stops on throttling", async t => {
+  const list = Array.from({ length: 40 }, (_, i) => ({ ...song, title: "Track " + i }));
+  const episodes = [episode("one", 1, list, "2020-01-01"), episode("one", 2, [song])];
+  const cursor = {};
+  const run = request => reviewCatalog(episodes, {}, new Date("2026-01-05"), cursor, request, 0);
+  const calls = new Set();
+  const request = url => { calls.add(url); return '{"results":[]}'; };
+  await run(request);
+  assert.equal(calls.size, 37);
+  await run(request);
+  assert.equal(calls.size, 41);
+  t.mock.method(console, "warn", () => {});
+  let count = 0;
+  await run(() => { count++; throw new Error("HTTP 429"); });
+  assert.equal(count, 1);
+});
+
+test("recheck saved label dates only with matching source credits", async () => {
+  const url = "https://www.armadamusic.com/music/song";
+  const track = { ...song, label: "Armada" };
+  const saved = { [key(track)]: { url, date: "2025-01-02" } };
+  const item = { "@type": "MusicAlbum", url, name: "Song", datePublished: "2025-01-01",
+    track: { "@type": "MusicRecording", name: "Song" } };
+  const request = () => '<title>Artist - Song | Armada Music</title><script type="application/ld+json">' +
+    JSON.stringify({ "@graph": [item] }) + '</script>';
+  assert.deepEqual(await refreshLabels([track], saved, new Date("2026-01-01"), request),
+    { [key(track)]: { url, date: "2025-01-01" } });
+  assert.deepEqual(await refreshLabels([remix], saved, new Date("2026-01-01"), request), {});
 });
