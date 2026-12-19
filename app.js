@@ -1156,8 +1156,19 @@ async function boot() {
         renderTracklists(shows, episodes);
       });
     }
-    $("#pair-prev").onclick = () => slide(-1);
-    $("#pair-next").onclick = () => slide(1);
+    for (const [button, delta] of [[$("#pair-prev"), -1], [$("#pair-next"), 1]]) {
+      // A turn replaces the preview under a stationary pointer. Only a
+      // fresh pointer entry should straighten the new preview.
+      const resetTilt = () => button.classList.remove("pointer-over");
+      button.onpointerenter = event => {
+        if (!button.disabled && event.pointerType === "mouse") button.classList.add("pointer-over");
+      };
+      button.onpointerleave = button.onpointercancel = resetTilt;
+      button.onclick = () => {
+        resetTilt();
+        slide(delta);
+      };
+    }
 
     $("#track-search").addEventListener("input", (event) => {
       state.query = event.target.value;

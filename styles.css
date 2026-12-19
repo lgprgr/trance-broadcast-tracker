@@ -415,7 +415,7 @@ h2 {
 #pair-prev svg { transform: rotate(180deg); }
 .turn-face small { font-size: 10px; font-weight: 500; color: #c0c1c8; }
 @media (hover: hover) and (pointer: fine) {
-  .show-turn:enabled:hover .turn-face {
+  .show-turn:enabled.pointer-over:hover .turn-face {
     transform: rotateY(0);
     border-color: var(--accent);
     box-shadow: inset 0 0 20px color-mix(in srgb, var(--accent) 12%, transparent);
