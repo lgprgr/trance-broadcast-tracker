@@ -5,8 +5,7 @@
     if (!first || !last) return;
     let years = Number(last.date.slice(0, 4)) - Number(first.date.slice(0, 4));
     if (last.date.slice(5) < first.date.slice(5)) years--;
-    if (years >= 5) return ["classic", "Classic · First archived on " +
-      first.show.toUpperCase() + " on " + first.date + " · " + years + " years before this play."];
+    if (years >= 5) return ["classic", "Classic · " + years + " years since its first archived play."];
   }
 
   // Weekly shows use their own first archived weekday as the origin.
@@ -27,11 +26,11 @@
     // A version's first archived play is independent of the show switches.
     const byVersion = new Map();
     for (const episode of episodes) {
-      for (const track of episode.tracklist) {
+      for (const [index, track] of episode.tracklist.entries()) {
         if (isAsotTheme(track) || isIdTrack(track)) continue;
         const key = trackKey(track);
         const item = byVersion.get(key);
-        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, streaks: [] });
+        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, position: index + 1, streaks: [] });
       }
     }
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
@@ -160,7 +159,7 @@
       if (!row) return null;
       const rankings = rankingsFor(track, grouped);
       const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
-      const total = row.plays + (row.plays === 1 ? " play" : " plays");
+      const total = year + " · " + row.plays + (row.plays === 1 ? " play" : " plays");
       const summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
         : total + " · " + counts.join(" · ");
       if (grouped) return { summary, rankings, facts: [["versions", row.variants.length +
@@ -190,13 +189,11 @@
           (gap ? " first played it " + gap + (gap === 1 ? " day" : " days") + " apart in " + year + "."
             : " both played it on " + first.date + ".")]);
       }
-      const visible = facts.slice(0, limit);
-      const showCount = row.plays > 1 && best?.length !== row.plays;
-      if (!visible.length && !showCount && annual.length) {
-        visible.push(["play", first.show.toUpperCase() + (origin(first.show) ? "" : " " + (first.number ?? first.specialNumber ?? "special")) +
-          " · Track " + annual[0].position + " · " + first.date]);
-      }
-      return { label, rankings, summary: showCount ? summary : "", facts: visible };
+      const debut = item.first;
+      const number = debut.number ?? debut.specialNumber;
+      const broadcast = debut.show.toUpperCase() + (number == null ? "" : " " + number);
+      const firstPlay = { date: debut.date, broadcast, position: item.position };
+      return { label, rankings, summary, firstPlay, facts: facts.slice(0, limit) };
     }
     describe.highlights = highlights;
     return describe;

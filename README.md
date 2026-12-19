@@ -89,7 +89,7 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 The **Annual stats** line lists the selected year and enabled shows used for rankings. Open **Plays** to see which shows actually played the track.
 
-Select **ⓘ** for the published label when available and highlights from the archive. Search Discogs opens an external search for the artist and full version title. It appears on individual identified tracks only.
+Select **ⓘ** for the label when known, selected-year plays by show and archive highlights. Individual versions include the first archived date, broadcast and track position across all shows. Search Discogs uses the artist and displayed title, including the remix for individual versions. Unidentified credits only show their published label and broadcast context.
 
 
 Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across the enabled shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
