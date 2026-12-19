@@ -18,6 +18,10 @@
     return { years, ids, byYear };
   }
 
+  function selectable(year, enabled) {
+    return root.TranceShows.available(year).some(id => enabled[id] !== false);
+  }
+
   function create(onYear) {
     const panel = document.querySelector(".timeline");
     const scroller = panel.querySelector("#timeline-scroll");
@@ -35,6 +39,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.year = year;
+        button.disabled = !selectable(year, enabled);
         if (year === current) button.setAttribute("aria-current", "date");
         const aired = data.byYear.get(year);
         const paths = data.ids.map((id, index) => {
@@ -97,19 +102,22 @@
 
     years.onclick = event => {
       const button = event.target.closest("[data-year]");
-      if (button) onYear(button.dataset.year);
+      if (button && !button.disabled) onYear(button.dataset.year);
     };
     years.onkeydown = event => {
       const button = event.target.closest("button");
       if (!button) return;
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const options = [...years.querySelectorAll("button:enabled")];
+      const index = options.indexOf(button);
       const destination = {
-        ArrowLeft: button.previousElementSibling,
-        ArrowRight: button.nextElementSibling,
-        Home: years.firstElementChild,
-        End: years.lastElementChild,
+        ArrowLeft: options[index - 1],
+        ArrowRight: options[index + 1],
+        Home: options[0],
+        End: options.at(-1),
       }[event.key];
       if (!destination) return;
-      event.preventDefault();
       reveal(destination.dataset.year);
       destination.focus({ preventScroll: true });
     };
@@ -129,5 +137,5 @@
     return { load, select };
   }
 
-  root.TranceTimeline = { archive, create };
+  root.TranceTimeline = { archive, selectable, create };
 })(globalThis);

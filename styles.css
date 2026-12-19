@@ -195,7 +195,12 @@ a {
   background: linear-gradient(#ffffff08, #ffffff08) left var(--axis) / 1px 100% no-repeat;
 }
 #year-options button[aria-pressed="true"] { background-color: #63d9ff14; }
-#year-options button:hover { background-color: #ffffff0d; }
+#year-options button:disabled {
+  cursor: default;
+  opacity: .42;
+  -webkit-text-fill-color: currentColor;
+}
+#year-options button:enabled:hover { background-color: #ffffff0d; }
 .axis {
   display: grid;
   position: relative;
@@ -238,7 +243,7 @@ a {
   background: #181b20;
   border-radius: 50%;
 }
-[aria-pressed="true"] .rail.aired::after, #year-options button:hover .rail.aired::after {
+[aria-pressed="true"] .rail.aired::after, #year-options button:enabled:hover .rail.aired::after {
   background: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
@@ -957,8 +962,11 @@ button.episode-summary:hover,
   font-size: 10px;
 }
 
-.empty-show {
-  margin-top: 12px;
+.empty-show { margin: 12px 0 0; }
+.empty-show, .empty-row td {
+  line-height: 1.5;
+  font-weight: 400;
+  white-space: normal;
   padding: 28px 12px;
   color: var(--muted);
   font-size: 12px;
@@ -1662,12 +1670,6 @@ b[data-show], footer [data-show],
   margin-left: 3px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
-}
-
-.empty-row td {
-  height: 120px;
-  color: var(--muted);
-  text-align: center;
 }
 
 footer {

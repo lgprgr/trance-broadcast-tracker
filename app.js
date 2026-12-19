@@ -803,6 +803,10 @@ function episodeButton(entry, showId, id, multipart) {
 // can reuse them. A data refresh supplies a new array.
 const badgesByArchive = new WeakMap();
 
+function noEpisodesMessage() {
+  return `No episodes stored for ${state.year}.`;
+}
+
 function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)], state.pair.ids);
   if (!badgesByArchive.has(episodes)) badgesByArchive.set(episodes, TranceStats.firstPlays(episodes));
@@ -843,7 +847,7 @@ function renderTracklists(shows, episodes) {
   const headings = $("#tracklist-headings");
   headings.style.setProperty("--columns", top.length);
   headings.innerHTML = top.map(heading).join("");
-  grid.innerHTML = rows.join("") || '<p class="empty-show">No stored episodes for this year.</p>';
+  grid.innerHTML = rows.join("") || `<p class="empty-show">${noEpisodesMessage()}</p>`;
   function populate(panel) {
     const episode = entries.get(panel.id);
     panel.innerHTML = renderTracklist(episode, badges);
@@ -960,8 +964,8 @@ function renderStats(stats, episodes) {
     $("#stats-body").innerHTML = `
       <tr class="empty-row">
         <td colspan="3">
-          ${!yearData.totalEpisodes
-            ? "No episodes stored for " + state.year + "."
+          ${!episodes.some(e => enabled[e.show] && e.date.startsWith(state.year))
+            ? noEpisodesMessage()
             : "No tracks match the current filters."}
         </td>
       </tr>
@@ -1009,11 +1013,6 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
-  const ids = availableShows();
-  if (ids.length && !ids.some(id => state.shows[id])) {
-    state.shows[ids[0]] = true;
-    timeline.load(episodes, String(new Date().getFullYear()), state.shows);
-  }
   renderShowSwitches();
   renderShows(shows, episodes);
   renderTracklists(shows, episodes);
@@ -1052,7 +1051,7 @@ async function boot() {
   let calendarYear = state.year;
 
   timeline = TranceTimeline.create(year => {
-    if (year === state.year) return;
+    if (year === state.year || !TranceTimeline.selectable(year, state.shows)) return;
     state.offset = null;
     state.year = year;
     renderYear(shows, episodes, stats);
@@ -1064,8 +1063,10 @@ async function boot() {
     const year = String(new Date().getFullYear());
     if (calendarYear === year) return;
     calendarYear = year;
-    state.offset = null;
-    state.year = year;
+    if (TranceTimeline.selectable(year, state.shows)) {
+      state.offset = null;
+      state.year = year;
+    }
     timeline.load(episodes, calendarYear, state.shows);
     renderYear(shows, episodes, stats);
   }

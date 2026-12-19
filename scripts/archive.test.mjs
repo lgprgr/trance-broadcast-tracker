@@ -400,3 +400,14 @@ test("multipart ASOT displays one number while keeping each dated tracklist dist
     assert.equal(new Set(series.map(([entry]) => entry.number ?? entry.date)).size, series.length);
   }
 });
+
+test("year navigation follows enabled shows and respects archive limits and gaps", () => {
+  const enabled = { asot: false, tatw: true, abgt: false, gdjb: true };
+  const can = year => TranceTimeline.selectable(String(year), enabled);
+  assert.deepEqual([2003, 2004, 2012, 2013, 2024, 2025, 2027].map(can),
+    [false, true, true, false, false, true, true]);
+  enabled.gdjb = false;
+  assert.equal(can(2027), false);
+  enabled.asot = true;
+  assert.equal(can(2001), true);
+});
