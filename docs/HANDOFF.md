@@ -34,6 +34,7 @@ Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Openi
 | ASOT | Thursday 20:00 Amsterdam | Official episode article, verified YouTube announcements and recordings. Numbered sequence with dated exceptions such as the pilot. |
 | ABGT | Friday 19:00 London | Official feed and YouTube recordings. Numbered shows and separately retried specials. A seasonal title can refer to a different year from its air date. |
 | FSOE | Wednesday 22:00 Central Europe | [Official articles, CueNation fallback and Aly & Fila streams](../MAINTENANCE.md#future-sound-of-egypt). Coverage begins with 001 in 2006. The current Wednesday schedule starts with 500. |
+| MI | Closed 2008–2020 | [Magic Island](../MAINTENANCE.md#magic-island--music-for-balearic-people) has two dates for 200. No recurring requests. |
 | GDJB | Thursday 12:00 New York | [Podbean importer](../scripts/gdjb.mjs). Use the air date. Early GDJB (2002 onward) includes partial sets and non-Thursday dates. Automated coverage begins in 2025. A later week can arrive first. The first gap remains due. |
 | TATW | Historical, ended November 2012 | Saved archive only. Shares a timeline handover with ABGT but has its own calendar card. Preserve separate statistics and avoid counting the Bangalore closing set twice. |
 

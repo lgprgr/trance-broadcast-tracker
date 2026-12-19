@@ -8,6 +8,7 @@
   --asot-accent: #63d9ff;
   --tatw-accent: #6de4bc;
   --fsoe-accent: #ff90b5;
+  --mi-accent: #ffe277;
   --gdjb-accent: #ffb375;
   --abgt-accent: #b5a1ff;
   --companion: var(--abgt-accent);
@@ -28,6 +29,9 @@ body[data-lineup~="gdjb"] { --companion: var(--gdjb-accent); }
 [data-show="fsoe"] { --accent: var(--fsoe-accent); }
 body[data-lineup~="fsoe"] { --companion: var(--fsoe-accent); }
 [data-show="abgt"] { --accent: var(--abgt-accent); }
+
+[data-show="mi"] { --accent: var(--mi-accent); }
+body[data-lineup~="mi"] { --companion: var(--mi-accent); }
 
 body[data-lineup="asot"] { --companion: var(--asot-accent); }
 body[data-lineup~="tatw"] { --companion: var(--tatw-accent); }

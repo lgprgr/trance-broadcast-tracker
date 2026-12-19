@@ -2,7 +2,7 @@
 
 [Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, plus Markus Schulz’s **Global DJ Broadcast (GDJB)** and Aly & Fila’s **Future Sound of Egypt (FSOE)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, Markus Schulz’s **Global DJ Broadcast (GDJB)**, Aly & Fila’s **Future Sound of Egypt (FSOE)**, and Roger Shah’s **Magic Island · Music for Balearic People (MI)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
 ## Browse the tracker
 
@@ -12,37 +12,39 @@ On smaller screens, swipe or scroll horizontally while the logos stay in place. 
 
 A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
-| Completed year | ASOT | TATW | ABGT | GDJB | FSOE |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 2025 | 52 | — | 52 | 52 | 53 |
-| 2024 | 52 | — | 53 | 52 | 52 |
-| 2023 | 52 | — | 52 | 52 | 52 |
-| 2022 | 52 | — | 52 | 52 | 52 |
-| 2021 | 52 | — | 54 | 52 | 52 |
-| 2020 | 53 | — | 52 | 53 | 52 |
-| 2019 | 52 | — | 52 | 52 | 51 |
-| 2018 | 52 | — | 52 | 52 | 51 |
-| 2017 | 52 | — | 53 | 51 | 52 |
-| 2016 | 52 | — | 53 | 52 | 52 |
-| 2015 | 53 | — | 53 | 53 | 55 |
-| 2014 | 52 | — | 52 | 52 | 53 |
-| 2013 | 52 | — | 52 | 52 | 54 |
-| 2012 | 52 | 45 | 8 | 52 | 52 |
-| 2011 | 52 | 52 | — | 52 | 50 |
-| 2010 | 52 | 54 | — | 52 | 52 |
-| 2009 | 53 | 52 | — | 53 | 52 |
-| 2008 | 52 | 52 | — | 51 | 40 |
-| 2007 | 52 | 53 | — | 56 | 11 |
-| 2006 | 52 | 51 | — | 52 | 11 |
-| 2005 | 48 | 51 | — | 49 | — |
-| 2004 | 52 | 42 | — | 61 | — |
-| 2003 | 51 | — | — | 66 | — |
-| 2002 | 50 | — | — | 36 | — |
-| 2001 | 29 | — | — | — | — |
+| Completed year | ASOT | TATW | ABGT | GDJB | FSOE | MI |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 52 | — | 52 | 52 | 53 | — |
+| 2024 | 52 | — | 53 | 52 | 52 | — |
+| 2023 | 52 | — | 52 | 52 | 52 | — |
+| 2022 | 52 | — | 52 | 52 | 52 | — |
+| 2021 | 52 | — | 54 | 52 | 52 | — |
+| 2020 | 53 | — | 52 | 53 | 52 | 52 |
+| 2019 | 52 | — | 52 | 52 | 51 | 52 |
+| 2018 | 52 | — | 52 | 52 | 51 | 52 |
+| 2017 | 52 | — | 53 | 51 | 52 | 52 |
+| 2016 | 52 | — | 53 | 52 | 52 | 53 |
+| 2015 | 53 | — | 53 | 53 | 55 | 52 |
+| 2014 | 52 | — | 52 | 52 | 53 | 52 |
+| 2013 | 52 | — | 52 | 52 | 54 | 52 |
+| 2012 | 52 | 45 | 8 | 52 | 52 | 52 |
+| 2011 | 52 | 52 | — | 52 | 50 | 52 |
+| 2010 | 52 | 54 | — | 52 | 52 | 52 |
+| 2009 | 53 | 52 | — | 53 | 52 | 51 |
+| 2008 | 52 | 52 | — | 51 | 40 | 35 |
+| 2007 | 52 | 53 | — | 56 | 11 | — |
+| 2006 | 52 | 51 | — | 52 | 11 | — |
+| 2005 | 48 | 51 | — | 49 | — | — |
+| 2004 | 52 | 42 | — | 61 | — | — |
+| 2003 | 51 | — | — | 66 | — | — |
+| 2002 | 50 | — | — | 36 | — | — |
+| 2001 | 29 | — | — | — | — | — |
 
 The calendar shows ASOT alone in 2001. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
 All shows start enabled. Shows and streams use equal-width controls. On narrow screens the streaming controls wrap into two rows. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
+
+**Magic Island** runs from May 2, 2008 through the [December 25, 2020 finale](https://www.mixcloud.com/rogershah/magic-island-music-for-balearic-people-episode-658-the-final-episode/). There are 658 numbered episodes and 659 broadcasts because episode 200 aired over two Fridays. The annual counts include both dates. The archive contains 13,094 track entries and 303 episodes with Mixcloud links. When a show was posted in two hours the replay button opens a choice of recordings.
 
 **FSOE** starts on [February 28, 2006](https://www.freezenet.ca/wiki/index.php?title=Future_Sound_of_Egypt_001). All 943 numbered episodes before 2026 are included. Six anniversary broadcasts have partial guest sets and are counted separately. Its timeline shows the broadcast period, with dots for loaded years. The logo jumps to 2006. The 2026 import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
 

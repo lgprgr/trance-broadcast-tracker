@@ -45,8 +45,12 @@ test("recordings stay attached to their actual series, episode and part", () => 
   const seen = new Set();
   for (const e of rows) {
     for (const url of Object.values(e.mixcloud ?? {})) {
-      const user = e.show === "asot" ? "ArminvanBuuren" : "aboveandbeyond";
-      assert.ok(url.startsWith("https://www.mixcloud.com/" + user + "/"));
+      const owners = { asot: ["ArminvanBuuren"], abgt: ["aboveandbeyond"], tatw: ["aboveandbeyond"],
+        mi: ["rogershah", "rogershahpresentsmagicisland-m"] };
+      assert.ok(owners[e.show]?.some(user => url.startsWith("https://www.mixcloud.com/" + user + "/")), url);
+      if (e.show === "mi") {
+        assert.ok((url.includes("magic-island") || url.includes("music-for-balearic-people")) && url.includes(String(e.number)), url);
+      }
       assert.ok(!seen.has(url), url);
       seen.add(url);
     }

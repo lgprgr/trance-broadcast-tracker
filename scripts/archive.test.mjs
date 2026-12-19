@@ -20,7 +20,7 @@ test("timeline marks each show once per broadcast year, including both shows at 
     const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
     assert.deepEqual(byYear.get(year) ?? new Set(), new Set(shows), year);
   }
-  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb", "fsoe"]));
+  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb", "fsoe", "mi"]));
 });
 
 test("timeline starts at the loaded show's debut, spans gaps and rolls forward each January", () => {
@@ -304,8 +304,8 @@ test("TATW totals survive both exact and merged annual statistics", () => {
 test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns without repeating sets", () => {
   assert.deepEqual(TranceShows.available("2003"), ["asot", "gdjb"]);
   assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw", "gdjb"]);
-  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "fsoe", "gdjb"]);
-  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "fsoe", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "fsoe", "gdjb", "mi"]);
+  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "fsoe", "gdjb", "mi"]);
   const { top, counts, lines } = TranceShows.calendar("2012", episodes, ["asot", "tatw", "abgt"]);
   assert.deepEqual(top, ["asot", "tatw", "abgt"]);
   assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
@@ -402,7 +402,7 @@ test("multipart ASOT displays one number while keeping each dated tracklist dist
 });
 
 test("year navigation follows enabled shows and respects archive limits and gaps", () => {
-  const enabled = { asot: false, tatw: true, abgt: false, gdjb: true, fsoe: false };
+  const enabled = { asot: false, tatw: true, abgt: false, gdjb: true, fsoe: false, mi: false };
   const can = year => TranceTimeline.selectable(String(year), enabled);
   assert.deepEqual([2003, 2004, 2012, 2013, 2024, 2025, 2027].map(can),
     [true, true, true, true, true, true, true]);
@@ -512,6 +512,45 @@ test("FSOE has one numbered broadcast per episode through 943 and reconciles eve
     assert.equal(entries.flatMap(e => e.tracklist).length, plays, year);
     for (const mergeRemixes of [false, true]) {
       const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
+      assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
+    }
+  }
+});
+
+test("Magic Island is closed with complete numbering and separate plays for both parts of 200", () => {
+  const rows = episodes.filter(e => e.show === "mi").sort((a, b) => a.date.localeCompare(b.date));
+  assert.equal(rows.length, 659);
+  assert.deepEqual(rows.filter(e => e.number).map(e => e.number), Array.from({ length: 658 }, (_, i) => i + 1));
+  assert.equal(rows[0].date, "2008-05-02");
+  assert.equal(rows.at(-1).date, "2020-12-25");
+  assert.deepEqual(rows.slice(199, 201).map(e => [e.date, e.number]), [["2012-03-09", 200], ["2012-03-16", null]]);
+  assert.equal(new Set(rows.map(e => e.date)).size, rows.length);
+  assert.ok(!load("shows").shows.some(s => s.id === "mi"));
+  assert.ok(!TranceShows.available("2021").includes("mi"));
+  for (const row of rows) {
+    assert.ok(row.sources.length && row.tracklist.every(t => !/^Magic Island$/i.test(t.artist)));
+    if (row.mixcloud?.["Hour 1"]) assert.ok(row.mixcloud["Hour 2"]);
+  }
+  for (const [year, count, plays] of [
+    ["2008", 35, 622],
+    ["2009", 51, 905],
+    ["2010", 52, 937],
+    ["2011", 52, 998],
+    ["2012", 52, 1022],
+    ["2013", 52, 1049],
+    ["2014", 52, 1114],
+    ["2015", 52, 1063],
+    ["2016", 53, 1068],
+    ["2017", 52, 1057],
+    ["2018", 52, 1034],
+    ["2019", 52, 1088],
+    ["2020", 52, 1137],
+  ]) {
+    const group = rows.filter(e => e.date.startsWith(year));
+    assert.equal(group.length, count, year);
+    assert.equal(group.flatMap(e => e.tracklist).length, plays, year);
+    for (const mergeRemixes of [false, true]) {
+      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { mi: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
   }

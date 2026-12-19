@@ -31,6 +31,11 @@
       weekday: date => date < "2005-03-01" ? 1 : 4,
       logo: "gdjb.jpg", artistLogo: "markus.png",
     },
+    mi: {
+      name: "Magic Island · Music for Balearic People", shortName: "Magic Island", host: "Roger Shah", column: "roger-shah",
+      debut: "2008-05-02", finale: "2020-12-25", weekday: () => 5,
+      logo: "mi.svg", artistLogo: "roger-shah.svg",
+    },
   };
 
   function available(year) {

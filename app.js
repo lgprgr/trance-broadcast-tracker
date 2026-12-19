@@ -260,10 +260,15 @@ function renderPreview(button, id, event) {
   </span>`;
 }
 
+function showHeading(id) {
+  const { name, shortName } = SHOWS[id];
+  return escapeHtml(state.pair.ids.length > 1 && shortName ? shortName : name);
+}
+
 function archiveCard(id) {
   return `<article class="calendar-event archive-event" data-show="${id}">
     ${showLogos(id)}
-    <h3>${escapeHtml(SHOWS[id].name)}</h3>
+    <h3>${showHeading(id)}</h3>
   </article>`;
 }
 
@@ -683,7 +688,7 @@ function setupStreams() {
   apply();
 }
 
-const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/(?:aboveandbeyond|ArminvanBuuren)\/(?:[\w-]|%[A-F0-9]{2})+\/$/;
+const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/(?:aboveandbeyond|ArminvanBuuren|rogershah|rogershahpresentsmagicisland-m)\/(?:[\w-]|%[A-F0-9]{2})+\/$/;
 const archiveUrl = /^https:\/\/cdn\.trancearoundtheworld\.co\.uk\/files\/tatw-\d{3}(?:\.\d+)?\.mp3$/;
 let recordingMenu = 0;
 
@@ -825,7 +830,7 @@ function renderTracklists(shows, episodes) {
     const count = counts[id];
     return `<div class="show-column-heading ${id}-column" data-show="${id}">
       ${showLogos(id)}
-      <h3>${escapeHtml(SHOWS[id].name)}</h3>
+      <h3>${showHeading(id)}</h3>
       <span class="show-count">${count} ${count === 1 ? "episode" : "episodes"}</span>
     </div>`;
   }
