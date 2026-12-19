@@ -108,6 +108,7 @@ a {
 }
 
 .data-status dt {
+  white-space: nowrap;
   padding-right: 8px;
   color: #92969e;
 }
@@ -1082,7 +1083,9 @@ button.episode-summary:hover,
   border-radius: 8px;
   height: 42px;
 }
-.logo-toggle { min-width: 60px; padding: 0 13px; }
+.show-switches { --switch-width: 88px; }
+.logo-toggle { width: var(--switch-width); padding: 0; }
+.service { position: relative; }
 .logo-toggle input {
   pointer-events: none;
   position: absolute;
@@ -1120,13 +1123,14 @@ button.episode-summary:hover,
 .logo-toggle:not(:has(:disabled)):hover, .spotify-settings:hover { background: #ffffff0b; }
 .logo-toggle:has(:focus-visible), .spotify-settings:focus-visible { outline: 2px solid var(--accent); }
 .switches-row .logo-toggle + .logo-toggle::before,
-.service + .service::before, .service-group + .service-group::before {
+.service + .service::before, .service-group + .service-group .service:first-child::before {
+  position: absolute;
+  left: 0;
   content: "";
   width: 1px;
   height: 16px;
   background: #ffffff25;
 }
-.switches-row .logo-toggle + .logo-toggle::before { position: absolute; left: 0; }
 [data-tip]:not(a, button, label, button *) { cursor: default; }
 a[href], button:enabled { cursor: pointer; }
 a.brand:hover .brand-logo { filter: brightness(1.2); }
@@ -1344,9 +1348,10 @@ td:nth-child(2) {
 .service[data-service="podbean"] { --accent: var(--gdjb-accent); }
 .service[data-service="archive"] { --accent: var(--tatw-accent); }
 [data-service="youtube"] .toggle-face { color: #ff2944; }
-[data-service="spotify"] .logo-toggle { min-width: 40px; padding: 0 8px; }
 [data-service="spotify"] .toggle-face svg { width: 20px; height: 20px; }
 .spotify-settings {
+  position: absolute;
+  right: 0;
   background: transparent;
   border: 0;
   padding: 0;
@@ -1354,20 +1359,20 @@ td:nth-child(2) {
   color: #898e96;
 }
 .spotify-settings:hover { color: var(--ink); }
-@media (max-width: 640px) {
-  .show-switches { padding: 3px 8px; }
-  .selector-row { grid-template-columns: 67px minmax(0, 1fr); }
-  .selector-row > span { font-size: 9px; }
-  .service-group + .service-group::before { display: none; }
+@media (max-width: 720px) {
+  .show-switches { padding: 3px 8px; container-type: inline-size; }
+  .selector-row {
+    --switch-width: min(80px, calc((100cqi - 64px) / 4));
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .selector-row > span { font-size: 9px; letter-spacing: .06em; }
+  .service-group + .service-group .service:first-child::before { display: none; }
   #service-list { flex-direction: column; align-items: start; }
-  .logo-toggle { min-width: 48px; padding: 0 7px; }
   .service .toggle-face { font-size: 10px; gap: 3px; }
-  [data-service="spotify"] .logo-toggle { min-width: 34px; padding: 0 5px; }
 }
-@media (max-width: 360px) {
-  .selector-row { grid-template-columns: 58px minmax(0, 1fr); }
-  .selector-row > span { letter-spacing: .06em; }
-  .logo-toggle { padding-inline: 5px; }
+@media (max-width: 410px) {
+  .service .toggle-face { flex-direction: column; gap: 1px; font-size: 9px; }
+  .spotify-settings { width: 18px; }
 }
 .recording-menu p { margin: 0 0 7px; }
 .recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }

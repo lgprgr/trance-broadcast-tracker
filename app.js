@@ -175,7 +175,7 @@ function renderDataStatus(shows) {
     field.textContent = date.toLocaleString("en-US", {
       month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
     });
-    const detail = selector === "#last-check" ? "Full source check started" : "Archive changed, including manual edits";
+    const detail = selector === "#last-check" ? "Check for broadcast updates started" : "TBT data last changed, including manual corrections";
     field.dataset.tip = detail + " · " + date.toLocaleString("en-US", {
       dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
     });

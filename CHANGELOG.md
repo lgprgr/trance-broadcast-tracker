@@ -4,6 +4,15 @@
 
 This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
 
+## [20261218.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218.2) · December 18, 2026
+
+- Clarified the broadcast check and data update times. Aligned show and streaming switches in equal-width columns and kept Spotify’s destination control separate.
+- Preserved enabled shows across year changes. Unavailable years are dimmed, and keyboard navigation skips them. A single show spans the full width. Historical cards show names and logos, with separate TATW and ABGT cards in 2012.
+- Added a final-day countdown and live highlights. The daily updater looks 15 days ahead and limits follow-up credit and timestamp checks to 14 days.
+- Separated live links, episode replays and timestamped songs. Spotify always searches for the full credit. Discogs search is available in the track panel.
+- Added first-play history, archive-based Classics and flames across complete streaks. Annual trophies follow the current remix mode. Track panels and badges use the local archive without a separate catalog workflow.
+- Verified 2,620 episodes through ABGT 708. The daily updater and Pages deployment validate episode panels and annual rankings before publication.
+
 ## [20261218](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218) · December 18, 2026
 
 - Renamed the project **Trance Broadcast Tracker (TBT)**. Update bookmarks to [the new site](https://lgprgr.github.io/trance-broadcast-tracker/). The old Pages address no longer serves the tracker.
