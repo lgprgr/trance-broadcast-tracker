@@ -20,7 +20,7 @@ test("timeline marks each show once per broadcast year, including both shows at 
     const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
     assert.deepEqual(byYear.get(year) ?? new Set(), new Set(shows), year);
   }
-  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt"]));
+  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb"]));
 });
 
 test("timeline starts at the loaded show's debut, spans gaps and rolls forward each January", () => {
@@ -302,11 +302,11 @@ test("TATW totals survive both exact and merged annual statistics", () => {
 });
 
 test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns without repeating sets", () => {
-  assert.deepEqual(TranceShows.available("2003"), ["asot"]);
-  assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw"]);
-  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt"]);
-  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt"]);
-  const { top, counts, lines } = TranceShows.calendar("2012", episodes);
+  assert.deepEqual(TranceShows.available("2003"), ["asot", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "gdjb"]);
+  const { top, counts, lines } = TranceShows.calendar("2012", episodes, ["asot", "tatw", "abgt"]);
   assert.deepEqual(top, ["asot", "tatw", "abgt"]);
   assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
   const handover = lines.find(row => row.entries[1]?.number === 450);
@@ -370,9 +370,9 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
 });
 
 test("GDJB covers every Thursday through the 2026 Year in Review", () => {
-  const sample = episodes.filter(e => e.show === "gdjb");
+  const sample = episodes.filter(e => e.show === "gdjb" && e.date >= "2025-01-02");
   assert.equal(sample.filter(e => e.date <= "2026-12-17").length, 103);
-  assert.ok(!TranceShows.available("2024").includes("gdjb"));
+  assert.ok(TranceShows.available("2024").includes("gdjb"));
   for (const [date, finale] of [["2025-12-18", "Wizards of the Sonic (Mark Sherry Remix)"],
     ["2026-12-17", "Into the Light"]]) {
     const year = date.slice(0, 4);
@@ -405,9 +405,52 @@ test("year navigation follows enabled shows and respects archive limits and gaps
   const enabled = { asot: false, tatw: true, abgt: false, gdjb: true };
   const can = year => TranceTimeline.selectable(String(year), enabled);
   assert.deepEqual([2003, 2004, 2012, 2013, 2024, 2025, 2027].map(can),
-    [false, true, true, false, false, true, true]);
+    [true, true, true, true, true, true, true]);
   enabled.gdjb = false;
+  assert.equal(can(2003), false);
+  assert.equal(can(2013), false);
   assert.equal(can(2027), false);
   enabled.asot = true;
   assert.equal(can(2001), true);
+});
+
+test("historical GDJB retains unique sources and annual play counts in both remix modes", () => {
+  const history = episodes.filter(e => e.show === "gdjb" && e.date < "2025");
+  const sources = history.flatMap(e => e.sources);
+  assert.equal(new Set(sources).size, sources.length);
+  assert.equal(new Set(history.map(e => e.date)).size, history.length);
+  assert.equal(history.map(e => e.date).sort()[0], "2002-03-26");
+  for (const [year, count, plays] of [
+    ["2002", 36, 1177],
+    ["2003", 66, 2029],
+    ["2004", 61, 2044],
+    ["2005", 49, 1095],
+    ["2006", 52, 1045],
+    ["2007", 56, 1091],
+    ["2008", 51, 1079],
+    ["2009", 53, 1150],
+    ["2010", 52, 1189],
+    ["2011", 52, 1254],
+    ["2012", 52, 1339],
+    ["2013", 52, 1453],
+    ["2014", 52, 1530],
+    ["2015", 53, 1680],
+    ["2016", 52, 1609],
+    ["2017", 51, 1531],
+    ["2018", 52, 1581],
+    ["2019", 52, 1598],
+    ["2020", 53, 1767],
+    ["2021", 52, 1669],
+    ["2022", 52, 1686],
+    ["2023", 52, 1661],
+    ["2024", 52, 1715],
+  ]) {
+    const entries = history.filter(e => e.date.startsWith(year));
+    assert.equal(entries.length, count, year);
+    assert.equal(entries.reduce((sum, e) => sum + e.tracklist.length, 0), plays, year);
+    for (const mergeRemixes of [false, true]) {
+      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true }, mergeRemixes });
+      assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
+    }
+  }
 });

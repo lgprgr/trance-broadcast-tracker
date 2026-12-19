@@ -15,41 +15,42 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 | Completed year | ASOT | TATW | ABGT | GDJB |
 | --- | ---: | ---: | ---: | ---: |
 | 2025 | 52 | — | 52 | 52 |
-| 2024 | 52 | — | 53 | — |
-| 2023 | 52 | — | 52 | — |
-| 2022 | 52 | — | 52 | — |
-| 2021 | 52 | — | 54 | — |
-| 2020 | 53 | — | 52 | — |
-| 2019 | 52 | — | 52 | — |
-| 2018 | 52 | — | 52 | — |
-| 2017 | 52 | — | 53 | — |
-| 2016 | 52 | — | 53 | — |
-| 2015 | 53 | — | 53 | — |
-| 2014 | 52 | — | 52 | — |
-| 2013 | 52 | — | 52 | — |
-| 2012 | 52 | 45 | 8 | — |
-| 2011 | 52 | 52 | — | — |
-| 2010 | 52 | 54 | — | — |
-| 2009 | 53 | 52 | — | — |
-| 2008 | 52 | 52 | — | — |
-| 2007 | 52 | 53 | — | — |
-| 2006 | 52 | 51 | — | — |
-| 2005 | 48 | 51 | — | — |
-| 2004 | 52 | 42 | — | — |
-| 2003 | 51 | — | — | — |
-| 2002 | 50 | — | — | — |
+| 2024 | 52 | — | 53 | 52 |
+| 2023 | 52 | — | 52 | 52 |
+| 2022 | 52 | — | 52 | 52 |
+| 2021 | 52 | — | 54 | 52 |
+| 2020 | 53 | — | 52 | 53 |
+| 2019 | 52 | — | 52 | 52 |
+| 2018 | 52 | — | 52 | 52 |
+| 2017 | 52 | — | 53 | 51 |
+| 2016 | 52 | — | 53 | 52 |
+| 2015 | 53 | — | 53 | 53 |
+| 2014 | 52 | — | 52 | 52 |
+| 2013 | 52 | — | 52 | 52 |
+| 2012 | 52 | 45 | 8 | 52 |
+| 2011 | 52 | 52 | — | 52 |
+| 2010 | 52 | 54 | — | 52 |
+| 2009 | 53 | 52 | — | 53 |
+| 2008 | 52 | 52 | — | 51 |
+| 2007 | 52 | 53 | — | 56 |
+| 2006 | 52 | 51 | — | 52 |
+| 2005 | 48 | 51 | — | 49 |
+| 2004 | 52 | 42 | — | 61 |
+| 2003 | 51 | — | — | 66 |
+| 2002 | 50 | — | — | 36 |
 | 2001 | 29 | — | — | — |
 
-The calendar shows ASOT alone in 2001–2003. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
+The calendar shows ASOT alone in 2001. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
 All shows start enabled. Shows and streams use equal-width controls. On narrow screens the streaming controls wrap into two rows. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
-**GDJB** includes every weekly broadcast from January 2, 2025 through [December 17, 2026](https://gdjb.podbean.com/e/yearinreview2026part2/), with new tracklists checked daily. The timeline shows the full broadcast period and dots mark loaded years. The logo jumps to 2025. The calendar follows the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Each episode links to the official podcast.
+**GDJB** starts with the surviving Deepsky set from March 26, 2002. The 2002–2024 import adds 1,205 dated broadcasts and 33,972 track entries from [Podbean](https://gdjb.podbean.com/), [CueNation](https://cuenation.com/?page=cues&folder=gdjb) and [MixesDB](https://www.mixesdb.com/w/Category:Global_DJ_Broadcast). Early guest sets often cover only part of a broadcast. Rankings count available credits, so first plays and totals may understate actual airplay. See [coverage gaps](MAINTENANCE.md#show-identities-and-assets).
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
 | Show | Regular broadcast | Official tracklist source |
 | --- | --- | --- |
+| GDJB | Thursday, noon New York time | [Official podcast](https://gdjb.podbean.com/) |
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
 
@@ -97,7 +98,7 @@ Annual statistics show up to three icons in priority order. A flame marks an act
 
 - **Classic** means at least five full years elapsed between the first archived play of that exact version on any show and the episode being viewed. Annual rankings use the last selected play that year. Disabling a show does not erase its historical debut.
 - **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Episode trophies accept either position. Ranking rows use only the displayed mode. Ties qualify in both places. Both positions can appear together. Select a particular remix for its own date and highlights.
-- **On fire** means at least three consecutive episodes of one show (consecutive broadcast Thursdays for GDJB). Once a streak reaches three, every episode in it keeps the flame, including across New Year. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
+- **On fire** means at least three consecutive episodes of one show (consecutive scheduled weeks for GDJB). Once a streak reaches three, every episode in it keeps the flame, including across New Year. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
 
 ### Live radio and recordings

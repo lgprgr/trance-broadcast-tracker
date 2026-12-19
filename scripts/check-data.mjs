@@ -69,7 +69,11 @@ for (const { id, latestEpisode, nextEpisode } of shows) {
     const dates = new Map();
     for (const episode of episodes.filter(e => e.show === id)) {
       assert.equal(episode.number, null);
-      assert.equal(new Date(episode.date).getUTCDay(), registry[id].weekday(episode.date));
+      if (episode.date >= registry[id].firstWeeklyDate) {
+        assert.equal(new Date(episode.date).getUTCDay(), registry[id].weekday(episode.date));
+      } else {
+        assert.ok(episode.sources?.length && episode.title, "Missing historical evidence on " + episode.date);
+      }
       dates.set(episode.date, episode.title);
     }
     assert.ok(validDate(registry[id].firstWeeklyDate), "Missing weekly start for " + id);

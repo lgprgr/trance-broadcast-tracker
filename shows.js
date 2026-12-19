@@ -21,7 +21,8 @@
     gdjb: {
       name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
       slot: { zone: "America/New_York", hour: 12 },
-      debut: "2002-03-26", archiveFrom: "2025", firstWeeklyDate: "2025-01-02", dateBased: true, weekday: () => 4,
+      debut: "2002-03-26", firstWeeklyDate: "2025-01-02", dateBased: true,
+      weekday: date => date < "2005-03-01" ? 1 : 4,
       logo: "gdjb.jpg", artistLogo: "markus.png",
     },
   };

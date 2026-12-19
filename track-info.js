@@ -8,16 +8,25 @@
     if (years >= 5) return ["classic", "Classic · " + years + " years since first play."];
   }
 
-  // Weekly shows use their own first archived weekday as the origin.
+  // Use the broadcast week for dated shows. Earlier GDJB slots ran on
+  // Mondays. Off-schedule specials are plays but cannot extend a run.
   const week = 7 * 86400000;
   const origin = id => root.TranceShows?.shows[id]?.firstWeeklyDate;
   function sequence(episode) {
     const start = origin(episode.show);
-    return start ? (Date.parse(episode.date) - Date.parse(start)) / week : episode.number;
+    if (!start) return episode.number;
+    const day = new Date(episode.date).getUTCDay();
+    const expected = root.TranceShows.shows[episode.show].weekday?.(episode.date) ?? new Date(start).getUTCDay();
+    if (day !== expected) return null;
+    return Math.round((Date.parse(episode.date) - Date.parse(start)) / week);
   }
 
   function episodeLabel(id, number) {
-    return origin(id) ? new Date(Date.parse(origin(id)) + number * week).toISOString().slice(0, 10) : number;
+    if (!origin(id)) return number;
+    const date = new Date(Date.parse(origin(id)) + number * week);
+    const day = root.TranceShows.shows[id].weekday?.(date.toISOString().slice(0, 10));
+    if (day != null) date.setUTCDate(date.getUTCDate() + day - date.getUTCDay());
+    return date.toISOString().slice(0, 10);
   }
 
   // Index once per selection. A missing numbered episode breaks both a run
@@ -37,7 +46,7 @@
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
       const schedule = episodes.filter(e => e.show === id)
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
-      const latest = Math.max(...schedule.filter(e => e.date.slice(0, 4) <= year).map(e => sequence(e) ?? -1));
+      const latest = Math.max(...schedule.filter(e => e.date.slice(0, 4) <= year).map(sequence).filter(Number.isInteger));
       const previous = new Map();
       let lastNumber;
       for (const episode of schedule) {
