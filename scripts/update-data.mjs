@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { refreshRecordings } from "./recordings.mjs";
 import { collectGdjb } from "./gdjb.mjs";
+import { mergeCredits } from "./credits.mjs";
 import "../schedule.js";
 import "../stats.js";
 import { isDeepStrictEqual } from "node:util";
@@ -63,7 +64,8 @@ function cleanHtml(value) {
 
 export function parseTracklist(html, number) {
   // The old site used bold artist credits with no separator before the song.
-  if (number >= 1 && number <= 946) {
+  const legacy = number >= 1 && number <= 946;
+  if (legacy) {
     html = html.replace(/<br\s*\/?\s*>/gi, "</p><p>")
       .replace(/<\/(?:strong|b)>\s*(?:&nbsp;\s*)*(?=[^<\s])/gi, "</strong> – ")
       .replace(/ – (?:&#8211;|&#8212;|–|—|-)\s*/g, " – ");
@@ -76,52 +78,95 @@ export function parseTracklist(html, number) {
     return text.replace(/^(Tune of the Week|Future Favorite|Classic):?\s+(\d+\.)\s*/i, "$2 $1: ")
       .replace(/^(\d+\.\s+.*?)\s*[-–—]\s+/, "$1 – ");
   }
-  const items = [...html.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
-    .map((match) => ({ tag: match[1].toLowerCase(), text: articleLine(match[2]) }))
-    .filter(({ tag, text }) => /^\d+\.\s/.test(text) || (tag === "li" && (text.includes(" – ") || /^ID\s*[-–—]\s*ID$/i.test(text))))
-    .map(({ text }) => text);
-
-  return items.map((item) => {
-    let { text, ...feature } = readFeature(item.replace(/^\d+\.\s*/, ""), ASOT_FEATURES);
-    if (number < 438 && /^(?:ASOT Radio )?Classic: /i.test(text)) {
-      feature = { feature: "ASOT Radio Classic" };
-      text = text.replace(/^(?:ASOT Radio )?Classic: /i, "");
+  // Prefer the article's WordPress lists over menus and surrounding page text.
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html;
+  const content = main.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1] ?? main;
+  const body = content.replace(/<(nav|footer|aside|script|style|header)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const lists = [...body.matchAll(/<(ol|ul)\b([^>]*)>([\s\S]*?)<\/\1>/gi)];
+  const ordered = lists.filter(m => /^ol$/i.test(m[1]));
+  if (!legacy && (body.match(/<ol\b/gi) ?? []).length !== ordered.length) return [];
+  const blocks = lists.filter(m => /\bwp-block-list\b/i.test(m[2]));
+  const selected = blocks.length ? blocks : ordered;
+  const last = selected.at(-1);
+  if (!legacy && last) {
+    // A trailing section in a different format needs review before import.
+    const rest = body.slice(last.index + last[0].length);
+    if (/<(?:p|h[1-6])\b[^>]*>\s*(?:hour\s*\d+|guest mix|\d+\.\s)/i.test(rest)) return [];
+  }
+  const sections = selected.length ? selected.map(m => m[3]) : [body.replace(/<ul\b[^>]*>[\s\S]*?<\/ul>/gi, "")];
+  const tracks = [], seen = new Set();
+  for (const section of sections) {
+    const start = tracks.length;
+    let expected = 1, heading = false;
+    for (const [, tag, raw] of section.matchAll(/<(li|p)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+      const item = articleLine(raw);
+      if (!item) continue;
+      if (/^(?:hour\s*\d+|guest mix)\b/i.test(item)) {
+        heading = true;
+        continue;
+      }
+      const position = item.match(/^(\d+)\.\s+/);
+      if (!position && !/^li$/i.test(tag)) continue;
+      if (position && !legacy) {
+        const index = Number(position[1]);
+        if (index !== expected && !(heading && index === 1)) return [];
+        expected = index + 1;
+      }
+      heading = false;
+      let { text, ...feature } = readFeature(item.replace(/^\d+\.\s*/, ""), ASOT_FEATURES);
+      if (number < 438 && /^(?:ASOT Radio )?Classic: /i.test(text)) {
+        feature = { feature: "ASOT Radio Classic" };
+        text = text.replace(/^(?:ASOT Radio )?Classic: /i, "");
+      }
+      const label = text.match(/\[([^\]]+)\]\s*$/)?.[1]?.trim() ?? "";
+      const pair = splitCredit(text.replace(/\s*\[[^\]]+\]\s*$/, "").trim());
+      if (!pair) return [];
+      tracks.push({ ...pair, label, ...feature });
     }
-    const labelMatch = text.match(/\[([^\]]+)\]\s*$/);
-    const label = labelMatch?.[1]?.trim() ?? "";
-    text = text.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
+    if (heading) return [];
+    const part = tracks.slice(start);
+    if (part.length > 1) {
+      const key = JSON.stringify(part);
+      if (seen.has(key)) return [];
+      seen.add(key);
+    }
+  }
+  return tracks;
+}
 
-    text = text.replace(/^ID\s*[-–—]\s*ID$/i, "ID – ID");
-    const separator = text.search(/ [–—-] /);
-    const artist = (separator === -1 ? text : text.slice(0, separator)).trim();
-    const title = (separator === -1 ? "" : text.slice(separator + 3)).trim();
-
-    return { artist, title: title || artist, label, ...feature };
-  });
+function splitCredit(text) {
+  if (/^ID(?:\s*[-–—]\s*ID)?$/i.test(text)) return { artist: "ID", title: "ID" };
+  const pair = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  return pair && { artist: pair[1].trim(), title: pair[2].trim() };
 }
 
 export function parseABGTTracklist(description) {
   const heading = /\btrack\s*list\s*:/i.exec(description);
   const source = heading ? description.slice(heading.index + heading[0].length) : description;
-  const timestamp = /^\(?(?:\d{1,2}:)?\d{1,2}:[0-5]\d\)?\s+/;
-  return source.split(/\r?\n/).map(line => line.trim())
-    .filter(line => timestamp.test(line))
-    .map(line => line.replace(timestamp, "").replace(/ [–—] /, " - "))
-    .filter((line) => !/^Intro(?:\s|$)/i.test(line))
-    .map((line) => readFeature(line, ABGT_FEATURES))
-    .map(({ text: line, ...feature }) => {
-      const labelMatch = line.match(/\(([^()]*)\)\s*$/);
-      // An unlabeled remix can end in parentheses too.
-      const label = TranceStats.baseTitle(line) === line ? labelMatch?.[1]?.trim() ?? "" : "";
-      if (label) line = line.slice(0, labelMatch.index).trim();
-
-      const separator = line.indexOf(" - ");
-      const artist = (separator === -1 ? line : line.slice(0, separator)).trim();
-      const title = (separator === -1 ? "" : line.slice(separator + 3)).trim();
-
-      return { artist, title: title || artist, label, ...feature };
-    })
-    .filter((track) => track.artist && track.title);
+  const tracks = [];
+  let previous = -1;
+  for (const raw of source.split(/\r?\n/)) {
+    const line = raw.trim();
+    const match = line.match(/^\(?(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\)?\s+(.+)$/);
+    if (!match) {
+      // A second, untimed list would otherwise silently drop the guest set.
+      if (/^(?:guest mix\b|\d+[.)]\s+|\(?\d{1,2}:)/i.test(line)) return [];
+      continue;
+    }
+    const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    // A pasted second chapter list resets the clock. Genuine repeats have new times.
+    if ((match[1] && Number(match[2]) >= 60) || seconds <= previous) return [];
+    previous = seconds;
+    if (/^(?:Intro|Outro)(?:\s|$)/i.test(match[4])) continue;
+    const { text, ...feature } = readFeature(match[4], ABGT_FEATURES);
+    // An unlabeled remix can end in parentheses too.
+    const suffix = TranceStats.baseTitle(text) === text && text.match(/\(([^()]*)\)\s*$/);
+    const label = suffix ? suffix[1].trim() : "";
+    const pair = splitCredit(label ? text.slice(0, suffix.index).trim() : text);
+    if (!pair) return [];
+    tracks.push({ ...pair, label, ...feature });
+  }
+  return tracks;
 }
 
 function normalizeMatchText(value) {
@@ -320,17 +365,21 @@ async function findAnnouncement(show, channel, now, fetchImpl, missing, events) 
     const number = episodeNumber(showId, details.title);
     const label = showId === "abgt" && !number && specialTitle(details.title);
     let event = scheduledBroadcast(player, now, video?.upcomingEventData?.startTime);
-    // Recover an unannounced special even if all pre-show checks were missed.
-    const start = Date.parse(metadata?.liveBroadcastDetails?.startTimestamp);
-    if (!event && label && start <= +now && start >= +now - DISCOVERY_WINDOW &&
-        !details.isUpcoming && !TranceSchedule.broadcasts(show).some(item => item.videoId === videoId)) {
+    // Recover a missed special or a moved numbered show from its actual start.
+    const live = metadata?.liveBroadcastDetails;
+    const start = Date.parse(live?.startTimestamp);
+    const next = number && number === show.nextEpisode?.number;
+    if (number && (details.isLive || live?.isLiveNow)) fetchImpl.liveEpisodes?.add(showId + " " + number);
+    if (!event && (label || next) && start <= +now && start >= +now - DISCOVERY_WINDOW && !details.isUpcoming) {
       event = { title: details.title, videoId, startsAt: new Date(start).toISOString() };
+      const end = Date.parse(live.endTimestamp);
+      if (end > start && end <= start + 86400000) event.endsAt = new Date(end).toISOString();
     }
     if (event) {
       if (number) event.number = number;
       if (label) event.specialTitle = label;
       events.push(event);
-      continue;
+      if (Date.parse(event.startsAt) > +now || !next) continue;
     }
     const date = Number.isFinite(start) ? TranceSchedule.broadcastDate(showId, start)
       : metadata?.publishDate?.slice(0, 10);
@@ -636,7 +685,7 @@ export function parseABGTFeed(xml, number) {
   return null;
 }
 
-async function fetchABGTVideo(number, fetchImpl) {
+async function fetchABGTVideo(number, fetchImpl, airing) {
   const query = encodeURIComponent(`Above & Beyond Group Therapy ${number}`);
   const searchResponse = await fetchImpl(
     `https://www.youtube.com/results?search_query=${query}`,
@@ -648,11 +697,11 @@ async function fetchABGTVideo(number, fetchImpl) {
 
   const searchHtml = await searchResponse.text();
   const broadcast = findYouTubeVideo(extractYouTubeInitialData(searchHtml), number);
-  const episode = await readABGTVideo(broadcast.videoId, number, fetchImpl);
+  const episode = await readABGTVideo(broadcast.videoId, number, fetchImpl, airing);
   return { ...episode, broadcast };
 }
 
-async function readABGTVideo(videoId, number, fetchImpl) {
+async function readABGTVideo(videoId, number, fetchImpl, airing) {
   const watchResponse = await fetchImpl(`https://www.youtube.com/watch?v=${videoId}`, {
     headers: { "User-Agent": "Mozilla/5.0" },
   });
@@ -662,7 +711,7 @@ async function readABGTVideo(videoId, number, fetchImpl) {
 
   const watchHtml = await watchResponse.text();
   if (number && watchHtml.includes("ytInitialPlayerResponse")) {
-    const verified = numberedRecording(number, videoId, watchHtml);
+    const verified = numberedRecording(number, videoId, watchHtml, airing);
     if (!verified) throw new Error(`YouTube metadata missing for ABGT ${number}.`);
     return verified;
   }
@@ -683,7 +732,7 @@ async function readABGTVideo(videoId, number, fetchImpl) {
   const tracklist = parseABGTTracklist(description);
   if (!tracklist.length) throw new Error(`No tracklist found for ABGT ${number}.`);
 
-  return { show: "abgt", number, date: dateMatch[1], tracklist };
+  return { show: "abgt", number, date: airing?.date ?? dateMatch[1], tracklist };
 }
 
 export async function fetchABGTEpisode(number, fetchImpl = fetch) {
@@ -696,7 +745,7 @@ export async function fetchNewYearSpecial(fetchImpl = fetch) {
   return { ...episode, title: "Best of 2025 · Part 2" };
 }
 
-function numberedRecording(number, videoId, html) {
+function numberedRecording(number, videoId, html, airing) {
   const player = parsePlayer(html);
   const video = player.videoDetails;
   const meta = player.microformat?.playerMicroformatRenderer;
@@ -705,11 +754,15 @@ function numberedRecording(number, videoId, html) {
       episodeNumber("abgt", video.title) !== number || video.isLive || video.isUpcoming || live?.isLiveNow) {
     throw new Error("Unconfirmed or unfinished ABGT recording");
   }
-  const instant = Date.parse(live?.startTimestamp ?? meta?.publishDate);
+  const start = Date.parse(live?.startTimestamp);
+  if (airing && (start > +airing.now || Date.parse(live?.endTimestamp) > +airing.now)) return null;
+  const published = Date.parse(meta?.publishDate);
+  let date = airing?.date;
+  if (Number.isFinite(start)) date = TranceSchedule.broadcastDate("abgt", start);
+  else if (!date && Number.isFinite(published)) date = TranceSchedule.broadcastDate("abgt", published);
   const tracklist = parseABGTTracklist(video.shortDescription ?? "");
-  if (!Number.isFinite(instant) || !tracklist.length) return null;
-  return { show: "abgt", number, date: TranceSchedule.broadcastDate("abgt", instant),
-    broadcast: { title: video.title, videoId }, tracklist };
+  if (!date || !tracklist.length) return null;
+  return { show: "abgt", number, date, broadcast: { title: video.title, videoId }, tracklist };
 }
 
 async function recentABGT(number, fetchImpl) {
@@ -724,25 +777,32 @@ async function recentABGT(number, fetchImpl) {
   }
 }
 
-export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known) {
-  let episode = await recentABGT(number, fetchImpl);
-  // A verified announcement survives feed eviction and search indexing delays.
-  if (!episode && /^[\w-]{11}$/.test(known?.videoId ?? "")) {
+export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known, airing) {
+  const entry = await recentABGT(number, fetchImpl);
+  // Atom supplies a publication date. Use the broadcast slot for ordinary
+  // uploads and require player evidence for stale or conflicting entries.
+  const stale = entry && airing && (Math.abs(Date.parse(entry.date) - Date.parse(airing.date)) > 3 * 86400000 ||
+    entry.date > TranceSchedule.broadcastDate("abgt", +airing.now));
+  const conflict = known?.videoId && known.videoId !== entry?.broadcast?.videoId;
+  if (entry && !stale && !conflict) {
+    return { ...entry, date: airing?.date ?? entry.date };
+  }
+  const videoId = known?.videoId ?? entry?.broadcast?.videoId;
+  if (/^[\w-]{11}$/.test(videoId ?? "")) {
     try {
-      episode = numberedRecording(number, known.videoId, await youtubeHtml("watch?v=" + known.videoId, fetchImpl));
+      const html = await youtubeHtml("watch?v=" + videoId, fetchImpl);
+      return numberedRecording(number, videoId, html, airing);
     } catch (error) {
       console.warn(`::warning::ABGT ${number} recording unavailable. ${error.message}`);
+      if (entry) return null;
     }
   }
-  if (!episode) {
-    try {
-      episode = await fetchABGTVideo(number, fetchImpl);
-    } catch (error) {
-      console.warn(`::warning::Skipping ABGT ${number} this run. ${error.message}`);
-      return null;
-    }
+  try {
+    return await fetchABGTVideo(number, fetchImpl, airing);
+  } catch (error) {
+    console.warn(`::warning::Skipping ABGT ${number} this run. ${error.message}`);
+    return null;
   }
-  return episode;
 }
 
 export function advanceSchedule(show, episode) {
@@ -785,6 +845,20 @@ async function fetchABGTSpecial(event, now, fetchImpl) {
   return episode;
 }
 
+// ASOT articles and ABGT descriptions can appear one section at a time.
+// Hold unusually short or entirely unidentified lists for retry. Historical
+// extraction, single-chapter matching and aligned rechecks stay independent.
+function readyToImport(episode, summary) {
+  if (!episode) return false;
+  if (episode.show !== "asot" && episode.show !== "abgt") return true;
+  const credits = episode.tracklist.filter(t => !TranceStats.isAsotTheme(t));
+  if (credits.length >= 10 && credits.some(t => !TranceStats.isIdTrack(t))) return true;
+  const reason = credits.length < 10 ? "only " + credits.length + " credits" : "no identified songs";
+  summary.push(episode.show.toUpperCase() + " " + (episode.number ?? episode.date) +
+    " held for review because the list contains " + reason + ".");
+  return false;
+}
+
 async function collectSpecials(show, episodes, now, fetchImpl, summary) {
   let changed = false;
   for (const event of TranceSchedule.broadcasts(show)) {
@@ -799,7 +873,7 @@ async function collectSpecials(show, episodes, now, fetchImpl, summary) {
     } catch (error) {
       console.warn(`::warning::${event.specialTitle} unavailable. ${error.message}`);
     }
-    if (!episode) {
+    if (!readyToImport(episode, summary)) {
       summary.push(`ABGT ${event.specialTitle} pending. Will retry on the next check.`);
       continue;
     }
@@ -877,9 +951,7 @@ export const episodeSources = {
   gdjb: { collect: collectGdjb },
   asot: {
     recheck: (episode, request) => fetchASOTEpisode(episode.number, request, { airDate: episode.date }),
-    fetchNumber: (next, slot, request) => fetchASOTEpisode(next.number, request, {
-      airDate: TranceSchedule.broadcastDate("asot", slot.start),
-    }),
+    fetchNumber: (next, slot, request) => fetchASOTEpisode(next.number, request, { airDate: next.date }),
   },
   abgt: {
     specials: collectSpecials,
@@ -894,8 +966,8 @@ export const episodeSources = {
       if (fromFeed?.broadcast?.videoId === videoId) return fromFeed;
       return numberedRecording(episode.number, videoId, await youtubeHtml("watch?v=" + videoId, request));
     },
-    fetchNumber: (next, slot, request) => fetchNextABGTEpisode(next.number, request,
-      slot.announcement?.number === next.number ? slot.announcement : next.broadcast),
+    fetchNumber: (next, slot, request, now = new Date()) => fetchNextABGTEpisode(next.number, request,
+      slot.announcement?.number === next.number ? slot.announcement : next.broadcast, { date: next.date, now }),
   },
 };
 
@@ -909,41 +981,9 @@ export async function refreshRecent(episodes, now, request, summary) {
     try {
       const fresh = await recheck(episode, request, now);
       if (!fresh) continue;
-      const saved = episode.tracklist;
-      const incoming = fresh.tracklist;
-      const isId = TranceStats.isIdTrack;
-      const same = i => TranceStats.trackKey(saved[i]) === TranceStats.trackKey(incoming[i]);
-      if (incoming.length < saved.length || saved.some((t, i) => !same(i) &&
-          (!isId(t) || saved.length !== incoming.length))) continue;
-      for (const [i, track] of saved.entries()) {
-        if (!isId(track) || isId(incoming[i])) continue;
-        // Require two known neighbours and preserve any published partial credit.
-        if (![i - 1, i + 1].every(j => saved[j] && !isId(saved[j]) && same(j))) continue;
-        if (!["artist", "title"].every(k => /^ID$/i.test(track[k]) ||
-            TranceStats.normalize(track[k]) === TranceStats.normalize(incoming[i][k]))) continue;
-        track.artist = incoming[i].artist;
-        track.title = incoming[i].title;
-        summary.push(name + " identified track " + (i + 1));
-        changed = true;
-      }
-      let labels = 0;
-      saved.forEach((track, index) => {
-        if (!track.label && incoming[index].label && same(index) && !isId(track)) {
-          track.label = incoming[index].label;
-          labels++;
-        }
-      });
-      if (labels) {
-        summary.push(name + " filled " + labels + " missing labels.");
-        changed = true;
-      }
-      if (incoming.length > saved.length) {
-        const extra = incoming.slice(saved.length);
-        saved.push(...extra);
-        if (episode.broadcast) delete episode.broadcast.chaptersChecked;
-        summary.push(name + " appended " + extra.length + " newly published credits.");
-        changed = true;
-      }
+      const source = fresh.sources?.[0] ?? (episode.show === "asot" ? asotUrl(episode.number)
+        : "https://www.youtube.com/watch?v=" + episode.broadcast.videoId);
+      if (mergeCredits(episode, fresh.tracklist, source, now, summary)) changed = true;
     } catch (error) {
       console.warn("::warning::" + name + " credit recheck unavailable. " + error.message);
     }
@@ -980,7 +1020,7 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
         throw new Error(`Inconsistent ${name} schedule at episode ${next.number}.`);
       }
       const slot = TranceSchedule.slot(show, next.date, +now);
-      if (!slot.finished) {
+      if (!slot.finished || fetchImpl.liveEpisodes?.has(show.id + " " + next.number)) {
         summary.push(name + " " + (slot.announcement?.specialTitle ?? next.number) + " has not finished yet.");
         break;
       }
@@ -994,21 +1034,15 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
       }
       let episode;
       try {
-        episode = await source.fetchNumber(next, slot, fetchImpl);
+        // Keep the weekly cursor intact. Give every numbered source the same
+        // local air date the calendar shows for this particular broadcast.
+        const date = (slot.announcement?.number ?? next.number) === next.number
+          ? TranceSchedule.broadcastDate(show.id, slot.start) : next.date;
+        episode = await source.fetchNumber({ ...next, date }, slot, fetchImpl, now);
       } catch (error) {
         console.warn(`::warning::${name} ${next.number} unavailable. ${error.message}`);
       }
-      // The feed can date a premiere to the upload. A verified recording
-      // matched after airtime also establishes the date if discovery ran late.
-      const videoId = episode?.broadcast?.videoId;
-      if (show.id === "abgt" && videoId) {
-        if (slot.announcement?.number === next.number && slot.announcement.videoId === videoId) {
-          episode.date = TranceSchedule.broadcastDate(show.id, slot.start);
-        } else if (next.broadcast?.videoId === videoId) {
-          episode.date = next.date;
-        }
-      }
-      if (!episode || episode.number !== next.number || episode.show !== show.id ||
+      if (!readyToImport(episode, summary) || episode.number !== next.number || episode.show !== show.id ||
           episode.date > TranceSchedule.broadcastDate(show.id, +now) ||
           episode.date <= show.latestEpisode.date || Date.parse(episode.date) < Date.parse(next.date) - 3 * 86400000) {
         const pending = `${name} ${next.number} pending. Latest saved episode is ${show.latestEpisode.number}.`;
@@ -1064,6 +1098,8 @@ export function sourceRequest(fetchImpl) {
     if (cacheable && pages.size < 12) pages.set(url, html);
     return new Response(html);
   };
+  // An official player still live past the scheduled end blocks this run only.
+  request.liveEpisodes = new Set();
   return request;
 }
 

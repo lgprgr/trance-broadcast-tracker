@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { aggregateStats, collectEpisodes, fetchNextABGTEpisode, parseABGTTracklist,
   refreshRecent, sourceRequest, updateAnnouncements, updateDurations } from "./update-data.mjs";
 import "../track-info.js";
+import { article } from "./fixtures.mjs";
 
 const now = new Date("2026-12-18T23:00Z");
 const song = { artist: "Artist", title: "Song" };
@@ -97,7 +98,7 @@ test("an early ASOT slot can import before Thursday without shifting the next we
     announcement: { number: 1309, startsAt: "2026-12-23T19:00:00Z", title: "ASOT 1309", videoId } };
   const episodes = [];
   await collectEpisodes({ shows: [show] }, episodes, "2026-12-23", () =>
-    new Response("<title>ASOT 1309</title><li>1. Artist - Song</li>"));
+    new Response(article(1309)));
   assert.equal(episodes[0].date, "2026-12-23");
   assert.equal(episodes[0].broadcast.videoId, videoId);
   assert.equal(show.nextEpisode.date, "2026-12-31");

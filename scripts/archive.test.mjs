@@ -378,12 +378,18 @@ test("GDJB covers every Thursday through the 2026 Year in Review", () => {
     const year = date.slice(0, 4);
     const entry = sample.find(e => e.date === date);
     assert.ok(TranceShows.available(year).includes("gdjb"));
-    assert.equal(entry.tracklist.length, 40);
-    assert.equal(entry.tracklist.at(-1).title, finale);
+    // Late credits may extend the two weeks still open at the December import.
+    assert.equal(entry.tracklist[39].title, finale);
     const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true } });
     const rows = sample.filter(e => e.date.startsWith(year));
     const total = entries => entries.reduce((n, e) => n + e.tracklist.length, 0);
-    assert.equal(total(rows.filter(e => e.date <= "2026-12-17")), year === "2025" ? 1659 : 1618);
+    if (year === "2025") {
+      assert.equal(entry.tracklist.length, 40);
+      assert.equal(total(rows), 1659);
+    } else {
+      assert.equal(total(rows.filter(e => e.date < "2026-12-10")), 1538);
+      assert.equal(rows.find(e => e.date === "2026-12-10").tracklist[39].title, "Ananke");
+    }
     assert.equal(tracks.reduce((n, t) => n + t.plays, 0), total(rows));
     assert.ok(entry.tracklist.every(t => !t.artist.includes("&amp;") && !("spotifyUrl" in t)));
   }
@@ -466,7 +472,10 @@ test("FSOE continues in 2026 with a complete Wednesday run and consistent annual
     assert.equal(e.date, new Date(Date.UTC(2026, 0, 7 + i * 7)).toISOString().slice(0, 10));
     assert.ok(e.sources.length && e.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
   }
-  assert.equal(initial.flatMap(e => e.tracklist).length, 1280);
+  assert.equal(initial.slice(0, 48).flatMap(e => e.tracklist).length, 1227);
+  // Keep the original last positions of 992 and 993 while allowing additions.
+  assert.equal(initial[48].tracklist[26].title, "Mega Space");
+  assert.equal(initial[49].tracklist[25].title, "Lumora");
   assert.ok(initial.filter(e => e.broadcast?.videoId).length >= 49);
   for (const mergeRemixes of [true, false]) {
     const tracks = TranceStats.applyFilters(years["2026"].tracks, { selectedShows: { fsoe: true }, mergeRemixes });

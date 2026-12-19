@@ -1,8 +1,10 @@
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { article, chapters } from "./fixtures.mjs";
 import {
   advanceSchedule,
   attachChapters,
@@ -171,7 +173,7 @@ test("a missing ASOT source leaves the schedule intact and allows ABGT to advanc
     if (url.includes("youtube.com/feeds/")) {
       return new Response(`<entry><yt:channelId>UCVE-ybBDg3UHSUylEVdPAsw</yt:channelId><title>Group Therapy 707 with Above &amp; Beyond</title>
         <published>2026-12-11T21:00:00Z</published>
-        <media:description>00:00:05 Artist - Track</media:description></entry>`);
+        <media:description>${chapters}</media:description></entry>`);
     }
     return new Response("", { status: 404 });
   });
@@ -191,7 +193,7 @@ test("catch-up checks each due episode in order and stops before future episodes
   const fetchImpl = (url) => {
     requests.push(url);
     const number = url.match(/asot-(\d+)/)[1];
-    return new Response(`<title>ASOT ${number}</title><li>1. A – B</li>`);
+    return new Response(article(number));
   };
   await collectEpisodes({ shows: [show] }, episodes, "2026-12-22", fetchImpl);
   assert.deepEqual(episodes.map((row) => row.number), [1307, 1308]);
@@ -386,7 +388,7 @@ test("only a data change advances the snapshot version, every check advances che
   await writeFile(join(directory, "episodes.json"), "[]");
   let published = false;
   const fetchImpl = async url => published && url.includes("listen-now")
-    ? new Response("<title>ASOT 1307</title><ol><li>1. Artist - Track</li></ol>")
+    ? new Response(article(1307))
     : new Response(null, { status: 404 });
   const run = day => updateData({ directory, fetchImpl, now: new Date(`2026-12-${day}T23:00:00Z`) });
   assert.equal((await run(10)).changed, false);
@@ -425,6 +427,42 @@ test("durations require a matching, finished official recording and are cached",
   assert.equal(broadcast.durationSeconds, 10840);
   assert.equal(await run(), false);
   assert.equal(calls, 4);
+});
+
+test("the pre-push check permits a late credit but rejects losing or rewriting a published position", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "tracker-candidate-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const save = (file, value) => writeFile(join(directory, file + ".json"), JSON.stringify(value));
+  const updatedAt = "2025-01-04T00:00:00Z";
+  const shows = [
+    ["asot", 1206, "2025-01-02", "2025-01-09"],
+    ["abgt", 609, "2024-12-20", "2025-01-10"],
+    ["fsoe", 892, "2025-01-01", "2025-01-08"],
+    ["gdjb", null, "2025-01-02", "2025-01-09"],
+  ].map(([id, number, date, next]) => ({
+    id, latestEpisode: { number, date, title: id },
+    nextEpisode: { number: number && number + 1, date: next },
+  }));
+  const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
+    tracklist: [{ artist: "DJ", title: "First" }] }));
+  await save("shows", { shows, updatedAt, checkedAt: updatedAt });
+  await save("previous", episodes);
+  async function check() {
+    await save("episodes", episodes);
+    await save("stats", aggregateStats(episodes, updatedAt));
+    return spawnSync(process.execPath, ["scripts/check-data.mjs", directory, join(directory, "previous.json")],
+      { encoding: "utf8" });
+  }
+  const tracks = episodes[2].tracklist;
+  tracks.push({ artist: "DJ", title: "Late" });
+  const valid = await check();
+  assert.equal(valid.status, 0, valid.stderr);
+  await save("previous", episodes);
+  tracks[0].title = "Replacement";
+  assert.match((await check()).stderr, /Changed fsoe 892 track 1 title/);
+  tracks[0].title = "First";
+  tracks.pop();
+  assert.match((await check()).stderr, /Shortened fsoe 892/);
 });
 
 test("chapters match full credits despite gaps, rejecting different remixes and invalid times", () => {

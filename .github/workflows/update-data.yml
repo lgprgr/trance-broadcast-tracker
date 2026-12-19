@@ -29,8 +29,11 @@ jobs:
           package-manager-cache: false
       - run: npm test
       - run: npm run update-data
-      - name: Verify refreshed snapshot
-        run: node scripts/check-data.mjs
+      - name: Test the proposed commit and verify the Pages data
+        run: |
+          npm test
+          git show HEAD:data/episodes.json > "$RUNNER_TEMP/previous.json"
+          bash scripts/stage-data.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/previous.json"
       - name: Commit refreshed data
         id: commit
         run: |

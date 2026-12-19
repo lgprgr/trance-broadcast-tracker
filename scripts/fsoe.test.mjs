@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { collectEpisodes, episodeSources, fsoeEpisode } from "./update-data.mjs";
+import { aggregateStats, collectEpisodes, episodeSources, fsoeEpisode } from "./update-data.mjs";
 
 const next = { number: 994, date: "2026-12-23" };
 const link = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-994-with-aly-fila-special";
@@ -43,6 +43,29 @@ test("FSOE verifies the fallback episode and keeps featured credits with inline 
   assert.equal(await fetchNumber(995), null);
 });
 
+test("an early or late FSOE uses the announced local day, keeps its replay and returns to Wednesday", async () => {
+  for (const date of ["2026-12-22", "2026-12-24"]) {
+    const announcement = { number: 994, videoId: "abc12345678", title: "Future Sound of Egypt 994",
+      startsAt: date + "T21:00:00Z", endsAt: date + "T23:30:00Z" };
+    const show = { id: "fsoe", name: "Future Sound of Egypt", nextEpisode: { ...next },
+      latestEpisode: { number: 993, date: "2026-12-16" }, announcement };
+    const episodes = [];
+    const run = time => collectEpisodes({ shows: [show] }, episodes, date, async url =>
+      new Response(url === link ? article : `<a href="${new URL(link).pathname}">`), new Date(date + time));
+    await run("T23:29:59Z");
+    assert.equal(episodes.length, 0);
+    const [pending] = TranceSchedule.calendar(show, Date.parse(announcement.endsAt), "America/Detroit").pending;
+    assert.equal(pending.date, date);
+    await run("T23:30:00Z");
+    assert.equal(episodes[0].date, pending.date);
+    assert.equal(episodes[0].broadcast.videoId, announcement.videoId);
+    assert.equal(show.latestEpisode.date, date);
+    assert.equal(show.nextEpisode.date, "2026-12-30");
+    assert.equal(aggregateStats(episodes, date).years[2026].totalEpisodes, 1);
+    assert.equal((await run("T23:31:00Z")).changed, false);
+  }
+});
+
 test("FSOE uses the verified Aly & Fila stream and follows Central European summer time", async () => {
   const { updateAnnouncements } = await import("./update-data.mjs");
   assert.equal(new Date(TranceSchedule.regularStart("fsoe", "2026-07-08")).toISOString(), "2026-07-08T20:00:00.000Z");
@@ -63,10 +86,23 @@ test("FSOE uses the verified Aly & Fila stream and follows Central European summ
     microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { startTimestamp: startsAt } } },
   };
   const show = { id: "fsoe", latestEpisode: { number: 993, date: "2026-12-16" }, nextEpisode: next };
-  await updateAnnouncements({ shows: [show] }, new Date("2026-12-19"), async url =>
+  const discover = now => updateAnnouncements({ shows: [show] }, now, async url =>
     new Response(url.endsWith(channelId + "/streams")
       ? `<script>var ytInitialData = ${JSON.stringify(listing)};</script>`
       : `<script>var ytInitialPlayerResponse = ${JSON.stringify(player)};</script>`));
+  await discover(new Date("2026-12-19"));
   assert.equal(show.announcement?.number, 994);
   assert.equal(show.announcement?.startsAt, startsAt);
+
+  // The next listing can reveal a changed start after the show has aired.
+  player.videoDetails.isUpcoming = false;
+  player.microformat.playerMicroformatRenderer.liveBroadcastDetails.startTimestamp = "2026-12-22T21:00:00Z";
+  const now = new Date("2026-12-22T23:30:00Z");
+  await discover(now);
+  const episodes = [];
+  await collectEpisodes({ shows: [show] }, episodes, "2026-12-22", async url =>
+    new Response(url === link ? article : `<a href="${new URL(link).pathname}">`), now);
+  assert.equal(episodes[0].date, "2026-12-22");
+  assert.equal(episodes[0].broadcast.videoId, videoId);
+  assert.equal(show.nextEpisode.date, "2026-12-30");
 });

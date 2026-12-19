@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { collectEpisodes } from "./update-data.mjs";
+import { aggregateStats, collectEpisodes } from "./update-data.mjs";
 import { parseFeed } from "./gdjb.mjs";
 import "../track-info.js";
 
@@ -60,4 +60,46 @@ test("GDJB runs use consecutive Thursdays and show dates instead of episode numb
   assert.deepEqual(markers(0), markers(2));
   assert.deepEqual(markers(1), markers(2));
   assert.deepEqual(markers(3), []);
+});
+
+test("GDJB holds conflicting partial credits and fills only the missing identity on the original post", async t => {
+  t.mock.method(console, "warn", () => {});
+  for (const [partial, corrected] of [["Known - ID", "Known - Song"], ["ID - Song", "Known - Song"]]) {
+    const schedule = show(), episodes = [];
+    const post = credit => item(24, tracks.replace("Artist - Title 2", credit));
+    await run(schedule, episodes, post(partial));
+    const saved = episodes[0].tracklist[2];
+    const annotations = { label: "Label", guest: "Guest", feature: "Highlight", startSeconds: 20 };
+    Object.assign(saved, annotations);
+    const original = structuredClone(episodes);
+    const conflict = await run(schedule, episodes, post("Other - Different"));
+    assert.equal(conflict.changed, false);
+    assert.match(conflict.summary.join(" "), /conflict.*track 3/i);
+    assert.deepEqual(episodes, original);
+    await run(schedule, episodes, post(corrected).replace("week-24", "other"));
+    assert.deepEqual(episodes, original);
+    assert.equal((await run(schedule, episodes, post(corrected))).changed, true);
+    const track = episodes[0].tracklist[2];
+    assert.deepEqual(track, {
+      ...annotations, artist: "Known", title: "Song",
+      resolution: { original: original[0].tracklist[2], sources: episodes[0].sources, checkedAt: "2026-12-31T20:00:00.000Z" },
+    });
+    const after = structuredClone(episodes);
+    assert.equal((await run(schedule, episodes, post(corrected))).changed, false);
+    assert.deepEqual(episodes, after);
+    const year = aggregateStats(episodes, "2026-12-31").years[2026];
+    assert.equal(year.totalTrackplays, 10);
+    assert.equal(year.tracks.find(t => t.title === "Song").plays, 1);
+  }
+});
+
+test("GDJB requires aligned known neighbours, including one at either end", async t => {
+  t.mock.method(console, "warn", () => {});
+  const schedule = show(), episodes = [];
+  const unknown = tracks.replace(/Artist - Title [0349]/g, "ID - ID");
+  await run(schedule, episodes, item(24, unknown));
+  assert.equal((await run(schedule, episodes, item(24, tracks))).changed, true);
+  const titles = episodes[0].tracklist.map(t => t.title);
+  assert.deepEqual([titles[0], titles[3], titles[4], titles[9]], ["Title 0", "ID", "ID", "Title 9"]);
+  assert.equal((await run(schedule, episodes, item(24, tracks))).changed, false);
 });

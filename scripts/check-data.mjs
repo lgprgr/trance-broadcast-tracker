@@ -13,6 +13,25 @@ const { shows, updatedAt, checkedAt } = load("shows");
 const episodes = load("episodes");
 const stats = load("stats");
 
+// The scheduled writer can append plays and identify IDs. Even a fully
+// regenerated snapshot must retain all previously published positions.
+if (process.argv[3]) {
+  const key = e => e.show + " " + (e.number ?? e.date);
+  const current = new Map(episodes.map(e => [key(e), e]));
+  for (const before of JSON.parse(readFileSync(process.argv[3], "utf8"))) {
+    const after = current.get(key(before));
+    assert.equal(after?.date, before.date, "Removed or moved " + key(before));
+    assert.ok(after.tracklist.length >= before.tracklist.length, "Shortened " + key(before));
+    for (const [i, track] of before.tracklist.entries()) {
+      for (const field of ["artist", "title"]) {
+        if (!/^ID$/i.test(track[field])) {
+          assert.equal(after.tracklist[i][field], track[field], `Changed ${key(before)} track ${i + 1} ${field}`);
+        }
+      }
+    }
+  }
+}
+
 function validDate(date) {
   return Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 }

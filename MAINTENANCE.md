@@ -42,6 +42,8 @@ node scripts/check-data.mjs
 | [shows.js](shows.js) | Show identities, date ranges, host columns and the weekly handover. |
 | [track-info.js](track-info.js) | Archive facts, Classic anniversaries and both annual rankings. |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
+| [scripts/credits.mjs](scripts/credits.mjs) | Compare recent tracklists, preserve known credits and record ID resolutions. |
+| [scripts/stage-data.sh](scripts/stage-data.sh) | Compact the three JSON files with `jq` and run the snapshot checks for both workflows. |
 | [scripts/recordings.mjs](scripts/recordings.mjs) | Daily public Mixcloud matching for ASOT and ABGT. |
 | [scripts/gdjb.mjs](scripts/gdjb.mjs) | GDJB podcast import, missing weeks and follow-up ID checks. |
 | [data/shows.json](data/shows.json) | Latest saved and next expected episodes, optional announcements, `checkedAt` and `updatedAt`. |
@@ -54,7 +56,7 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 
 ## Automated updates and deployment
 
-1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It tests the code, runs the updater and commits changed JSON to `main`. The job needs repository contents write access. If the schedule changes, update this guide and the [README](README.md). The header shows `checkedAt` as **Last broadcast check** and `updatedAt` as **TBT data updated** in the visitor’s time zone.
+1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It runs `npm test` before and after collection. Before committing, it validates the compact Pages data and compares it with the starting archive. Removed or moved episodes, shorter lists and changes to known artists or titles at saved positions block the push. The job needs repository contents write access. If the schedule changes, update this guide and the [README](README.md). The header shows `checkedAt` as **Last broadcast check** and `updatedAt` as **TBT data updated** in the visitor’s time zone.
 2. For ASOT, FSOE and ABGT the updater checks numbered episodes in sequence after their source-local slots finish. An off-day announcement replaces its nearest weekly slot without permanently changing the weekday. GDJB follows the [date-based podcast rules](#show-identities-and-assets). TATW and MI are closed archives. A missing numbered episode stops that numbered sequence while other shows can advance. An inconsistent sequence of episode numbers fails the run.
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed. When a feed entry is missing, the updater tries the verified announcement or saved video, then searches the official channel. The updater checks the Armin van Buuren, ASOT, Aly & Fila and Above & Beyond stream listings for announcements and missing video links. Official prefixes are stored as `feature` or `guest` on each play. They never change the artist, title, statistics key or chapter matching. The daily job requires no Spotify credentials.
 4. Check recent lists and missing recording details for up to 14 days. Preserve existing timestamps. Stop chapter lookups once all tracks have timestamps and the recording has a duration. Missing entries can be filled only when the full credit and occurrence count match. Completed lists can still be read for credit changes.
@@ -76,9 +78,15 @@ An explicit scheduled end or positive upcoming video length can supply `endsAt`.
 
 The browser clock handles the 24-hour highlight, final-hour countdown, LIVE badge and rollover without an extra workflow or stream request. The minute refresh still checks for published calendar changes. Exercise timing and holiday scenarios with `node --test scripts/schedule.test.mjs scripts/holiday.test.mjs`.
 
+### When a list stays pending
+
+ASOT and ABGT use the verified broadcast start in the show's time zone, then the matching announcement or regular slot. FSOE uses the same rule for both official articles and cue sheets. An early YouTube publication does not move a broadcast into the previous year. For a stale feed date or conflicting video ID, check the official player. If it is still live, the next run retries.
+
+New ASOT and ABGT imports, including ABGT specials, wait for at least ten song credits and one identified song. This is a conservative check for fragments of the usual two-hour shows. Review genuinely short editions manually. For ASOT check the article list, explicit numbering and hour restarts. For ABGT check for repeated or decreasing timestamps and untimed guest lists. Keep genuine repeats at distinct positions. Run `node --test scripts/collection.test.mjs scripts/holiday.test.mjs scripts/fsoe.test.mjs` after changes.
+
 ### Reviewing IDs
 
-For ASOT use the episode article. For ABGT use the verified YouTube description via the feed or video. Require a matching length, known surrounding credits, matching existing partial credits and unchanged known tracks. For GDJB use matching lists on the same podcast URL. Keep ambiguous IDs. Existing historical evidence remains in the archive. After 14 days, corrections require manual review.
+For ASOT use the episode article. For ABGT use the verified YouTube description via the feed or video. Require a matching length, known surrounding credits, matching existing partial credits and unchanged known tracks. For GDJB require the same podcast URL and allow one known neighbour at the first or last position. Adjacent IDs remain unresolved. The updater fills only explicit `ID` fields, preserves annotations and records the original credit, source and check time in `resolution`. A conflicting known credit holds the list for review. A longer list can add credits only after a matching prefix. After 14 days, corrections require manual review.
 
 ### Workflow dependencies and recovery
 

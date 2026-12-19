@@ -1,6 +1,6 @@
 import "../shows.js";
 import "../schedule.js";
-import "../stats.js";
+import { mergeCredits } from "./credits.mjs";
 
 const feed = "https://feed.podbean.com/gdjb/feed.xml";
 const day = 86400000;
@@ -98,25 +98,7 @@ export async function collectGdjb(show, episodes, now, request, summary) {
       try {
         const episode = gdjbEpisode(date, url, title, description);
         if (old) {
-          // Only resolve IDs in a matching list. Preserve any existing enrichment.
-          if (old.tracklist.length > episode.tracklist.length ||
-              old.tracklist.some((t, i) => !TranceStats.isIdTrack(t) &&
-                TranceStats.trackKey(t) !== TranceStats.trackKey(episode.tracklist[i]))) continue;
-          if (old.tracklist.length < episode.tracklist.length) {
-            if (old.tracklist.some((t, i) => TranceStats.trackKey(t) !== TranceStats.trackKey(episode.tracklist[i]))) continue;
-            const extra = episode.tracklist.slice(old.tracklist.length);
-            old.tracklist.push(...extra);
-            summary.push("GDJB " + date + " appended " + extra.length + " newly published credits.");
-            changed = true;
-            continue;
-          }
-          old.tracklist.forEach((track, i) => {
-            if (TranceStats.isIdTrack(track) && !TranceStats.isIdTrack(episode.tracklist[i])) {
-              old.tracklist[i] = episode.tracklist[i];
-              changed = true;
-              summary.push("GDJB " + date + " resolved track " + (i + 1));
-            }
-          });
+          if (mergeCredits(old, episode.tracklist, url, now, summary)) changed = true;
         } else {
           episodes.push(episode);
           saved.set(date, episode);

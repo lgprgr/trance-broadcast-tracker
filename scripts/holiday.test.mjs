@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aggregateStats, collectEpisodes, scheduledBroadcast, updateAnnouncements } from "./update-data.mjs";
+import { chapters } from "./fixtures.mjs";
+import { aggregateStats, collectEpisodes, scheduledBroadcast, sourceRequest, updateAnnouncements } from "./update-data.mjs";
 
 const channelId = "UCVE-ybBDg3UHSUylEVdPAsw";
 const zone = "America/Detroit";
 const regular = "qS0ARlCX60g";
 const part1 = "ZDuXF20o3Xw";
 const part2 = "Jef9bU3SgzY";
-const credits = "Tracklist:\n00:00:00 Intro\n00:01:04 Artist - Song (Label)";
+const credits = "Tracklist:\n00:00:00 Intro\n" + chapters.replace("00:00:30", "00:01:04");
 const watch = player => new Response("var ytInitialPlayerResponse = " + JSON.stringify(player) + ";</script>");
 
 function holiday() {
@@ -58,13 +59,27 @@ function holiday() {
   async function check(time, listing = true) {
     const now = new Date(time);
     const shows = { shows: [show] };
-    const refreshed = listing && await updateAnnouncements(shows, now, request, episodes);
-    const result = await collectEpisodes(shows, episodes, time.slice(0, 10), request, now);
+    const fetchImpl = sourceRequest(request);
+    const refreshed = listing && await updateAnnouncements(shows, now, fetchImpl, episodes);
+    const result = await collectEpisodes(shows, episodes, time.slice(0, 10), fetchImpl, now);
     return refreshed || result.changed;
   }
   const at = time => TranceSchedule.calendar(show, Date.parse(time), zone);
   return { show, episodes, players, add, finish, failed, requests, check, at };
 }
+
+test("a live overrun holds the feed until the next check, even when credits are present", async () => {
+  const { finish, players, check, episodes } = holiday();
+  finish(regular);
+  const details = players.get(regular).videoDetails;
+  details.isLive = true;
+  await check("2026-12-18T21:15Z");
+  assert.equal(episodes.length, 0);
+  details.isLive = false;
+  await check("2026-12-18T21:30Z");
+  assert.equal(episodes.length, 1);
+  assert.equal(episodes[0].date, "2026-12-18");
+});
 
 test("save all announcements within 15 days and roll one card forward without a refresh", async () => {
   const { show, players, check, at } = holiday();
@@ -121,7 +136,7 @@ test("late Christmas credits do not block January, consume 709 or duplicate annu
   const { years } = aggregateStats(episodes, "2027-01-10");
   for (const year of [2026, 2027]) {
     assert.equal(years[year].totalEpisodes, 2);
-    assert.equal(years[year].totalTrackplays, 2);
+    assert.equal(years[year].totalTrackplays, 40);
   }
 });
 

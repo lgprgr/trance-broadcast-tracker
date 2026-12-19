@@ -38,13 +38,9 @@ jobs:
         run: npm test
       - name: Stage public files
         run: |
-          mkdir -p public/data
+          bash scripts/stage-data.sh public/data
           cp -R marks public/
           cp index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
-          for name in shows episodes stats; do
-            jq -c . "data/$name.json" > "public/data/$name.json"
-          done
-          node scripts/check-data.mjs public/data
       - name: Link the latest stable version in the footer
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
