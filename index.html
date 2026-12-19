@@ -32,23 +32,13 @@
       </header>
 
       <main id="top">
-        <div class="show-switches">
-          <div class="selector-row">
-            <span id="shows-label">Shows</span>
-            <div class="switches-row" role="group" aria-labelledby="shows-label"></div>
-          </div>
-          <div class="selector-row">
-            <span id="streams-label">Streams</span>
-            <div id="service-list" role="group" aria-labelledby="streams-label"></div>
-          </div>
-        </div>
-
         <nav class="timeline" aria-label="Broadcast timeline" hidden>
-          <div id="timeline-labels"></div>
+          <div id="timeline-labels" role="group" aria-label="Shows"></div>
           <div id="timeline-scroll">
             <div id="year-options" role="group" aria-label="Choose a year"></div>
           </div>
         </nav>
+        <div id="service-list" role="group" aria-label="Streams"></div>
 
         <p id="empty-selection" role="status" hidden></p>
         <section class="calendar-panel" id="shows" aria-label="Broadcast calendar">
@@ -73,7 +63,7 @@
           <div class="show-wheel">
             <div class="show-headings" id="tracklist-headings" aria-live="polite"></div>
           </div>
-          <div class="tracklists-grid" id="tracklist-content"></div>
+          <div id="tracklist-content"></div>
         </section>
 
         <section class="statistics-panel" id="statistics" aria-label="Annual track rankings">

@@ -41,7 +41,7 @@
   function available(year) {
     return Object.keys(shows).filter(id => {
       const { debut, finale } = shows[id];
-      return (!shows[id].archiveFrom || year >= shows[id].archiveFrom) && debut <= year + "-12-31" && (!finale || finale >= year + "-01-01");
+      return debut <= year + "-12-31" && (!finale || finale >= year + "-01-01");
     });
   }
 

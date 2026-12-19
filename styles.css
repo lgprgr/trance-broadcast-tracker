@@ -12,7 +12,6 @@
   --gdjb-accent: #ffb375;
   --abgt-accent: #b5a1ff;
   --companion: var(--abgt-accent);
-  --purple: #8e72ff;
   --green: #65db86;
   --radius-lg: 26px;
   --radius-md: 18px;
@@ -158,29 +157,7 @@ a {
   padding-right: 12px;
   border-right: 1px solid var(--line);
 }
-#timeline-labels button {
-  display: grid;
-  height: var(--lane);
-  grid-template-columns: 32px 1fr;
-  align-items: center;
-  justify-items: center;
-  text-align: left;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: .04em;
-  color: var(--accent);
-}
-#timeline-labels button:hover { filter: brightness(1.25); }
-#timeline-labels button span { justify-self: start; }
-#timeline-labels small {
-  display: block;
-  margin-top: 1px;
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
-}
+#timeline-labels .logo-toggle { width: 42px; height: var(--lane); }
 #timeline-labels .radio-logo { object-fit: contain; width: 29px; height: 29px; }
 #timeline-labels [data-show="asot"] .radio-logo { width: 32px; }
 
@@ -231,6 +208,7 @@ a {
   display: grid;
   place-items: center;
 }
+.rail.muted { --accent: #70757d; }
 .rail.active::before {
   position: absolute;
   left: 0;
@@ -276,8 +254,7 @@ a {
 @media (max-width: 630px) {
   .timeline { padding: 10px; }
   #timeline-labels { padding-right: 7px; }
-  #timeline-labels small { font-size: 8px; }
-  #timeline-labels button { grid-template-columns: 27px 1fr; font-size: 10px; gap: 4px; }
+  #timeline-labels .logo-toggle { width: 36px; }
   #timeline-labels .radio-logo, #timeline-labels [data-show="asot"] .radio-logo { width: 26px; }
 }
 
@@ -340,7 +317,6 @@ h2 {
   gap: 12px;
 }
 
-.show-headings.single-show,
 .episode-week.single-show {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -440,16 +416,12 @@ h2 {
   .turn-face { transition: none; }
 }
 
-.calendar-event,
-.empty-calendar {
+.calendar-event {
   min-width: 0;
   padding: 18px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.025);
-}
-
-.calendar-event {
   --show-color: var(--accent);
   background:
     linear-gradient(145deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 60%),
@@ -711,15 +683,6 @@ footer a:hover {
   text-underline-offset: 3px;
 }
 
-.empty-calendar {
-  grid-column: 1 / -1;
-  min-height: 150px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  text-align: center;
-}
-
 .show-column-heading {
   display: flex;
   gap: 12px;
@@ -863,7 +826,6 @@ button.episode-summary:hover,
   padding: 0 16px 12px;
   background: linear-gradient(color-mix(in srgb, var(--accent) 4%, transparent), transparent 240px);
 }
-.listen { margin-top: 10px; font-weight: 600; }
 .episode-tracklist .track-sources:first-child { padding-top: 8px; }
 
 .track-row {
@@ -1056,32 +1018,15 @@ button.episode-summary:hover,
     rgba(255, 255, 255, 0.035);
 }
 
-.show-switches {
-  margin-top: 12px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(110deg, #1b2129, #17191e 55%, #1b1923);
-}
-.selector-row {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-}
-.selector-row + .selector-row { border-top: 1px solid var(--line); }
-.selector-row > span {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-}
-.selector-row .switches-row, #service-list, .service-group, .service {
+#service-list, .service-group, .service {
   display: flex;
   align-items: center;
-  gap: 0;
 }
-.selector-row .switches-row, #service-list { flex-wrap: wrap; }
+#service-list {
+  margin-top: 12px;
+  justify-content: center;
+  container-type: inline-size;
+}
 .logo-toggle, .spotify-settings {
   position: relative;
   display: grid;
@@ -1090,8 +1035,7 @@ button.episode-summary:hover,
   border-radius: 8px;
   height: 42px;
 }
-.show-switches { --switch-width: 88px; }
-.logo-toggle { width: var(--switch-width); padding: 0; }
+.service .logo-toggle { width: 88px; }
 .service { position: relative; }
 .logo-toggle input {
   pointer-events: none;
@@ -1110,26 +1054,14 @@ button.episode-summary:hover,
   font-weight: 600;
   transition: filter .15s, color .15s;
 }
-.logo-toggle .radio-logo { width: 26px; height: 26px; object-fit: contain; }
-.logo-toggle[data-show="asot"] .radio-logo { width: 34px; }
 .logo-toggle input:not(:checked) + .toggle-face {
   color: #b5b9bf;
   filter: grayscale(1) brightness(.86);
 }
 .logo-toggle input:not(:checked) + .toggle-face img { opacity: .7; }
-.logo-toggle:has(:checked)::after {
-  content: "";
-  position: absolute;
-  bottom: 3px;
-  height: 2px;
-  width: 17px;
-  border-radius: 4px;
-  background: var(--accent);
-}
 .logo-toggle:has(:disabled) { cursor: default; }
 .logo-toggle:not(:has(:disabled)):hover, .spotify-settings:hover { background: #ffffff0b; }
 .logo-toggle:has(:focus-visible), .spotify-settings:focus-visible { outline: 2px solid var(--accent); }
-.switches-row .logo-toggle + .logo-toggle::before,
 .service + .service::before, .service-group + .service-group .service:first-child::before {
   position: absolute;
   left: 0;
@@ -1370,16 +1302,9 @@ td:nth-child(2) {
 }
 .spotify-settings:hover { color: var(--ink); }
 @media (max-width: 720px) {
-  .show-switches { padding: 3px 8px; container-type: inline-size; }
-  .selector-row {
-    --switch-width: min(80px, calc((100cqi - 64px) / 4));
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .switches-row .logo-toggle { flex: 0 1 var(--switch-width); min-width: 0; }
-  .selector-row .switches-row { flex-wrap: nowrap; }
-  .selector-row > span { font-size: 9px; letter-spacing: .06em; }
+  #service-list { flex-direction: column; }
+  .service .logo-toggle { width: min(88px, 25cqi); }
   .service-group + .service-group .service:first-child::before { display: none; }
-  #service-list { flex-direction: column; align-items: start; }
   .service .toggle-face { font-size: 10px; gap: 3px; }
 }
 @media (max-width: 410px) {
@@ -1396,10 +1321,10 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
   .calendar-event-footer { column-gap: 3px; }
   .calendar-event-footer .media-links > :is(.audio-link,.youtube-link) { width: 28px; }
 }
-.hide-youtube :is(.youtube-link,.track-timestamp,footer .official a[data-show="abgt"]),
-.hide-live :is(.audio-link.live,footer .official a[data-show="gdjb"]),
+.hide-youtube :is(.youtube-link,.track-timestamp),
+.hide-live .audio-link.live,
 .hide-podbean .audio-link.podbean, .hide-archive .audio-link.archive,
-.hide-mixcloud :is(.audio-link.mixcloud,footer .official a[data-show="tatw"]) { display: none; }
+.hide-mixcloud .audio-link.mixcloud { display: none; }
 
 :is(.tracklists-panel, .statistics-panel) .panel-heading {
   display: flex;

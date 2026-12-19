@@ -34,6 +34,25 @@ test("early publications wait until the broadcast ends and duplicate posts do no
   assert.throws(() => parseFeed(item(21)), /No dated/);
 });
 
+test("GDJB holds competing posts in either order and honours an existing podcast choice", async t => {
+  t.mock.method(console, "warn", () => {});
+  const bonus = item(23).replace("Studio", "Bonus compilation");
+  const other = item(25, tracks.replace("Title 2", "Different"));
+  const posts = [other, item(24), bonus, item(24), item(31)];
+  for (const feed of [posts.join(""), posts.reverse().join("")]) {
+    const schedule = show(), episodes = [];
+    const result = await run(schedule, episodes, feed);
+    assert.equal(result.summary.filter(line => /2026-12-24 conflict/.test(line)).length, 1);
+    assert.equal(schedule.nextEpisode.date, "2026-12-24");
+    assert.deepEqual(episodes.map(e => e.date), ["2026-12-31"]);
+    await run(schedule, episodes, bonus + item(24) + item(24));
+    assert.equal(episodes[1].sources[0], "https://gdjb.podbean.com/e/week-24/");
+    const saved = structuredClone(episodes);
+    assert.equal((await run(schedule, episodes, feed)).changed, false);
+    assert.deepEqual(episodes, saved);
+  }
+});
+
 test("a missing week stays due while later entries load and ID corrections remain possible", async t => {
   t.mock.method(console, "warn", () => {});
   const schedule = show(), episodes = [];
@@ -98,7 +117,9 @@ test("GDJB requires aligned known neighbours, including one at either end", asyn
   const schedule = show(), episodes = [];
   const unknown = tracks.replace(/Artist - Title [0349]/g, "ID - ID");
   await run(schedule, episodes, item(24, unknown));
-  assert.equal((await run(schedule, episodes, item(24, tracks))).changed, true);
+  const result = await run(schedule, episodes, item(24, tracks));
+  assert.equal(result.changed, true);
+  assert.match(result.summary.join(" "), /held ID changes.*4, 5/);
   const titles = episodes[0].tracklist.map(t => t.title);
   assert.deepEqual([titles[0], titles[3], titles[4], titles[9]], ["Title 0", "ID", "ID", "Title 9"]);
   assert.equal((await run(schedule, episodes, item(24, tracks))).changed, false);

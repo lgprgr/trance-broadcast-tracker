@@ -63,6 +63,7 @@ export async function refreshRecordings(episodes, request, summary) {
       count += added;
       summary.push(show.toUpperCase() + " Mixcloud checked " + data.length + " uploads, linked " + added + ".");
     } catch (error) {
+      summary.push(show.toUpperCase() + " Mixcloud catalog unavailable.");
       console.warn("::warning::Mixcloud " + show + " unavailable. " + error.message);
     }
   }

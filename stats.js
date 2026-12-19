@@ -95,8 +95,7 @@
       }
 
       entry.plays += track.plays;
-      const trackPerShow = track.perShow ?? {};
-      Object.entries(trackPerShow).forEach(([show, plays]) => {
+      Object.entries(track.perShow).forEach(([show, plays]) => {
         entry.perShow[show] = (entry.perShow[show] ?? 0) + plays;
       });
       entry.variants.push({
@@ -117,25 +116,18 @@
   }
 
   function projectShows(tracks, selectedShows) {
-    const enabledShows = Object.entries(selectedShows ?? {})
+    const enabledShows = Object.entries(selectedShows)
       .filter(([, enabled]) => enabled)
       .map(([show]) => show);
 
     if (!enabledShows.length) return [];
 
     return tracks.flatMap((track) => {
-      const sourcePerShow = track.perShow ?? {};
-      if (
-        !track.perShow &&
-        track.shows?.length === 1
-      ) {
-        sourcePerShow[track.shows[0]] = track.plays;
-      }
       const projectedPerShow = {};
       let plays = 0;
 
       enabledShows.forEach((show) => {
-        const count = sourcePerShow[show] ?? 0;
+        const count = track.perShow[show] ?? 0;
         if (count > 0) {
           projectedPerShow[show] = count;
           plays += count;
@@ -157,7 +149,7 @@
     let filtered = projectShows(
       tracks,
       options.selectedShows ?? Object.fromEntries(tracks.flatMap(track =>
-        (track.shows ?? Object.keys(track.perShow ?? {})).map(id => [id, true]))),
+        Object.keys(track.perShow).map(id => [id, true]))),
     );
 
     if (options.hideIds) {
@@ -254,7 +246,6 @@
     isAsotTheme,
     isIdTrack,
     mergeRemixes,
-    projectShows,
     spotifySearch,
     hasChapter,
     rankingChapters,

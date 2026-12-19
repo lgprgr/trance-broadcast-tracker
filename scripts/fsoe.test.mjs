@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aggregateStats, collectEpisodes, episodeSources, fsoeEpisode } from "./update-data.mjs";
+import { aggregateStats, collectEpisodes, episodeSources, fsoeEpisode, refreshRecent } from "./update-data.mjs";
 
 const next = { number: 994, date: "2026-12-23" };
 const link = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-994-with-aly-fila-special";
@@ -41,6 +41,16 @@ test("FSOE verifies the fallback episode and keeps featured credits with inline 
   assert.equal(entry.tracklist.length, 11);
   assert.equal(entry.tracklist[0].feature, "Wonder of the Week");
   assert.equal(await fetchNumber(995), null);
+  const [sheet] = entry.sources;
+  const official = article.replace("A &amp; B – One (Club Mix)", "Artist - Pieces")
+    .replaceAll("X - Track", "Artist - Song")
+    .replace("13. Outro", "13. Artist - Late");
+  const recheck = () => refreshRecent([entry], new Date("2026-12-24"), url =>
+    new Response(url === link ? official : `<a href="${new URL(link).pathname}">`), []);
+  assert.equal(await recheck(), true);
+  assert.deepEqual(entry.sources, [link, sheet]);
+  assert.equal(entry.tracklist.at(-1).title, "Late");
+  assert.equal(await recheck(), false);
 });
 
 test("an early or late FSOE uses the announced local day, keeps its replay and returns to Wednesday", async () => {

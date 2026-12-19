@@ -54,9 +54,8 @@
   }
 
   function broadcasts(show) {
-    // Older snapshots stored just the latest pending numbered broadcast.
     return [show.announcement, ...(show.laterAnnouncements ?? []),
-      ...(show.pendingBroadcasts ?? []), show.lastBroadcast].filter(Boolean);
+      ...(show.pendingBroadcasts ?? [])].filter(Boolean);
   }
 
   function slot(show, date, now) {
@@ -121,6 +120,6 @@
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 
-  root.TranceSchedule = { calendar, countdown, eveningTime, regularStart, slot, broadcastEnd,
+  root.TranceSchedule = { calendar, countdown, regularStart, slot, broadcastEnd,
     broadcastDate, broadcasts };
 })(globalThis);

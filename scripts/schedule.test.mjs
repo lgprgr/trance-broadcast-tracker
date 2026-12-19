@@ -104,6 +104,7 @@ test("use a preannounced end or premiere length and reject invalid or elapsed le
 test("older missing tracklists stay separate and the latest schedule survives rollover", async t => {
   t.mock.method(console, "warn", () => {});
   const s = show();
+  s.latestEpisode = { number: 706, date: "2026-12-04" };
   s.nextEpisode = { number: 707, date: "2026-12-11" };
   s.announcement = stream;
   const active = calendar(s, start + 60 * minute, zone);
@@ -119,7 +120,8 @@ test("older missing tracklists stay separate and the latest schedule survives ro
 test("GDJB follows Eastern noon and retries missing broadcasts without inferring numbers", async t => {
   t.mock.method(console, "warn", () => {});
   assert.equal(regularStart("gdjb", "2026-07-02"), Date.parse("2026-07-02T16:00:00Z"));
-  const sample = { id: "gdjb", nextEpisode: { date: "2026-12-24", number: null } };
+  const sample = { id: "gdjb", latestEpisode: { date: "2026-12-17", number: null },
+    nextEpisode: { date: "2026-12-24", number: null } };
   const now = new Date("2026-12-24T19:01:00Z");
   const { pending, upcoming } = calendar(sample, +now, zone);
   assert.equal(upcoming.start, Date.parse("2026-12-31T17:00:00Z"));
@@ -128,6 +130,13 @@ test("GDJB follows Eastern noon and retries missing broadcasts without inferring
   const request = () => { requests++; return { ok: false, status: 503 }; };
   const schedule = { shows: [sample] };
   await updateAnnouncements(schedule, now, request);
-  await collectEpisodes(schedule, [], "2026-12-24", request, now);
-  assert.equal(requests, 1);
+  assert.equal(requests, 0);
+  const episodes = [];
+  for (const date of ["2026-12-24", "2026-12-25"]) {
+    const result = await collectEpisodes(schedule, episodes, date, request, new Date(date + "T19:01Z"));
+    assert.equal(result.changed, false);
+    assert.deepEqual(sample.nextEpisode, { date: "2026-12-24", number: null });
+    assert.deepEqual(episodes, []);
+  }
+  assert.equal(requests, 2);
 });

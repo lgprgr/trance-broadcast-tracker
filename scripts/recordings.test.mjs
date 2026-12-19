@@ -7,15 +7,31 @@ function upload(name, slug, account = "ArminvanBuuren") {
   return { name, url: "https://www.mixcloud.com/" + account + "/" + slug + "/", audio_length: 7200 };
 }
 
-test("catalog matches require the correct host and an unambiguous episode", () => {
+test("catalog matches reject each invalid upload even when it is the only candidate", () => {
+  const name = "A State of Trance Episode 123";
+  for (const [number, item] of [
+    [123, upload(name, "wrong-owner", "other")],
+    [123, upload(name + "4", "longer-number")],
+    [123, upload(name + ".5", "fractional")],
+    [123, upload(name, "nested/path")],
+    [123, { ...upload(name, "clip"), audio_length: 899 }],
+    [1206, upload("A State of Trance Episode 1206 Year Mix 2024", "year-mix")],
+  ]) {
+    const episode = { show: "asot", number };
+    assert.equal(matchMixcloud([episode], "asot", [item]), 0, item.url);
+    assert.equal(episode.mixcloud, undefined, item.url);
+  }
+});
+
+test("conflicting uploads stay unlinked and a saved recording survives later matches", () => {
   const episode = { show: "asot", number: 123 };
   const name = "A State of Trance Episode 123";
-  const items = [upload(name, "a", "other"), upload(name + "4", "b"),
-    upload(name + ".5", "c"), upload(name, "x/y"), upload(name, "a"), upload(name, "b")];
-  assert.equal(matchMixcloud([episode], "asot", items), 0);
-  assert.equal(matchMixcloud([episode], "asot", [items[4]]), 1);
-  assert.equal(matchMixcloud([episode], "asot", [items[5]]), 0);
-  assert.equal(episode.mixcloud["Full episode"], items[4].url);
+  const first = upload(name, "a"), other = upload(name, "b");
+  assert.equal(matchMixcloud([episode], "asot", [first, other]), 0);
+  assert.equal(episode.mixcloud, undefined);
+  assert.equal(matchMixcloud([episode], "asot", [first]), 1);
+  assert.equal(matchMixcloud([episode], "asot", [other]), 0);
+  assert.equal(episode.mixcloud["Full episode"], first.url);
 });
 
 test("split shows keep their parts while separate broadcast dates get their own links", () => {
@@ -30,14 +46,21 @@ test("split shows keep their parts while separate broadcast dates get their own 
   assert.equal(rows[2].mixcloud["Full episode"], items[2].url);
 });
 
-test("one unavailable catalog does not block the other or overwrite existing recordings", async t => {
+test("one unavailable catalog is retried without refetching the completed show", async t => {
   t.mock.method(console, "warn", () => {});
   const rows = [{ show: "asot", number: 1 }, { show: "abgt", number: 699 }];
   const item = upload("Group Therapy 699 with Above & Beyond", "guest-l%C3%B8rean", "aboveandbeyond");
-  const request = url => url.includes("aboveandbeyond") ? Response.json({ data: [item] }) : new Response(null, { status: 503 });
+  const requests = [];
+  const request = url => {
+    requests.push(new URL(url).pathname);
+    return url.includes("aboveandbeyond") ? Response.json({ data: [item] }) : new Response(null, { status: 503 });
+  };
   assert.equal(await refreshRecordings(rows, request, []), true);
   assert.equal(rows[1].mixcloud["Full episode"], item.url);
+  assert.deepEqual(requests.sort(), ["/ArminvanBuuren/cloudcasts/", "/aboveandbeyond/cloudcasts/"]);
+  requests.length = 0;
   assert.equal(await refreshRecordings(rows, request, []), false);
+  assert.deepEqual(requests, ["/ArminvanBuuren/cloudcasts/"]);
 });
 
 test("recordings stay attached to their actual series, episode and part", () => {

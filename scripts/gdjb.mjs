@@ -1,6 +1,7 @@
 import "../shows.js";
 import "../schedule.js";
 import { mergeCredits } from "./credits.mjs";
+import { isDeepStrictEqual } from "node:util";
 
 const feed = "https://feed.podbean.com/gdjb/feed.xml";
 const day = 86400000;
@@ -14,7 +15,7 @@ function decode(value) {
 
 // Publication can precede the Christmas broadcast or follow a Thursday show.
 // Reject off-week bonus posts instead of treating them as another episode.
-export function airDate(published) {
+function airDate(published) {
   const date = new Date(published);
   const shift = 4 - date.getUTCDay();
   if (shift < -2 || shift > 1) return null;
@@ -59,10 +60,10 @@ export function gdjbEpisode(date, url, title, description) {
     tracklist.push(track);
   }
   if (tracklist.length < 10) throw Error("Incomplete GDJB tracklist");
-  if (!title.trim()) throw Error("Missing GDJB title");
   const subtitle = decode(title).replace(/^(?:Markus Schulz - )?Global DJ Broadcast[: -]*/i, "")
     .replace(/^Marksu Schulz /, "Markus Schulz ").replace(/^Markus Schulz Year in Review/, "Year in Review")
     .replace(/ (Part \d)$/, " · $1").replace(/ \([A-Z][a-z]{2} \d{1,2} 20\d\d\)$/, "");
+  if (!subtitle.trim()) throw Error("Missing GDJB title");
   return { show: "gdjb", number: null, date, title: subtitle, sources: [url], tracklist };
 }
 
@@ -82,6 +83,35 @@ export function parseFeed(xml) {
   return items;
 }
 
+function selectPost(date, items, old, summary) {
+  const candidates = [];
+  const verified = old?.sources?.find(url => url.startsWith("https://gdjb.podbean.com/e/"));
+  for (const { url, title, description } of items) {
+    if (old && url !== verified) continue;
+    if (!old && (url.endsWith("/afterdark2025/") || /\bbonus\b/i.test(title) || /[/_-]bonus[/_-]/i.test(url))) continue;
+    try {
+      candidates.push(gdjbEpisode(date, url, title, description));
+    } catch (error) {
+      const message = `GDJB ${date} rejected a podcast entry. ${error.message}`;
+      if (!summary.includes(message)) summary.push(message);
+      console.warn("::warning::" + message);
+    }
+  }
+  if (old && !items.some(item => item.url === verified)) {
+    summary.push(`GDJB ${date} kept the saved source. No matching podcast URL in this feed.`);
+  }
+  // Copies of the same post can include a later, longer description.
+  // Only a matching prefix establishes that one supersedes the other.
+  candidates.sort((a, b) => b.tracklist.length - a.tracklist.length);
+  const [first, ...rest] = candidates;
+  if (rest.some(item => item.sources[0] !== first.sources[0] || item.title !== first.title ||
+      !isDeepStrictEqual(item.tracklist, first.tracklist.slice(0, item.tracklist.length)))) {
+    summary.push(`GDJB ${date} conflicting podcast entries. Held for review.`);
+    return;
+  }
+  return first;
+}
+
 export async function collectGdjb(show, episodes, now, request, summary) {
   const saved = new Map(episodes.filter(e => e.show === "gdjb").map(e => [e.date, e]));
   let changed = false;
@@ -91,25 +121,24 @@ export async function collectGdjb(show, episodes, now, request, summary) {
     const items = parseFeed(await response.text());
     summary.push("GDJB checked " + items.length + " podcast entries through " +
       items.map(item => item.date).sort().at(-1) + ".");
-    for (const { date, url, title, description } of items) {
+    const weeks = Map.groupBy(items, item => item.date);
+    for (const date of [...weeks.keys()].sort()) {
       if (date < TranceShows.shows.gdjb.firstWeeklyDate || !TranceSchedule.slot(show, date, +now).finished) continue;
       const old = saved.get(date);
-      if (old && (!old.sources?.includes(url) || +now - Date.parse(date) > 14 * day)) continue;
-      try {
-        const episode = gdjbEpisode(date, url, title, description);
-        if (old) {
-          if (mergeCredits(old, episode.tracklist, url, now, summary)) changed = true;
-        } else {
-          episodes.push(episode);
-          saved.set(date, episode);
-          changed = true;
-          summary.push("GDJB " + date + " added with " + episode.tracklist.length + " tracks.");
-        }
-      } catch (error) {
-        console.warn("::warning::GDJB " + date + " skipped. " + error.message);
+      if (old && +now - Date.parse(date) > 14 * day) continue;
+      const episode = selectPost(date, weeks.get(date), old, summary);
+      if (!episode) continue;
+      if (old) {
+        if (mergeCredits(old, episode.tracklist, episode.sources[0], now, summary)) changed = true;
+      } else {
+        episodes.push(episode);
+        saved.set(date, episode);
+        changed = true;
+        summary.push("GDJB " + date + " added with " + episode.tracklist.length + " tracks.");
       }
     }
   } catch (error) {
+    summary.push("GDJB podcast feed unavailable or invalid.");
     console.warn("::warning::GDJB update unavailable. " + error.message);
   }
   // Keep the first gap due even if a later podcast arrives before it.
@@ -121,6 +150,10 @@ export async function collectGdjb(show, episodes, now, request, summary) {
     show.nextEpisode = { date: due, number: null };
     changed = true;
   }
-  if (TranceSchedule.slot(show, due, +now).finished) console.warn("::warning::GDJB " + due + " pending.");
+  if (TranceSchedule.slot(show, due, +now).finished) {
+    summary.push("GDJB " + due + " pending.");
+  } else {
+    summary.push("GDJB next due " + due + ".");
+  }
   return changed;
 }

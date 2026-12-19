@@ -6,7 +6,7 @@ New to the project? Start with the [data flow and repair walkthrough](docs/HANDO
 
 ## Local checks
 
-Use Node.js 24 to match the update workflow. The scripts use Node built-ins and have no package dependencies. Run these commands from the repository root.
+Use Node.js 24 to match the update workflow. The scripts use Node built-ins and have no package dependencies. Run these commands from the repository root. Staging the compact Pages files also requires `jq`.
 
 ```sh
 npm test
@@ -22,9 +22,11 @@ git diff -- data/shows.json
 
 Inspect new episode numbers, dates, track counts and video IDs before publishing. If nothing changed, expect only `checkedAt` to advance. For a local preview, follow [Run locally](README.md#run-locally).
 
+The updater validates the starting files before contacting providers. It stages the proposed JSON under `data/.update-data`, checks it against the starting archive and replaces the schedule last. A write error triggers rollback. An interruption can leave this directory behind and block another run. First make sure no updater is running. Preserve a copy of the directory and run `node scripts/check-data.mjs`. If the snapshot is inconsistent, verify the backup with `node scripts/check-data.mjs data/.update-data/before` and restore all three files together from that verified set. Verify the restored data before moving `.update-data` out of `data` and retrying. Publish the three files as one Git commit.
+
 ### Check the saved snapshot
 
-Run this read-only check after importing data or changing an aggregation rule. It checks tracklists, episode identities, the latest and next episodes, and the shared version. It also compares the saved statistics with a fresh calculation. The workflows run the same check before committing data and on the files staged for Pages.
+Run this read-only check after importing data or changing an aggregation rule. It checks tracklists, consecutive numbers within each series, weekly schedule anchors, announcements, replay metadata and the shared version. It also compares the saved statistics with a fresh calculation. Moved broadcasts can have a different weekday from the regular anchor. Dated specials and separate parts do not consume episode numbers. The workflows run the same check before committing data and on the files staged for Pages.
 
 ```sh
 node scripts/check-data.mjs
@@ -43,6 +45,8 @@ node scripts/check-data.mjs
 | [track-info.js](track-info.js) | Archive facts, Classic anniversaries and both annual rankings. |
 | [scripts/update-data.mjs](scripts/update-data.mjs) | Official source checks, parsing, schedule advancement, recording metadata and statistics generation. |
 | [scripts/credits.mjs](scripts/credits.mjs) | Compare recent tracklists, preserve known credits and record ID resolutions. |
+| [scripts/snapshot.mjs](scripts/snapshot.mjs) | Shared archive, schedule, evidence and statistics checks. |
+| [scripts/snapshot-files.mjs](scripts/snapshot-files.mjs) | Stage updates, preserve the starting files and recover from failed replacements. |
 | [scripts/stage-data.sh](scripts/stage-data.sh) | Compact the three JSON files with `jq` and run the snapshot checks for both workflows. |
 | [scripts/recordings.mjs](scripts/recordings.mjs) | Daily public Mixcloud matching for ASOT and ABGT. |
 | [scripts/gdjb.mjs](scripts/gdjb.mjs) | GDJB podcast import, missing weeks and follow-up ID checks. |
@@ -59,10 +63,12 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 1. [Update episode data](.github/workflows/update-data.yml) runs at `0 18 * * *` in `America/Detroit` or by manual dispatch on `main`. It runs `npm test` before and after collection. Before committing, it validates the compact Pages data and compares it with the starting archive. Removed or moved episodes, shorter lists and changes to known artists or titles at saved positions block the push. The job needs repository contents write access. If the schedule changes, update this guide and the [README](README.md). The header shows `checkedAt` as **Last broadcast check** and `updatedAt` as **TBT data updated** in the visitor’s time zone.
 2. For ASOT, FSOE and ABGT the updater checks numbered episodes in sequence after their source-local slots finish. An off-day announcement replaces its nearest weekly slot without permanently changing the weekday. GDJB follows the [date-based podcast rules](#show-identities-and-assets). TATW and MI are closed archives. A missing numbered episode stops that numbered sequence while other shows can advance. An inconsistent sequence of episode numbers fails the run.
 3. ASOT uses its official episode article. ABGT uses Above & Beyond’s YouTube feed. When a feed entry is missing, the updater tries the verified announcement or saved video, then searches the official channel. The updater checks the Armin van Buuren, ASOT, Aly & Fila and Above & Beyond stream listings for announcements and missing video links. Official prefixes are stored as `feature` or `guest` on each play. They never change the artist, title, statistics key or chapter matching. The daily job requires no Spotify credentials.
-4. Check recent lists and missing recording details for up to 14 days. Preserve existing timestamps. Stop chapter lookups once all tracks have timestamps and the recording has a duration. Missing entries can be filled only when the full credit and occurrence count match. Completed lists can still be read for credit changes.
+4. The daily run rechecks saved tracklists and missing recording details for 14 days from the broadcast date, measured from midnight UTC on the stored date. A late first import does not restart this window. Complete recordings skip chapter lookups but remain eligible for credit checks. Match the full credit and occurrence count before filling timestamps.
 5. Review recent IDs as described below. A YouTube rate limit pauses watch requests for the run. Independent sources can still advance.
 6. [Deploy Trance Broadcast Tracker](.github/workflows/pages.yml) runs on a push to `main` or by manual dispatch on `main`. The updater calls it directly because a push with `GITHUB_TOKEN` does not trigger another push workflow. The build checks out the current tip of `main`, runs the tests, compacts the public JSON with `jq -c`, verifies the staged data, inserts the footer version and uploads a uniquely named artifact for that attempt. A separate deploy job publishes that artifact. The Pages source is **GitHub Actions**. Add new public assets to the staging step.
 7. A visible tab polls `shows.json` every minute and on returning to the tab. A new `updatedAt` triggers a download of episodes and statistics. The browser checks the statistics version and episode count before replacing the snapshot. Background fetch failures leave the previous snapshot visible.
+
+The update summary lists provider responses, rejected changes and the oldest pending broadcast. Optional replay and announcement failures can retry on the next run. Check the deploy result separately from [collection alerts](#when-a-list-stays-pending).
 
 ### Track information
 
@@ -80,6 +86,10 @@ The browser clock handles the 24-hour highlight, final-hour countdown, LIVE badg
 
 ### When a list stays pending
 
+The updater retries missing lists daily, even after 14 days. A missing numbered list holds up the following numbers for that show. ABGT specials and later GDJB weeks can still load. A GDJB post that has left the rolling feed needs [manual recovery](#show-identities-and-assets).
+
+The summary shows the oldest pending broadcast. A late list, including an unpublished article returning HTTP 404, stays pending without an age-based alert. If every required tracklist request fails, `collection-health` reports the outage after publication so other updates can deploy. Locally the updater exits with a nonzero status after saving valid changes in that case.
+
 ASOT and ABGT use the verified broadcast start in the show's time zone, then the matching announcement or regular slot. FSOE uses the same rule for both official articles and cue sheets. An early YouTube publication does not move a broadcast into the previous year. For a stale feed date or conflicting video ID, check the official player. If it is still live, the next run retries.
 
 New ASOT and ABGT imports, including ABGT specials, wait for at least ten song credits and one identified song. This is a conservative check for fragments of the usual two-hour shows. Review genuinely short editions manually. For ASOT check the article list, explicit numbering and hour restarts. For ABGT check for repeated or decreasing timestamps and untimed guest lists. Keep genuine repeats at distinct positions. Run `node --test scripts/collection.test.mjs scripts/holiday.test.mjs scripts/fsoe.test.mjs` after changes.
@@ -88,6 +98,8 @@ New ASOT and ABGT imports, including ABGT specials, wait for at least ten song c
 
 For ASOT use the episode article. For ABGT use the verified YouTube description via the feed or video. Require a matching length, known surrounding credits, matching existing partial credits and unchanged known tracks. For GDJB require the same podcast URL and allow one known neighbour at the first or last position. Adjacent IDs remain unresolved. The updater fills only explicit `ID` fields, preserves annotations and records the original credit, source and check time in `resolution`. A conflicting known credit holds the list for review. A longer list can add credits only after a matching prefix. After 14 days, corrections require manual review.
 
+ASOT saves the selected article URL and verifies the page number again when rechecking a custom slug. ABGT keeps the channel feed URL when no video ID is available and checks that numbered entry again. When an official FSOE article adds credits to a CueNation list, retain both URLs. Review shorter lists, changed positions, labels and unresolved ID changes in the update summary.
+
 ### Workflow dependencies and recovery
 
 | Workflow | Trigger and write scope | Operational checks |
@@ -95,9 +107,9 @@ For ASOT use the episode article. For ABGT use the verified YouTube description 
 | `update-data.yml` | Scheduled or manually dispatched on `main`. Contents write for the three core JSON files. | 15-minute job. Check source warnings, review counts, snapshot validation and the commit step. A check-only commit is expected. |
 | `pages.yml` | Push to `main`, manual dispatch or a reusable call from the updater after a push. | Five-minute build and 12-minute deployment. Build needs contents read. Deployment uses Pages write, OIDC identity token write and the `github-pages` environment. |
 
-The updater uses the `tracker-data-` concurrency group for their ref. Pages serializes deployments separately. A developer push can still race a data writer. If a push fails, inspect the latest commit and rerun the affected workflow from current `main`. A failed build can leave newer JSON on GitHub than the public site. Check the build checkout and deployment before manually editing any data.
+The updater serializes runs per branch with the `tracker-data-` concurrency group. Pages serializes deployments separately. A developer push can still race a data writer. If a push fails, inspect the latest commit and rerun the affected workflow from current `main`. A failed build can leave newer JSON on GitHub than the public site. Check the build checkout and deployment before manually editing any data.
 
-For a fresh deployment, configure GitHub Pages to use GitHub Actions and allow the two update jobs to push to `main` under the repository’s branch rules. No personal token is required by the current workflows. Keep the public project path, repository homepage, sharing image URL and documentation links consistent. The build uses `GITHUB_REPOSITORY` for the stable link. Only staged files reach Pages.
+For a fresh deployment, configure GitHub Pages to use GitHub Actions and allow the `update` job in `update-data.yml` to push to `main` under the repository’s branch rules. No personal token is required by the current workflows. Keep the public project path, repository homepage, sharing image URL and documentation links consistent. The build uses `GITHUB_REPOSITORY` for the stable link. Only staged files reach Pages.
 
 ## Troubleshooting
 
@@ -111,7 +123,7 @@ For a fresh deployment, configure GitHub Pages to use GitHub Actions and allow t
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
-For a layer-by-layer diagnosis and the exact local rebuild command, see [the handoff](docs/HANDOFF.md#data-contracts-and-safe-corrections). Before using an old rollback example, inspect the original diff and test in a disposable branch. Whole-file restores from a historical commit can discard later shows, recordings and corrections.
+For a layer-by-layer diagnosis and the exact local rebuild command, see [the handoff](docs/HANDOFF.md#data-contracts-and-safe-corrections). For a data rollback, start from the latest `main` in a disposable branch. Inspect the original diff and restore only the affected records. Preserve later episodes, recordings and corrections, rebuild statistics and run both checks before publishing.
 
 ## Trance Around the World
 
@@ -120,17 +132,11 @@ The archive contains 452 broadcasts with 9,846 track entries. Episodes 001–450
 - Compare the per-episode [Freezenet tables](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_The_World), [MixesDB index](https://www.mixesdb.com/w/Category:Trance_Around_The_World) and [CueNation listings](https://cuenation.com/?page=cues&folder=tatw). Preserve guest set order, features and version names. Source times can refer to different recordings. Use broadcast dates for live recordings aired later, including 106, 169.5 and 248. Several early weeks had no episode. The regular show moved from Tuesday to Friday with 170.
 - The structured tracklists supply the base credits, including [episode 75](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_075). The other lists supply additional versions, exact label matches and identified plays. Cue timings and MixesDB include three short guest tracks in 322 that Freezenet lists separately. The archive excludes radio jingles and fan recreations. Unknown artists, tracks and mixes retain ID markers. Older archives can disagree about spelling, remixes and guest boundaries.
 - [Episode 450](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_450) includes the two warm-ups and four guest mixes. The closing Above & Beyond performance already appears as ABGT 001. Both belong to the same Saturday. Keep the separate dates for recording and broadcast in mind when comparing lists.
-- The [Above & Beyond Mixcloud profile](https://www.mixcloud.com/aboveandbeyond/) has 54 verified full shows from 395 through 449, excluding 400. The `mixcloud` field uses `Full episode` for these and individual performer names for sets from 350 and 400. No fan uploads or unverified YouTube chapters are used. The existing release lookup includes TATW. Automated episode discovery and ID reviews use only the ongoing shows.
-- Rebuild the affected annual totals with `aggregateStats` whenever correcting an episode. Update the shared snapshot timestamp and run `npm test` and `node scripts/check-data.mjs`. Use the archive commit below to roll back the whole import. If later scheduled updates have changed the same files, retain those broadcasts and regenerate the statistics after resolving conflicts.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Add the Trance Around the World archive and show identities$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
+- The [Above & Beyond Mixcloud profile](https://www.mixcloud.com/aboveandbeyond/) has 54 verified full shows from 395 through 449, excluding 400. The `mixcloud` field uses `Full episode` for these and individual performer names for sets from 350 and 400. No fan uploads or unverified YouTube chapters are used. TATW corrections require manual review.
 
 ### Listening links
 
-Keep live players on upcoming cards and episode recordings on episode rows. Archived cards open tracklists. Keep tracklist source credits separate from playback. The ranking view builds `rankingChapters` from the current year and enabled shows. The newest valid chapter for each version wins. IDs match only their own episode position. A heading shared by several versions has no playback action. Compare the timestamp against **Plays** before publishing.
+Keep live players on upcoming cards and episode recordings on episode rows. Archived cards show the show name and logos. Expand an episode row for its tracklist. Keep tracklist source credits separate from playback. The ranking view builds `rankingChapters` from the selected year and enabled shows. The newest valid chapter for each version wins. IDs match only their own episode position. A heading shared by several versions has no playback action. Compare the timestamp against **Plays** before publishing.
 
 The daily episode updater checks for missing replay links from the last 14 days using the latest 100 public uploads on each of the [Armin van Buuren](https://api.mixcloud.com/ArminvanBuuren/cloudcasts/?limit=100) and [Above & Beyond](https://api.mixcloud.com/aboveandbeyond/cloudcasts/?limit=100) Mixcloud profiles. For a historical backfill, follow each catalog’s paging.next URLs, collect all pages and call matchMixcloud once per show. Use the official episode numbers because historical uploads can share a publication date. Preserve separate broadcast dates for multiweek ASOT specials. Existing links survive source failures. Ambiguous recordings require manual review.
 
@@ -138,9 +144,9 @@ The independent [TATW podcast feed](https://cdn.trancearoundtheworld.co.uk/podca
 
 ### Adding a show
 
-1. Register the show, date range, host column, weekday, marks and accent. Decide whether the archive begins after the actual debut. Check the timeline jump, footer, shared column behavior and show filters.
+1. Register the show, date range, host column, weekday, marks and accent. Check that switching the show off grays out its logo and timeline without changing the year. Verify the footer, shared column behavior and show filters.
 2. For an active weekly series, add `slot` in `shows.js` with an IANA `zone`, local `hour` and optional `minute` and `durationMinutes` (default 120). Add the active record in `data/shows.json`. Register `episodeSources[id]` in `scripts/update-data.mjs`. Implement `fetchNumber(next, slot, request)` for numbered imports or `collect(show, episodes, now, request, summary)` for an independent feed. A missing source fails validation. Implement source-specific announcement discovery, title matching, rechecks and official recording links where supported. The current YouTube and ID evidence rules are specific to ASOT and ABGT. Avoid enabling them on the basis of a channel ID alone.
-3. For another weekly date-based show set `dateBased: true` and `firstWeeklyDate` to its first archived broadcast date (YYYY-MM-DD). This anchors gap checks, streaks and comebacks. Keep `archiveFrom` consistent with coverage. Define explicit rules for specials, missed weeks and same-day collisions. For an ended show, keep it out of the active schedule.
+3. For another weekly date-based show set `dateBased: true` and `firstWeeklyDate` to its first archived broadcast date (YYYY-MM-DD). This anchors gap checks, streaks and comebacks. Define explicit rules for specials, missed weeks and same-day collisions. For an ended show, keep it out of the active schedule.
 4. Add verified source links, service preferences and media patterns where appropriate. Check `upcomingLinks`, `replayLinks`, `renderTracklist` and the CSS visibility rules. Add regression tests for overlapping years, numbering, missing credits, replay URLs and annual totals. Follow [Adding an earlier year](#adding-an-earlier-year) for the archive import.
 
 ### Magic Island · Music for Balearic People
@@ -169,7 +175,7 @@ The earliest dated credits use CueNation’s March 26, 2002 WMC listing. Before 
 
 Modern GDJB uses the Thursday broadcast date in America/New_York. The initial import covers 103 weeks starting January 2, 2025, with 1,659 plays in 2025 and 1,618 through December 17, 2026. Older descriptions came from the [podcast archive](https://gdjb.podbean.com/). Exclude the [Afterdark compilation](https://gdjb.podbean.com/e/afterdark2025/) because its two halves are already present. The [cover](https://pbcdn1.podbean.com/imglogo/image-logo/753195/GDJB-WEEKLY-COVER-ART_cmaqfm.jpg) and [artist mark](https://www.markusschulz.com/logo.png) are stored locally.
 
-The daily updater reads the [official feed](https://feed.podbean.com/gdjb/feed.xml). Wednesday through Saturday publications map to that Thursday, including the early Christmas 2025 upload. Imports wait for the scheduled end. A missing or malformed list leaves the first gap due for retry while later weeks can still load. Check workflow warnings for skipped entries. If a gap ages out of the rolling feed, recover its description from Podbean and use `gdjbEpisode` with the broadcast date, episode URL, title and description. Only matching lists can resolve previously unknown tracks automatically. Run the snapshot check after repairs.
+The daily updater reads the [official feed](https://feed.podbean.com/gdjb/feed.xml). Wednesday through Saturday publications map to that Thursday, including the early Christmas 2025 upload. Imports wait for the scheduled end. The updater groups posts by week, skips bonus material and accepts the longer of matching descriptions from the same post. An existing podcast URL takes precedence. Conflicting posts, missing weeks and malformed lists leave the first gap due for retry while later weeks can still load. Check the update summary for skipped entries. If a gap ages out of the rolling feed, recover its description from Podbean and use `gdjbEpisode` with the broadcast date, episode URL, title and description. Only matching lists can resolve previously unknown tracks automatically. Run the snapshot check after repairs.
 
 `TranceShows.windowFor` orders enabled shows and returns at most two show IDs. The first visible pair starts at the first upcoming show when possible. Shows without an upcoming episode precede it in last-air-date order. Clamp the start index to the first or last complete pair. If navigation is possible in only one direction, keep the other arrow visible and disabled. Hide both when all shows fit. Outside the current year cards show only names and logos. One show fills the width. Two reserve the same side space as three or more. The browser skips the turn animation when the visitor prefers reduced motion. Calendar cards and weekly rows consume the same selection. Statistics consume all enabled IDs.
 
@@ -201,15 +207,6 @@ The import adds 439 ASOT broadcasts and 10,712 tracklist entries. There are 437 
 - Use the linked archives for [223](https://miroppb.com/ASOT/223), [282](https://miroppb.com/ASOT/282) and [366](https://miroppb.com/ASOT/366), which lack matching official posts. Episode 282 is a rebroadcast of 274. The official [409 page](https://www.astateoftrance.com/episode-408-2/) uses a second 408 slug.
 - [ASOT 300](https://www.astateoftrance.com/episode-300/) and [part two](https://www.astateoftrance.com/episode-300-part-2/) aired on May 10 and May 17, 2007. [ASOT 400](https://www.astateoftrance.com/episode-400/) is one continuous [72-hour broadcast](https://www.astateoftrance.com/asot-400/) starting April 16, 2009. Its scheduled replays count as plays within that episode.
 
-### Roll back the 2001–2009 import
-
-Use a clean branch. If later data refreshes conflict, abort the revert and reconcile the new data separately.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Complete the ASOT archive from the 2001 pilot through 2009$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
-
 ## 2010–2015 archives
 
 The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT episode of 2010](https://www.astateoftrance.com/episode-438/) aired on January 7, 2010. Group Therapy starts with [the Bangalore broadcast](https://www.youtube.com/watch?v=i3qOUycE9QE) on November 10, 2012. Earlier Above & Beyond broadcasts appear under TATW. The 2010–2015 figures below describe the original ASOT and ABGT import.
@@ -231,15 +228,6 @@ The import adds 478 broadcasts and 13,061 tracklist entries. The first [ASOT epi
 - Early ASOT posts use varied addresses. Preserve the official article URL in `sources` for subsequent ID checks. Countdowns follow air order, which can run in reverse of the [published ranking](https://www.astateoftrance.com/episode-488/). Treat “Unknown Artist” and “Unknown Title” as IDs and keep any known part of the credit.
 - At import, 405 broadcasts had tracklists without verified full official videos. The source links inside each tracklist document where the credits came from. Use Spotify searches for identified songs. Only add timestamp links for verified positions in the linked recording.
 
-### Roll back the 2010–2015 import
-
-Start from a clean branch. If later refreshes conflict, abort the revert and reconcile the newer data separately.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Add the 2010 through 2015 ASOT and Group Therapy archives$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
-
 ## 2016–2019 archives
 
 The import adds 418 broadcasts and 12,250 tracklist entries. The year picker, histories, first appearances, streaks and annual statistics use the same archive as newer seasons.
@@ -260,15 +248,6 @@ The import adds 418 broadcasts and 12,250 tracklist entries. The year picker, hi
 - Use the timed list once for ABGT 269. [ASOT 873](https://www.astateoftrance.com/a-state-of-trance-episode-872-2/) uses the second 872 slug and the video adds Estiva’s guest set. End ASOT 931 at Rapid Eye, before the unrelated repeated numbering on the article.
 
 At import, 19 broadcasts had tracklists without verified full official videos. These use the ASOT pages for 747–756 including all three parts of 750, MixesDB for Wembley, and TranceAttack for ABGT [164](https://tranceattack.net/group-therapy-164/), [168](https://tranceattack.net/group-therapy-168/), [249](https://tranceattack.net/group-therapy-249/), [301](https://tranceattack.net/group-therapy-301/), [302](https://tranceattack.net/group-therapy-302/) and [303](https://tranceattack.net/group-therapy-303/). Links appear inside the tracklist. Many earlier descriptions have numbered credits without times. Add timestamps only when the matching recording supplies them.
-
-### Roll back the 2016–2019 import
-
-Start from a clean branch. If later data refreshes conflict, abort the revert and reconcile the newer snapshots separately.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Add the 2016 through 2019 ASOT and Group Therapy archives$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
 
 ## Earlier archives
 
@@ -295,39 +274,17 @@ The 2020–2023 import adds 419 broadcasts with 12,555 tracklist entries. The da
 3. Check unidentified plays. Rebuild `data/stats.json` with `aggregateStats` and the same new `updatedAt` saved in `data/shows.json`. Preserve `checkedAt` unless the scheduled source check actually ran. Verify that existing annual totals have not changed.
 4. Run `npm test` and `node scripts/check-data.mjs`. Check desktop and mobile year navigation, both remix modes, histories and links. Commit the archive and its tests together so it can be reverted independently.
 
-### Roll back the 2020–2023 import
-
-The picker has a [separate commit](https://github.com/lgprgr/trance-broadcast-tracker/commit/a336453). To keep it and remove the four added years, test the following in a clean checkout of the updated branch.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Add the 2020 through 2023 ASOT and Group Therapy archives$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
-
-If later automated updates conflict, run `git revert --abort` and reconcile the data in a separate branch. Publish the checked revert with `git push origin main`.
-
 ## 2024 archive
 
 ASOT 1154–1205 aired on Thursdays. Group Therapy 560–609 includes [ABGT 600](https://www.youtube.com/watch?v=886D7uuD4sY), recorded on Saturday, October 19 in Mexico City. The video was posted eight days later. Keep the Friday [Journey to ABGT600, Part 2](https://www.youtube.com/watch?v=EyWp8crDWZo) and the Saturday concert in the same week. The other specials are [Part 1](https://www.youtube.com/watch?v=kriGrLbfo4s) on October 11 and [Best of 2024, Part 1](https://www.youtube.com/watch?v=SEiQg1mJvJM) on December 27.
 
 - The import used ASOT’s episode pages and verified recording descriptions. [ASOT 1163](https://www.youtube.com/watch?v=1hsRmyOxtz0) uses the channel’s chapters. [ASOT 1195](https://www.astateoftrance.com/listen-now-asot-1195/) covers the radio tracklist within the ten-hour ADE stream. Its set times do not identify individual tracks.
 - [ABGT 580](https://www.youtube.com/watch?v=zooKP2mzJcc) repeats the same chapter list twice. Count it once. ABGT 599 uses the [official DJ mix](https://music.apple.com/us/album/group-therapy-599-dj-mix/1772044223). No full YouTube recording was verified for that episode. ABGT 600 uses the [published set list](https://watchthedj.com/djvideos/above-beyond--live-at-group-therapy-600-x-hipdromo-de-las-amricas-mexico-city-abgt600-2024) for the main concert. Only chapters from verified official videos supply YouTube time links.
-- Some ASOT articles append a named credit to an ID. The original credit and article link are stored in `resolution` when the replacement is clear. Ambiguous entries stay in the ID review queue.
-
-### Roll back 2024
-
-The 2024 import is separate from the [current-year display change](https://github.com/lgprgr/trance-broadcast-tracker/commit/bd9c570). The steps below apply to the [original import](https://github.com/lgprgr/trance-broadcast-tracker/commit/eb68f37). Later changes, including the statistics correction in 20261216.3, touch the same files. Test the revert in a separate checkout before publishing.
-
-```sh
-archive=$(git log -1 --format=%H --grep='^Add the 2024 ASOT and Group Therapy archive$')
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
-
-If later data changes conflict, use `git revert --abort` to keep those changes intact. After a successful rollback and checks, `git push origin main` redeploys the site.
+- Some ASOT articles append a named credit to an ID. The original credit and article link are stored in `resolution` when the replacement is clear. Leave ambiguous entries unresolved for manual review.
 
 ## 2025 archive
 
-The saved snapshot includes ASOT 1206–1257 and ABGT 610–658. Group Therapy also aired [Best of 2024, Part 2](https://www.youtube.com/watch?v=G9LBMm3u344), [Anjuna25](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc). Specials use their dates as identifiers. The year selector reads the generated statistics automatically.
+The saved snapshot includes ASOT 1206–1257 and ABGT 610–658. Group Therapy also aired [Best of 2024, Part 2](https://www.youtube.com/watch?v=G9LBMm3u344), [Anjuna25](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc). Specials use their dates as identifiers. The timeline marks years with saved episodes.
 
 The initial import matched each broadcast to the official recording. ASOT used the numbered articles, the official [Year Mix list](https://www.astateoftrance.com/a-state-of-trance-year-mix-2025-tracklist/) and video chapters, including [1239](https://www.youtube.com/watch?v=jTrDP9XX1pQ) and [1240](https://www.youtube.com/watch?v=kNOzAUDEDsE). The Top 50 countdown follows broadcast order. Group Therapy used the channel’s chapter lists. Three broadcasts needed additional sources.
 
@@ -337,25 +294,12 @@ The initial import matched each broadcast to the official recording. ASOT used t
 | ABGT 622 | [DJ mix](https://music.apple.com/us/album/group-therapy-622-dj-mix/1806670221) and [MixesDB](https://www.mixesdb.com/w/2025-04-04_-_Above_%26_Beyond%2C_Signum_-_Group_Therapy_Radio_%28ABGT_622%29), including Signum’s guest set. |
 | ABGT 656 | [DJ mix](https://music.apple.com/us/album/group-therapy-656-dj-mix/1858660537) and [MixesDB](https://www.mixesdb.com/w/2025-12-05_-_Above_%26_Beyond%2C_Kasablanca_-_Group_Therapy_Radio_%28ABGT_656%29), including Kasablanca’s guest set. |
 
-These editions differ from the videos. Never transfer their elapsed times to YouTube. The archive tests check weekly coverage, specials, recording identities and chapter order. Run `npm test` and `node scripts/check-data.mjs` after corrections. ID reviews and label lookups include older years automatically.
+These editions differ from the videos. Never transfer their elapsed times to YouTube. The archive tests check weekly coverage, specials, recording identities and chapter order. Run `npm test` and `node scripts/check-data.mjs` after corrections.
 
-### Roll back 2025
+## Historical imports
 
-The original import is one commit immediately after [20261216.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.2). The following procedure applies to that original snapshot. Later integrations including 2024 share the same data files, so revert those changes first if restoring the original release.
-
-```sh
-archive=$(git log --diff-filter=A -1 --format=%H -- scripts/archive.test.mjs)
-git revert --no-edit "$archive" && npm test && node scripts/check-data.mjs
-```
-
-After both checks pass, run `git push origin main` to redeploy. If later data updates conflict, abort with `git revert --abort` and preserve those updates when preparing a selective rollback.
-
-## Historical utilities
-
-These scripts use `curl` and rewrite the saved files. Run them only in a disposable copy for a specific maintenance task. Neither is part of the daily workflow.
-
-- [`npm run backfill-2026`](scripts/backfill-2026.mjs) imports fixed historical ranges, ASOT 1258–1306 and ABGT 659–706, plus the January 2 special *Best of 2025 Part 2*. The special counts toward 2026 and does not advance the numbered schedule. The script replaces matching tracklists and can discard timestamps or recording metadata. It is not a full rebuild of today’s archive.
-- Spotify searches are generated in the browser by `TranceStats.spotifySearch`. Store artist and full version title only. The snapshot validator rejects stored Spotify URLs on tracks. Keep the album credits used as evidence for ID resolution separate from listening links.
+- The January 2, 2026 special *Best of 2025 Part 2* counts toward 2026 and does not advance the numbered schedule.
+- Spotify searches are generated in the browser by `TranceStats.spotifySearch`. Store artist and full version title only. The snapshot validator rejects stored Spotify URLs on tracks. Keep album evidence for ID resolution separate from listening links.
 
 ## Publish a stable version
 

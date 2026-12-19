@@ -2,10 +2,12 @@ import { pathToFileURL } from "node:url";
 import { refreshRecordings } from "./recordings.mjs";
 import { collectGdjb } from "./gdjb.mjs";
 import { mergeCredits } from "./credits.mjs";
+import { updateSnapshot } from "./snapshot-files.mjs";
+import { validVideoId } from "./snapshot.mjs";
 import "../schedule.js";
 import "../stats.js";
 import { isDeepStrictEqual } from "node:util";
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { appendFile } from "node:fs/promises";
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
 const ABGT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ABGT_CHANNEL;
 const DISCOVERY_WINDOW = 15 * 86400000;
@@ -319,7 +321,7 @@ function matchesShow(id, title) {
   return showTitles[id].test(title) || (id === "abgt" && specialTitle(title));
 }
 
-async function findAnnouncement(show, channel, now, fetchImpl, missing, events) {
+async function findAnnouncement(show, channel, now, fetchImpl, missing, events, summary) {
   const showId = show.id;
   const html = await youtubeHtml(`channel/${channel}/streams`, fetchImpl);
   const data = extractYouTubeInitialData(html);
@@ -339,7 +341,7 @@ async function findAnnouncement(show, channel, now, fetchImpl, missing, events) 
     const videoId = card?.contentId ?? video?.videoId;
     const title = card?.metadata?.lockupMetadataViewModel?.title?.content ??
       video?.title?.runs?.[0]?.text;
-    if (!videoId || !matchesShow(showId, title)) continue;
+    if (!validVideoId(videoId) || !matchesShow(showId, title)) continue;
     // The newest listing may lack a schedule badge. Verify its actual broadcast time.
     const scheduled = video?.upcomingEventData ||
       /UPCOMING|Scheduled for|Premieres|Notify me/i.test(JSON.stringify(content));
@@ -355,6 +357,7 @@ async function findAnnouncement(show, channel, now, fetchImpl, missing, events) 
     try {
       player = parsePlayer(await youtubeHtml("watch?v=" + videoId, fetchImpl));
     } catch (error) {
+      summary.push(showId.toUpperCase() + " YouTube broadcast check unavailable for " + videoId + ".");
       console.warn(`::warning::Could not check ${videoId}. ${error.message}`);
       continue;
     }
@@ -433,12 +436,12 @@ export function attachChapters(episode, description) {
 }
 
 // Read only the linked official recording, never an estimated or live runtime.
-export async function updateDurations(shows, episodes, fetchImpl, now = new Date()) {
+export async function updateDurations(shows, episodes, fetchImpl, now = new Date(), summary = []) {
   const pending = shows.shows.map(show => ({ ...show.nextEpisode, show: show.id }));
   const missing = [...pending, ...episodes.filter(e => recent(e, now))].filter(entry =>
     streamChannels[entry.show] && entry.broadcast &&
     (!entry.broadcast.durationSeconds || entry.tracklist?.some(t => t.startSeconds == null)) &&
-    /^[\w-]{11}$/.test(entry.broadcast.videoId));
+    validVideoId(entry.broadcast.videoId));
   let changed = false;
   for (const episode of missing) {
     if (fetchImpl.watchLimited) break;
@@ -450,6 +453,7 @@ export async function updateDurations(shows, episodes, fetchImpl, now = new Date
       if (video?.videoId !== broadcast.videoId || !streamChannels[show].includes(video.channelId) ||
           video.isLive || video.isUpcoming || !Number.isSafeInteger(seconds) || seconds <= 0) continue;
       if (episode.tracklist?.some(t => t.startSeconds >= seconds)) {
+        summary.push(show.toUpperCase() + " rejected a shorter recording for " + broadcast.videoId + ".");
         console.warn("::warning::Shorter recording conflicts with saved chapters for " + broadcast.videoId);
         continue;
       }
@@ -466,6 +470,7 @@ export async function updateDurations(shows, episodes, fetchImpl, now = new Date
         }
       }
     } catch (error) {
+      summary.push(show.toUpperCase() + " recording details unavailable for " + broadcast.videoId + ".");
       console.warn(`Recording details unavailable for ${broadcast.videoId}. ${error.message}`);
     }
   }
@@ -473,8 +478,7 @@ export async function updateDurations(shows, episodes, fetchImpl, now = new Date
 }
 
 // Keep each verified broadcast through its airtime and, if necessary,
-// through later checks for missing credits. The nearest card stays compatible
-// with clients that only read show.announcement.
+// through later checks for missing credits.
 function saveBroadcasts(show, events, now, episodes) {
   const saved = TranceSchedule.broadcasts(show);
   const upcoming = [], pending = [];
@@ -499,10 +503,9 @@ function saveBroadcasts(show, events, now, episodes) {
   const byStart = (a, b) => a.startsAt.localeCompare(b.startsAt);
   const [first, ...later] = upcoming.sort(byStart);
   pending.sort(byStart);
-  if (!show.lastBroadcast && isDeepStrictEqual(first, show.announcement) &&
+  if (isDeepStrictEqual(first, show.announcement) &&
       isDeepStrictEqual(later, show.laterAnnouncements ?? []) &&
       isDeepStrictEqual(pending, show.pendingBroadcasts ?? [])) return false;
-  delete show.lastBroadcast;
   if (first) show.announcement = first;
   else delete show.announcement;
   if (later.length) show.laterAnnouncements = later;
@@ -512,7 +515,7 @@ function saveBroadcasts(show, events, now, episodes) {
   return true;
 }
 
-export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) {
+export async function updateAnnouncements(shows, now, fetchImpl, episodes = [], summary = []) {
   let changed = false;
   for (const show of shows.shows) {
     if (!Object.hasOwn(streamChannels, show.id)) continue;
@@ -525,11 +528,12 @@ export async function updateAnnouncements(shows, now, fetchImpl, episodes = []) 
     }
     const events = [];
     const results = await Promise.allSettled(streamChannels[show.id].map(
-      (channel) => findAnnouncement(show, channel, now, fetchImpl, missing, events),
+      (channel) => findAnnouncement(show, channel, now, fetchImpl, missing, events, summary),
     ));
     if ([...missing.values()].some((entry) => entry.broadcast)) changed = true;
     for (const result of results) {
       if (result.status === "rejected") {
+        summary.push(show.id.toUpperCase() + " YouTube schedule unavailable.");
         console.warn(`::warning::${show.id} schedule unavailable. ${result.reason.message}`);
       }
     }
@@ -546,7 +550,7 @@ function findYouTubeVideo(data, episodeNumber) {
     if (!value || typeof value !== "object") continue;
 
     const owner = value.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId;
-    if (typeof value.videoId === "string" && owner === ABGT_CHANNEL) {
+    if (validVideoId(value.videoId) && owner === ABGT_CHANNEL) {
       const title = value.title?.runs?.map((run) => run.text).join("") ?? "";
       if (
         title.startsWith(`Group Therapy ${episodeNumber} with Above & Beyond`) ||
@@ -602,6 +606,8 @@ function asotUrl(number) {
   return base + "-" + (slug ?? number) + "/";
 }
 
+const asotArticle = url => /^https:\/\/www\.astateoftrance\.com\/[\w/-]+$/.test(url);
+
 async function asotPage(number, fetchImpl, url = asotUrl(number)) {
   const response = await fetchImpl(url);
   if (response.status === 404) return null;
@@ -614,7 +620,9 @@ async function asotPage(number, fetchImpl, url = asotUrl(number)) {
   if (!new RegExp("\\b" + prefix + digits + "\\b", "i").test(pageTitle)) {
     throw new Error("Unexpected page for ASOT " + number);
   }
-  return html;
+  const source = response.url || url;
+  if (!asotArticle(source)) throw new Error("Unexpected article origin for ASOT " + number);
+  return { html, source };
 }
 
 // Many archive publication timestamps predate airtime or belong to a later
@@ -631,9 +639,10 @@ export function earlyAsotDate(number) {
   return addDays(date, (number - first) * 7);
 }
 
-export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate } = {}) {
-  const html = await asotPage(number, fetchImpl);
-  if (!html) return null;
+export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, sources } = {}) {
+  const page = await asotPage(number, fetchImpl, sources?.find(asotArticle));
+  if (!page) return null;
+  const { html, source } = page;
   const tracklist = parseTracklist(html, number);
   if (!tracklist.length) return null;
   airDate ??= earlyAsotDate(number);
@@ -648,6 +657,7 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate } = 
     show: "asot",
     number,
     date: airDate ?? previousThursday(publishedMatch[1]),
+    sources: [source],
     tracklist,
   };
 }
@@ -678,7 +688,8 @@ export function parseABGTFeed(xml, number) {
     const tracklist = parseABGTTracklist(decodeHtml(description));
     if (!tracklist.length) continue;
     const episode = { show: "abgt", number, date, tracklist };
-    const videoId = entry.match(/<yt:videoId>([\w-]+)<\/yt:videoId>/)?.[1];
+    const videoId = entry.match(/<yt:videoId>([^<]*)<\/yt:videoId>/)?.[1];
+    if (videoId && !validVideoId(videoId)) continue;
     if (videoId) episode.broadcast = { title, videoId };
     return episode;
   }
@@ -710,7 +721,7 @@ async function readABGTVideo(videoId, number, fetchImpl, airing) {
   }
 
   const watchHtml = await watchResponse.text();
-  if (number && watchHtml.includes("ytInitialPlayerResponse")) {
+  if (watchHtml.includes("ytInitialPlayerResponse")) {
     const verified = numberedRecording(number, videoId, watchHtml, airing);
     if (!verified) throw new Error(`YouTube metadata missing for ABGT ${number}.`);
     return verified;
@@ -733,16 +744,6 @@ async function readABGTVideo(videoId, number, fetchImpl, airing) {
   if (!tracklist.length) throw new Error(`No tracklist found for ABGT ${number}.`);
 
   return { show: "abgt", number, date: airing?.date ?? dateMatch[1], tracklist };
-}
-
-export async function fetchABGTEpisode(number, fetchImpl = fetch) {
-  return fetchABGTVideo(number, fetchImpl);
-}
-
-export async function fetchNewYearSpecial(fetchImpl = fetch) {
-  const episode = await readABGTVideo("tnHqqsZ_OqI", null, fetchImpl);
-  if (episode.date !== "2026-01-02") throw new Error("Unexpected ABGT special date.");
-  return { ...episode, title: "Best of 2025 · Part 2" };
 }
 
 function numberedRecording(number, videoId, html, airing) {
@@ -771,7 +772,9 @@ async function recentABGT(number, fetchImpl) {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`YouTube feed returned ${response.status}.`);
-    return parseABGTFeed(await response.text(), number);
+    const entry = parseABGTFeed(await response.text(), number);
+    if (entry && !entry.broadcast) entry.sources = [ABGT_FEED];
+    return entry;
   } catch (error) {
     console.warn(`ABGT ${number} feed unavailable. ${error.message}`);
   }
@@ -788,7 +791,7 @@ export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known, air
     return { ...entry, date: airing?.date ?? entry.date };
   }
   const videoId = known?.videoId ?? entry?.broadcast?.videoId;
-  if (/^[\w-]{11}$/.test(videoId ?? "")) {
+  if (validVideoId(videoId)) {
     try {
       const html = await youtubeHtml("watch?v=" + videoId, fetchImpl);
       return numberedRecording(number, videoId, html, airing);
@@ -808,14 +811,14 @@ export async function fetchNextABGTEpisode(number, fetchImpl = fetch, known, air
 export function advanceSchedule(show, episode) {
   const { number, date } = episode;
   if (!Number.isInteger(number) || show.latestEpisode.number >= number) return;
-  // A moved episode replaces one weekly slot. A confirmed longer gap resets the anchor.
+  // Use the nearest regular slot even if a longer break ends on a moved day.
   const scheduled = show.nextEpisode.date;
-  const anchor = date > addDays(scheduled, 3) ? date : scheduled;
+  const skipped = Math.max(0, Math.round((Date.parse(date) - Date.parse(scheduled)) / (7 * 86400000)));
   show.latestEpisode = { number, title: `${show.name} ${number}`, date };
   show.nextEpisode = {
     number: number + 1,
     title: `${show.name} ${number + 1}`,
-    date: addDays(anchor, 7),
+    date: addDays(scheduled, (skipped + 1) * 7),
   };
 }
 
@@ -871,6 +874,7 @@ async function collectSpecials(show, episodes, now, fetchImpl, summary) {
     try {
       episode = await fetchABGTSpecial(event, now, fetchImpl);
     } catch (error) {
+      summary.push("ABGT special " + date + " unavailable.");
       console.warn(`::warning::${event.specialTitle} unavailable. ${error.message}`);
     }
     if (!readyToImport(episode, summary)) {
@@ -950,20 +954,28 @@ export const episodeSources = {
   fsoe: { fetchNumber: (next, slot, request) => fetchFsoe(next, request), recheck: fetchFsoe },
   gdjb: { collect: collectGdjb },
   asot: {
-    recheck: (episode, request) => fetchASOTEpisode(episode.number, request, { airDate: episode.date }),
-    fetchNumber: (next, slot, request) => fetchASOTEpisode(next.number, request, { airDate: next.date }),
+    recheck: (episode, request) => fetchASOTEpisode(episode.number, request, { airDate: episode.date, sources: episode.sources }),
+    fetchNumber: (next, slot, request) => fetchASOTEpisode(next.number, request, { airDate: next.date, sources: next.sources }),
   },
   abgt: {
     specials: collectSpecials,
-    async recheck(episode, request, now) {
+    async recheck(episode, request, now, summary = []) {
       const videoId = episode.broadcast?.videoId;
-      if (!videoId) return null;
       if (episode.number === null) {
+        if (!videoId) return null;
         return fetchABGTSpecial({ videoId, specialTitle: episode.title,
           startsAt: episode.date + "T12:00:00Z" }, now, request);
       }
       const fromFeed = await recentABGT(episode.number, request);
+      if (!videoId) {
+        if (!fromFeed || Math.abs(Date.parse(fromFeed.date) - Date.parse(episode.date)) > 3 * 86400000 ||
+            fromFeed.date > TranceSchedule.broadcastDate("abgt", +now)) return null;
+        return fromFeed;
+      }
       if (fromFeed?.broadcast?.videoId === videoId) return fromFeed;
+      if (fromFeed?.broadcast) {
+        summary.push(`ABGT ${episode.number} feed video conflicts with the saved recording. Checking the saved video.`);
+      }
       return numberedRecording(episode.number, videoId, await youtubeHtml("watch?v=" + videoId, request));
     },
     fetchNumber: (next, slot, request, now = new Date()) => fetchNextABGTEpisode(next.number, request,
@@ -976,15 +988,18 @@ export async function refreshRecent(episodes, now, request, summary) {
   let changed = false;
   for (const episode of episodes) {
     const recheck = episodeSources[episode.show]?.recheck;
-    if (!recheck || !recent(episode, now)) continue;
+    if (!recheck || !recent(episode, now) || (episode.number === null && episode.show !== "abgt")) continue;
     const name = episode.show.toUpperCase() + " " + (episode.number ?? episode.date);
     try {
-      const fresh = await recheck(episode, request, now);
-      if (!fresh) continue;
-      const source = fresh.sources?.[0] ?? (episode.show === "asot" ? asotUrl(episode.number)
-        : "https://www.youtube.com/watch?v=" + episode.broadcast.videoId);
-      if (mergeCredits(episode, fresh.tracklist, source, now, summary)) changed = true;
+      const fresh = await recheck(episode, request, now, summary);
+      if (!fresh) {
+        summary.push(name + " credit recheck found no usable list.");
+        continue;
+      }
+      const source = fresh.sources?.[0] ?? "https://www.youtube.com/watch?v=" + fresh.broadcast.videoId;
+      if (mergeCredits(episode, fresh.tracklist, source, now, summary, fresh.broadcast)) changed = true;
     } catch (error) {
+      summary.push(name + " credit recheck unavailable.");
       console.warn("::warning::" + name + " credit recheck unavailable. " + error.message);
     }
   }
@@ -1019,6 +1034,9 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
       if (next.number !== show.latestEpisode.number + 1) {
         throw new Error(`Inconsistent ${name} schedule at episode ${next.number}.`);
       }
+      if (episodes.some(e => e.show === show.id && e.number === next.number)) {
+        throw new Error(`Already saved ${name} ${next.number}. Check the schedule before retrying.`);
+      }
       const slot = TranceSchedule.slot(show, next.date, +now);
       if (!slot.finished || fetchImpl.liveEpisodes?.has(show.id + " " + next.number)) {
         summary.push(name + " " + (slot.announcement?.specialTitle ?? next.number) + " has not finished yet.");
@@ -1040,14 +1058,13 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
           ? TranceSchedule.broadcastDate(show.id, slot.start) : next.date;
         episode = await source.fetchNumber({ ...next, date }, slot, fetchImpl, now);
       } catch (error) {
+        summary.push(name + " " + next.number + " source unavailable or rejected.");
         console.warn(`::warning::${name} ${next.number} unavailable. ${error.message}`);
       }
       if (!readyToImport(episode, summary) || episode.number !== next.number || episode.show !== show.id ||
           episode.date > TranceSchedule.broadcastDate(show.id, +now) ||
           episode.date <= show.latestEpisode.date || Date.parse(episode.date) < Date.parse(next.date) - 3 * 86400000) {
-        const pending = `${name} ${next.number} pending. Latest saved episode is ${show.latestEpisode.number}.`;
-        console.warn(`::warning::${pending}`);
-        summary.push(pending);
+        summary.push(`${name} ${next.number} pending for ${next.date}. Latest saved episode is ${show.latestEpisode.number}.`);
         break;
       }
 
@@ -1060,11 +1077,7 @@ export async function collectEpisodes(shows, episodes, today, fetchImpl, now = n
           (!episode.broadcast || episode.broadcast.videoId === next.broadcast.videoId)) {
         episode.broadcast = next.broadcast;
       }
-      const existing = episodes.findIndex(
-        (item) => item.show === show.id && item.number === episode.number,
-      );
-      if (existing === -1) episodes.push(episode);
-      else episodes[existing] = episode;
+      episodes.push(episode);
       changed = true;
       advanceSchedule(show, episode);
       summary.push(name + " " + episode.number + " added with " + episode.tracklist.length + " tracks.");
@@ -1081,6 +1094,20 @@ function chapterLine(raw) {
   return suffix ? suffix[2] + " " + suffix[1] : line;
 }
 
+function provider(url) {
+  const { hostname, pathname } = new URL(url);
+  if (hostname === "www.astateoftrance.com") return "ASOT article";
+  if (hostname === "futuresoundofegypt.com") return url === fsoeIndex ? "FSOE index" : "FSOE article";
+  if (hostname === "cuenation.com") return "FSOE CueNation";
+  if (hostname === "feed.podbean.com") return "GDJB Podbean";
+  if (hostname === "api.mixcloud.com") return "Mixcloud " + pathname.split("/")[1];
+  if (url === ABGT_FEED) return "ABGT YouTube feed";
+  if (pathname === "/watch") return "YouTube recording";
+  if (pathname === "/results") return "ABGT YouTube search";
+  const show = Object.keys(streamChannels).find(id => streamChannels[id].includes(pathname.split("/")[2]));
+  return show ? show.toUpperCase() + " YouTube schedule" : hostname;
+}
+
 export function sourceRequest(fetchImpl) {
   // Discovery, credit reviews and chapter checks often need the same video.
   // Share verified player responses and the channel feed for this run only.
@@ -1089,7 +1116,10 @@ export function sourceRequest(fetchImpl) {
     const watch = String(url).startsWith("https://www.youtube.com/watch?v=");
     if (pages.has(url)) return new Response(pages.get(url));
     if (watch && request.watchLimited) throw new Error("YouTube watch pages paused for this run");
+    const attempt = { url, status: 0 };
+    request.attempts.push(attempt);
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(20000), ...options });
+    attempt.status = response.status;
     if (watch && response.status === 429) request.watchLimited = true;
     if ((!watch && url !== ABGT_FEED) || !response.ok) return response;
     const html = await response.text();
@@ -1100,27 +1130,76 @@ export function sourceRequest(fetchImpl) {
   };
   // An official player still live past the scheduled end blocks this run only.
   request.liveEpisodes = new Set();
+  request.attempts = [];
   return request;
 }
 
+function reportHealth(shows, now, request, collection, summary) {
+  // Transport results are separate from content decisions. A 200 can still
+  // contain an incomplete list or a conflict reported by the collector.
+  for (const [name, attempts] of Map.groupBy(request.attempts, item => provider(item.url))) {
+    const counts = new Map();
+    for (const { status } of attempts) {
+      const outcome = status >= 200 && status < 300 ? "OK" : status === 429 ? "rate limited (429)"
+        : status === 404 ? "missing (404)" : status ? "unavailable (" + status + ")" : "unavailable";
+      counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
+    }
+    summary.push(name + " requests — " + [...counts].map(([label, n]) => n + " " + label).join(", ") + ".");
+  }
+
+  // After collection the first missing regular episode and any unfinished
+  // special imports still have schedule entries. Use actual broadcast ends.
+  const pending = [];
+  for (const show of shows.shows) {
+    const { id, nextEpisode } = show;
+    const slot = TranceSchedule.slot(show, nextEpisode.date, +now);
+    if (slot.finished && !slot.announcement?.specialTitle && !request.liveEpisodes.has(id + " " + nextEpisode.number)) {
+      pending.push({ id, start: slot.start, end: slot.end });
+    }
+    for (const event of TranceSchedule.broadcasts(show)) {
+      if (!event.specialTitle) continue;
+      const start = Date.parse(event.startsAt);
+      const end = TranceSchedule.broadcastEnd(start, event, id);
+      if (end <= +now) pending.push({ id, start, end });
+    }
+  }
+  if (!pending.length) return false;
+  pending.sort((a, b) => a.end - b.end);
+  const { id, start } = pending[0];
+  summary.push("Oldest pending broadcast is " + id.toUpperCase() + " " + TranceSchedule.broadcastDate(id, start) + ".");
+  // GDJB also checks old posts on quiet days. Only count a required
+  // request here, excluding optional rechecks, announcements and replays.
+  const gdjbDue = pending.some(item => item.id === "gdjb");
+  const required = collection.filter(({ url }) => url !== fsoeIndex &&
+    (gdjbDue || new URL(url).hostname !== "feed.podbean.com"));
+  const outage = required.length > 0 && required.every(({ status }) =>
+    status !== 404 && (status < 200 || status >= 300));
+  if (outage) summary.push("Collection outage. All required tracklist requests failed.");
+  return outage;
+}
+
 export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data" } = {}) {
+  return updateSnapshot(directory, { aggregateStats, episodeSources }, snapshot => collectData(snapshot, fetchImpl, now));
+}
+
+async function collectData(snapshot, fetchImpl, now) {
   const updatedAt = now.toISOString();
-  const [shows, episodes] = await Promise.all([
-    readFile(`${directory}/shows.json`, "utf8").then(JSON.parse),
-    readFile(`${directory}/episodes.json`, "utf8").then(JSON.parse),
-  ]);
+  const { shows, episodes } = snapshot;
   const request = sourceRequest(fetchImpl);
-  const announced = await updateAnnouncements(shows, now, request, episodes);
   const summary = [];
+  const announced = await updateAnnouncements(shows, now, request, episodes, summary);
   const extended = await refreshRecent(episodes.filter(e => shows.shows.some(show => show.id === e.show)), now, request, summary);
+  const firstAttempt = request.attempts.length;
+  const previousCount = episodes.length;
   const result = await collectEpisodes(shows, episodes, updatedAt.slice(0, 10), request, now);
+  const collection = episodes.length === previousCount ? request.attempts.slice(firstAttempt) : [];
   result.summary.push(...summary);
   result.changed ||= extended;
   if (announced) {
     result.changed = true;
     result.summary.push("Updated official broadcast details.");
   }
-  if (await updateDurations(shows, episodes, request, now)) {
+  if (await updateDurations(shows, episodes, request, now, result.summary)) {
     result.changed = true;
     result.summary.push("Updated recording durations and track timestamps.");
   }
@@ -1128,30 +1207,31 @@ export async function updateData({ fetchImpl = fetch, now = new Date(), director
   if (request.watchLimited) {
     result.summary.push("YouTube rate limit reached. Further watch-page checks deferred until a later run.");
   }
+  result.degraded = reportHealth(shows, now, request, collection, result.summary);
+  result.summary = [...new Set(result.summary)];
   // A completed check can legitimately leave all episode data unchanged.
   shows.checkedAt = updatedAt;
-  if (!result.changed) {
+  if (result.changed) {
+    shows.updatedAt = updatedAt;
+    snapshot.stats = aggregateStats(episodes, updatedAt);
+  } else {
     result.summary.push("No data changes. Recorded the check time only.");
-    await writeFile(`${directory}/shows.json`, `${JSON.stringify(shows, null, 2)}\n`);
-    return result;
   }
-
-  shows.updatedAt = updatedAt;
-  const stats = aggregateStats(episodes, updatedAt);
-  await Promise.all([
-    writeFile(`${directory}/shows.json`, `${JSON.stringify(shows, null, 2)}\n`),
-    writeFile(`${directory}/episodes.json`, `${JSON.stringify(episodes, null, 2)}\n`),
-    writeFile(`${directory}/stats.json`, `${JSON.stringify(stats, null, 2)}\n`),
-  ]);
-
   return result;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { summary } = await updateData();
+  const { summary, degraded } = await updateData();
   const report = summary.map((line) => `- ${line}\n`).join("");
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
+  }
+  if (process.env.GITHUB_OUTPUT) {
+    await appendFile(process.env.GITHUB_OUTPUT, "degraded=" + degraded + "\n");
+  }
+  if (degraded) {
+    console.warn("::warning::All required tracklist requests failed. See the collection summary.");
+    if (!process.env.GITHUB_OUTPUT) process.exitCode = 1;
   }
 }

@@ -28,24 +28,6 @@ function showLogos(id) {
   </span>`;
 }
 
-function renderShowSwitches() {
-  const ids = Object.keys(SHOWS);
-  const enabled = state.shows;
-  $(".show-switches .switches-row").innerHTML = ids.map(id => `
-    <label class="logo-toggle" data-show="${id}" data-tip="${escapeHtml(SHOWS[id].name)}">
-      <input id="show-${id}" type="checkbox" value="${id}" ${enabled[id] ? "checked" : ""}
-        aria-label="${escapeHtml(SHOWS[id].name)}" />
-      <span class="toggle-face"><img class="radio-logo" src="./marks/${SHOWS[id].logo}" alt=""></span>
-    </label>`).join("");
-  lockLastSwitch();
-}
-
-function lockLastSwitch() {
-  const inputs = [...document.querySelectorAll(".show-switches .switches-row input")];
-  const enabled = availableShows().filter(id => state.shows[id]);
-  for (const input of inputs) input.disabled = enabled.length === 1 && input.value === enabled[0];
-}
-
 // Highlight show names in generated facts without interpreting track text as HTML.
 function showText(value) {
   return escapeHtml(value).replace(/\b[A-Z]{3,}\b/g, name => {
@@ -326,7 +308,7 @@ function renderShows(shows, episodes) {
         const next = show.nextEpisode;
         const highlight = next.live ? " is-live" : next.withinDay ? " within-day" : "";
         return `
-          <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
+          <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
@@ -440,7 +422,7 @@ function setupTrackInfo(snapshot) {
   const episodeFor = new WeakMap();
   let anchor;
 
-  function context(episode) {
+  function context() {
     const { episodes, stats } = snapshot();
     const selectionForStats = selectedShows();
     const ids = Object.keys(selectionForStats).filter(id => selectionForStats[id]);
@@ -457,7 +439,7 @@ function setupTrackInfo(snapshot) {
 
   function decorate(container, episode) {
     if (episode) episodeFor.set(container, episode);
-    const { describe } = context(episode);
+    const { describe } = context();
     for (const number of container.querySelectorAll(".track-number")) {
       const row = number.closest(".track-row, tr");
       const button = row.querySelector(".track-title .info-button, .table-track .info-button");
@@ -489,7 +471,7 @@ function setupTrackInfo(snapshot) {
   }
   function fill() {
     const episode = episodeFor.get(anchor.closest(".episode-tracklist"));
-    const { describe, ids } = context(episode);
+    const { describe, ids } = context();
     const { artist, title, grouped } = anchor.dataset;
     const info = describe(anchor.dataset, grouped === "true", episode);
     panel.dataset.show = episode?.show ?? (ids.length === 1 ? ids[0] : "");
@@ -609,7 +591,7 @@ function setupTooltips() {
     const control = event.target.closest(selector);
     if (control === current) return;
     dismiss();
-    if (!control || control.matches(":disabled, .logo-toggle:has(:disabled)")) return;
+    if (!control || control.matches(":disabled")) return;
     current = control;
     timer = setTimeout(() => {
       if (!control.getClientRects().length) return dismiss();
@@ -826,9 +808,8 @@ function renderTracklists(shows, episodes) {
   const parts = TranceShows.multipartLabels(episodes);
   const layout = top.length === 1 ? " single-show" : "";
   function heading(id) {
-    if (!id) return '<div aria-hidden="true"></div>';
     const count = counts[id];
-    return `<div class="show-column-heading ${id}-column" data-show="${id}">
+    return `<div class="show-column-heading" data-show="${id}">
       ${showLogos(id)}
       <h3>${showHeading(id)}</h3>
       <span class="show-count">${count} ${count === 1 ? "episode" : "episodes"}</span>
@@ -844,7 +825,7 @@ function renderTracklists(shows, episodes) {
       const id = `tracks-${showId}-${entry.number ?? entry.date}`;
       if (!entry.pending) {
         entries.set(id, entry);
-        panels.push(`<div id="${id}" class="episode-tracklist ${showId}" data-show="${showId}"
+        panels.push(`<div id="${id}" class="episode-tracklist" data-show="${showId}"
           style="--column: ${index + 1}" hidden></div>`);
       }
       return episodeButton(entry, showId, id, parts.get(entry));
@@ -911,7 +892,7 @@ function toggleHistory(button, track, episodes) {
   const plays = TranceStats.playHistory(episodes, state.year, track, button.dataset.history);
   const list = plays.map(({ episode, track, position }) => `
     <li data-show="${escapeHtml(episode.show)}">
-      <strong class="${escapeHtml(episode.show)}">${episode.show.toUpperCase()} ${episode.number ?? episode.specialNumber ?? (SHOWS[episode.show].dateBased ? "" : "Special")}</strong>
+      <strong>${episode.show.toUpperCase()} ${episode.number ?? episode.specialNumber ?? (SHOWS[episode.show].dateBased ? "" : "Special")}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
       <span>#${position} · ${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
@@ -946,8 +927,7 @@ function renderStats(stats, episodes) {
   const enabled = selectedShows();
   const active = Object.keys(enabled).filter(id => enabled[id]);
   $("#stats-body").dataset.show = active.length === 1 ? active[0] : "";
-  const yearData = stats.years[state.year] ?? { tracks: [], totalEpisodes: 0 };
-  const filtered = TranceStats.applyFilters(yearData.tracks, {
+  const filtered = TranceStats.applyFilters(stats.years[state.year]?.tracks ?? [], {
     selectedShows: enabled,
     hideIds: state.hideIds,
     mergeRemixes: state.mergeRemixes,
@@ -1011,7 +991,7 @@ function renderStats(stats, episodes) {
           <td>
             <span class="plays-cell"><span class="table-plays">${playButton(track)}</span>
             ${
-              active.length > 1 && track.perShow
+              active.length > 1
                 ? `<span class="play-breakdown">${active
                     .map(id => playButton(track, id)).join("")}</span>`
                 : ""
@@ -1025,11 +1005,10 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
-  renderShowSwitches();
   renderShows(shows, episodes);
   renderTracklists(shows, episodes);
   renderStats(stats, episodes);
-  timeline.select(state.year);
+  timeline.select(state.year, state.shows);
 }
 
 let timeline;
@@ -1079,7 +1058,7 @@ async function boot() {
       state.offset = null;
       state.year = year;
     }
-    timeline.load(episodes, calendarYear, state.shows);
+    timeline.load(episodes, calendarYear);
     renderYear(shows, episodes, stats);
   }
 
@@ -1118,7 +1097,7 @@ async function boot() {
       stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();
-      timeline.load(episodes, calendarYear, state.shows);
+      timeline.load(episodes, calendarYear);
       renderYear(shows, episodes, stats);
     } finally {
       loading = false;
@@ -1135,7 +1114,7 @@ async function boot() {
     setupTooltips();
     setupStreams();
     setupSpotify();
-    trackInfo = setupTrackInfo(() => ({ shows, episodes, stats }));
+    trackInfo = setupTrackInfo(() => ({ episodes, stats }));
     await sync();
     checkCalendarYear();
     scheduleMidnight();
@@ -1149,15 +1128,10 @@ async function boot() {
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
-    $(".show-switches .switches-row").addEventListener("change", (event) => {
+    $("#timeline-labels").addEventListener("change", (event) => {
       state.shows[event.target.value] = event.target.checked;
       state.offset = null;
-      lockLastSwitch();
-      timeline.load(episodes, calendarYear, state.shows);
-      timeline.select(state.year);
-      renderShows(shows, episodes);
-      renderTracklists(shows, episodes);
-      renderStats(stats, episodes);
+      renderYear(shows, episodes, stats);
     });
 
     function slide(delta) {

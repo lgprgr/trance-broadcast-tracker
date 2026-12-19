@@ -81,11 +81,12 @@ test("runs use distinct episode numbers within each show, ignoring specials and 
 });
 
 test("comebacks need 12 complete intervening episodes and support additional shows", () => {
-  const episodes = Array.from({ length: 14 }, (_, i) => episode("third", i + 1, i && i < 13 ? [remix] : [song]));
-  const read = () => make(episodes, { one: false, third: true })(song, false);
-  assert.match(read().facts[0][1], /THIRD 14 after 12/);
-  episodes.splice(4, 1);
-  assert.equal(read().facts.length, 0);
+  const run = Array.from({ length: 13 }, (_, i) => episode("third", i + 1, i ? [remix] : [song]));
+  const read = episodes => make(episodes, { one: false, third: true })(song, false).facts;
+  assert.deepEqual(read([...run.slice(0, 12), episode("third", 13, [song])]), []);
+  const complete = [...run, episode("third", 14, [song])];
+  assert.match(read(complete)[0][1], /THIRD 14 after 12/);
+  assert.deepEqual(read(complete.filter(e => e.number !== 5)), []);
 });
 
 test("cross-show comparisons follow date order and selected shows", () => {

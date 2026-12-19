@@ -33,16 +33,22 @@ test("recent updates append only confirmed tails and keep prior annotations", as
   t.mock.method(console, "warn", () => {});
   const episode = { show: "abgt", number: 708, date: "2026-12-18", broadcast: { videoId, chaptersChecked: true },
     tracklist: [{ ...song, startSeconds: 60, feature: "First Play" }] };
-  const run = shortDescription => refreshRecent([episode], now, () => player({ shortDescription }), []);
+  const summary = [];
+  const run = shortDescription => refreshRecent([episode], now, () => player({ shortDescription }), summary);
   assert.equal(await run("01:00 Artist - Different\n02:00 Artist - Extra"), false);
+  assert.match(summary.pop(), /conflict.*track 1/);
   assert.equal(await run("01:00 Artist - Song\n02:00 Artist - Extra"), true);
   assert.equal(episode.tracklist[0].startSeconds, 60);
   assert.equal(episode.tracklist[0].feature, "First Play");
   assert.equal(episode.broadcast.chaptersChecked, undefined);
   assert.equal(await run("01:00 Artist - Song"), false);
+  assert.match(summary.pop(), /shorter list.*1 of 2/);
+  assert.equal(await run("01:00 Artist - Song\n01:30 Artist - Insert\n02:00 Artist - Extra"), false);
+  assert.match(summary.pop(), /conflict.*track 2/);
   assert.equal(await run("01:00 Artist - Song (Anjunabeats)\n02:00 Artist - Extra"), true);
   assert.equal(episode.tracklist[0].label, "Anjunabeats");
   assert.equal(await run("01:00 Artist - Song (Other)\n02:00 Artist - Extra"), false);
+  assert.match(summary.pop(), /conflicting labels.*1/);
   assert.equal(episode.tracklist[0].label, "Anjunabeats");
   assert.equal(episode.tracklist.length, 2);
   assert.equal(aggregateStats([episode], now.toISOString()).years[2026].totalTrackplays, 2);
@@ -52,12 +58,20 @@ test("late chapters are retried only while missing and recent", async t => {
   t.mock.method(console, "warn", () => {});
   const ep = { show: "abgt", date: "2026-12-18", number: 708, tracklist: [{ ...song }],
     broadcast: { videoId, durationSeconds: 7200, chaptersChecked: true } };
-  const run = fields => updateDurations({ shows: [] }, [ep], () => player(fields), now);
+  const request = t.mock.fn(() => player());
+  const run = () => updateDurations({ shows: [] }, [ep], request, now);
   assert.equal(await run(), true);
   assert.equal(ep.tracklist[0].startSeconds, 60);
   assert.equal(await run(), false);
-  assert.equal(await run({ lengthSeconds: "30" }), false);
+  assert.equal(request.mock.callCount(), 1);
+
+  // A missing chapter keeps this recording eligible for a real recheck.
+  ep.tracklist.push({ artist: "Artist", title: "Late" });
+  const shorter = t.mock.fn(() => player({ lengthSeconds: "30" }));
+  assert.equal(await updateDurations({ shows: [] }, [ep], shorter, now), false);
+  assert.equal(shorter.mock.callCount(), 1);
   assert.equal(ep.broadcast.durationSeconds, 7200);
+  assert.equal(ep.tracklist[0].startSeconds, 60);
   const rows = Array.from({ length: 15 }, (_, i) => ({ show: "abgt", date: "2020-01-01",
     broadcast: { videoId: String(i).padStart(11, "0") } }));
   const urls = new Set();
@@ -139,9 +153,9 @@ test("recent ID corrections require aligned neighbours and stop after two weeks"
   const run = (date, last) => refreshRecent([ep], date, () => player({
     shortDescription: "01:00 Artist - Song\n01:30 Artist - New\n02:00 Artist - " + last
   }), []);
-  assert.equal(await run(new Date("2027-01-03"), "Last"), false);
+  assert.equal(await run(new Date("2027-01-01T23:00Z"), "Last"), false);
   assert.equal(await run(now, "Different"), false);
-  assert.equal(await run(now, "Last"), true);
+  assert.equal(await run(new Date("2026-12-31T23:00Z"), "Last"), true);
   assert.equal(ep.tracklist[1].title, "New");
   assert.equal(ep.tracklist[1].startSeconds, 90);
 });

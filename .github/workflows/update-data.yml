@@ -17,6 +17,7 @@ jobs:
       contents: write
     outputs:
       published: ${{ steps.commit.outputs.published }}
+      degraded: ${{ steps.collect.outputs.degraded }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -28,7 +29,8 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm test
-      - run: npm run update-data
+      - id: collect
+        run: npm run update-data
       - name: Test the proposed commit and verify the Pages data
         run: |
           npm test
@@ -57,3 +59,14 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+
+  # An outage must be visible even if the other shows published successfully.
+  collection-health:
+    needs: [update, deploy]
+    if: always() && needs.update.outputs.degraded == 'true'
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::All required tracklist requests failed. Review the update summary."
+          exit 1

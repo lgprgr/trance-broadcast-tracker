@@ -1,15 +1,18 @@
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import fs, { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { validateSnapshot } from "./snapshot.mjs";
 import { article, chapters } from "./fixtures.mjs";
 import {
   advanceSchedule,
   attachChapters,
   aggregateStats,
   collectEpisodes,
+  episodeSources,
+  refreshRecent,
   fetchNextABGTEpisode,
   parseABGTFeed,
   fetchASOTEpisode,
@@ -24,7 +27,7 @@ test("upcoming titles require an official video and a future broadcast time", as
   const channel = "UCVE-ybBDg3UHSUylEVdPAsw";
   const title = "Group Therapy 708 with Above & Beyond and Guest";
   const card = {
-    contentId: "test-video",
+    contentId: "test-video1",
     metadata: { lockupMetadataViewModel: { title: { content: title } } },
   };
   const contents = [{ richItemRenderer: { content: { lockupViewModel: card } } }];
@@ -58,7 +61,7 @@ test("upcoming titles require an official video and a future broadcast time", as
   assert.equal(await updateAnnouncements(shows, now, fetchImpl), false);
   await updateAnnouncements(shows, new Date("2026-12-19"), fetchImpl);
   assert.equal(shows.shows[0].announcement, undefined);
-  assert.deepEqual(pending.broadcast, { title, videoId: "test-video" });
+  assert.deepEqual(pending.broadcast, { title, videoId: card.contentId });
 });
 
 function asotSchedule() {
@@ -169,19 +172,27 @@ test("a missing ASOT source leaves the schedule intact and allows ABGT to advanc
     nextEpisode: { number: 707, date: "2026-12-11" },
   };
   const episodes = [];
-  const result = await collectEpisodes({ shows: [asot, abgt] }, episodes, "2026-12-12", (url) => {
+  const feed = (url, id = "") => {
     if (url.includes("youtube.com/feeds/")) {
-      return new Response(`<entry><yt:channelId>UCVE-ybBDg3UHSUylEVdPAsw</yt:channelId><title>Group Therapy 707 with Above &amp; Beyond</title>
+      return new Response(`<entry>${id}<yt:channelId>UCVE-ybBDg3UHSUylEVdPAsw</yt:channelId><title>Group Therapy 707 with Above &amp; Beyond</title>
         <published>2026-12-11T21:00:00Z</published>
         <media:description>${chapters}</media:description></entry>`);
     }
     return new Response("", { status: 404 });
-  });
+  };
+  const result = await collectEpisodes({ shows: [asot, abgt] }, episodes, "2026-12-12", feed);
   assert.deepEqual(asot, asotSchedule());
   assert.match(result.summary[0], /1307 pending/);
   assert.equal(abgt.latestEpisode.number, 707);
   assert.equal(abgt.nextEpisode.date, "2026-12-18");
   assert.equal(episodes.length, 1);
+  assert.match(episodes[0].sources[0], /youtube.com\/feeds\//);
+  const now = new Date("2026-12-12");
+  assert.equal(await refreshRecent(episodes, now, feed, []), false);
+  const linked = url => feed(url, "<yt:videoId>abcdefghijk</yt:videoId>");
+  assert.equal(await refreshRecent(episodes, now, linked, []), true);
+  assert.equal(episodes[0].broadcast.videoId, "abcdefghijk");
+  assert.equal(await refreshRecent(episodes, now, linked, []), false);
 });
 
 test("catch-up checks each due episode in order and stops before future episodes", async () => {
@@ -281,10 +292,10 @@ function mockYouTube(watchHtml) {
     if (url.includes("/feeds/")) return new Response("<feed/>");
     if (url.includes("/results?")) {
       return new Response(
-        'var ytInitialData = {"videoId":"abc","ownerText":{"runs":[{"navigationEndpoint":{"browseEndpoint":{"browseId":"UCVE-ybBDg3UHSUylEVdPAsw"}}}]},"title":{"runs":[{"text":"Group Therapy 707 with Above & Beyond"}]}};</script>',
+        'var ytInitialData = {"videoId":"abcdefghijk","ownerText":{"runs":[{"navigationEndpoint":{"browseEndpoint":{"browseId":"UCVE-ybBDg3UHSUylEVdPAsw"}}}]},"title":{"runs":[{"text":"Group Therapy 707 with Above & Beyond"}]}};</script>',
       );
     }
-    if (url.endsWith("/watch?v=abc")) return new Response('{"channelId":"UCVE-ybBDg3UHSUylEVdPAsw"}' + watchHtml);
+    if (url.endsWith("/watch?v=abcdefghijk")) return new Response('{"channelId":"UCVE-ybBDg3UHSUylEVdPAsw"}' + watchHtml);
     return new Response(null, { status: 404 });
   };
 }
@@ -294,12 +305,12 @@ test("ABGT falls back to the video page's alternate metadata", async () => {
     {"attributedDescription":{"content":"Tracklist:\\n00:01:00 Artist - Track"}}`);
   const episode = await fetchNextABGTEpisode(707, fetchImpl);
   assert.equal(episode.date, "2026-12-11");
-  assert.equal(episode.broadcast.videoId, "abc");
+  assert.equal(episode.broadcast.videoId, "abcdefghijk");
   assert.equal(episode.tracklist[0].title, "Track");
   assert.ok(!("spotifyUrl" in episode.tracklist[0]));
 });
 
-test("missing YouTube metadata leaves ABGT pending so ASOT can proceed", async (t) => {
+test("missing YouTube metadata returns no ABGT episode and reports the cause", async (t) => {
   const warnings = t.mock.method(console, "warn", () => {});
   const episode = await fetchNextABGTEpisode(707, mockYouTube("<html></html>"));
   assert.equal(episode, null);
@@ -333,76 +344,153 @@ test("parseTracklist handles WordPress list items without visible numbering", ()
   ]);
 });
 
-test("aggregateStats normalizes and counts repeated tracks", () => {
-  const stats = aggregateStats(
-    [
-      {
-        show: "asot",
-        number: 1,
-        date: "2027-01-01",
-        tracklist: [
-          {
-            artist: "Artist",
-            title: "Track",
-            label: "",
-          },
-        ],
-      },
-      {
-        show: "abgt",
-        number: 2,
-        date: "2027-01-08",
-        tracklist: [
-          {
-            artist: "Artist",
-            title: "Track",
-            label: "",
-          },
-        ],
-      },
-    ],
-    "2027-01-08T00:00:00Z",
-  );
-
-  assert.equal(stats.years["2027"].totalEpisodes, 2);
-  assert.equal(stats.years["2027"].tracks[0].plays, 2);
-  assert.deepEqual(stats.years["2027"].tracks[0].shows, ["asot", "abgt"]);
-  assert.deepEqual(stats.years["2027"].tracks[0].perShow, {
-    asot: 1,
-    abgt: 1,
-  });
-  assert.ok(!("spotifyUrl" in stats.years["2027"].tracks[0]));
+test("aggregateStats normalizes credits, counts repeats and keeps versions and years separate", () => {
+  const song = { artist: "Café", title: "Open Sky" };
+  const episodes = [
+    { show: "asot", number: 1, date: "2026-12-31", tracklist: [song] },
+    { show: "abgt", number: 1, date: "2027-01-01", tracklist: [
+      song, { artist: "CAFE", title: "Open-Sky" }, { ...song, title: "Open Sky (Club Mix)" },
+    ] },
+    { show: "asot", number: 2, date: "2027-01-07", tracklist: [{ artist: "café", title: "open  sky" }] },
+  ];
+  const { years } = aggregateStats(episodes, "2027-01-08T00:00:00Z");
+  assert.equal(years[2026].totalTrackplays, 1);
+  assert.equal(years[2027].totalEpisodes, 2);
+  assert.equal(years[2027].totalTrackplays, 4);
+  assert.deepEqual(years[2027].tracks, [
+    { ...song, plays: 3, shows: ["abgt", "asot"], perShow: { abgt: 2, asot: 1 } },
+    { ...song, title: "Open Sky (Club Mix)", plays: 1, shows: ["abgt"], perShow: { abgt: 1 } },
+  ]);
 });
 
-test("only a data change advances the snapshot version, every check advances checkedAt", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "calendar-"));
+test("identical IDs retain individual play histories across positions and dated specials", () => {
+  const id = { artist: "ID", title: "ID" };
+  const episodes = [
+    { show: "abgt", number: null, date: "2026-12-25", tracklist: [id, { ...id }] },
+    { show: "abgt", number: 708, date: "2026-12-18", tracklist: [{ ...id }] },
+    { show: "abgt", number: null, date: "2026-01-02", tracklist: [{ ...id }] },
+  ];
+  const { tracks } = aggregateStats(episodes, "2026-12-26").years[2026];
+  for (const mergeRemixes of [false, true]) {
+    assert.deepEqual(TranceStats.applyFilters(tracks, { mergeRemixes, hideIds: true }), []);
+    const rows = TranceStats.applyFilters(tracks, { mergeRemixes, hideIds: false });
+    assert.equal(rows.length, 4);
+    const histories = rows.map(row => {
+      assert.equal(row.plays, 1);
+      const plays = TranceStats.playHistory(episodes, "2026", row);
+      assert.equal(plays.length, 1);
+      const { episode, position } = plays[0];
+      return [episode.date, position];
+    });
+    assert.deepEqual(histories.sort(), [
+      ["2026-01-02", 1], ["2026-12-18", 1], ["2026-12-25", 1], ["2026-12-25", 2],
+    ]);
+  }
+});
+
+async function snapshotFixture(t) {
+  const directory = await mkdtemp(join(tmpdir(), "tracker-candidate-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  t.mock.method(console, "warn", () => {});
+  const save = (file, value) => writeFile(join(directory, file + ".json"), JSON.stringify(value));
+  const updatedAt = "2025-01-09T20:00:00Z";
+  const shows = [
+    ["asot", 1206, "2025-01-02", "2025-01-09"],
+    ["abgt", 609, "2024-12-20", "2025-01-17"],
+    ["fsoe", 892, "2025-01-01", "2025-01-15"],
+    ["gdjb", null, "2025-01-09", "2025-01-16"],
+  ].map(([id, number, date, next]) => ({
+    id, name: id, latestEpisode: { number, date, title: id },
+    nextEpisode: { number: number && number + 1, date: next },
+  }));
+  const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
+    tracklist: [{ artist: "DJ", title: "First" }] }));
+  episodes.push({ ...episodes[3], date: "2025-01-02" });
+  const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes, stats: aggregateStats(episodes, updatedAt) };
+  for (const [name, data] of Object.entries(snapshot)) await save(name, data);
   const read = async name => JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
-  const shows = { updatedAt: "2026-12-01T00:00:00.000Z", shows: [{
-    id: "asot", name: "A State of Trance",
-    latestEpisode: { number: 1306, date: "2026-12-03" },
-    nextEpisode: { number: 1307, date: "2026-12-10" },
-  }] };
-  await writeFile(join(directory, "shows.json"), JSON.stringify(shows));
-  await writeFile(join(directory, "episodes.json"), "[]");
-  let published = false;
-  const fetchImpl = async url => published && url.includes("listen-now")
-    ? new Response(article(1307))
-    : new Response(null, { status: 404 });
-  const run = day => updateData({ directory, fetchImpl, now: new Date(`2026-12-${day}T23:00:00Z`) });
-  assert.equal((await run(10)).changed, false);
-  assert.equal((await read("shows")).updatedAt, shows.updatedAt);
-  assert.equal((await read("shows")).checkedAt, "2026-12-10T23:00:00.000Z");
-  published = true;
-  assert.equal((await run(11)).changed, true);
+  const run = (time, fetchImpl) => updateData({ directory, fetchImpl, now: new Date("2025-01-" + time + "Z") });
+  return { directory, save, read, run, snapshot };
+}
+
+const unpublished = () => new Response(null, { status: 404 });
+const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished();
+
+test("only a data change advances the snapshot version, every check advances checkedAt", async t => {
+  t.mock.method(console, "warn", () => {});
+  const { read, run, snapshot } = await snapshotFixture(t);
+  const late = await run("09T23:00", unpublished);
+  assert.equal(late.changed, false);
+  assert.equal(late.degraded, false);
+  assert.equal((await read("shows")).updatedAt, snapshot.shows.updatedAt);
+  assert.equal((await read("shows")).checkedAt, "2025-01-09T23:00:00.000Z");
+  assert.equal((await run("10T23:00", published)).changed, true);
   const stats = await read("stats");
-  assert.equal(stats.updatedAt, "2026-12-11T23:00:00.000Z");
-  assert.equal((await read("episodes")).length, 1);
-  assert.equal((await run(12)).changed, false);
+  assert.equal(stats.updatedAt, "2025-01-10T23:00:00.000Z");
+  assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
+  const quiet = await run("11T23:00", published);
+  assert.equal(quiet.changed, false);
+  assert.equal(quiet.degraded, false);
   assert.deepEqual(await read("stats"), stats);
   assert.equal((await read("shows")).updatedAt, stats.updatedAt);
-  assert.equal((await read("shows")).checkedAt, "2026-12-12T23:00:00.000Z");
+  assert.equal((await read("shows")).checkedAt, "2025-01-11T23:00:00.000Z");
+});
+
+test("a collection outage triggers an alert while late lists stay pending and healthy updates still publish", async t => {
+  t.mock.method(console, "warn", () => {});
+  const { read, run, save, snapshot } = await snapshotFixture(t);
+  const offline = () => new Response(null, { status: 503 });
+  const quiet = await run("09T20:59", offline);
+  assert.equal(quiet.degraded, false);
+  const outage = await run("09T21:00", offline);
+  assert.equal(outage.degraded, true);
+  assert.equal(outage.changed, false);
+  const report = outage.summary.join(" ");
+  for (const source of ["ASOT article", "ABGT YouTube", "GDJB Podbean", "FSOE article", "Mixcloud"]) {
+    assert.ok(report.includes(source), report);
+  }
+  assert.match(report, /Collection outage/);
+  assert.match(report, /503/);
+  const late = await run("11T21:00", unpublished);
+  assert.equal(late.degraded, false);
+  assert.match(late.summary.join(" "), /Oldest pending broadcast is ASOT 2025-01-09/);
+  const shows = await read("shows");
+  shows.shows[2].nextEpisode.date = "2025-01-08";
+  await save("shows", shows);
+  const partial = await run("12T23:00", published);
+  assert.equal(partial.changed, true);
+  assert.equal(partial.degraded, false);
+  assert.match(partial.summary.join(" "), /Oldest pending broadcast is FSOE 2025-01-08/);
+  assert.doesNotMatch(partial.summary.join(" "), /Collection outage/);
+  assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
+});
+
+test("a stale schedule stops before requests, and failed promotion restores all three files for retry", async t => {
+  t.mock.method(console, "warn", () => {});
+  const { save, read, run, snapshot } = await snapshotFixture(t);
+  const { episodes, shows } = snapshot;
+  const enriched = { ...episodes[0], number: 1207, date: "2025-01-09",
+    broadcast: { videoId: "abcdefghijk", durationSeconds: 7000 },
+    tracklist: [{ artist: "Artist", title: "Verified", startSeconds: 60 }] };
+  await save("episodes", [...episodes, enriched]);
+  const request = t.mock.fn(published);
+  await assert.rejects(run("10T23:00", request), /Schedule disagrees.*asot/);
+  await assert.rejects(collectEpisodes(shows, [...episodes, enriched], "2025-01-10", request), /Already saved ASOT 1207/);
+  assert.equal(request.mock.callCount(), 0);
+  assert.deepEqual((await read("episodes")).at(-1), enriched);
+  await save("episodes", episodes);
+
+  const { rename } = fs;
+  const failure = t.mock.method(fs, "rename", (from, to) => {
+    if (to.endsWith("/stats.json")) throw Error("Simulated write failure");
+    return rename(from, to);
+  });
+  await assert.rejects(run("10T23:00", published), /Simulated write failure/);
+  failure.mock.restore();
+  for (const [name, original] of Object.entries(snapshot)) assert.deepEqual(await read(name), original);
+  const optional = await run("10T23:00", url => url.includes("mixcloud") ? new Response(null, { status: 503 }) : published(url));
+  assert.equal(optional.changed, true);
+  assert.equal(optional.degraded, false);
+  assert.match(optional.summary.join(" "), /Mixcloud catalog unavailable/);
 });
 
 test("durations require a matching, finished official recording and are cached", async () => {
@@ -429,23 +517,41 @@ test("durations require a matching, finished official recording and are cached",
   assert.equal(calls, 4);
 });
 
+test("the snapshot gate accepts breaks, parts and moved broadcasts but rejects gaps and malformed metadata", async t => {
+  const { snapshot } = await snapshotFixture(t);
+  const [asot] = snapshot.shows.shows;
+  asot.announcement = { videoId: "abcdefghijk", title: "ASOT 1207", number: 1207,
+    startsAt: "2025-01-08T19:00:00Z", endsAt: "2025-01-08T21:00:00Z" };
+  const { episodes } = snapshot;
+  episodes.push({ ...episodes[0], number: null, date: "2024-12-26", title: "ASOT 1205 · Part 2" },
+    { ...episodes[0], number: 1205, date: "2024-12-19" }, { ...episodes[0], number: 1204, date: "2024-12-12" });
+  function check(data) {
+    data.stats = aggregateStats(data.episodes, data.shows.updatedAt);
+    validateSnapshot(data, { aggregateStats, episodeSources });
+  }
+  check(snapshot);
+  for (const [mutate, error] of [
+    [(_, rows) => rows.splice(-2, 1), /Missing asot 1205/],
+    [(_, rows) => rows.at(-2).date = rows[0].date, /Duplicate air date.*asot 1205/],
+    [s => s.nextEpisode.date = "2025-01-10", /anchor.*asot/],
+    [s => delete s.announcement.title, /title.*asot/],
+    [s => delete s.announcement.startsAt, /start.*asot/],
+    [s => s.announcement.endsAt = s.announcement.startsAt, /end.*asot/],
+    [s => s.announcement.videoId = "x", /video ID.*asot/],
+    [s => s.pendingBroadcasts = {}, /pendingBroadcasts.*asot/],
+    [s => s.laterAnnouncements = [{ ...s.announcement, number: "1208" }], /number.*asot/],
+    [(_, rows) => rows[2].sources = {}, /sources.*fsoe 892/],
+    [(_, rows) => rows[2].broadcast = { videoId: "abcdefghijk", durationSeconds: -1 }, /duration.*fsoe 892/],
+    [(_, rows) => rows[1].mixcloud = ["invalid"], /mixcloud.*abgt 609/],
+  ]) {
+    const copy = structuredClone(snapshot);
+    mutate(copy.shows.shows[0], copy.episodes);
+    assert.throws(() => check(copy), error);
+  }
+});
+
 test("the pre-push check permits a late credit but rejects losing or rewriting a published position", async t => {
-  const directory = await mkdtemp(join(tmpdir(), "tracker-candidate-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const save = (file, value) => writeFile(join(directory, file + ".json"), JSON.stringify(value));
-  const updatedAt = "2025-01-04T00:00:00Z";
-  const shows = [
-    ["asot", 1206, "2025-01-02", "2025-01-09"],
-    ["abgt", 609, "2024-12-20", "2025-01-10"],
-    ["fsoe", 892, "2025-01-01", "2025-01-08"],
-    ["gdjb", null, "2025-01-02", "2025-01-09"],
-  ].map(([id, number, date, next]) => ({
-    id, latestEpisode: { number, date, title: id },
-    nextEpisode: { number: number && number + 1, date: next },
-  }));
-  const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
-    tracklist: [{ artist: "DJ", title: "First" }] }));
-  await save("shows", { shows, updatedAt, checkedAt: updatedAt });
+  const { directory, save, snapshot: { episodes, shows: { updatedAt } } } = await snapshotFixture(t);
   await save("previous", episodes);
   async function check() {
     await save("episodes", episodes);
@@ -489,7 +595,7 @@ test("ABGT supports zero, guest markers and repeats only with enough timestamps"
   assert.deepEqual(episode.tracklist.map(t => t.startSeconds), [0, 60, 3784]);
 });
 
-test("daily ASOT import keeps the full search credit without storing a Spotify URL", async () => {
+test("ASOT article extraction keeps the full search credit without storing a Spotify URL", async () => {
   const requests = [];
   const episode = await fetchASOTEpisode(1307, async url => {
     requests.push(url);
@@ -497,8 +603,22 @@ test("daily ASOT import keeps the full search credit without storing a Spotify U
       '<iframe src="https://open.spotify.com/embed/album/abc"></iframe>');
   }, { airDate: "2026-12-10" });
   assert.equal(requests.length, 1);
+  assert.deepEqual(episode.sources, requests);
   assert.equal(episode.tracklist[0].title, "Song (Club Mix)");
   assert.ok(!("spotifyUrl" in episode.tracklist[0]));
+  const custom = "https://www.astateoftrance.com/listen-now-1307-special/";
+  episode.sources = ["https://www.astateoftrance.com.example.org/other/", custom];
+  const recheck = async url => {
+    requests.push(url);
+    return new Response("<title>ASOT 1307</title><p>1. Artist - Song (Club Mix)</p><p>2. DJ - Extra</p>");
+  };
+  const run = () => refreshRecent([episode], new Date("2026-12-11"), recheck, []);
+  assert.equal(await run(), true);
+  assert.equal(await run(), false);
+  assert.deepEqual(requests.slice(1), [custom, custom]);
+  assert.equal(episode.tracklist.length, 2);
+  await assert.rejects(fetchASOTEpisode(1307, () => new Response("<title>ASOT 1308</title>"),
+    { sources: [custom] }), /Unexpected page/);
 });
 
 test("feature labels belong to the published play and never to an unmarked ID", () => {

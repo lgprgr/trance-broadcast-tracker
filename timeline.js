@@ -30,16 +30,15 @@
     let selected, restoreFocus;
     let visible = 1;
 
-    function load(episodes, current, enabled = {}) {
+    function load(episodes, current) {
       const data = archive(episodes, current);
-      data.ids = data.ids.filter(id => enabled[id] !== false);
+      selected = null;
       restoreFocus = years.contains(document.activeElement);
       renderLabels(data.ids);
       years.replaceChildren(...data.years.map(year => {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.year = year;
-        button.disabled = !selectable(year, enabled);
         if (year === current) button.setAttribute("aria-current", "date");
         const aired = data.byYear.get(year);
         const paths = data.ids.map((id, index) => {
@@ -64,39 +63,42 @@
       const range = ids.join("-");
       if (range === labels.dataset.range) return;
       labels.dataset.range = range;
-      labels.innerHTML = ids.map(id => {
+      labels.replaceChildren(...ids.map(id => {
         const show = shows[id];
-        const start = yearOf(show.debut);
-        const target = show.archiveFrom ?? start;
-        const period = start + "–" + (show.finale ? yearOf(show.finale).slice(2) : "");
-        return `<button type="button" data-show="${id}" data-debut="${target}"
-          aria-label="Jump to ${show.name} in ${target}">
-          <img class="radio-logo" src="./marks/${show.logo}" alt="">
-          <span>${id.toUpperCase()}<small>${period}</small></span></button>`;
-      }).join("");
+        const label = document.createElement("label");
+        label.className = "logo-toggle";
+        label.dataset.show = id;
+        label.dataset.tip = show.name;
+        label.innerHTML = `<input id="show-${id}" type="checkbox" value="${id}">
+          <span class="toggle-face"><img class="radio-logo" src="./marks/${show.logo}" alt=""></span>`;
+        label.querySelector("input").setAttribute("aria-label", show.name);
+        return label;
+      }));
     }
-
-    labels.onclick = event => {
-      const button = event.target.closest("[data-debut]");
-      if (!button) return;
-      if (button.dataset.debut === selected) reveal(selected);
-      else onYear(button.dataset.debut);
-    };
 
     function reveal(year) {
       const index = [...years.children].findIndex(button => button.dataset.year === year);
       scroller.scrollLeft = Math.max(0, index - Math.floor(visible / 2)) * scroller.clientWidth / visible;
     }
 
-    function select(year) {
-      selected = year;
+    function select(year, enabled) {
+      const active = root.TranceShows.available(year).filter(id => enabled[id]);
+      for (const input of labels.querySelectorAll("input")) {
+        input.checked = enabled[input.value];
+        input.disabled = active.length === 1 && input.value === active[0];
+      }
+      for (const rail of years.querySelectorAll(".rail")) {
+        rail.classList.toggle("muted", !enabled[rail.dataset.show]);
+      }
       for (const button of years.children) {
+        button.disabled = !selectable(button.dataset.year, enabled);
         const chosen = button.dataset.year === year;
         button.setAttribute("aria-pressed", String(chosen));
         button.tabIndex = chosen ? 0 : -1;
         if (chosen && restoreFocus) button.focus({ preventScroll: true });
       }
-      reveal(year);
+      if (selected !== year) reveal(year);
+      selected = year;
       restoreFocus = false;
     }
 

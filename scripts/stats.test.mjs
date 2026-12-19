@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import vm from "node:vm";
+import "../shows.js";
+import "../stats.js";
 
-const source = await readFile(new URL("../stats.js", import.meta.url), "utf8");
-const context = {};
-vm.createContext(context);
-vm.runInContext(source, context);
-const stats = context.TranceStats;
+const stats = globalThis.TranceStats;
 
 test("single-show rankings use the selected counts even with merging off", () => {
   const rows = stats.applyFilters([
@@ -23,14 +20,19 @@ test("normalization retains non-Latin titles and folds accents for search", () =
   assert.equal(stats.normalize("Café"), "cafe");
 });
 
-test("Spotify searches preserve artist, version and special characters for both destinations", () => {
-  const query = "Above%20%26%20Beyond%20Sun%20%26%20Moon%20%5BA%2FB%20Remix%5D";
-  const args = ["Above & Beyond", "Sun & Moon [A/B Remix]"];
-  assert.equal(stats.spotifySearch(...args, "app"), "spotify:search:" + query);
-  assert.equal(stats.spotifySearch(...args, "web"), "https://open.spotify.com/search/" + query);
+test("Spotify searches preserve full credits and normalize Unicode and whitespace on both destinations", () => {
+  for (const [artist, title, query] of [
+    ["Above & Beyond", "Sun & Moon [A/B Remix]", "Above%20%26%20Beyond%20Sun%20%26%20Moon%20%5BA%2FB%20Remix%5D"],
+    ["  Cafe\u0301\u200B & 星 ", "  100% + #1?  [A/B\nRemix] ", encodeURIComponent("Café & 星 100% + #1? [A/B Remix]")],
+  ]) {
+    assert.equal(stats.spotifySearch(artist, title, "app"), "spotify:search:" + query);
+    assert.equal(stats.spotifySearch(artist, title, "web"), "https://open.spotify.com/search/" + query);
+  }
 });
 
-test("isIdTrack hides full and partial IDs", () => {
+test("isIdTrack recognizes full and partial IDs without matching artist names like IDM", () => {
+  assert.equal(stats.isIdTrack({ artist: "ID", title: "ID" }), true);
+  assert.equal(stats.isIdTrack({ artist: "ID", title: "Song" }), true);
   assert.equal(stats.isIdTrack({ artist: "Above & Beyond", title: "ID" }), true);
   assert.equal(
     stats.isIdTrack({ artist: "Artist", title: "Track ID #2" }),
@@ -39,31 +41,36 @@ test("isIdTrack hides full and partial IDs", () => {
   assert.equal(stats.isIdTrack({ artist: "IDM Artist", title: "Track" }), false);
 });
 
-test("mergeRemixes combines matching artist and base title", () => {
+test("matching artist and base title combine only when remix merging is enabled", () => {
   const tracks = [
     {
       artist: "Artist",
       title: "Track (DJ Remix)",
       plays: 2,
       shows: ["asot"],
+      perShow: { asot: 2 },
     },
     {
       artist: "Artist",
       title: "Track (Other Mix)",
       plays: 3,
       shows: ["abgt"],
+      perShow: { abgt: 3 },
     },
     {
       artist: "Artist",
       title: "Track",
       plays: 1,
       shows: ["asot"],
+      perShow: { asot: 1 },
     },
   ];
 
-  const filtered = JSON.parse(
-    JSON.stringify(stats.applyFilters(tracks, { mergeRemixes: true })),
-  );
+  const exact = stats.applyFilters(tracks, { mergeRemixes: false });
+  assert.deepEqual(exact.map(row => [row.title, row.plays]), [
+    ["Track (Other Mix)", 3], ["Track (DJ Remix)", 2], ["Track", 1],
+  ]);
+  const filtered = stats.applyFilters(tracks, { mergeRemixes: true });
 
   assert.deepEqual(filtered, [
     {
@@ -89,8 +96,8 @@ test("mergeRemixes combines matching artist and base title", () => {
 
 test("a single visible remix retains the full version credit after show filtering", () => {
   const tracks = [
-    { artist: "A", title: "Song [Club Mix] (Extended Edit)", plays: 3, shows: ["asot"] },
-    { artist: "A", title: "Song", plays: 2, shows: ["abgt"] },
+    { artist: "A", title: "Song [Club Mix] (Extended Edit)", plays: 3, shows: ["asot"], perShow: { asot: 3 } },
+    { artist: "A", title: "Song", plays: 2, shows: ["abgt"], perShow: { abgt: 2 } },
   ];
   const title = selectedShows => stats.displayTitle(stats.applyFilters(tracks,
     { selectedShows, mergeRemixes: true })[0]);
@@ -108,18 +115,18 @@ test("In And Out Of Love shows the sole remix in the 2020 combined standings", a
   assert.equal(song.plays, 8);
 });
 
-test("minimum plays starts at All, and rises to five as the archive grows", () => {
-  const rows = [5, 3, 2, 1].map(plays => ({ plays }));
-  assert.deepEqual({ ...stats.playRange([]) }, { minimum: 1, maximum: 1, tracks: [] });
-  for (const [i, minimum] of [5, 3, 2, 1].entries()) {
+test("minimum plays follows the maximum up to five unless manually selected", () => {
+  const rows = [7, 5, 3, 2, 1].map(plays => ({ plays }));
+  assert.deepEqual(stats.playRange([]), { minimum: 1, maximum: 1, tracks: [] });
+  for (const [i, minimum] of [5, 5, 3, 2, 1].entries()) {
     const range = stats.playRange(rows.slice(i));
     assert.equal(range.maximum, rows[i].plays);
     assert.equal(range.minimum, minimum);
     assert.deepEqual(range.tracks, rows.slice(i).filter(row => row.plays >= minimum));
   }
   assert.deepEqual(stats.playRange(rows, 1).tracks, rows);
-  assert.deepEqual(stats.playRange(rows, 4).tracks, [rows[0]]);
-  assert.equal(stats.playRange(rows.slice(2), 5).minimum, 2);
+  assert.deepEqual(stats.playRange(rows, 4).tracks, rows.slice(0, 2));
+  assert.equal(stats.playRange(rows.slice(3), 5).minimum, 2);
 });
 
 test("minimum plays follows show selection and remix grouping", () => {
@@ -149,47 +156,35 @@ test("show selection is projected before remix merging", () => {
     },
   ];
 
-  const filtered = JSON.parse(
-    JSON.stringify(
-      stats.applyFilters(tracks, {
-        selectedShows: { asot: true, abgt: false },
-        mergeRemixes: true,
-      }),
-    ),
-  );
+  const filtered = stats.applyFilters(tracks, {
+    selectedShows: { asot: true, abgt: false },
+    mergeRemixes: true,
+  });
 
   assert.equal(filtered[0].plays, 3);
   assert.deepEqual(filtered[0].perShow, { asot: 3 });
   assert.deepEqual(filtered[0].shows, ["asot"]);
 });
 
-test("applyFilters keeps exact entries unless remix merging is enabled", () => {
-  const tracks = [
-    { artist: "Artist", title: "Track (DJ Remix)", plays: 2, shows: ["asot"] },
-    { artist: "Artist", title: "Track", plays: 1, shows: ["asot"] },
-  ];
-
-  assert.equal(
-    stats.applyFilters(tracks, { mergeRemixes: false }).length,
-    2,
-  );
-});
-
 test("episode histories reconcile to annual Fiji counts in both remix modes", async () => {
   const load = async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)));
   const episodes = await load("episodes");
   const { years } = await load("stats");
-  for (const [year, data] of Object.entries(years)) {
-    for (const mergeRemixes of [true, false]) {
+  for (const mergeRemixes of [true, false]) {
+    let checked = 0;
+    for (const [year, data] of Object.entries(years)) {
       const rows = stats.applyFilters(data.tracks, { mergeRemixes });
       for (const row of rows.filter(row => row.title.toLowerCase().includes("fiji"))) {
         const plays = stats.playHistory(episodes, year, row);
         assert.equal(plays.length, row.plays);
-        for (const show of ["asot", "abgt"]) {
-          assert.equal(stats.playHistory(episodes, year, row, show).length, row.perShow[show] ?? 0);
+        checked++;
+        for (const show of Object.keys(TranceShows.shows)) {
+          assert.equal(stats.playHistory(episodes, year, row, show).length, row.perShow[show] ?? 0,
+            `${year} ${show} ${row.title}`);
         }
       }
     }
+    assert.ok(checked > 0, "Expected Fiji histories in both ranking modes");
   }
 });
 
@@ -205,11 +200,12 @@ test("first plays use chronological archive order, versions and prior plays on e
   ]);
 });
 
-test("Spotify searches normalize whitespace and keep Unicode and encoded punctuation intact", () => {
-  const args = ["  Cafe\u0301\u200B & 星 ", "  100% + #1?  [A/B\nRemix] "];
-  const query = encodeURIComponent("Café & 星 100% + #1? [A/B Remix]");
-  assert.equal(stats.spotifySearch(...args, "web"), "https://open.spotify.com/search/" + query);
-  assert.equal(stats.spotifySearch(...args, "app"), "spotify:search:" + query);
+test("the original version arriving after a remix receives the New version badge", () => {
+  const remix = { artist: "Artist", title: "Song (Club Mix)" };
+  const original = { artist: "Artist", title: "Song" };
+  const labels = stats.firstPlays([{ date: "2026-01-01", show: "asot", tracklist: [remix, original] }]);
+  assert.equal(labels.get(remix), "New track");
+  assert.equal(labels.get(original), "New version");
 });
 
 test("ranking jumps honor the exact version, enabled shows, year and individual IDs", () => {

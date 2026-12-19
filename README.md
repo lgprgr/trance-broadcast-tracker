@@ -6,7 +6,7 @@ An independent fan project for **A State of Trance (ASOT)** with Armin van Buure
 
 ## Browse the tracker
 
-The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and gold text marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its first archived year.
+The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and gold text marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a logo on the left to turn that show on or off without changing the year.
 
 On smaller screens, swipe or scroll horizontally while the logos stay in place. With a year focused, use Left and Right to move, Home and End to reach the edges, and Enter to select.
 
@@ -42,11 +42,11 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 
 The calendar shows ASOT alone in 2001. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-All shows start enabled. Shows and streams use equal-width controls. On narrow screens the streaming controls wrap into two rows. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
+All shows start enabled. Turning off a show grays out its logo, line and dots and removes it from the broadcast calendar, tracklists and annual track rankings. The colors are cyan for ASOT, mint for TATW, violet for ABGT, amber for GDJB, pink for FSOE and yellow for MI. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
 **Magic Island** runs from May 2, 2008 through the [December 25, 2020 finale](https://www.mixcloud.com/rogershah/magic-island-music-for-balearic-people-episode-658-the-final-episode/). There are 658 numbered episodes and 659 broadcasts because episode 200 aired over two Fridays. The annual counts include both dates. The archive contains 13,094 track entries and 303 episodes with Mixcloud links. When a show was posted in two hours the replay button opens a choice of recordings.
 
-**FSOE** starts on [February 28, 2006](https://www.freezenet.ca/wiki/index.php?title=Future_Sound_of_Egypt_001). All 943 numbered episodes before 2026 are included. Six anniversary broadcasts have partial guest sets and are counted separately. Its timeline shows the broadcast period, with dots for loaded years. The logo jumps to 2006. The 2026 import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
+**FSOE** starts on [February 28, 2006](https://www.freezenet.ca/wiki/index.php?title=Future_Sound_of_Egypt_001). All 943 numbered episodes before 2026 are included. Six anniversary broadcasts have partial guest sets and are counted separately. Its timeline shows the broadcast period, with dots for loaded years. The 2026 import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
 
 **GDJB** starts with the surviving Deepsky set from March 26, 2002. The 2002–2024 import adds 1,205 dated broadcasts and 33,972 track entries from [Podbean](https://gdjb.podbean.com/), [CueNation](https://cuenation.com/?page=cues&folder=gdjb) and [MixesDB](https://www.mixesdb.com/w/Category:Global_DJ_Broadcast). Early guest sets often cover only part of a broadcast. Rankings count available credits, so first plays and totals may understate actual airplay. See [coverage gaps](MAINTENANCE.md#show-identities-and-assets).
 
@@ -81,7 +81,7 @@ The current year follows your browser’s time zone. **Today** marks the local b
 | New track | First appearance of this artist and base title on any show. |
 | New remix | First appearance of this identified mix of a previously heard track. |
 | New version | First appearance of the unsuffixed title after another version was played. |
-| New to ASOT / TATW / ABGT | This version previously appeared on another show. |
+| New to [show] | This version previously appeared on another show. |
 
 Unidentified tracks, standard ASOT intros and outros, verified Classics and ABGT Flashbacks skip the “New” badges. Different artist credits or inconsistent remix names can affect matches.
 
@@ -108,7 +108,7 @@ Annual statistics show up to three icons in priority order. A flame marks an act
 
 ### Live radio and recordings
 
-Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon with an underline means on. A gray icon means off. Hover or use keyboard focus to see the full name. The browser remembers your choices when local storage is available.
+Use the centered controls below the timeline to turn streaming services on or off. They wrap into two rows on narrow screens. Gray icons indicate shows or services that are off. Hover or use keyboard focus to see the full name. Show selections reset on reload. Stream settings and the Spotify destination persist when local storage is available.
 
 The footer groups broadcast sources, replays, historical references and search links. Historical credits include sources used during earlier imports. Spotify and Discogs searches run only when you follow a link.
 
@@ -122,7 +122,7 @@ The calendar offers live players only. Episode rows offer available replays, inc
 - **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** always searches for the artist and full track title, including the remix or edit. Unidentified tracks and standard ASOT intros and outros have no Spotify action. In merged rankings, choose the version you want to search for.
-- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web. The browser remembers the destination when local storage is available.
+- The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web.
 
 Icon hints appear after 300 ms on hover or keyboard focus. Press Escape to dismiss them. Dimmed service and show switches can be turned back on. Unavailable replays and disabled calendar arrows stay quiet. Informational badges explain their meaning without a hand cursor.
 
@@ -142,7 +142,7 @@ Each song counts once per appearance, including repeats in an episode. Standard 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-For 14 days the daily updater checks the official ASOT article, ABGT YouTube description, FSOE episode article or GDJB podcast feed for late credits. Only matching lists can resolve IDs. Older credits and TATW are maintained manually.
+For 14 days from the broadcast date, the daily updater rechecks saved ASOT, ABGT, FSOE and GDJB lists, even when they look complete. It can append newly published tracks, fill missing labels and resolve IDs when the surrounding credits match. Conflicting credits and later changes need manual review. TATW and MI are maintained manually.
 
 ## When the data changes
 
@@ -155,7 +155,9 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 **Reloading the browser** reads the published files. A visible tab also checks for new data every minute and when you return to it.
 
-Maintainers can run [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After it succeeds, [Deploy Trance Broadcast Tracker](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) publishes the result. A pending episode is retried on later checks. Group Therapy specials use their broadcast dates and leave regular episode numbering intact. A missing special tracklist does not block later broadcasts.
+Maintainers can run [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After the updater pushes a validated snapshot, [Deploy Trance Broadcast Tracker](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) publishes it. A [collection alert](MAINTENANCE.md#when-a-list-stays-pending) can appear even when publication succeeds.
+
+A missing first tracklist stays pending beyond 14 days. The updater retries it daily. Numbered episodes load in order, so a missing list can delay later episodes of that show. Group Therapy specials and Global DJ Broadcast weeks can load independently.
 
 The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
 

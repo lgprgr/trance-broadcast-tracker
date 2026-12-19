@@ -6,10 +6,13 @@ const comparable = value => value.normalize("NFC").trim().replace(/\s+/g, " ").t
 
 // Reconcile only a complete, aligned prefix. Check the original neighbours
 // before making edits so two adjacent IDs cannot corroborate each other.
-export function mergeCredits(episode, incoming, source, now, summary) {
+export function mergeCredits(episode, incoming, source, now, summary, broadcast) {
   const saved = episode.tracklist;
   const name = episode.show.toUpperCase() + " " + (episode.number ?? episode.date);
-  if (incoming.length < saved.length) return false;
+  if (incoming.length < saved.length) {
+    summary.push(`${name} shorter list (${incoming.length} of ${saved.length} tracks). Kept the saved list.`);
+    return false;
+  }
   const extending = incoming.length > saved.length;
   const conflict = saved.findIndex((track, i) => fields.some(field =>
     (extending || !unknown(track[field])) && comparable(track[field]) !== comparable(incoming[i][field])));
@@ -19,14 +22,21 @@ export function mergeCredits(episode, incoming, source, now, summary) {
   }
 
   const ids = saved.map(TranceStats.isIdTrack);
+  const held = [], conflictingLabels = [];
   let changed = false, labels = 0;
   for (const [i, track] of saved.entries()) {
     const fresh = incoming[i];
+    if (track.label && fresh.label && comparable(track.label) !== comparable(fresh.label)) {
+      conflictingLabels.push(i + 1);
+    }
     if (ids[i]) {
-      if (extending || TranceStats.isIdTrack(fresh) || track.resolution) continue;
       // A GDJB post has a stable, verified URL, including for edge tracks.
       const neighbours = [i - 1, i + 1].filter(j => saved[j]);
-      if (neighbours.length < (episode.show === "gdjb" ? 1 : 2) || neighbours.some(j => ids[j])) continue;
+      if (extending || TranceStats.isIdTrack(fresh) || track.resolution ||
+          neighbours.length < (episode.show === "gdjb" ? 1 : 2) || neighbours.some(j => ids[j])) {
+        if (fields.some(field => comparable(track[field]) !== comparable(fresh[field]))) held.push(i + 1);
+        continue;
+      }
       track.resolution = { original: { ...track }, sources: [source], checkedAt: now.toISOString() };
       for (const field of fields) if (unknown(track[field])) track[field] = fresh[field];
       summary.push(name + " identified track " + (i + 1));
@@ -37,6 +47,8 @@ export function mergeCredits(episode, incoming, source, now, summary) {
       labels++;
     }
   }
+  if (held.length) summary.push(name + " held ID changes for review at tracks " + held.join(", ") + ".");
+  if (conflictingLabels.length) summary.push(name + " kept conflicting labels at tracks " + conflictingLabels.join(", ") + ".");
   if (labels) summary.push(name + " filled " + labels + " missing labels.");
   if (extending) {
     const extra = incoming.slice(saved.length);
@@ -44,5 +56,17 @@ export function mergeCredits(episode, incoming, source, now, summary) {
     if (episode.broadcast) delete episode.broadcast.chaptersChecked;
     summary.push(name + " appended " + extra.length + " newly published credits.");
   }
-  return changed || labels > 0 || extending;
+  if (!episode.broadcast && broadcast && !held.length) {
+    episode.broadcast = broadcast;
+    summary.push(name + " linked the verified recording.");
+    changed = true;
+  }
+  if (!changed && !labels && !extending) return false;
+  // A video ID already identifies its description. Keep secondary article
+  // and cue evidence when a different source supplied the new credits.
+  const recording = episode.broadcast && "https://www.youtube.com/watch?v=" + episode.broadcast.videoId;
+  if (source !== recording && !episode.sources?.includes(source)) {
+    episode.sources = [source, ...(episode.sources ?? [])];
+  }
+  return true;
 }

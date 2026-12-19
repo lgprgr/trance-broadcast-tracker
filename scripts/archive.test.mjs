@@ -99,7 +99,7 @@ test("2001 includes the pilot, the Friday run and the October move to Thursday",
   checkArchive(2001, 1, null, ["2001-05-18"], {
     recordings: 0, skipped: ["2001-05-25", "2001-07-06", "2001-07-13", "2001-08-31"],
   });
-  const pilot = episodes.find(e => e.date === "2001-05-18");
+  const pilot = episodes.find(e => e.show === "asot" && e.date === "2001-05-18");
   assert.equal(pilot.tracklist.length, 18);
   assert.match(pilot.tracklist[0].title, /Love In Traffic/);
   assert.equal(asotEpisode(1).date, "2001-06-01");
@@ -128,7 +128,8 @@ test("2006–2009 include the replay, both ASOT 300 dates and the full anniversa
   checkArchive(2009, 385, null, [], { recordings: 0 });
   assert.deepEqual(asotEpisode(282).tracklist, asotEpisode(274).tracklist);
   assert.equal(asotEpisode(300).tracklist.length, 39);
-  assert.equal(episodes.find(e => e.date === "2007-05-17").tracklist.length, 75);
+  const secondWeek = episodes.find(e => e.show === "asot" && e.date === "2007-05-17");
+  assert.equal(secondWeek.tracklist.length, 75);
   assert.equal(asotEpisode(400).tracklist.length, 871);
   assert.equal(asotEpisode(409).sources[0], "https://www.astateoftrance.com/episode-408-2/");
   assert.equal(asotEpisode(437).date, "2009-12-31");
@@ -143,10 +144,10 @@ test("2010 and 2011 retain the ASOT countdowns and Year Mixes", () => {
   assert.equal(episodes.find(e => e.show === "asot" && e.number === 489).tracklist.length, 88);
 });
 
-test("2012 starts Group Therapy on November 10 and keeps unknown credits out of the rankings", () => {
+test("2012 starts Group Therapy on November 10 and has no literal unknown-credit placeholders", () => {
   checkArchive(2012, 542, 1, [], { moved: { "2012-11-09": "2012-11-10" }, recordings: 2 });
   assert.equal(episodes.filter(e => e.show === "abgt" && e.date < "2013").length, 8);
-  assert.ok(!years[2012].tracks.some(t => t.title === "Unknown Title"));
+  assert.ok(!years[2012].tracks.some(t => t.artist === "Unknown Artist" || t.title === "Unknown Title"));
 });
 
 test("2013 includes the guest special and ABGT 050 at Alexandra Palace", () => {
@@ -329,6 +330,21 @@ test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns 
   assert.equal(TranceStats.playHistory(episodes, "2012", song, "tatw").length, 5);
 });
 
+test("the calendar pairs Monday–Sunday broadcasts and keeps extra shows in the same week", () => {
+  const thursday = { show: "asot", date: "2026-12-17" };
+  const friday = { show: "abgt", date: "2026-12-18" };
+  const sunday = { show: "abgt", date: "2026-12-20" };
+  const monday = { show: "asot", date: "2026-12-21" };
+  const { counts, lines } = TranceShows.calendar("2026",
+    [friday, monday, thursday, sunday], ["asot", "abgt"]);
+  assert.deepEqual(counts, { asot: 2, abgt: 2 });
+  assert.deepEqual(lines.map(row => row.entries), [
+    [monday, undefined],
+    [thursday, sunday],
+    [undefined, friday],
+  ]);
+});
+
 test("the calendar stops at both ends and opens at the next two shows", t => {
   const { shows, windowFor, calendar } = TranceShows;
   shows.early = { column: "early", debut: "2002-01-01" };
@@ -414,6 +430,8 @@ test("year navigation follows enabled shows and respects archive limits and gaps
     [true, true, true, true, true, true, true]);
   enabled.gdjb = false;
   assert.equal(can(2003), false);
+  assert.equal(can(2004), true);
+  assert.equal(can(2012), true);
   assert.equal(can(2013), false);
   assert.equal(can(2027), false);
   enabled.asot = true;
@@ -538,7 +556,7 @@ test("Magic Island is closed with complete numbering and separate plays for both
   assert.ok(!TranceShows.available("2021").includes("mi"));
   for (const row of rows) {
     assert.ok(row.sources.length && row.tracklist.every(t => !/^Magic Island$/i.test(t.artist)));
-    if (row.mixcloud?.["Hour 1"]) assert.ok(row.mixcloud["Hour 2"]);
+    assert.equal(Boolean(row.mixcloud?.["Hour 1"]), Boolean(row.mixcloud?.["Hour 2"]), row.date);
   }
   for (const [year, count, plays] of [
     ["2008", 35, 622],
