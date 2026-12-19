@@ -7,6 +7,7 @@
   --accent: #63d9ff;
   --asot-accent: #63d9ff;
   --tatw-accent: #6de4bc;
+  --fsoe-accent: #ff90b5;
   --gdjb-accent: #ffb375;
   --abgt-accent: #b5a1ff;
   --companion: var(--abgt-accent);
@@ -24,6 +25,8 @@ body[data-lineup~="gdjb"] { --companion: var(--gdjb-accent); }
 [data-show="gdjb"] .radio-logo {
   border-radius: 50%;
 }
+[data-show="fsoe"] { --accent: var(--fsoe-accent); }
+body[data-lineup~="fsoe"] { --companion: var(--fsoe-accent); }
 [data-show="abgt"] { --accent: var(--abgt-accent); }
 
 body[data-lineup="asot"] { --companion: var(--asot-accent); }
@@ -1365,6 +1368,8 @@ td:nth-child(2) {
     --switch-width: min(80px, calc((100cqi - 64px) / 4));
     grid-template-columns: 64px minmax(0, 1fr);
   }
+  .switches-row .logo-toggle { flex: 0 1 var(--switch-width); min-width: 0; }
+  .selector-row .switches-row { flex-wrap: nowrap; }
   .selector-row > span { font-size: 9px; letter-spacing: .06em; }
   .service-group + .service-group .service:first-child::before { display: none; }
   #service-list { flex-direction: column; align-items: start; }

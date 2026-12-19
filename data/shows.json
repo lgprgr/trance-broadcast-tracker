@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T02:55:31.187Z",
+  "updatedAt": "2026-12-19T03:19:50.280Z",
   "shows": [
     {
       "id": "asot",
@@ -60,6 +60,22 @@
       "nextEpisode": {
         "date": "2026-12-24",
         "number": null
+      }
+    },
+    {
+      "id": "fsoe",
+      "name": "Future Sound of Egypt",
+      "host": "Aly & Fila",
+      "cadence": "Weekly",
+      "latestEpisode": {
+        "number": 993,
+        "title": "Future Sound of Egypt 993",
+        "date": "2026-12-16"
+      },
+      "nextEpisode": {
+        "number": 994,
+        "title": "Future Sound of Egypt 994",
+        "date": "2026-12-23"
       }
     }
   ],

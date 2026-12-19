@@ -203,11 +203,13 @@ function extractYouTubeInitialData(html) {
 }
 
 const streamChannels = {
+  fsoe: ["UCNVeD_tHABqF-fvbe20ZsPA"],
   asot: ["UCu5jfQcpRLm9xhmlSd5S8xw", "UCalCDSmZAYD73tqVZ4l8yJg"],
   abgt: [ABGT_CHANNEL],
 };
 
 const showTitles = {
+  fsoe: /^Future Sound of Egypt \d{3,4}\b/i,
   asot: /\b(?:A State of Trance (?:Episode|Year ?Mix|UNFILTERED|\d{4})|ASOT\s*#?\d{4})\b/i,
   abgt: /\b(?:Group Therapy (?:\d+|Best Of|Year ?Mix|Special)|ABGT\s*#?\d{3})\b/i,
 };
@@ -221,6 +223,7 @@ async function youtubeHtml(path, fetchImpl) {
 }
 
 function episodeNumber(showId, title) {
+  if (showId === "fsoe") return Number(title?.match(/^Future Sound of Egypt (\d{3,4})\b/i)?.[1]);
   const pattern = showId === "asot"
     ? /^(?:A State of Trance (?:Episode )?|ASOT\s*#?)(\d{3,4})\b/i
     : /^(?:Above & Beyond: )?Group Therapy (\d{3,4})\b/i;
@@ -353,7 +356,9 @@ export function attachChapters(episode, description) {
     const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
     if (seconds >= episode.broadcast.durationSeconds || seconds <= previous) continue;
     let key;
-    if (episode.show === "abgt") {
+    if (episode.show === "fsoe") {
+      key = creditKey(match[4].replace(/\s*\[[^\]]+\]$/, ""));
+    } else if (episode.show === "abgt") {
       const [track] = parseABGTTracklist(line);
       if (!track) continue;
       key = credits(track);
@@ -805,9 +810,70 @@ async function collectSpecials(show, episodes, now, fetchImpl, summary) {
   return changed;
 }
 
+const fsoeBlog = "https://futuresoundofegypt.com/blogs/blog";
+const fsoeIndex = fsoeBlog + "/tagged/fsoe";
+
+export function fsoeEpisode({ number, date }, html, url) {
+  const cue = url.startsWith("https://cuenation.com/");
+  const body = html.split('article__content rte">')[1]?.split('class="article__aside"')[0];
+  const rows = cue ? Array.from(html.matchAll(/class="performertitle">([\s\S]*?)<\/td>/gi), m => m[1])
+    : body?.split(/<\/(?:li|div|p)>|<br[^>]*>|\n/gi);
+  const matches = cue
+    ? new RegExp(`^Future Sound Of Egypt ${number}\\b`, "i").test(cleanHtml(html.match(/<title>([^<]+)/i)?.[1] ?? ""))
+    : html.includes(`rel="canonical" href="${fsoeBlog}/future-sound-of-egypt-${number}-`);
+  if (!rows || !matches) return null;
+  const tracklist = [];
+  for (const raw of rows) {
+    let text = decodeHtml(cleanHtml(raw)).replace(/\s+/g, " ").trim()
+      .replace(/^\d{1,3}\s*[.)]\s*/, "").replace(/[–—]/g, "-");
+    if (!text || /^(?:(?:FSOE(?: -)? )?(?:Intro|Outro)$|Listen Live|Spotify|https?:|<div)/i.test(text)) continue;
+    const feature = /[\[(]?(?:wonder of the week|WOTW)[\])]?$/i;
+    const wonder = feature.test(text);
+    text = text.replace(feature, "").trim()
+      .replace(/UV\[\]$/, "[UV]").replace(/\[([^\[\]]+)\)$/, "[$1]")
+      .replace(/\[(FSOE|Fables)$/i, "[$1]").replace(/\]\s*[-/]?\s*(Black Hole|FSOE)$/i, "]");
+    const label = text.match(/\s*\[([^\]]+)\](?: : \(Kontor\))?$/) ??
+      ([949, 951, 952, 955].includes(number) && text.match(/\s*\(([^()]+)\)$/));
+    if (label) text = text.slice(0, label.index).trim();
+    const parts = text.match(/^(.+?)\s+-\s+(.+)$/) ?? text.match(/^(.+?)-\s+(.+)$/);
+    if (!parts && text !== "ID") throw new Error("Unrecognized FSOE credit: " + text.slice(0, 90));
+    const track = { artist: parts?.[1] ?? "ID", title: parts?.[2] ?? "ID" };
+    if (label) track.label = label[1].trim();
+    if (wonder) track.feature = "Wonder of the Week";
+    tracklist.push(track);
+  }
+  if (tracklist.length < 10 || !tracklist.some(t => !TranceStats.isIdTrack(t))) return null;
+  const title = cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ?? "")
+    .split(/with Aly & Fila\s*[:–-]\s*/i)[1]?.split(" | ")[0]?.trim();
+  return { show: "fsoe", number, date, ...(title && { title }), sources: [url], tracklist };
+}
+
+async function fetchFsoe(entry, request = fetch) {
+  const { number } = entry;
+  const prefix = fsoeBlog + "/future-sound-of-egypt-" + number + "-";
+  let url = entry.sources?.find(u => u.startsWith(prefix));
+  if (!url) {
+    const index = await request(fsoeIndex);
+    const path = index.ok && (await index.text()).match(new RegExp(`href="(/blogs/blog/future-sound-of-egypt-${number}-[a-z0-9-]+)"`));
+    url = path ? new URL(path[1], fsoeBlog).href : prefix + "with-aly-fila";
+  }
+  const page = await request(url);
+  if (page.ok) {
+    const result = fsoeEpisode(entry, await page.text(), url);
+    if (result) return result;
+  }
+  // Cue sheets can fill a missing article, but never replace existing official credits.
+  if (entry.tracklist) return null;
+  const cue = `https://cuenation.com/?page=tracklist&folder=fsoe&filename=Aly+%26+Fila+-+Future+Sound+of+Egypt+${number}.cue`;
+  const response = await request(cue);
+  if (!response.ok) return null;
+  return fsoeEpisode(entry, await response.text(), cue);
+}
+
 // Keep discovery and reconciliation separate from writing the published files.
 // A source either owns its entire feed or supplies one numbered episode.
 export const episodeSources = {
+  fsoe: { fetchNumber: (next, slot, request) => fetchFsoe(next, request), recheck: fetchFsoe },
   gdjb: { collect: collectGdjb },
   asot: {
     recheck: (episode, request) => fetchASOTEpisode(episode.number, request, { airDate: episode.date }),

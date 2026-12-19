@@ -18,6 +18,12 @@
       debut: "2012-11-10", weekday: () => 5,
       logo: "abgt.jpg", artistLogo: "above-beyond.svg",
     },
+    fsoe: {
+      name: "Future Sound of Egypt", host: "Aly & Fila", column: "aly-fila",
+      slot: { zone: "Europe/Berlin", hour: 22 },
+      debut: "2006-02-28", archiveFrom: "2026", weekday: () => 3,
+      logo: "fsoe.svg", artistLogo: "aly-fila.png",
+    },
     gdjb: {
       name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
       slot: { zone: "America/New_York", hour: 12 },

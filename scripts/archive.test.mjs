@@ -402,7 +402,7 @@ test("multipart ASOT displays one number while keeping each dated tracklist dist
 });
 
 test("year navigation follows enabled shows and respects archive limits and gaps", () => {
-  const enabled = { asot: false, tatw: true, abgt: false, gdjb: true };
+  const enabled = { asot: false, tatw: true, abgt: false, gdjb: true, fsoe: false };
   const can = year => TranceTimeline.selectable(String(year), enabled);
   assert.deepEqual([2003, 2004, 2012, 2013, 2024, 2025, 2027].map(can),
     [true, true, true, true, true, true, true]);
@@ -452,5 +452,24 @@ test("historical GDJB retains unique sources and annual play counts in both remi
       const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
+  }
+});
+
+test("FSOE starts in 2026 with a complete Wednesday run and consistent annual totals", () => {
+  assert.ok(!TranceShows.available("2025").includes("fsoe"));
+  assert.ok(TranceShows.available("2026").includes("fsoe"));
+  const entries = episodes.filter(e => e.show === "fsoe" && e.date.startsWith("2026"));
+  const initial = entries.filter(e => e.number <= 993).sort((a, b) => a.number - b.number);
+  assert.equal(initial.length, 50);
+  for (const [i, e] of initial.entries()) {
+    assert.equal(e.number, 944 + i);
+    assert.equal(e.date, new Date(Date.UTC(2026, 0, 7 + i * 7)).toISOString().slice(0, 10));
+    assert.ok(e.sources.length && e.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
+  }
+  assert.equal(initial.flatMap(e => e.tracklist).length, 1280);
+  assert.ok(initial.filter(e => e.broadcast?.videoId).length >= 49);
+  for (const mergeRemixes of [true, false]) {
+    const tracks = TranceStats.applyFilters(years["2026"].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
+    assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), entries.flatMap(e => e.tracklist).length);
   }
 });

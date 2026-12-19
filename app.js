@@ -573,7 +573,7 @@ const services = {
   spotify: ["Spotify", spotifyIcon],
   mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
   podbean: ["Podbean", infoIcon("plays")],
-  live: ["GDJB live", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
+  live: ["Live radio", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
   archive: ["TATW archive", infoIcon("plays")],
 };
 
@@ -640,8 +640,8 @@ function setupTooltips() {
 
 function setupStreams() {
   const list = $("#service-list");
-  const captions = { podbean: "Podbean", live: "GDJB", archive: "TATW" };
-  const names = { live: "Global DJ Broadcast live", archive: "Trance Around the World archive" };
+  const captions = { podbean: "Podbean", live: "Radio", archive: "TATW" };
+  const names = { live: "Live radio · GDJB and FSOE", archive: "Trance Around the World archive" };
   function service(key) {
     const [label, icon] = services[key];
     const name = names[key] ?? label;
@@ -722,6 +722,9 @@ function replayLinks(entry) {
 }
 
 function upcomingLinks(show, next) {
+  if (show.id === "fsoe") {
+    return youtubeLink(next.announcement, show.name, true) + audioLink("live", "FSOE live · Choose YouTube or Twitch", "https://fsoe.lnk.to/FSOERadioLive");
+  }
   if (show.id === "gdjb") {
     return audioLink("live", "GDJB live player · Thursdays at noon Eastern", "https://www.markusschulz.com/gdjb.html");
   }
@@ -730,7 +733,7 @@ function upcomingLinks(show, next) {
 
 function renderTracklist(episode, badges) {
   const sources = (episode.sources ?? [])
-    .filter(url => /^https:\/\/(?:www\.freezenet\.ca|music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
+    .filter(url => /^https:\/\/(?:futuresoundofegypt\.com|www\.freezenet\.ca|music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
   const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" · ")}. Coverage may be partial.</p>` : "";
   return note + episode.tracklist
@@ -758,6 +761,7 @@ function pendingEpisodes(shows, episodes) {
 
 function episodeSubtitle(entry) {
   const title = entry.broadcast?.title;
+  if (entry.show === "fsoe") return entry.title ?? "";
   if (!title) return entry.number || SHOWS[entry.show].dateBased ? entry.title ?? "" : "";
   if (!entry.number) return entry.title || title.replace(/^Group Therapy\s+/i, "");
   return title

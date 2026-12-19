@@ -2,7 +2,7 @@
 
 [Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
-An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, plus Markus Schulz’s **Global DJ Broadcast (GDJB)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
+An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, plus Markus Schulz’s **Global DJ Broadcast (GDJB)** and Aly & Fila’s **Future Sound of Egypt (FSOE)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
 ## Browse the tracker
 
@@ -44,12 +44,15 @@ The calendar shows ASOT alone in 2001. In 2012, TATW and ABGT have separate card
 
 All shows start enabled. Shows and streams use equal-width controls. On narrow screens the streaming controls wrap into two rows. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
+**FSOE** has tracklists from January 7, 2026 (episode 944). Its timeline shows the broadcast period, with dots for loaded years. The logo jumps to 2026. The first import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
+
 **GDJB** starts with the surviving Deepsky set from March 26, 2002. The 2002–2024 import adds 1,205 dated broadcasts and 33,972 track entries from [Podbean](https://gdjb.podbean.com/), [CueNation](https://cuenation.com/?page=cues&folder=gdjb) and [MixesDB](https://www.mixesdb.com/w/Category:Global_DJ_Broadcast). Early guest sets often cover only part of a broadcast. Rankings count available credits, so first plays and totals may understate actual airplay. See [coverage gaps](MAINTENANCE.md#show-identities-and-assets).
 
 Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/watch?v=bqmcdmNU2wI) and [Best of 2025, Part 1](https://www.youtube.com/watch?v=KyygJwUyktc) appear in 2025. [Part 2](https://www.youtube.com/watch?v=tnHqqsZ_OqI) aired in January 2026.
 
 | Show | Regular broadcast | Official tracklist source |
 | --- | --- | --- |
+| FSOE | Wednesday, 22:00 Central European local time | [Future Sound of Egypt](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) with [CueNation](https://cuenation.com/?page=cues&folder=fsoe) for missing lists |
 | GDJB | Thursday, noon New York time | [Official podcast](https://gdjb.podbean.com/) |
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
@@ -109,7 +112,7 @@ The footer groups broadcast sources, replays, historical references and search l
 
 The calendar offers live players only. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
 
-- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
+- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html) or the [FSOE live choices](https://fsoe.lnk.to/FSOERadioLive). The Radio switch controls both. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 
 - **Red YouTube icon** opens the official broadcast. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
@@ -124,7 +127,7 @@ Icon hints appear after 300 ms on hover or keyboard focus. Press Escape to dismi
 
 To find where a song was played, select **2026**, search for **Fiji** and select the total in **Plays**. Select an individual show count to see just that show. Each entry gives the episode, date, track number, exact title and any matching YouTube timestamp. Select the same count again to close the list.
 
-Each song counts once per appearance, including repeats in an episode. Only the standard **A State of Trance (Intro)** and **A State of Trance (Outro)** are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows, **Hide IDs** and **Merge remixes** start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
+Each song counts once per appearance, including repeats in an episode. Standard ASOT and FSOE intros and outros are excluded. Named Year Mix pieces still count. The archive uses the saved broadcast year. All available shows, **Hide IDs** and **Merge remixes** start enabled. Equal play counts share a rank. For example, after two tracks tied for second, the next track ranks fourth. Search preserves those ranks.
 
 1. **Shows** limits the plays to the selected shows. With multiple shows enabled, **Plays** lists each show’s count on a separate line. Select the total for all plays or an individual count for that show’s history. Rotating the carousel keeps the statistics selection unchanged.
 2. **Hide IDs** excludes a standalone `ID` in the artist or title.
@@ -136,7 +139,7 @@ Each song counts once per appearance, including repeats in an episode. Only the 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-For 14 days the daily updater checks the official ASOT article, ABGT YouTube description or GDJB podcast feed for late credits. Only matching lists can resolve IDs. Older credits and TATW are maintained manually.
+For 14 days the daily updater checks the official ASOT article, ABGT YouTube description, FSOE episode article or GDJB podcast feed for late credits. Only matching lists can resolve IDs. Older credits and TATW are maintained manually.
 
 ## When the data changes
 
