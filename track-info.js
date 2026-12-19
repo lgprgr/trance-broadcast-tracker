@@ -5,7 +5,7 @@
     if (!first || !last) return;
     let years = Number(last.date.slice(0, 4)) - Number(first.date.slice(0, 4));
     if (last.date.slice(5) < first.date.slice(5)) years--;
-    if (years >= 5) return ["classic", "Classic · " + years + " years since its first archived play."];
+    if (years >= 5) return ["classic", "Classic · " + years + " years since first play."];
   }
 
   // Weekly shows use their own first archived weekday as the origin.
@@ -26,17 +26,18 @@
     // A version's first archived play is independent of the show switches.
     const byVersion = new Map();
     for (const episode of episodes) {
-      for (const [index, track] of episode.tracklist.entries()) {
+      if (episode.date.slice(0, 4) > year) continue;
+      for (const track of episode.tracklist) {
         if (isAsotTheme(track) || isIdTrack(track)) continue;
         const key = trackKey(track);
         const item = byVersion.get(key);
-        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, position: index + 1, streaks: [] });
+        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, streaks: [], runs: [] });
       }
     }
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
       const schedule = episodes.filter(e => e.show === id)
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
-      const latest = Math.max(...schedule.map(e => sequence(e) ?? -1));
+      const latest = Math.max(...schedule.filter(e => e.date.slice(0, 4) <= year).map(e => sequence(e) ?? -1));
       const previous = new Map();
       let lastNumber;
       for (const episode of schedule) {
@@ -46,12 +47,16 @@
         if (numbered && number !== lastNumber + 1) previous.clear();
         if (numbered) lastNumber = number;
         const annual = date.startsWith(year);
+        const future = date.slice(0, 4) > year;
+        // Only follow runs that can still extend the selected year.
+        if (future && numbered && !previous.size) break;
         const seen = new Set();
         for (const [index, track] of tracklist.entries()) {
           if (isAsotTheme(track) || isIdTrack(track)) continue;
           const key = trackKey(track);
           const item = byVersion.get(key);
-          if (track.label && (!item.labelDate || date > item.labelDate)) {
+          if (!item) continue;
+          if (!future && track.label && (!item.labelDate || date > item.labelDate)) {
             item.label = track.label;
             item.labelDate = date;
           }
@@ -64,13 +69,25 @@
           if (annual && (!item.last || item.last.date < date)) item.last = { date, show: id };
           if (!numbered) continue;
           const prior = previous.get(key);
+          if (future && prior?.number !== number - 1) continue;
           const start = prior?.number === number - 1 ? prior.start : number;
           previous.set(key, { start, number });
-          if (!annual) continue;
           const length = number - start + 1;
+          // Episode badges follow the entire run, even across New Year.
+          // Keep annual standings frozen at their own year end.
+          if (length >= 3 && (annual || future)) {
+            const last = item.runs.at(-1);
+            const run = { id, start, number, length, active: number === latest };
+            if (last?.id === id && last.start === start) item.runs.pop();
+            item.runs.push(run);
+          }
+          if (!annual) continue;
           const gap = number - prior?.number - 1;
           if (length >= 3) item.streaks.push({ id, start, number, length, active: number === latest });
           if (gap >= 12 && gap > (item.comeback?.gap ?? 0)) item.comeback = { id, gap, number };
+        }
+        if (future && numbered) {
+          for (const [key, play] of previous) if (play.number !== number) previous.delete(key);
         }
       }
     }
@@ -78,6 +95,11 @@
       item.streaks.sort((a, b) => b.active - a.active || b.length - a.length);
     }
     return byVersion;
+  }
+
+  function episodeRun(item, episode) {
+    const n = sequence(episode);
+    return Number.isInteger(n) && item.runs.find(r => r.id === episode.show && r.start <= n && n <= r.number);
   }
 
   function streakFact(run) {
@@ -106,7 +128,6 @@
   function create(episodes, tracks, year, selectedShows) {
     // Keep earlier plays for cross-year streaks and debuts. Later broadcasts
     // must not change a closed year's final streaks or supply future labels.
-    episodes = episodes.filter(episode => episode.date.slice(0, 4) <= year);
     function standings(merged) {
       const rows = applyFilters(tracks, { selectedShows, hideIds: true, mergeRemixes: merged });
       return new Map(ranked(rows).map(row => [trackKey(row, merged), row]));
@@ -140,7 +161,7 @@
       }
       if (grouped || !item?.last) return { markers: [], classic: false };
 
-      const run = item.streaks.find(r => r.id === episode.show && r.number === sequence(episode));
+      const run = episodeRun(item, episode);
       const timing = classicFact(item.first, episode);
       const rankings = rankingsFor(track, false);
       const marker = run ? ["hot", streakFact(run)[1]]
@@ -171,7 +192,7 @@
       const annual = [...item.debuts.values()].sort((a, b) => a.episode.date.localeCompare(b.episode.date));
       const first = annual[0].episode;
       const { streaks, comeback } = item;
-      const current = episode && streaks.find(r => r.id === episode.show && r.number === sequence(episode));
+      const current = episode && episodeRun(item, episode);
       const best = current || streaks[0];
       const facts = episode ? [] : annualHighlights(item);
       if (episode) {
@@ -192,7 +213,7 @@
       const debut = item.first;
       const number = debut.number ?? debut.specialNumber;
       const broadcast = debut.show.toUpperCase() + (number == null ? "" : " " + number);
-      const firstPlay = { date: debut.date, broadcast, position: item.position };
+      const firstPlay = { date: debut.date, broadcast };
       return { label, rankings, summary, firstPlay, facts: facts.slice(0, limit) };
     }
     describe.highlights = highlights;

@@ -106,7 +106,7 @@ test("a streak spanning New Year keeps its length and annual counts stay separat
   const info = describe(song, false);
   assert.match(info.facts[0][1], /3 straight/);
   assert.equal(info.summary, "2026 · 1 play on ONE");
-  assert.deepEqual(info.firstPlay, { broadcast: "ONE 10", date: "2025-12-19", position: 1 });
+  assert.deepEqual(info.firstPlay, { broadcast: "ONE 10", date: "2025-12-19" });
   assert.deepEqual(info.rankings, []);
 });
 
@@ -128,9 +128,13 @@ test("an archived year keeps its closing streak and cannot inherit a later label
 test("episode flames start at three, override a trophy and expire in annual statistics", () => {
   const episodes = [1, 2, 3, 4].map(n => episode("one", n, [song], "2026-01-0" + n));
   const read = make(episodes);
-  assert.equal(read.highlights(song, false, episodes[1]).markers[0][0], "ranks");
-  assert.match(read.highlights(song, false, episodes[2]).markers[0][1], /3 straight ONE/);
-  assert.match(read(song, false, episodes[2]).facts[0][1], /3 straight ONE/);
+  assert.deepEqual(make(episodes.slice(0, 2)).highlights(song, false, episodes[0]).markers, []);
+  for (const ep of episodes) {
+    const [marker] = read.highlights(song, false, ep).markers;
+    assert.equal(marker[0], "hot");
+    assert.match(marker[1], /4 straight ONE episodes \(1–4\)/);
+    assert.equal(read(song, false, ep).facts[0][1], marker[1]);
+  }
   assert.match(read.highlights(song, false).markers[0][1], /4 straight ONE/);
   episodes.push(episode("one", 5, [remix], "2026-01-05"));
   const ended = make(episodes);
@@ -187,7 +191,17 @@ test("Classic uses the first exact version across all shows and the fifth annive
   assert.equal(read.highlights(song, false, before).classic, false);
   assert.equal(read.highlights(song, false, after).classic, true);
   assert.equal(read.highlights(song, false).markers[0][0], "classic");
-  assert.deepEqual(read(song, false).firstPlay, { broadcast: "TWO 1", date: "2021-01-02", position: 1 });
+  assert.deepEqual(read(song, false).firstPlay, { broadcast: "TWO 1", date: "2021-01-02" });
   assert.deepEqual(read.highlights(remix, false).markers, []);
   assert.deepEqual(read.highlights(song, true).markers.map(m => m[0]), ["ranks"]);
+});
+
+test("January completes a December streak without changing December standings", () => {
+  const eps = [episode("one", 148, [song], "2025-12-19"), episode("one", 149, [song], "2025-12-26"),
+    episode("one", 150, [song], "2026-01-02")];
+  const rows = aggregateStats(eps, "").years[2025].tracks;
+  const read = TranceInfo.create(eps, rows, "2025", { one: true });
+  assert.deepEqual(read.highlights(song, false).markers, []);
+  assert.match(read.highlights(song, false, eps[0]).markers[0][1], /148–150/);
+  assert.match(read(song, false, eps[1]).facts[0][1], /148–150/);
 });

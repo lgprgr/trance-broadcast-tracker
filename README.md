@@ -89,7 +89,7 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 The **Annual stats** line lists the selected year and enabled shows used for rankings. Open **Plays** to see which shows actually played the track.
 
-Select **ⓘ** for the label when known, selected-year plays by show and archive highlights. Individual versions include the first archived date, broadcast and track position across all shows. Search Discogs uses the artist and displayed title, including the remix for individual versions. Unidentified credits only show their published label and broadcast context.
+Select **ⓘ** for the label when known, selected-year plays by show and archive highlights. Individual versions include the first recorded play date and broadcast across all shows. Search Discogs uses the artist and displayed title, including the remix for individual versions. Unidentified credits only show their published label and broadcast context.
 
 
 Episode tracklists show one icon under the track number. A flame takes priority over a gold trophy, followed by a purple vinyl record. Trophies reflect the latest standings for the episode’s year across the enabled shows. They update even in open episodes when the calendar receives new data. The statistics filters affect only the table.
@@ -98,7 +98,7 @@ Annual statistics show up to three icons in priority order. A flame marks an act
 
 - **Classic** means at least five full years elapsed between the first archived play of that exact version on any show and the episode being viewed. Annual rankings use the last selected play that year. Disabling a show does not erase its historical debut.
 - **Annual rankings** show top-three positions with at least three plays. “This version” counts the exact title and artist. “Remixes combined” uses the same grouping as **Merge remixes**. Episode trophies accept either position. Ranking rows use only the displayed mode. Ties qualify in both places. Both positions can appear together. Select a particular remix for its own date and highlights.
-- **On fire** means at least three consecutive episodes of one show (consecutive broadcast Thursdays for GDJB) through the episode you are viewing. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
+- **On fire** means at least three consecutive episodes of one show (consecutive broadcast Thursdays for GDJB). Once a streak reaches three, every episode in it keeps the flame, including across New Year. Statistics show the flame only for an active run through the latest regular episode of a selected show. Past streaks include the episode range. A comeback follows at least 12 consecutive archived episodes without that version. Specials and repeat plays within an episode do not extend a streak.
 - **Across shows** compares the first appearances in the selected year. The popover normally shows up to two highlights and includes a third when all three statistics icons apply.
 
 ### Live radio and recordings

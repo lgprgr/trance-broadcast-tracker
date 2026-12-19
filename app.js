@@ -443,11 +443,11 @@ function renderTrackInfo(info, track, scope) {
   if (label) add("label", escapeHtml(label));
   if (summary) add("plays", showText(summary));
   if (info.firstPlay) {
-    const { date, broadcast, position } = info.firstPlay;
+    const { date, broadcast } = info.firstPlay;
     const when = new Date(date).toLocaleDateString("en-US", {
       year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
     });
-    add("play", `First archived play · ${when}<br>${showText(broadcast)} · Track ${position}`);
+    add("play", `First played · ${when} · ${showText(broadcast)}`);
   }
   if (rankings.length) add("ranks", rankings.map(escapeHtml).join("<br>"));
   for (const [kind, text] of facts) add(kind, showText(text));
