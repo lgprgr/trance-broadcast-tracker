@@ -572,6 +572,7 @@ const services = {
   youtube: ["YouTube", youtubeIcon(19, 14)],
   spotify: ["Spotify", spotifyIcon],
   mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
+  soundcloud: ["SoundCloud", '<svg width="24" height="16" viewBox="0 0 32 18" fill="currentColor" aria-hidden="true"><path d="M13 4a8 8 0 0 1 14 5 4 4 0 1 1 1 8H13z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M1 12v2m3-5v7m3-9v9m3-12v12"/></svg>'],
   podbean: ["Podbean", infoIcon("plays")],
   live: ["Live radio", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
   archive: ["TATW archive", infoIcon("plays")],
@@ -659,7 +660,7 @@ function setupStreams() {
       </label>${settings}
     </div>`;
   }
-  list.innerHTML = [["youtube", "spotify", "mixcloud"], ["podbean", "live", "archive"]]
+  list.innerHTML = [["youtube", "spotify", "mixcloud", "soundcloud"], ["podbean", "live", "archive"]]
     .map(keys => `<div class="service-group">${keys.map(service).join("")}</div>`).join("");
   const inputs = [...list.querySelectorAll("input")];
   try {
@@ -717,7 +718,9 @@ function replayLinks(entry) {
     return audioLink("podbean", "Listen on Podbean · " + entry.date, podcast);
   }
   const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, SHOWS[entry.show].name + " " + (entry.number ?? entry.date));
-  return video + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
+  const cloud = entry.show === "fsoe" && /^https:\/\/soundcloud\.com\/alyandfila\/[\w-]+$/.test(entry.soundcloud)
+    ? audioLink("soundcloud", "Listen on SoundCloud · FSOE " + entry.number, entry.soundcloud) : "";
+  return video + cloud + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
     + recordings(entry, "archive", entry.archiveAudio, archiveUrl);
 }
 

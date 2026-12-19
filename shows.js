@@ -21,7 +21,7 @@
     fsoe: {
       name: "Future Sound of Egypt", host: "Aly & Fila", column: "aly-fila",
       slot: { zone: "Europe/Berlin", hour: 22 },
-      debut: "2006-02-28", archiveFrom: "2026", weekday: () => 3,
+      debut: "2006-02-28", weekday: date => date < "2008-04-01" ? 2 : date < "2017-06-14" ? 1 : 3,
       logo: "fsoe.svg", artistLogo: "aly-fila.png",
     },
     gdjb: {

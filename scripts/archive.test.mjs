@@ -20,7 +20,7 @@ test("timeline marks each show once per broadcast year, including both shows at 
     const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
     assert.deepEqual(byYear.get(year) ?? new Set(), new Set(shows), year);
   }
-  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb"]));
+  assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb", "fsoe"]));
 });
 
 test("timeline starts at the loaded show's debut, spans gaps and rolls forward each January", () => {
@@ -304,8 +304,8 @@ test("TATW totals survive both exact and merged annual statistics", () => {
 test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns without repeating sets", () => {
   assert.deepEqual(TranceShows.available("2003"), ["asot", "gdjb"]);
   assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw", "gdjb"]);
-  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "gdjb"]);
-  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "fsoe", "gdjb"]);
+  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "fsoe", "gdjb"]);
   const { top, counts, lines } = TranceShows.calendar("2012", episodes, ["asot", "tatw", "abgt"]);
   assert.deepEqual(top, ["asot", "tatw", "abgt"]);
   assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
@@ -455,8 +455,8 @@ test("historical GDJB retains unique sources and annual play counts in both remi
   }
 });
 
-test("FSOE starts in 2026 with a complete Wednesday run and consistent annual totals", () => {
-  assert.ok(!TranceShows.available("2025").includes("fsoe"));
+test("FSOE continues in 2026 with a complete Wednesday run and consistent annual totals", () => {
+  assert.ok(TranceShows.available("2025").includes("fsoe"));
   assert.ok(TranceShows.available("2026").includes("fsoe"));
   const entries = episodes.filter(e => e.show === "fsoe" && e.date.startsWith("2026"));
   const initial = entries.filter(e => e.number <= 993).sort((a, b) => a.number - b.number);
@@ -471,5 +471,48 @@ test("FSOE starts in 2026 with a complete Wednesday run and consistent annual to
   for (const mergeRemixes of [true, false]) {
     const tracks = TranceStats.applyFilters(years["2026"].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
     assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), entries.flatMap(e => e.tracklist).length);
+  }
+});
+
+test("FSOE has one numbered broadcast per episode through 943 and reconciles every historical year", () => {
+  const history = episodes.filter(e => e.show === "fsoe" && e.date < "2026");
+  const regular = history.filter(e => e.number).sort((a, b) => a.number - b.number);
+  assert.equal(regular.length, 943);
+  assert.equal(regular[0].date, "2006-02-28");
+  for (const [index, entry] of regular.entries()) {
+    assert.equal(entry.number, index + 1);
+    if (index) assert.ok(entry.date > regular[index - 1].date);
+    assert.ok(entry.sources.length && entry.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
+    if (entry.soundcloud) assert.ok(entry.soundcloud.startsWith("https://soundcloud.com/alyandfila/"));
+  }
+  for (const [year, count, plays] of [
+    ["2006", 11, 208],
+    ["2007", 11, 205],
+    ["2008", 40, 410],
+    ["2009", 52, 515],
+    ["2010", 52, 514],
+    ["2011", 50, 505],
+    ["2012", 52, 525],
+    ["2013", 54, 627],
+    ["2014", 53, 734],
+    ["2015", 55, 806],
+    ["2016", 52, 716],
+    ["2017", 52, 1044],
+    ["2018", 51, 1321],
+    ["2019", 51, 1263],
+    ["2020", 52, 1359],
+    ["2021", 52, 1295],
+    ["2022", 52, 1314],
+    ["2023", 52, 1336],
+    ["2024", 52, 1364],
+    ["2025", 53, 1376],
+  ]) {
+    const entries = history.filter(e => e.date.startsWith(year));
+    assert.equal(entries.length, count, year);
+    assert.equal(entries.flatMap(e => e.tracklist).length, plays, year);
+    for (const mergeRemixes of [false, true]) {
+      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
+      assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
+    }
   }
 });

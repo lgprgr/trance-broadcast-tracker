@@ -1348,6 +1348,9 @@ td:nth-child(2) {
 .service[data-service="youtube"] { --accent: #ff6778; }
 .service[data-service="spotify"] { --accent: #1ed760; }
 .service[data-service="mixcloud"] { --accent: #aebeff; }
+.service[data-service="soundcloud"] { --accent: #ff8747; }
+.audio-link.soundcloud { color: #ff8747; }
+.hide-soundcloud .audio-link.soundcloud { display: none; }
 .service[data-service="podbean"] { --accent: var(--gdjb-accent); }
 .service[data-service="archive"] { --accent: var(--tatw-accent); }
 [data-service="youtube"] .toggle-face { color: #ff2944; }

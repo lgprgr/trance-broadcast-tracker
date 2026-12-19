@@ -12,39 +12,39 @@ On smaller screens, swipe or scroll horizontally while the logos stay in place. 
 
 A background refresh keeps your selection. At local New Year, an open tab switches to the new year, even before its first tracklist arrives. Counts, search results and expanded play histories follow the selected year. First appearances and consecutive runs can reach back into earlier years.
 
-| Completed year | ASOT | TATW | ABGT | GDJB |
-| --- | ---: | ---: | ---: | ---: |
-| 2025 | 52 | — | 52 | 52 |
-| 2024 | 52 | — | 53 | 52 |
-| 2023 | 52 | — | 52 | 52 |
-| 2022 | 52 | — | 52 | 52 |
-| 2021 | 52 | — | 54 | 52 |
-| 2020 | 53 | — | 52 | 53 |
-| 2019 | 52 | — | 52 | 52 |
-| 2018 | 52 | — | 52 | 52 |
-| 2017 | 52 | — | 53 | 51 |
-| 2016 | 52 | — | 53 | 52 |
-| 2015 | 53 | — | 53 | 53 |
-| 2014 | 52 | — | 52 | 52 |
-| 2013 | 52 | — | 52 | 52 |
-| 2012 | 52 | 45 | 8 | 52 |
-| 2011 | 52 | 52 | — | 52 |
-| 2010 | 52 | 54 | — | 52 |
-| 2009 | 53 | 52 | — | 53 |
-| 2008 | 52 | 52 | — | 51 |
-| 2007 | 52 | 53 | — | 56 |
-| 2006 | 52 | 51 | — | 52 |
-| 2005 | 48 | 51 | — | 49 |
-| 2004 | 52 | 42 | — | 61 |
-| 2003 | 51 | — | — | 66 |
-| 2002 | 50 | — | — | 36 |
-| 2001 | 29 | — | — | — |
+| Completed year | ASOT | TATW | ABGT | GDJB | FSOE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025 | 52 | — | 52 | 52 | 53 |
+| 2024 | 52 | — | 53 | 52 | 52 |
+| 2023 | 52 | — | 52 | 52 | 52 |
+| 2022 | 52 | — | 52 | 52 | 52 |
+| 2021 | 52 | — | 54 | 52 | 52 |
+| 2020 | 53 | — | 52 | 53 | 52 |
+| 2019 | 52 | — | 52 | 52 | 51 |
+| 2018 | 52 | — | 52 | 52 | 51 |
+| 2017 | 52 | — | 53 | 51 | 52 |
+| 2016 | 52 | — | 53 | 52 | 52 |
+| 2015 | 53 | — | 53 | 53 | 55 |
+| 2014 | 52 | — | 52 | 52 | 53 |
+| 2013 | 52 | — | 52 | 52 | 54 |
+| 2012 | 52 | 45 | 8 | 52 | 52 |
+| 2011 | 52 | 52 | — | 52 | 50 |
+| 2010 | 52 | 54 | — | 52 | 52 |
+| 2009 | 53 | 52 | — | 53 | 52 |
+| 2008 | 52 | 52 | — | 51 | 40 |
+| 2007 | 52 | 53 | — | 56 | 11 |
+| 2006 | 52 | 51 | — | 52 | 11 |
+| 2005 | 48 | 51 | — | 49 | — |
+| 2004 | 52 | 42 | — | 61 | — |
+| 2003 | 51 | — | — | 66 | — |
+| 2002 | 50 | — | — | 36 | — |
+| 2001 | 29 | — | — | — | — |
 
 The calendar shows ASOT alone in 2001. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
 All shows start enabled. Shows and streams use equal-width controls. On narrow screens the streaming controls wrap into two rows. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. Years with no available enabled show are dimmed and skipped by keyboard navigation. Changing years preserves show selections. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
-**FSOE** has tracklists from January 7, 2026 (episode 944). Its timeline shows the broadcast period, with dots for loaded years. The logo jumps to 2026. The first import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
+**FSOE** starts on [February 28, 2006](https://www.freezenet.ca/wiki/index.php?title=Future_Sound_of_Egypt_001). All 943 numbered episodes before 2026 are included. Six anniversary broadcasts have partial guest sets and are counted separately. Its timeline shows the broadcast period, with dots for loaded years. The logo jumps to 2006. The 2026 import through December 16 includes 50 episodes, 1,280 track entries and 49 verified [YouTube replays](https://www.youtube.com/@alyandfila/streams). Episode 950 has a [tracklist](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-950-with-aly-fila) but no verified full video.
 
 **GDJB** starts with the surviving Deepsky set from March 26, 2002. The 2002–2024 import adds 1,205 dated broadcasts and 33,972 track entries from [Podbean](https://gdjb.podbean.com/), [CueNation](https://cuenation.com/?page=cues&folder=gdjb) and [MixesDB](https://www.mixesdb.com/w/Category:Global_DJ_Broadcast). Early guest sets often cover only part of a broadcast. Rankings count available credits, so first plays and totals may understate actual airplay. See [coverage gaps](MAINTENANCE.md#show-identities-and-assets).
 
@@ -112,6 +112,7 @@ The footer groups broadcast sources, replays, historical references and search l
 
 The calendar offers live players only. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
 
+- **SoundCloud** opens a full episode from [Aly & Fila’s feed](https://feeds.soundcloud.com/users/soundcloud:users:9910169/sounds.rss) when available.
 - **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html) or the [FSOE live choices](https://fsoe.lnk.to/FSOERadioLive). The Radio switch controls both. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 

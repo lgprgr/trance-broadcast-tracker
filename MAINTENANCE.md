@@ -141,7 +141,11 @@ FSOE airs Wednesdays at 22:00 Europe/Berlin for two hours. Match the numbered [A
 
 After airtime, `fetchFsoe` reads the [official index](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) for custom slugs and tries the standard article URL when unlisted. Check the canonical number, remove station intros and outros and separate Wonder of the Week from labels. If no usable article exists the importer tries the numbered [CueNation sheet](https://cuenation.com/?page=cues&folder=fsoe). Malformed credits stop that episode for review. The usual 14-day official recheck and daily workflow apply. Run `node --test scripts/fsoe.test.mjs` when editing the source parser.
 
-The 2026 import uses CueNation for 947, 968, 986 and 988. For 970 the sheet includes Jamie Hughes – Sunrise, missing from the official sequence. Keep both sources and the matching article labels. The rose pyramid is a tracker-specific mark. The [artist wordmark](https://alyandfila.com/wp-content/uploads/2025/03/logo-white.png) comes from Aly & Fila. When loading earlier seasons move `archiveFrom` in shows.js and revise the coverage boundary in scripts/archive.test.mjs. Keep the existing numbered series and live schedule.
+The 2006–2025 backfill uses one [CueNation](https://cuenation.com/?page=cues&folder=fsoe) edition per numbered broadcast, favoring the most identified credits. Episode [475](https://futuresoundofegypt.com/blogs/blog/fsoe475) uses the official countdown. The show initially aired monthly, moved to weekly in 2008, then switched to Wednesdays at 500. Sequence by number. Six separately dated anniversary events for 300, 350 and 400 have partial sets with null numbers. Never add a second copy of a set from a different recording.
+
+Match labels by artist and title including remix against Freezenet, FSOE articles and the Aly & Fila SoundCloud feed. Only link SoundCloud episodes from the artist feed. Check candidate videos from TranceAttack and Freezenet with YouTube metadata for the correct number and official artist channel. Cue offsets are recording-specific and must not be copied to videos. Review the annual fixtures after correcting historical credits.
+
+The 2026 import uses CueNation for 947, 968, 986 and 988. For 970 the sheet includes Jamie Hughes – Sunrise, missing from the official sequence. Keep both sources and the matching article labels. The rose pyramid is a tracker-specific mark. The [artist wordmark](https://alyandfila.com/wp-content/uploads/2025/03/logo-white.png) comes from Aly & Fila.
 
 ### Show identities and assets
 
