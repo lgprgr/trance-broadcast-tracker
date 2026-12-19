@@ -57,7 +57,7 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 **Broadcast calendar** shows only logos and names outside the current year. A single show uses the full width. Two shows reserve the same space as a larger lineup, with side buttons appearing from three shows onward. In 2025, with all shows enabled, the first two cards are ASOT and GDJB. Select the ABGT preview to move to GDJB and ABGT.
 
-The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
+The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**.
 
 - The calendar saves verified announcements up to 15 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
 - **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
@@ -104,9 +104,10 @@ Annual statistics show up to three icons in priority order. A flame marks an act
 
 Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon with an underline means on. A gray icon means off. Hover or use keyboard focus to see the full name. The browser remembers your choices when local storage is available.
 
+The footer groups broadcast sources, replays, historical references and search links. Historical credits include sources used during earlier imports. Spotify and Discogs searches run only when you follow a link.
+
 The calendar offers live players only. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
 
-- **DI.FM schedules** in the footer list airtimes for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
 - **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 

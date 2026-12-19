@@ -59,7 +59,7 @@ This history covers dated software tags. Routine episode imports and check times
 
 ## [20261213](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261213) · December 13, 2026
 
-- Redesigned the [upcoming episode cards](docs/upcoming-episodes.png) with announcement status, a 24-hour countdown, local Today highlights and a red LIVE indicator.
+- Redesigned the upcoming episode cards with announcement status, a 24-hour countdown, local Today highlights and a red LIVE indicator.
 - The browser uses the announced schedule or the regular two-hour slot to move finished episodes into the tracklist section. The daily update remains scheduled for 6 PM Detroit time.
 - Added recurring ID reviews against official sources. The initial review resolved 15 plays and restored 22 missing ASOT entries.
 - Kept unresolved plays separate in statistics and linked each one to its own episode and track position.
