@@ -6,7 +6,7 @@ An independent fan project for **A State of Trance (ASOT)** with Armin van Buure
 
 ## Browse the tracker
 
-The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and a gold dot marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its first archived year.
+The timeline opens on the current year in your browser’s time zone. Blue highlights your selection and gold text marks the current year. Select a year anywhere along its column, then open an episode under **Episode tracklists**. Select a show logo to visit its first archived year.
 
 On smaller screens, swipe or scroll horizontally while the logos stay in place. With a year focused, use Left and Right to move, Home and End to reach the edges, and Enter to select.
 
@@ -40,9 +40,9 @@ A background refresh keeps your selection. At local New Year, an open tab switch
 | 2002 | 50 | — | — | — |
 | 2001 | 29 | — | — | — |
 
-The calendar shows ASOT alone in 2001–2003. A shared column follows Above & Beyond from TATW to Group Therapy. In 2012, scroll back past ABGT 001 to find TATW 450 from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
+The calendar shows ASOT alone in 2001–2003. In 2012, TATW and ABGT have separate cards. TATW 450 and ABGT 001 are from the same [Bangalore event](https://www.youtube.com/watch?v=i3qOUycE9QE). The warm-ups and guest sets belong to TATW and the closing Above & Beyond set belongs to ABGT. Each play counts once.
 
-All shows start enabled. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. At least one show stays enabled. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
+All shows start enabled. The show logos above the timeline control the visible show lines, broadcast calendar, tracklists and annual track rankings. Cyan identifies ASOT, mint TATW, violet ABGT and amber GDJB. The last enabled show available in the selected year stays on. If a year change would leave none, the first available show turns on automatically. The current year opens with the two nearest live or upcoming broadcasts. Shows without an upcoming broadcast come first in order of last saved air date, followed by scheduled shows in order of start time. Select a side preview to move one column. At either end, the disabled arrow keeps both columns centered. Annual statistics include all enabled shows even when their columns are off screen.
 
 **GDJB** includes every weekly broadcast from January 2, 2025 through [December 17, 2026](https://gdjb.podbean.com/e/yearinreview2026part2/), with new tracklists checked daily. The timeline shows the full broadcast period and dots mark loaded years. The logo jumps to 2025. The calendar follows the [Thursday noon Eastern schedule](https://www.markusschulz.com/gdjb.html). Each episode links to the official podcast.
 
@@ -55,7 +55,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [TATW](MAINTENANCE.md#trance-around-the-world), [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
-**Broadcast calendar** shows the last saved episode for each past year. Select an archive card to open that tracklist. In 2025, with all shows enabled, the first two cards are ASOT and GDJB. Select the ABGT preview to move to GDJB and ABGT.
+**Broadcast calendar** shows only logos and names outside the current year. A single show uses the full width. Two shows reserve the same space as a larger lineup, with side buttons appearing from three shows onward. In 2025, with all shows enabled, the first two cards are ASOT and GDJB. Select the ABGT preview to move to GDJB and ABGT.
 
 The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**. [Compare the upcoming episode cards](docs/upcoming-episodes.png) using sample broadcasts.
 
@@ -87,7 +87,6 @@ Outlined amber labels come from the show’s published tracklist and apply only 
 
 ### Track information
 
-The **Annual stats** line lists the selected year and enabled shows used for rankings. Open **Plays** to see which shows actually played the track.
 
 Select **ⓘ** for the label when known, selected-year plays by show and archive highlights. Individual versions include the first recorded play date and broadcast across all shows. Search Discogs uses the artist and displayed title, including the remix for individual versions. Unidentified credits only show their published label and broadcast context.
 
@@ -105,7 +104,7 @@ Annual statistics show up to three icons in priority order. A flame marks an act
 
 Select a logo in **Shows** or **Streams** to turn it on or off. A colored icon with an underline means on. A gray icon means off. Hover or use keyboard focus to see the full name. The browser remembers your choices when local storage is available.
 
-The calendar offers live players only. Archived cards jump to the last saved tracklist. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
+The calendar offers live players only. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
 
 - **DI.FM schedules** in the footer list airtimes for [ASOT](https://www.di.fm/shows/a-state-of-trance), [ABGT](https://www.di.fm/shows/group-therapy) or [GDJB](https://www.di.fm/shows/global-dj-broadcast). Check the station’s local airtime. The calendar does not link to paid on-demand replays.
 - **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html). Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).

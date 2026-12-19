@@ -301,17 +301,17 @@ test("TATW totals survive both exact and merged annual statistics", () => {
   }
 });
 
-test("the Bangalore handover keeps TATW guests and ABGT 001 in the same column without repeating sets", () => {
+test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns without repeating sets", () => {
   assert.deepEqual(TranceShows.available("2003"), ["asot"]);
   assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw"]);
   assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt"]);
   assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt"]);
   const { top, counts, lines } = TranceShows.calendar("2012", episodes);
-  assert.deepEqual(top, ["asot", "abgt"]);
+  assert.deepEqual(top, ["asot", "tatw", "abgt"]);
   assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
-  const index = lines.findIndex(row => row.changed[1] === "tatw");
-  const last = lines[index].entries[1];
-  const debut = lines[index - 1].entries[1];
+  const handover = lines.find(row => row.entries[1]?.number === 450);
+  const last = handover.entries[1];
+  const debut = handover.entries[2];
   assert.equal(last.number, 450);
   assert.equal(debut.number, 1);
   assert.equal(debut.date, last.date);
@@ -366,7 +366,7 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
     ids: ["gdjb", "asot"], start: 1, total: 3, previous: "abgt", next: undefined,
   });
   assert.deepEqual(windowFor(["gdjb"], next, last, 3), { ids: ["gdjb"], start: 0, total: 1 });
-  assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 2);
+  assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 3);
 });
 
 test("GDJB covers every Thursday through the 2026 Year in Review", () => {

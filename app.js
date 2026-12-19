@@ -42,8 +42,8 @@ function renderShowSwitches() {
 
 function lockLastSwitch() {
   const inputs = [...document.querySelectorAll(".show-switches .switches-row input")];
-  const only = inputs.filter(input => input.checked).length === 1;
-  for (const input of inputs) input.disabled = only && input.checked;
+  const enabled = availableShows().filter(id => state.shows[id]);
+  for (const input of inputs) input.disabled = enabled.length === 1 && input.value === enabled[0];
 }
 
 // Highlight show names in generated facts without interpreting track text as HTML.
@@ -105,17 +105,15 @@ function broadcastProgress(next) {
   return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
-function renderBroadcastTime(instant, today, airDate) {
-  // Archive dates are broadcast-local calendar days. Only scheduled
-  // instants should shift when the visitor is in a different time zone.
+function renderBroadcastTime(instant, today) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: airDate ? "UTC" : visitorZone, weekday: "short", month: "short", day: "numeric",
+    timeZone: visitorZone, weekday: "short", month: "short", day: "numeric",
   }).formatToParts(instant);
   const { weekday, month, day } = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const time = airDate ? airDate.slice(0, 4) : new Intl.DateTimeFormat("en-US", {
+  const time = new Intl.DateTimeFormat("en-US", {
     timeZone: visitorZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(instant);
-  return `<time class="calendar-event-date" datetime="${airDate ?? instant.toISOString()}">
+  return `<time class="calendar-event-date" datetime="${instant.toISOString()}">
     <span>${today ? "Today" : weekday}</span><strong>${day}</strong><span>${month}</span>
     <span class="broadcast-time">${time}</span>
   </time>`;
@@ -188,7 +186,7 @@ function renderDataStatus(shows) {
 // its actual slots (side by side or stacked), while the ends turn on edge.
 function turnShows(direction, update) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return update();
-  const grid = $("#shows").hidden ? $("#tracklist-headings") : $("#show-grid");
+  const grid = $("#show-grid");
   const wheel = grid.parentElement;
   wheel.querySelector(".leaving")?.remove();
   // A second turn may start before the previous one has settled.
@@ -233,7 +231,7 @@ function turnShows(direction, update) {
 const turnArrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
   stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 
-function renderPreview(button, id, event, last) {
+function renderPreview(button, id, event) {
   const previous = button.id === "pair-prev";
   button.disabled = !id;
   if (!id) {
@@ -244,48 +242,28 @@ function renderPreview(button, id, event, last) {
     return;
   }
   const show = SHOWS[id];
-  const date = event?.instant ?? last;
+  const date = event?.instant;
   const when = date ? new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", timeZone: event ? visitorZone : "UTC",
+    month: "short", day: "numeric", timeZone: visitorZone,
   }).format(date) : "";
   const detail = event?.live ? "Live" : event ? new Intl.DateTimeFormat("en-US", {
     hour: "numeric", minute: "2-digit", timeZone: visitorZone,
-  }).format(date) : "Archive";
+  }).format(date) : "";
   button.dataset.show = id;
-  button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}, ${when} ${detail}`);
-  button.setAttribute("aria-controls", $("#shows").hidden ? "tracklist" : "shows tracklist");
+  button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}${event ? `, ${when} ${detail}` : ""}`);
+  button.setAttribute("aria-controls", "shows tracklist");
   button.innerHTML = `<span class="turn-face" aria-hidden="true">
     <img class="radio-logo" src="./marks/${show.logo}" alt="">
     <b>${id.toUpperCase()}</b>
     ${turnArrow}
-    <span>${when}</span><small>${detail}</small>
+    ${event ? `<span>${when}</span><small>${detail}</small>` : ""}
   </span>`;
 }
 
-function archiveCard(entry) {
-  const id = entry.show;
-  const number = entry.number ?? entry.specialNumber;
-  const title = number ? `Episode ${number}` : "";
-  const subtitle = [title, episodeSubtitle(entry) || entry.title].filter(Boolean).join(" · ");
+function archiveCard(id) {
   return `<article class="calendar-event archive-event" data-show="${id}">
-    <div class="calendar-event-top">
-      ${showLogos(id)}
-      ${renderBroadcastTime(new Date(entry.date), false, entry.date)}
-      <span class="confirmation">Last saved</span>
-    </div>
-    <div class="calendar-event-footer">
-      <h3>${escapeHtml(SHOWS[id].name)}</h3>
-      <div class="media-links">
-        <button type="button" class="open-latest" data-target="tracks-${id}-${entry.number ?? entry.date}"
-          aria-label="Open ${id.toUpperCase()} tracklist for ${entry.date}">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 5h12M4 10h7M4 15h4M15 10v7m-3-3 3 3 3-3"/>
-          </svg>
-        </button>
-      </div>
-      <span class="announcement">${escapeHtml(subtitle || `${entry.tracklist.length} tracks`)}</span>
-    </div>
+    ${showLogos(id)}
+    <h3>${escapeHtml(SHOWS[id].name)}</h3>
   </article>`;
 }
 
@@ -294,7 +272,7 @@ function renderShows(shows, episodes) {
   const ids = Object.keys(enabled).filter(id => enabled[id]);
   const active = state.year === String(new Date().getFullYear());
   const upcoming = new Map();
-  const next = {}, last = {}, latest = {};
+  const next = {}, last = {};
   if (active) {
     for (const show of shows.shows) {
       if (!enabled[show.id]) continue;
@@ -306,11 +284,7 @@ function renderShows(shows, episodes) {
   }
   for (const e of episodes) {
     if (!enabled[e.show] || !e.date.startsWith(state.year)) continue;
-    const prior = latest[e.show];
-    if (!prior || e.date > prior.date || (e.date === prior.date && e.number > prior.number)) {
-      latest[e.show] = e;
-      last[e.show] = Date.parse(e.date);
-    }
+    last[e.show] = Math.max(last[e.show] ?? 0, Date.parse(e.date));
   }
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
@@ -320,26 +294,21 @@ function renderShows(shows, episodes) {
   empty.textContent = ids.length ? "" :
     `No enabled shows in ${state.year}. Turn on ${availableShows().map(id => id.toUpperCase()).join(" or ")} above, or choose another year.`;
   document.body.dataset.lineup = pair.ids.join(" ");
-  const columns = [...new Set(pair.ids.map(id => SHOWS[id].column))];
-  // A handover year has one heading for the latest show in each column.
-  const cards = columns.map(column => pair.ids.findLast(id => SHOWS[id].column === column))
-    .filter(id => upcoming.has(id) || latest[id]);
-  $("#show-grid").style.setProperty("--columns", columns.length);
+  const cards = pair.ids;
+  $("#show-grid").style.setProperty("--columns", pair.ids.length);
 
   renderDataStatus(shows);
   const panel = $("#shows");
   panel.hidden = !cards.length;
   const focused = document.activeElement;
-  const wheel = panel.hidden ? $("#tracklist .show-wheel") : $("#shows .show-wheel");
+  const wheel = $("#shows .show-wheel");
+  wheel.classList.toggle("paired", pair.total === 2);
+  wheel.classList.toggle("multiple", pair.total >= 2);
   for (const [key, id] of [["prev", pair.previous], ["next", pair.next]]) {
     const button = $("#pair-" + key);
     button.hidden = !pair.previous && !pair.next;
     if (button.hidden) continue;
-    if (button.parentElement !== wheel) {
-      if (key === "prev") wheel.prepend(button);
-      else wheel.append(button);
-    }
-    renderPreview(button, id, upcoming.get(id)?.nextEpisode, last[id]);
+    renderPreview(button, id, upcoming.get(id)?.nextEpisode);
   }
   if (focused?.classList.contains("show-turn")) {
     const target = focused.hidden || focused.disabled ? wheel.querySelector(".show-turn:enabled:not([hidden])") : focused;
@@ -348,11 +317,11 @@ function renderShows(shows, episodes) {
   $("#show-grid").innerHTML = cards
       .map(id => {
         const show = upcoming.get(id);
-        if (!show) return archiveCard(latest[id]);
+        if (!show) return archiveCard(id);
         const next = show.nextEpisode;
         const highlight = next.live ? " is-live" : next.withinDay ? " within-day" : "";
         return `
-          <article style="--slot: ${columns.indexOf(SHOWS[show.id].column) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
+          <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event ${show.id}${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
               ${renderBroadcastTime(next.instant, next.today)}
@@ -640,8 +609,7 @@ function setupTooltips() {
       if (!control.getClientRects().length) return dismiss();
       const text = hint(control);
       if (!text) return dismiss();
-      const rect = (control.matches(".open-latest")
-        ? control.closest(".archive-event") : control).getBoundingClientRect();
+      const rect = control.getBoundingClientRect();
       tip.textContent = text;
       tip.showPopover();
       const x = rect.left + (rect.width - tip.offsetWidth) / 2;
@@ -852,9 +820,7 @@ function renderTracklists(shows, episodes) {
   }
 
   const entries = new Map();
-  const rows = lines.map(({ entries: cells, changed }) => {
-    const transition = changed.some(Boolean)
-      ? `<div class="show-headings transition">${changed.map(heading).join("")}</div>` : "";
+  const rows = lines.map(({ entries: cells }) => {
     const panels = [];
     const buttons = cells.map((entry, index) => {
       if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
@@ -867,7 +833,7 @@ function renderTracklists(shows, episodes) {
       }
       return episodeButton(entry, showId, id, parts.get(entry));
     });
-    return `${transition}<div class="episode-week${layout}">${buttons.join("")}${panels.join("")}</div>`;
+    return `<div class="episode-week${layout}">${buttons.join("")}${panels.join("")}</div>`;
   });
   const grid = $("#tracklist-content");
   // A fresh snapshot may insert a new week. Keep the same episodes open
@@ -1043,6 +1009,11 @@ function renderStats(stats, episodes) {
 }
 
 function renderYear(shows, episodes, stats) {
+  const ids = availableShows();
+  if (ids.length && !ids.some(id => state.shows[id])) {
+    state.shows[ids[0]] = true;
+    timeline.load(episodes, String(new Date().getFullYear()), state.shows);
+  }
   renderShowSwitches();
   renderShows(shows, episodes);
   renderTracklists(shows, episodes);
@@ -1184,15 +1155,6 @@ async function boot() {
         renderTracklists(shows, episodes);
       });
     }
-    $("#show-grid").onclick = event => {
-      const target = event.target.closest(".open-latest")?.dataset.target;
-      if (!target) return;
-      const button = $("#tracklist-content").querySelector(`[aria-controls="${target}"]`);
-      if (!button) return;
-      if (button.getAttribute("aria-expanded") !== "true") button.click();
-      button.focus({ preventScroll: true });
-      button.scrollIntoView({ block: "start", behavior: "instant" });
-    };
     $("#pair-prev").onclick = () => slide(-1);
     $("#pair-next").onclick = () => slide(1);
 

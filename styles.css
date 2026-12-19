@@ -205,16 +205,6 @@ a {
   font-size: 11px;
   font-weight: 600;
 }
-[aria-current="date"] .axis::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffd782;
-  box-shadow: 0 0 0 2px #212630;
-}
 [aria-current="date"] .axis { color: #ffd782; }
 [aria-pressed="true"] .axis {
   background: var(--accent);
@@ -350,9 +340,13 @@ h2 {
   overflow: clip;
   overflow-clip-margin: 5px;
 }
-.show-wheel:has(.show-turn:not([hidden])) {
+.show-wheel.multiple {
   --edge: clamp(70px, 7vw, 92px);
   gap: 12px;
+}
+.show-wheel.paired::before, .show-wheel.paired::after {
+  content: "";
+  flex: 0 0 var(--edge);
 }
 .show-wheel > :is(.calendar-list, .show-headings) {
   min-width: 0;
@@ -429,11 +423,6 @@ h2 {
 }
 .show-turn:disabled .turn-face svg { background: transparent; color: inherit; }
 .show-turn:enabled:active .turn-face { transform: scale(.96); }
-#tracklist .turn-face { flex-direction: column; gap: 3px; }
-#tracklist .turn-face :is(span, small) { display: none; }
-#tracklist .turn-face svg { width: 25px; height: 25px; margin: 0; }
-#tracklist .turn-face img.radio-logo { width: 20px; height: 20px; }
-#tracklist .show-wheel:has(.show-turn:not([hidden])) { min-height: 84px; }
 @media (prefers-reduced-motion: reduce) {
   .turn-face { transition: none; }
 }
@@ -638,24 +627,25 @@ h2 {
   border-top: 1px solid var(--line);
 }
 
-.archive-event { position: relative; }
-.open-latest {
-  display: grid;
-  place-items: center;
-  padding: 6px;
-  background: transparent;
-  color: var(--accent);
-  border: none;
-  cursor: pointer;
+.archive-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 108px;
 }
-.open-latest svg { width: 20px; height: 20px; }
-.open-latest::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-md);
+#shows .show-wheel:has(.archive-event) .turn-face {
+  flex-direction: row;
+  gap: 6px;
 }
-.archive-event:is(:hover, :focus-within) { border-color: var(--accent); }
+#shows .show-wheel:has(.archive-event) .turn-face b { display: none; }
+#shows .show-wheel:has(.archive-event) .turn-face svg { width: 26px; height: 26px; margin: 0; }
+#shows .show-wheel:has(.archive-event) #pair-prev .turn-face { flex-direction: row-reverse; }
+@media (max-width: 720px) {
+  #shows .show-wheel:has(.archive-event) :is(#pair-prev, #pair-next) .turn-face { flex-direction: column; }
+}
 .calendar-event h3 {
   color: var(--accent);
   margin: 0;
@@ -687,7 +677,7 @@ a.youtube-link {
 }
 
 a.youtube-link:is(:hover, :focus-visible),
-:is(a, button):is(.audio-link, .open-latest):is(:hover, :focus-visible) {
+:is(a, button).audio-link:is(:hover, :focus-visible) {
   background: rgba(255,255,255,0.1);
 }
 
@@ -729,7 +719,6 @@ footer a:hover {
   background: linear-gradient(125deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent);
 }
 
-.transition { margin-top: 10px; }
 .show-count { flex: none; }
 .show-column-heading .show-logos { flex: none; }
 
@@ -1961,52 +1950,42 @@ footer {
 
 /* Keep the turn controls full height as the central cards stack. */
 @media (max-width: 1050px) {
-  .show-wheel:has(.show-turn:not([hidden])) { --edge: 62px; gap: 8px; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event { padding: 12px; }
+  .show-wheel.multiple { --edge: 62px; gap: 8px; }
+  .show-wheel.multiple .calendar-event { padding: 12px; }
   .calendar-event .show-logos { gap: 5px; }
   .calendar-event .artist-logo { width: 56px; }
   .calendar-event h3 { font-size: 17px; }
   .calendar-event-date { gap: 4px; }
   .calendar-event-top { font-size: 11px; gap: 7px 4px; }
-  #tracklist .show-wheel:has(.show-turn:not([hidden])) .show-column-heading {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px;
-    gap: 6px;
-  }
-  #tracklist .show-wheel:has(.show-turn:not([hidden])) .show-count { margin-left: 0; }
 }
 @media (max-width: 600px) {
-  .show-wheel:has(.show-turn:not([hidden])) { --edge: 44px; gap: 6px; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-top { grid-template-columns: 1fr auto; }
+  .show-wheel.multiple { --edge: 44px; gap: 6px; }
+  .show-wheel.multiple .calendar-event-top { grid-template-columns: 1fr auto; }
   .turn-face { border-radius: 14px; gap: 8px; }
   .show-turn .turn-face img.radio-logo { width: 25px; height: 25px; }
   .turn-face b { font-size: 9px; letter-spacing: .02em; }
   .turn-face svg { width: 29px; height: 29px; margin: 10px 0; }
   .turn-face span { font-size: 9px; }
   .turn-face small { display: none; }
-  #tracklist .show-wheel:has(.show-turn:not([hidden])) .artist-logo,
-  #tracklist .show-wheel:has(.show-turn:not([hidden])) .show-logos::before { display: none; }
 }
 @media (max-width: 440px) {
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-top {
+  .show-wheel.multiple .calendar-event-top {
     grid-template-columns: minmax(0, 1fr) auto;
     font-size: 10px;
   }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event { padding: 10px; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-date { font-size: 9px; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-date strong { font-size: 22px; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event h3 { font-size: 15px; }
-  .show-wheel:has(.show-turn:not([hidden])) .announcement { font-size: 11px; }
-  .show-wheel:has(.show-turn:not([hidden])) .show-logos { flex-wrap: nowrap; }
+  .show-wheel.multiple .calendar-event { padding: 10px; }
+  .show-wheel.multiple .calendar-event-date { font-size: 9px; }
+  .show-wheel.multiple .calendar-event-date strong { font-size: 22px; }
+  .show-wheel.multiple .calendar-event h3 { font-size: 15px; }
+  .show-wheel.multiple .announcement { font-size: 11px; }
+  .show-wheel.multiple .show-logos { flex-wrap: nowrap; }
 }
 @media (max-width: 380px) {
-  .show-wheel:has(.show-turn:not([hidden])) { --edge: 40px; gap: 4px; }
-  .show-wheel:has(.show-turn:not([hidden])) .artist-logo,
-  .show-wheel:has(.show-turn:not([hidden])) .show-logos::before { display: none; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-top { grid-template-rows: auto; }
-  .show-wheel:has(.show-turn:not([hidden])) .start-in { grid-area: 2 / 1 / 3 / -1; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-top > .confirmation { grid-area: 1 / 2; align-self: end; }
-  .show-wheel:has(.show-turn:not([hidden])) .calendar-event-date { grid-area: 1 / 2; margin-bottom: 20px; }
-  #tracklist .show-wheel:has(.show-turn:not([hidden])) .show-column-heading { padding: 6px; overflow-wrap: anywhere; }
+  .show-wheel.multiple { --edge: 40px; gap: 4px; }
+  .show-wheel.multiple .artist-logo,
+  .show-wheel.multiple .show-logos::before { display: none; }
+  .show-wheel.multiple .calendar-event-top { grid-template-rows: auto; }
+  .show-wheel.multiple .start-in { grid-area: 2 / 1 / 3 / -1; }
+  .show-wheel.multiple .calendar-event-top > .confirmation { grid-area: 1 / 2; align-self: end; }
+  .show-wheel.multiple .calendar-event-date { grid-area: 1 / 2; margin-bottom: 20px; }
 }

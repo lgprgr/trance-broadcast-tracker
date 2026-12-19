@@ -1,5 +1,4 @@
-// A column can carry successive shows from the same host. The archive and
-// statistics always use individual show IDs, even during a handover week.
+// Host groups connect successor shows on the timeline only.
 (function (root) {
   const shows = {
     asot: {
@@ -34,32 +33,21 @@
     });
   }
 
-  // Keep consecutive shows by the same host in one lane during a handover.
-  // Completed lanes precede the upcoming queue. Start at the first live or
-  // upcoming lane unless the visitor has moved the window manually.
+  // Keep one position per enabled show, even during a host handover.
   function windowFor(ids, next, last, offset = null) {
-    const lanes = new Map();
-    for (const id of ids) {
-      const key = shows[id].column;
-      if (!lanes.has(key)) lanes.set(key, { ids: [], next: Infinity, last: 0 });
-      const lane = lanes.get(key);
-      lane.ids.push(id);
-      lane.next = Math.min(lane.next, next[id] ?? Infinity);
-      lane.last = Math.max(lane.last, last[id] ?? 0);
-    }
-    const queue = [...lanes.values()].sort((a, b) => {
-      if (a.next === Infinity && b.next === Infinity) return a.last - b.last;
-      if (a.next === Infinity) return -1;
-      if (b.next === Infinity) return 1;
-      return a.next - b.next;
+    const queue = [...ids].sort((a, b) => {
+      if (next[a] == null && next[b] == null) return (last[a] ?? 0) - (last[b] ?? 0);
+      if (next[a] == null) return -1;
+      if (next[b] == null) return 1;
+      return next[a] - next[b];
     });
-    const first = queue.findIndex(lane => Number.isFinite(lane.next));
     const total = queue.length;
-    if (total <= 2) return { ids: queue.flatMap(lane => lane.ids), start: 0, total };
+    if (total <= 2) return { ids: queue, start: 0, total };
+    const first = queue.findIndex(id => next[id] != null);
     const start = Math.max(0, Math.min(total - 2, offset ?? first));
     return {
-      ids: queue.slice(start, start + 2).flatMap(lane => lane.ids), start, total,
-      previous: queue[start - 1]?.ids.at(-1), next: queue[start + 2]?.ids.at(-1),
+      ids: queue.slice(start, start + 2), start, total,
+      previous: queue[start - 1], next: queue[start + 2],
     };
   }
 
@@ -83,7 +71,6 @@
   }
 
   function calendar(year, rows, ids = available(year)) {
-    const columns = [...new Set(ids.map(id => shows[id].column))];
     const counts = Object.fromEntries(ids.map(id => [id, 0]));
     const weeks = new Map();
     // Descending air date. For one event shared by two shows, put the successor first.
@@ -93,26 +80,19 @@
     for (const entry of annual) {
       const day = new Date(entry.date);
       const monday = day.getTime() - ((day.getUTCDay() + 6) % 7) * 86400000;
-      if (!weeks.has(monday)) weeks.set(monday, columns.map(() => []));
-      weeks.get(monday)[columns.indexOf(shows[entry.show].column)].push(entry);
+      if (!weeks.has(monday)) weeks.set(monday, ids.map(() => []));
+      weeks.get(monday)[ids.indexOf(entry.show)].push(entry);
       counts[entry.show]++;
     }
-    const headings = columns.map(column => ids.findLast(id => shows[id].column === column));
-    const top = [...headings];
     const lines = [];
     for (const week of weeks.values()) {
       const height = Math.max(...week.map(entries => entries.length));
       for (let i = 0; i < height; i++) {
         const entries = week.map(list => list[i]);
-        const changed = entries.map((entry, j) => {
-          if (!entry || headings[j] === entry.show) return null;
-          headings[j] = entry.show;
-          return entry.show;
-        });
-        lines.push({ entries, changed });
+        lines.push({ entries });
       }
     }
-    return { top, counts, lines };
+    return { top: ids, counts, lines };
   }
 
   root.TranceShows = { shows, available, calendar, windowFor, multipartLabels };
