@@ -602,7 +602,27 @@ function cueIndex(folder, title) {
   return new Response('<a href="/?page=tracklist&amp;folder=' + folder + '&amp;filename=episode.cue" title="' + title + '">');
 }
 
-test("source gap uses the published RSS number despite held notes, survives outages and clears at three", async () => {
+test("all nine numbered shows compare listings on activation without fetching historical details", async () => {
+  const { run, snapshot } = fixture();
+  const calls = [];
+  const { report, previous } = await run(start, async url => {
+    calls.push(url);
+    if (url === sources.perfecto.feed) return new Response(
+      '<rss xmlns:itunes="urn:itunes"><channel><title>Perfecto Podcast</title>' +
+      '<itunes:author>Paul Oakenfold</itunes:author><item><title>Planet Perfecto Podcast 842</title>' +
+      '<guid>842</guid><pubDate>Thu, 17 Dec 2026 08:00:00 +0000</pubDate></item></channel></rss>');
+    if (url.includes("folder=planetperfecto")) return cueIndex("planetperfecto", "Planet Perfecto 834 (2026-10-26)");
+    return empty(url);
+  });
+  assert.equal(calls.filter(u => u.includes("page=cues")).length, 9);
+  assert.equal(calls.filter(u => u === sources.perfecto.feed).length, 1);
+  assert.ok(!calls.some(u => u.includes("page=tracklist")));
+  assert.equal(report.run.checks.filter(c => c.operation === "episode-numbers").length, 9);
+  assert.equal(previous.issues.find(i => i.code === "source-gap").difference, 8);
+  assert.equal(snapshot.episodes.length, 0);
+});
+
+test("source gap uses the published RSS number despite held notes, survives outages and clears below three", async () => {
   const { run, snapshot } = fixture();
   await run(start);
   const feed = '<rss xmlns:itunes="urn:itunes"><channel><title>Perfecto Podcast</title>' +
@@ -644,7 +664,7 @@ test("source gap uses the published RSS number despite held notes, survives outa
   cue = null;
   assert.deepEqual((await check()).findings, repeat.findings);
   feedDown = true;
-  cue = 839;
+  cue = 840;
   assert.deepEqual((await check()).findings, repeat.findings);
   feedDown = false;
   const recovered = await check();
@@ -687,12 +707,12 @@ test("source gaps exclude date-only series, unnumbered, cancelled, unreleased an
   assert.equal(report.run.checks.length, 0);
   compareListings("perfecto", entries, pri, sec, report);
   assert.equal(report.run.checks.at(-1).difference, 3);
-  assert.equal(report.issues.size, 0);
+  assert.equal(report.issues.size, 1);
   compareListings("perfecto", entries, [], sec, report);
   assert.equal(report.run.checks.at(-1).outcome, "skipped");
-  const custom = new Monitor({}, start, { ...settings, maxEpisodeGap: 2 });
+  const custom = new Monitor({}, start, { ...settings, episodeGapWarning: 4 });
   compareListings("perfecto", entries, pri, sec, custom);
-  assert.equal(custom.issues.size, 1);
+  assert.equal(custom.issues.size, 0);
   validateReport(custom.finish("no-change"));
 });
 

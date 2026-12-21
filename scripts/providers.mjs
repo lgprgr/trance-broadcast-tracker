@@ -27,7 +27,12 @@ export function videoItem(id, raw, now) {
   const { snippet, status, contentDetails, liveStreamingDetails: live = {} } = raw;
   if (snippet?.channelId !== sources[id].channel || status?.privacyStatus !== "public" ||
       !/^[\w-]{11}$/.test(raw.id) || typeof snippet.title !== "string") return;
-  const title = publicTitle(snippet.title);
+  // Official uploads often end in a channel mention. Remove standalone
+  // handles and punctuation before screening. Keep email and URL checks.
+  const title = publicTitle(snippet.title
+    .replace(/(^|\s)\(\s*@[\p{L}\d_.*-]{1,30}\s*\)/gu, "$1")
+    .replace(/(^|\s)@[\p{L}\d_.*-]{0,30}(?=\s|$)/gu, "$1")
+    .replace(/\?(?=[!\s)\]]|$)/g, ""));
   const length = contentDetails?.duration?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   const durationSeconds = length && (+length[1] || 0) * 3600 + (+length[2] || 0) * 60 + (+length[3] || 0);
   const scheduled = timestamp(live.scheduledStartTime);
@@ -168,10 +173,10 @@ export function compareListings(id, entries, primary, secondary, report) {
     return;
   }
   const difference = Math.abs(primaryNumber - secondaryNumber);
-  const limit = report.config.maxEpisodeGap;
+  const limit = report.config.episodeGapWarning;
   const evidence = { provider, primaryNumber, secondaryNumber, difference, limit };
-  report.event(id, operation, null, difference > limit ? "warning" : "accepted", evidence);
-  if (difference > limit) {
+  report.event(id, operation, null, difference >= limit ? "warning" : "accepted", evidence);
+  if (difference >= limit) {
     report.issue("source-gap", id, operation, null, { ...evidence, behind: primaryNumber > secondaryNumber ? "SEC" : "PRI" });
   } else report.resolve("source-gap/" + id + "/" + operation);
 }

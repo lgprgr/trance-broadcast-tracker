@@ -126,6 +126,19 @@ test("failed API calls do not advance success, overdue work catches up and stale
   assert.ok(!healthy.saved.issues.some(i => i.operation === "youtube-refresh"));
 });
 
+test("channel mentions and punctuation allow verification while contact details and URLs remain withheld", async () => {
+  const { run } = fixture(5);
+  const endings = [" (@astateoftrance )", " @astateoftrance", " 138?! Special", " name@example.com", " https://example.org/?key=abc"];
+  const { display, progress } = await run(start, ids => Response.json({ items: ids.map(id => {
+    const item = raw(id);
+    item.snippet.title += endings[Number(id.slice(3)) - 1];
+    return item;
+  }) }));
+  assert.equal(progress.verified, 3);
+  assert.equal(progress.rejected, 2);
+  assert.doesNotMatch(JSON.stringify(display), /@|astateoftrance|example|key=abc/);
+});
+
 test("missing, private, wrong-channel, mismatched, truncated and malformed responses stay isolated", async () => {
   const { run, snapshot } = fixture(8);
   const before = structuredClone(snapshot);

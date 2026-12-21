@@ -107,13 +107,17 @@ export async function collect(snapshot, client, report, now, config = settings) 
   await report.step("replays", async () => {
     for (const ctx of contexts) {
       const { show: { id }, entries, matches } = ctx;
-      const audio = sources[id].feed && (TranceShows.shows[id].podcast || entries.some(e => {
+      const collectAudio = TranceShows.shows[id].podcast || entries.some(e => {
         const w = windows(e, now, config);
         return w.replay || w.primary;
-      })) ? await podcast(client, id, report) : [];
+      });
+      // A numbered show can have a source gap before its first managed
+      // episode. Inspect the listing without importing earlier releases.
+      const numberedFeed = sources[id].primary === "rss" && !TranceShows.shows[id].dateBased;
+      const audio = sources[id].feed && (collectAudio || numberedFeed) ? await podcast(client, id, report) : [];
       if (sources[id].primary === "rss") ctx.primaryListing = audio;
       if (sources[id].primary === "youtube") ctx.primaryListing = videos.get(id);
-      if (audio.length) attach(ctx, audio, now, report, config);
+      if (collectAudio && audio.length) attach(ctx, audio, now, report, config);
       if (TranceShows.shows[id].podcast && videos.has(id)) attach(ctx, videos.get(id), now, report, config);
       for (const e of entries) {
         if (!windows(e, now, config).replay) continue;
@@ -129,7 +133,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
     for (const ctx of contexts) {
       const { show: { id }, entries, matches, updates } = ctx;
       const due = entries.filter(e => windows(e, now, config).primary);
-      const links = sources[id].index && due.length ? await articles(client, id, report) : null;
+      const links = sources[id].index ? await articles(client, id, report) : null;
       if (links) ctx.primaryListing = Array.from(links.keys(), number => ({ number }));
       for (const e of due) {
         const PRI = await primary(client, e, matches.get(e) ?? [], links, report);
@@ -141,8 +145,8 @@ export async function collect(snapshot, client, report, now, config = settings) 
     for (const { show, entries, updates, primaryListing } of contexts) {
       const { id } = show;
       const due = entries.filter(e => windows(e, now, config).secondary);
-      const list = due.length ? await cues(client, id, report) : null;
-      if (due.length) compareListings(id, entries, primaryListing, list, report);
+      const list = due.length || !TranceShows.shows[id].dateBased ? await cues(client, id, report) : null;
+      compareListings(id, entries, primaryListing, list, report);
       for (const e of due) {
         const SEC = await secondary(client, e, list, report);
         if (SEC && (!SEC.number || !entries.some(other => other !== e && other.number === SEC.number))) {

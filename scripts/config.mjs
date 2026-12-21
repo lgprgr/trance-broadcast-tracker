@@ -6,7 +6,7 @@ export const settings = {
   version: 3, upcoming: 2, replayDays: 15, primaryDays: 15, secondaryDays: 65,
   // Leave two days for expiry of the Actions artifact that carries the file.
   refreshBatch: 50, refreshDays: 21, refreshExpiryDays: 28,
-  failures: 3, shifts: 3, maxEpisodeGap: 3, historyDays: 90, utcHours: [5, 17], minute: 17,
+  failures: 3, shifts: 3, episodeGapWarning: 3, historyDays: 90, utcHours: [5, 17], minute: 17,
 };
 export const gdjbPlayer = "https://www.markusschulz.com/gdjb.html";
 export const sources = {
