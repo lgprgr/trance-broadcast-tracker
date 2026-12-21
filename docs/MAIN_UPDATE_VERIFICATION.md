@@ -11,6 +11,12 @@ One publisher supplies each ordered list and all its times. The former secondary
 - A controlled ten-show run exercised official identities, both article readers, all six feeds, supplied and missing times, direct replay links and a repeated run. Each show contributed its own list once. Separate fixtures exercise shifts, skipped weeks, specials, conflicting titles, locked fields, interrupted writes and the 15-day cutoff.
 - Chrome at 1366 px and WebKit at 390 px exercised the ten shows, historical navigation, rankings, timed and untimed lists, local and UTC monitoring times, synthetic warnings and a diagnostic export. Local checks used Node 26 and Python 3. CI uses Node 24.
 
+## First production check
+
+[Run 50927421539](https://github.com/lgprgr/trance-broadcast-tracker/actions/runs/50927421539) on December 21 checked all ten shows with 29 network requests and zero retries. It confirmed ASOT 1308, ABGT 707 and 708, the December 10 and 17 GDJB lists, and FSOE 992 and 993. All seven lists matched the saved archive. The run saved a new report and temporary video file. All ten published file checks passed.
+
+Of 1,643 known videos, 273 had a successful check so far. The run reused 40 discovery results and requested 50 further IDs. It verified 89 and retained the earlier warning for FSOE 920. The API returned that record, but the earlier check did not distinguish visibility, title, duration and publication date failures. Subsequent checks report these reasons separately. The recording and credits were preserved.
+
 ## Official source checks
 
 The article, player and RSS checks below were repeated on December 21 using [the sample reader](../scripts/verify-sources.mjs). The YouTube examples are from the earlier [hosted API check](https://github.com/lgprgr/trance-broadcast-tracker/actions/runs/50702645332) and source verification. These are samples. Later episodes can have different coverage.

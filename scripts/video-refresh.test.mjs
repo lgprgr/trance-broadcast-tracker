@@ -140,7 +140,7 @@ test("channel mentions and punctuation allow verification while contact details 
 });
 
 test("missing, private, wrong-channel, mismatched, truncated and malformed responses stay isolated", async () => {
-  const { run, snapshot } = fixture(8);
+  const { run, snapshot } = fixture(10);
   const before = structuredClone(snapshot);
   snapshot.episodes[4].tracklist[0].startSeconds = 6700;
   const broken = ids => Response.json({ items: ids.filter(id => id !== video(1)).map(id => {
@@ -151,20 +151,24 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
     if (id === video(5)) v.contentDetails.duration = "PT1H35M";
     if (id === video(6)) v.snippet.title = "password value";
     if (id === video(8)) v.contentDetails.duration = 12;
+    if (id === video(9)) v.contentDetails.duration = "PT20M";
+    if (id === video(10)) delete v.snippet.publishedAt;
     return v;
   }) });
   for (const t of [0, 0.5, 1]) {
     const result = await run(at(t), broken);
     assert.equal(result.display.length, 1);
-    assert.equal(result.progress.rejected, 7);
-    assert.equal(result.saved.issues.filter(i => i.code === "video-refresh").length, 7);
+    assert.equal(result.progress.rejected, 9);
+    const problems = result.saved.issues.filter(i => i.code === "video-refresh");
+    assert.deepEqual(problems.map(i => i.reason).sort(),
+      ["unavailable", "visibility", "identity", "conflict", "timestamp", "title", "layout", "length", "publication"].sort());
     if (t === 1) assert.ok(result.saved.issues.every(i => i.level === "maintenance"));
   }
   const invalid = await run(at(1.5), () => ok([video(999)]));
   assert.equal(invalid.progress.verified, 0);
   const recovered = await run(at(2));
   assert.equal(recovered.saved.issues.length, 0);
-  assert.equal(recovered.display.length, 8);
+  assert.equal(recovered.display.length, 10);
   assert.deepEqual(snapshot.episodes[1], before.episodes[1]);
 });
 

@@ -53,12 +53,15 @@ function verify(job, raw, now) {
     // A malformed duration or status should not invalidate the other IDs.
     return { reason: "layout" };
   }
-  if (!item || item.title === "(title withheld)" || !item.published) return { reason: "unconfirmed" };
+  if (raw.status?.privacyStatus !== "public") return { reason: "visibility" };
+  if (typeof raw.snippet.title !== "string" || item?.title === "(title withheld)") return { reason: "title" };
+  if (!item) return { reason: "length" };
+  if (!item.published) return { reason: "publication" };
   const number = numberOf(entry.show, item.title);
   if (number && entry.number && number !== entry.number) return { reason: "conflict" };
   if (entry.broadcast?.videoId === id) {
     if (!item.playable) return { reason: "unavailable" };
-    if (entry.tracklist?.some(t => t.startSeconds >= item.durationSeconds)) return { reason: "conflict" };
+    if (entry.tracklist?.some(t => t.startSeconds >= item.durationSeconds)) return { reason: "timestamp" };
   }
   return { item };
 }

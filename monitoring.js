@@ -131,7 +131,12 @@ function explain(i) {
         unconfirmed: "The API returned a video, but its visibility, length, title or publication date failed a check.",
         unavailable: "The saved video was missing from the API response or could not be played.",
         identity: "The channel or video ID has changed.",
-        conflict: "The episode number or duration conflicts with the saved record.",
+        visibility: "YouTube did not mark the recording as public.",
+        title: "The title was missing or could not be safely displayed.",
+        length: "The runtime was missing or too short for a full episode.",
+        publication: "YouTube did not supply a valid publication date.",
+        timestamp: "A saved track starts beyond the end of this video.",
+        conflict: "The video title gives a different episode number.",
       };
       return ["Recording could not be verified", (problem[i.reason] ?? "The response was incomplete.") +
         " Open the recording and check the episode and runtime. The saved link stays in place while the updater retries."];
@@ -164,7 +169,7 @@ function warning(i, series) {
   if (show) {
     const links = node("div", null, "row");
     links.append(sourceLink(show.detailsLink, "Episode source ↗"));
-    if (show.detailsLink !== show.officialLink) links.append(sourceLink(show.officialLink, "Tracklist source ↗"));
+    if (i.code !== "video-refresh" && show.detailsLink !== show.officialLink) links.append(sourceLink(show.officialLink, "Tracklist source ↗"));
     if (i.code === "video-refresh" && /^[\w-]{11}$/.test(i.videoId)) {
       links.append(sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Recording ↗"));
     }
@@ -174,13 +179,15 @@ function warning(i, series) {
   $("issues").append(box);
 }
 
+const amount = (n, label) => n + " " + label + (n === 1 ? "" : "s");
+
 function history(run, current) {
   const item = node("div", null, "row");
   const detail = node("div", time(run.start));
-  const summary = !current ? "Earlier workflow" : run.errors + run.warnings ?
-    (run.errors + run.warnings) + " open issues" : "No open issues";
-  detail.append(node("small", summary + " · " + run.shows + " shows · " + run.tracks + " lists saved · " +
-    run.replays + " replays · " + duration(run.ms)));
+  const total = run.errors + run.warnings;
+  const summary = !current ? "Earlier workflow" : total ? amount(total, "open issue") : "No open issues";
+  detail.append(node("small", [summary, amount(run.shows, "show"), amount(run.tracks, "list") + " saved",
+    amount(run.replays, "replay"), duration(run.ms)].join(" · ")));
   item.append(detail);
   if (run.id !== "0") item.append(link(run.id));
   $("history").append(item);
@@ -202,7 +209,7 @@ async function load() {
   status.className = count || overdue ? "warning" : pending ? "" : "healthy";
   $("summary").hidden = false;
   metric("Last published check", time(run.start), pending ? "Earlier workflow" :
-    run.tracks + " lists saved · " + run.replays + " replays added");
+    amount(run.tracks, "list") + " saved · " + amount(run.replays, "replay") + " added");
   metric("Next scheduled check", time(data.next), overdue ? "Check GitHub for a delayed or missed run." :
     "Daily at 00:00 and 12:00 UTC", overdue ? "warning" : "");
   if (run.refresh) {
