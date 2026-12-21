@@ -1,0 +1,229 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { day, iso, settings, sources } from "./config.mjs";
+import { Monitor, validateReport } from "./monitor.mjs";
+import { refreshVideos } from "./video-refresh.mjs";
+import { readDisplay, displayFile, displayDigest } from "./video-display.mjs";
+import { requests } from "./request.mjs";
+import { collect } from "./main-update.mjs";
+import { aggregateStats } from "./update-data.mjs";
+
+const start = new Date("2026-12-20T17:17:00Z");
+const at = days => new Date(+start + day * days);
+const video = n => "abc" + String(n).padStart(8, "0");
+const episode = n => ({ show: "abgt", number: n, date: iso(at(n - 3000)).slice(0, 10),
+  tracklist: [{ artist: "Original", title: "Original", startSeconds: 42 }],
+  broadcast: { videoId: video(n), title: "Curated", durationSeconds: 7000 } });
+const raw = id => ({ id, snippet: { channelId: sources.abgt.channel, title: "Group Therapy " + Number(id.slice(3)) + " with Guest",
+  publishedAt: iso(at(-20)), description: "Unpublished diagnostic marker" },
+  status: { privacyStatus: "public", uploadStatus: "processed" }, contentDetails: { duration: "PT2H" } });
+const ok = ids => Response.json({ items: ids.map(raw) });
+
+function fixture(total, config = settings) {
+  const snapshot = { episodes: Array.from({ length: total }, (_, i) => episode(i + 1)), shows: { shows: [] } };
+  let saved = {}, display = [];
+  return { snapshot, async run(now, provide = ok, observed = new Map()) {
+    const calls = [];
+    const client = requests(async (url, opts) => {
+      const u = new URL(url);
+      assert.equal(u.pathname, "/youtube/v3/videos");
+      assert.equal(opts.headers["X-Goog-Api-Key"], "test-value");
+      const ids = u.searchParams.get("id").split(",");
+      assert.ok(ids.length <= 50 && new Set(ids).size === ids.length);
+      assert.doesNotMatch(u.searchParams.get("fields"), /description/);
+      calls.push(ids);
+      return provide(ids);
+    }, "test-value", async () => {});
+    const report = new Monitor(saved, now, config, {});
+    report.display = new Map(display.map(row => [row.id, row]));
+    await refreshVideos(snapshot, client, report, observed);
+    saved = JSON.parse(JSON.stringify(report.finish("no-change", client.stats)));
+    validateReport(saved);
+    display = report.videoDisplay;
+    assert.doesNotMatch(JSON.stringify(saved), /Curated|with Guest|test-value|Unpublished diagnostic marker/);
+    return { calls, saved, display, progress: report.run.refresh };
+  } };
+}
+
+test("1,643 unsorted IDs rotate newest first in 33 runs, across restarts and report pruning", async () => {
+  const { snapshot, run } = fixture(1643, { ...settings, historyDays: 1 });
+  snapshot.episodes.push(snapshot.episodes.shift());
+  const before = structuredClone(snapshot);
+  const seen = new Set();
+  for (let n = 0; n < 34; n++) {
+    const { calls, saved, progress, display } = await run(at(n / 2));
+    assert.equal(calls.length, 1);
+    if (n === 0) assert.deepEqual(calls[0].slice(0, 3), [video(1643), video(1642), video(1641)]);
+    for (const id of calls[0]) seen.add(id);
+    assert.equal(seen.size, Math.min(1643, (n + 1) * 50));
+    assert.equal(progress.remaining, 1643 - seen.size);
+    assert.equal(display.length, seen.size);
+    assert.equal(progress.expired, 0);
+    assert.ok(saved.runs.length <= 2);
+    if (n === 33) assert.equal(calls[0][0], video(1636));
+  }
+  assert.deepEqual(snapshot, before);
+});
+
+test("new arrivals, replacement IDs, active reads, duplicates and manual recordings share one pass", async () => {
+  const { run, snapshot } = fixture(55);
+  const active = video(55);
+  snapshot.episodes.at(-1).videoId = active;
+  snapshot.episodes.at(-2).manual = true;
+  snapshot.episodes[0].status = "CANCELLED";
+  const first = await run(start, ok, new Map([[active, raw(active)]]));
+  assert.equal(first.progress.total, 54);
+  assert.equal(first.progress.reused, 1);
+  assert.equal(first.progress.verified, 51);
+  assert.ok(!first.calls.flat().includes(active));
+  assert.ok(!first.display.some(d => d.id === video(54)));
+  snapshot.episodes.at(-1).broadcast.videoId = video(56);
+  delete snapshot.episodes.at(-1).videoId;
+  snapshot.episodes.at(-1).number = 56;
+  snapshot.episodes.push(episode(57));
+  const second = await run(at(0.5));
+  assert.deepEqual(second.calls[0].slice(0, 5), [video(57), video(56), video(4), video(3), video(2)]);
+  assert.ok(!second.display.some(r => r.id === active));
+  assert.equal(second.progress.remaining, 0);
+});
+
+test("growth expands the budget and configurable larger passes still use at most 50 IDs per call", async () => {
+  const growing = await fixture(2101).run(start);
+  assert.deepEqual(growing.calls.map(batch => batch.length), [50, 1]);
+  const { run } = fixture(1643, { ...settings, refreshBatch: 100 });
+  for (let n = 1; n <= 17; n++) {
+    const { calls, progress } = await run(at((n - 1) / 2));
+    assert.equal(calls.length, 2);
+    assert.equal(progress.remaining, Math.max(1643 - n * 100, 0));
+  }
+});
+
+test("failed API calls do not advance success, overdue work catches up and stale labels expire", async () => {
+  const { run } = fixture(106);
+  await run(start);
+  await run(at(0.5));
+  const before = await run(at(1));
+  const outage = () => new Response(null, { status: 403 });
+  const failed = await run(at(23), outage);
+  assert.deepEqual(failed.saved.videoChecks, before.saved.videoChecks);
+  assert.equal(failed.progress.overdue, 106);
+  assert.equal(failed.display.length, 106);
+  assert.ok(failed.saved.issues.some(i => i.code === "refresh-delay"));
+  await run(at(24), outage);
+  const expired = await run(at(29), outage);
+  assert.equal(expired.display.length, 0);
+  assert.equal(expired.progress.expired, 106);
+  assert.ok(expired.saved.issues.some(i => i.operation === "youtube-refresh" && i.level === "maintenance"));
+  const restored = await run(at(29.5));
+  assert.deepEqual(restored.calls.map(c => c.length), [50, 50]);
+  assert.equal(restored.progress.overdue, 6);
+  const healthy = await run(at(30));
+  assert.equal(healthy.progress.overdue, 0);
+  assert.equal(healthy.display.length, 106);
+  assert.ok(!healthy.saved.issues.some(i => i.operation === "youtube-refresh"));
+});
+
+test("missing, private, wrong-channel, mismatched, truncated and malformed responses stay isolated", async () => {
+  const { run, snapshot } = fixture(8);
+  const before = structuredClone(snapshot);
+  snapshot.episodes[4].tracklist[0].startSeconds = 6700;
+  const broken = ids => Response.json({ items: ids.filter(id => id !== video(1)).map(id => {
+    const v = raw(id);
+    if (id === video(2)) v.status.privacyStatus = "private";
+    if (id === video(3)) v.snippet.channelId = sources.asot.channel;
+    if (id === video(4)) v.snippet.title = "Group Therapy 6";
+    if (id === video(5)) v.contentDetails.duration = "PT1H35M";
+    if (id === video(6)) v.snippet.title = "password value";
+    if (id === video(8)) v.contentDetails.duration = 12;
+    return v;
+  }) });
+  for (const t of [0, 0.5, 1]) {
+    const result = await run(at(t), broken);
+    assert.equal(result.display.length, 1);
+    assert.equal(result.progress.rejected, 7);
+    assert.equal(result.saved.issues.filter(i => i.code === "video-refresh").length, 7);
+    if (t === 1) assert.ok(result.saved.issues.every(i => i.level === "maintenance"));
+  }
+  const invalid = await run(at(1.5), () => ok([video(999)]));
+  assert.equal(invalid.progress.verified, 0);
+  const recovered = await run(at(2));
+  assert.equal(recovered.saved.issues.length, 0);
+  assert.equal(recovered.display.length, 8);
+  assert.deepEqual(snapshot.episodes[1], before.episodes[1]);
+});
+
+test("the main collector shares the current lookup and keeps API presentation out of all four saved files", async () => {
+  const snapshot = { episodes: [], shows: { shows: [], updatedAt: iso(start) }, stats: aggregateStats([], iso(start)) };
+  const videoId = video(709);
+  const time = iso(new Date("2026-12-25T19:00Z"));
+  let prior = {}, current = [], count = 0;
+  for (const days of [1, 6, 7]) {
+    const now = at(days), report = new Monitor(prior, now, settings, {});
+    report.display = new Map(current.map(r => [r.id, r]));
+    const scheduled = days === 1;
+    const client = requests(async url => {
+      if (!url.includes("youtube.googleapis.com")) return new Response(null, { status: 404 });
+      const item = raw(videoId);
+      item.snippet.title += " ExclusiveTitle" + days;
+      item.snippet.description = Array.from({ length: 12 }, (_, i) => i + ":00 Artist - Song " + i).join("\n");
+      item.liveStreamingDetails = { scheduledStartTime: time,
+        ...(!scheduled && { actualEndTime: "2026-12-25T21:00:00Z" }) };
+      if (url.includes("videos?")) {
+        count++;
+        assert.equal(new URL(url).searchParams.get("id"), videoId);
+        return Response.json({ items: [item] });
+      }
+      return Response.json({ items: url.includes(sources.abgt.channel) && url.includes("eventType") === scheduled
+        ? [{ id: { videoId }, snippet: item.snippet }] : [] });
+    }, "demo", async () => {});
+    const { changed } = await collect(snapshot, client, report, now);
+    if (days === 7) assert.equal(changed, false);
+    current = report.videoDisplay;
+    prior = report.finish(changed ? "saved" : "no-change", client.stats);
+    validateReport(prior);
+    assert.doesNotMatch(JSON.stringify([snapshot, prior]), /ExclusiveTitle|with Guest|durationSeconds/);
+    assert.equal(current[0].title, itemTitle(days));
+    assert.equal(current[0].durationSeconds, scheduled ? undefined : 7200);
+    assert.equal(report.run.refresh.reused, 1);
+    assert.equal(report.run.refresh.requested, 0);
+    assert.equal(prior.videoDigest, displayDigest(current));
+  }
+  function itemTitle(n) { return "Group Therapy 709 with Guest ExclusiveTitle" + n; }
+  assert.equal(count, 3);
+  assert.equal(snapshot.episodes[0].broadcast.videoId, videoId);
+  assert.equal(snapshot.episodes[0].tracklist.length, 12);
+  assert.equal(snapshot.stats.years[2026].totalTrackplays, 12);
+});
+
+test("display files are optional, integrity checked, allowlisted and time limited", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "tbt-video-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { display, saved } = await fixture(1).run(start);
+  const path = displayFile(dir);
+  assert.equal(readDisplay(dir, saved.videoDigest, start), undefined);
+  await writeFile(path, JSON.stringify(display));
+  assert.deepEqual(readDisplay(dir, saved.videoDigest, at(27)), display);
+  assert.deepEqual(readDisplay(dir, saved.videoDigest, at(28)), []);
+  const corrupted = [{ ...display[0], token: "secret" }];
+  await writeFile(path, JSON.stringify(corrupted));
+  assert.equal(readDisplay(dir, saved.videoDigest, start), undefined);
+  assert.equal(readDisplay(dir, displayDigest(corrupted), start), undefined);
+  assert.throws(() => validateReport({ ...saved, videoChecks: [["private", 1, 1, 1]] }));
+  assert.throws(() => validateReport({ ...saved, videoDigest: "untrusted" }));
+  assert.throws(() => validateReport({ ...saved, videoChecks: [...saved.videoChecks, ...saved.videoChecks] }));
+});
+
+test("Actions transfers the temporary file separately and checks the published copy", async () => {
+  const load = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+  const writer = await load(".github/workflows/update-data.yml");
+  const pages = await load(".github/workflows/pages.yml");
+  for (const yaml of [writer, pages]) assert.match(yaml, /uses: \.\/\.github\/actions\/restore-video-display/);
+  assert.match(writer, /retention-days: 2/);
+  assert.ok(settings.refreshExpiryDays + 2 <= 30);
+  assert.doesNotMatch(writer, /git add.*video-display/);
+  assert.match(pages, /sha256sum .*video-display/);
+  assert.match(await load(".gitignore"), /^video-display\.json$/m);
+});

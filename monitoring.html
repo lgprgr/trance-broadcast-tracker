@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Update monitor · Trance Broadcast Tracker</title>
+<style>
+:root {color-scheme:dark; font:15px/1.5 system-ui,sans-serif;background:#141616;color:#eeefef}
+body{max-width:1180px;padding:24px 4vw;margin:auto}header{border-bottom:1px solid #414649}
+h1,h2,p{margin:.45em 0} h1{font-size:1.85rem}h2{font-size:1.2rem;margin-top:1.6em}
+small,dt,th{color:#adb9bf}a,button{color:#7ae1ff}button{font:inherit;background:#21282b;border:1px solid #445459;border-radius:6px;padding:4px 10px;cursor:pointer}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin:18px auto}dd{margin:0;font-weight:600}
+details{padding:10px 0;border-top:1px solid #414649}summary{cursor:pointer;overflow-wrap:anywhere}details[open]>summary{margin-bottom:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101212;padding:12px;max-height:440px;overflow:auto}
+.warning{color:#ffcf86}.maintenance,.failed{color:#ff9997}.healthy{color:#82dec1}
+#history{overflow-x:auto}table{width:100%;font-size:.88rem;text-align:left;border-collapse:collapse}
+td,th{padding:7px;border-bottom:1px solid #374044;white-space:nowrap}td[colspan]{white-space:normal;max-width:80vw}
+td details{margin:0 14px}td button{border:none;background:transparent;padding:0}#remote{padding:8px 0}
+</style>
+<script src="./shows.js" defer></script>
+<script src="./monitoring.js" defer></script>
+</head>
+<body>
+<header><small>TRANCE BROADCAST TRACKER · UTC</small><h1>Update monitor</h1>
+<div id="remote" role="status">Checking the published report and GitHub Actions…</div>
+<dl id="summary"></dl></header>
+<main>
+<h2 id="attention">Open issues</h2>
+<section id="issues"></section>
+<h2>Run history</h2>
+<p><small>Select a start time for checks and changes by show and episode. Track and time counts refer to affected episodes.</small></p>
+<div id="history"></div>
+</main>
+</body>
+</html>

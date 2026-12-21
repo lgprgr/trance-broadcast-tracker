@@ -18,6 +18,14 @@
 }
 
 /* Show surfaces inherit a single accent. Page controls retain their own blue. */
+[data-show="vonyc"] { --accent: #ff9fa8; }
+[data-show="resonation"] { --accent: #93d2ff; }
+[data-show="prismatic"] { --accent: #d8b3ff; }
+[data-show="ptr"] { --accent: #6de3d9; }
+[data-show="perfecto"] { --accent: #f2d275; }
+[data-show="sunsets"] { --accent: #ffad85; }
+.radio-logo.initials { display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; color: var(--accent); font-size: 11px; }
+.artist-name { display: flex; align-items: center; font-size: 11px; font-weight: 650; }
 [data-show="asot"] { --accent: var(--asot-accent); }
 [data-show="tatw"] { --accent: var(--tatw-accent); }
 [data-show="gdjb"] { --accent: var(--gdjb-accent); }

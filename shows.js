@@ -20,7 +20,7 @@
     },
     fsoe: {
       name: "Future Sound of Egypt", host: "Aly & Fila", column: "aly-fila",
-      slot: { zone: "Europe/Berlin", hour: 22 },
+      slot: { zone: "Europe/Amsterdam", hour: 22, provisional: true },
       debut: "2006-02-28", weekday: date => date < "2008-04-01" ? 2 : date < "2017-06-14" ? 1 : 3,
       logo: "fsoe.svg", artistLogo: "aly-fila.png",
     },
@@ -36,7 +36,40 @@
       debut: "2008-05-02", finale: "2020-12-25", weekday: () => 5,
       logo: "mi.svg", artistLogo: "roger-shah.svg",
     },
+    vonyc: {
+      name: "VONYC Sessions", host: "Paul van Dyk", column: "pvd", badge: "VS",
+      slot: { zone: "Europe/Berlin", hour: 20 }, weekday: () => 0,
+    },
+    resonation: {
+      name: "Resonation Radio", host: "Ferry Corsten", column: "ferry", badge: "RR",
+      slot: { zone: "Europe/Amsterdam", hour: 20, durationMinutes: 60 }, weekday: () => 3,
+    },
+    prismatic: {
+      name: "PRISMATIC", host: "Tiësto", column: "tiesto", badge: "PR",
+      podcast: true, weekday: () => 5,
+    },
+    ptr: {
+      name: "Pure Trance Radio", host: "Solarstone", column: "solarstone", badge: "PTR",
+      podcast: true, weekday: () => 4, provisional: true,
+    },
+    perfecto: {
+      name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", badge: "PP",
+      podcast: true, weekday: () => 4,
+    },
+    sunsets: {
+      name: "Sun:Sets", host: "Chicane", column: "chicane", badge: "S:S",
+      podcast: true, weekday: () => 5,
+    },
   };
+
+  // New registrations have no historical debut in this archive. Until activation
+  // the old four-show snapshot remains valid, including in a rolling deployment.
+  for (const show of Object.values(shows)) show.onActivation = !show.debut;
+  function activate(schedule) {
+    for (const [id, show] of Object.entries(shows)) {
+      if (show.onActivation) show.debut = schedule.find(s => s.id === id)?.activatedAt?.slice(0, 10);
+    }
+  }
 
   function available(year) {
     return Object.keys(shows).filter(id => {
@@ -107,5 +140,5 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, available, calendar, windowFor, multipartLabels };
+  root.TranceShows = { shows, activate, available, calendar, windowFor, multipartLabels };
 })(globalThis);

@@ -2,8 +2,7 @@ name: Update episode data
 
 on:
   schedule:
-    - cron: "0 18 * * *"
-      timezone: "America/Detroit"
+    - cron: "17 5,17 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -15,6 +14,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
+      actions: read
     outputs:
       published: ${{ steps.commit.outputs.published }}
       degraded: ${{ steps.collect.outputs.degraded }}
@@ -29,17 +29,31 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm test
+      - uses: ./.github/actions/restore-video-display
+        with:
+          token: ${{ github.token }}
       - id: collect
-        run: npm run update-data
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          export REVISION="$(git rev-parse HEAD)"
+          npm run update-data
       - name: Test the proposed commit and verify the Pages data
         run: |
           npm test
           git show HEAD:data/episodes.json > "$RUNNER_TEMP/previous.json"
           bash scripts/stage-data.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/previous.json"
+      - name: Pass temporary video metadata to Pages and the next run
+        uses: actions/upload-artifact@v7
+        with:
+          name: video-display-${{ github.run_attempt }}
+          path: data/video-display.json
+          retention-days: 2
+          if-no-files-found: error
       - name: Commit refreshed data
         id: commit
         run: |
-          git add data/shows.json data/episodes.json data/stats.json
+          git add data/shows.json data/episodes.json data/stats.json data/monitoring.json
           if git diff --cached --quiet; then
             echo "No snapshot changes to publish."
             exit 0
@@ -49,6 +63,17 @@ jobs:
           git commit -m "Update episode data"
           git push origin HEAD:main
           echo "published=true" >> "$GITHUB_OUTPUT"
+      - name: Record publication outcome
+        if: always()
+        env:
+          RESULT: ${{ steps.commit.outcome }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            echo 'Writer completed. Check the deployment job for the published artifact.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::No confirmed save. Check validation, write access and newer commits."
+            echo "Writer outcome $RESULT. Proposed changes remain unverified." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Pushes made with GITHUB_TOKEN don't trigger the Pages push workflow.
   deploy:
@@ -56,6 +81,7 @@ jobs:
     if: needs.update.outputs.published == 'true'
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
@@ -68,5 +94,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::All required tracklist requests failed. Review the update summary."
+          echo "::error::Collection needs attention. Review the update summary and monitoring report."
           exit 1

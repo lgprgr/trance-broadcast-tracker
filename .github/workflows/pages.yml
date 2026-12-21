@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Serialize the entire checkout-to-deploy sequence for both callers.
 concurrency:
@@ -23,6 +24,7 @@ jobs:
       ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     outputs:
       artifact_name: ${{ env.ARTIFACT_NAME }}
+      checksums: ${{ steps.hashes.outputs.checksums }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,17 +38,25 @@ jobs:
           package-manager-cache: false
       - name: Test the tracker and historical coverage
         run: npm test
+      - uses: ./.github/actions/restore-video-display
+        with:
+          token: ${{ github.token }}
       - name: Stage public files
         run: |
           bash scripts/stage-data.sh public/data
           cp -R marks public/
-          cp index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
+          cp monitoring.html monitoring.js index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
       - name: Link the latest stable version in the footer
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
           if [ -n "$version" ]; then
             sed -i "s|<!-- stable-version -->|<a class='stable-version' href='https://github.com/${GITHUB_REPOSITORY}/tree/$version' target='_blank' rel='noopener noreferrer' data-tip='View latest stable release on GitHub'>Stable $version</a>|" public/index.html
           fi
+      - name: Record staged checksums
+        id: hashes
+        working-directory: public
+        run: |
+          echo "checksums=$(sha256sum data/{shows,episodes,stats,monitoring,video-display}.json monitoring.{html,js} | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.ARTIFACT_NAME }}
@@ -69,3 +79,22 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Verify published files
+        env:
+          BASE: ${{ steps.deployment.outputs.page_url }}
+          CHECKSUMS: ${{ needs.build.outputs.checksums }}
+        run: |
+          mkdir -p data
+          echo "$CHECKSUMS" | base64 -d > checksums
+          for delay in 0 10 30; do
+            sleep "$delay"
+            while read -r hash file; do
+              curl --fail --silent --max-time 30 --compressed "${BASE%/}/$file?v=$hash" -o "$file" || break
+            done < checksums
+            if sha256sum -c checksums; then
+              echo "Verified published data and monitoring files." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::Published files could not be verified against the staged artifact."
+          exit 1

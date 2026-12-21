@@ -27,12 +27,12 @@
   function hasChapter(episode, track) {
     const seconds = track.startSeconds;
     const video = episode.broadcast;
-    return Number.isSafeInteger(seconds) && seconds >= 0 && seconds < video?.durationSeconds &&
+    return Number.isSafeInteger(seconds) && seconds >= 0 && video && (episode.timing || seconds < video.durationSeconds) &&
       /^[\w-]{11}$/.test(video.videoId);
   }
 
   function chapterKey(track, slot) {
-    return slot ? JSON.stringify([slot.show, slot.date, slot.number, slot.position]) : trackKey(track);
+    return slot ? JSON.stringify([slot.show, slot.date, slot.number, slot.position, slot.id]) : trackKey(track);
   }
 
   // One pass per ranking view, independent of the number of songs displayed.
@@ -198,7 +198,7 @@
       if (!episode.date.startsWith(year) || !row.perShow[episode.show] ||
           (show && show !== episode.show)) continue;
       const slot = row.occurrence;
-      if (slot && (episode.date !== slot.date || episode.number !== slot.number || episode.show !== slot.show)) continue;
+      if (slot && (episode.date !== slot.date || episode.number !== slot.number || episode.show !== slot.show || slot.id && episode.id !== slot.id)) continue;
       episode.tracklist.forEach((track, index) => {
         if (slot && index + 1 !== slot.position) return;
         if (keys.has(trackKey(track))) plays.push({ episode, track, position: index + 1 });

@@ -1,8 +1,7 @@
 import { pathToFileURL } from "node:url";
-import { refreshRecordings } from "./recordings.mjs";
+import "../shows.js";
 import { collectGdjb } from "./gdjb.mjs";
-import { mergeCredits } from "./credits.mjs";
-import { updateSnapshot } from "./snapshot-files.mjs";
+import { mergeCredits, creditTime } from "./credits.mjs";
 import { validVideoId } from "./snapshot.mjs";
 import "../schedule.js";
 import "../stats.js";
@@ -29,7 +28,7 @@ function readFeature(line, features) {
   return feature ? { text: line.slice(feature.length + 1).trim(), feature } : { text: line };
 }
 
-function decodeHtml(value) {
+export function decodeHtml(value) {
   const entities = {
     amp: "&",
     quot: '"',
@@ -52,7 +51,7 @@ function decodeHtml(value) {
   });
 }
 
-function cleanHtml(value) {
+export function cleanHtml(value) {
   return decodeHtml(
     value
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -115,7 +114,9 @@ export function parseTracklist(html, number) {
         expected = index + 1;
       }
       heading = false;
-      let { text, ...feature } = readFeature(item.replace(/^\d+\.\s*/, ""), ASOT_FEATURES);
+      const parsed = creditTime(item.replace(/^\d+\.\s*/, ""));
+      let { text, ...feature } = readFeature(parsed.text, ASOT_FEATURES);
+      if (parsed.startSeconds != null) feature.startSeconds = parsed.startSeconds;
       if (number < 438 && /^(?:ASOT Radio )?Classic: /i.test(text)) {
         feature = { feature: "ASOT Radio Classic" };
         text = text.replace(/^(?:ASOT Radio )?Classic: /i, "");
@@ -136,13 +137,13 @@ export function parseTracklist(html, number) {
   return tracks;
 }
 
-function splitCredit(text) {
+export function splitCredit(text) {
   if (/^ID(?:\s*[-–—]\s*ID)?$/i.test(text)) return { artist: "ID", title: "ID" };
   const pair = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
   return pair && { artist: pair[1].trim(), title: pair[2].trim() };
 }
 
-export function parseABGTTracklist(description) {
+export function parseABGTTracklist(description, timed = false) {
   const heading = /\btrack\s*list\s*:/i.exec(description);
   const source = heading ? description.slice(heading.index + heading[0].length) : description;
   const tracks = [];
@@ -166,7 +167,7 @@ export function parseABGTTracklist(description) {
     const label = suffix ? suffix[1].trim() : "";
     const pair = splitCredit(label ? text.slice(0, suffix.index).trim() : text);
     if (!pair) return [];
-    tracks.push({ ...pair, label, ...feature });
+    tracks.push({ ...pair, label, ...feature, ...(timed && { startSeconds: seconds }) });
   }
   return tracks;
 }
@@ -185,6 +186,7 @@ export function aggregateStats(episodes, updatedAt) {
   const tracksByKey = new Map();
 
   for (const episode of episodes) {
+    if (episode.status === "CANCELLED") continue;
     const year = episode.date.slice(0, 4);
     byYear[year] ??= { totalEpisodes: 0, totalTrackplays: 0, tracks: [] };
     const yearData = byYear[year];
@@ -195,7 +197,8 @@ export function aggregateStats(episodes, updatedAt) {
       if (TranceStats.isAsotTheme(track)) continue;
       yearData.totalTrackplays += 1;
       const occurrence = TranceStats.isIdTrack(track)
-        ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1 }
+        ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1,
+            ...(episode.id && { id: episode.id }) }
         : null;
       const key = occurrence ? null : year + "|" + TranceStats.trackKey(track);
       let entry = tracksByKey.get(key);
@@ -568,7 +571,7 @@ function findYouTubeVideo(data, episodeNumber) {
   throw new Error(`Could not find Group Therapy ${episodeNumber} on YouTube.`);
 }
 
-function asotUrl(number) {
+export function asotUrl(number) {
   // Manual imports can revisit old articles, including duplicate WordPress slugs.
   const site = "https://www.astateoftrance.com/";
   const legacy = {
@@ -905,6 +908,8 @@ export function fsoeEpisode({ number, date }, html, url) {
     let text = decodeHtml(cleanHtml(raw)).replace(/\s+/g, " ").trim()
       .replace(/^\d{1,3}\s*[.)]\s*/, "").replace(/[–—]/g, "-");
     if (!text || /^(?:(?:FSOE(?: -)? )?(?:Intro|Outro)$|Listen Live|Spotify|https?:|<div)/i.test(text)) continue;
+    const parsed = creditTime(text);
+    text = parsed.text;
     const feature = /[\[(]?(?:wonder of the week|WOTW)[\])]?$/i;
     const wonder = feature.test(text);
     text = text.replace(feature, "").trim()
@@ -917,6 +922,7 @@ export function fsoeEpisode({ number, date }, html, url) {
     if (!parts && text !== "ID") throw new Error("Unrecognized FSOE credit: " + text.slice(0, 90));
     const track = { artist: parts?.[1] ?? "ID", title: parts?.[2] ?? "ID" };
     if (label) track.label = label[1].trim();
+    if (parsed.startSeconds != null) track.startSeconds = parsed.startSeconds;
     if (wonder) track.feature = "Wonder of the Week";
     tracklist.push(track);
   }
@@ -1094,20 +1100,6 @@ function chapterLine(raw) {
   return suffix ? suffix[2] + " " + suffix[1] : line;
 }
 
-function provider(url) {
-  const { hostname, pathname } = new URL(url);
-  if (hostname === "www.astateoftrance.com") return "ASOT article";
-  if (hostname === "futuresoundofegypt.com") return url === fsoeIndex ? "FSOE index" : "FSOE article";
-  if (hostname === "cuenation.com") return "FSOE CueNation";
-  if (hostname === "feed.podbean.com") return "GDJB Podbean";
-  if (hostname === "api.mixcloud.com") return "Mixcloud " + pathname.split("/")[1];
-  if (url === ABGT_FEED) return "ABGT YouTube feed";
-  if (pathname === "/watch") return "YouTube recording";
-  if (pathname === "/results") return "ABGT YouTube search";
-  const show = Object.keys(streamChannels).find(id => streamChannels[id].includes(pathname.split("/")[2]));
-  return show ? show.toUpperCase() + " YouTube schedule" : hostname;
-}
-
 export function sourceRequest(fetchImpl) {
   // Discovery, credit reviews and chapter checks often need the same video.
   // Share verified player responses and the channel feed for this run only.
@@ -1134,94 +1126,22 @@ export function sourceRequest(fetchImpl) {
   return request;
 }
 
-function reportHealth(shows, now, request, collection, summary) {
-  // Transport results are separate from content decisions. A 200 can still
-  // contain an incomplete list or a conflict reported by the collector.
-  for (const [name, attempts] of Map.groupBy(request.attempts, item => provider(item.url))) {
-    const counts = new Map();
-    for (const { status } of attempts) {
-      const outcome = status >= 200 && status < 300 ? "OK" : status === 429 ? "rate limited (429)"
-        : status === 404 ? "missing (404)" : status ? "unavailable (" + status + ")" : "unavailable";
-      counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
-    }
-    summary.push(name + " requests — " + [...counts].map(([label, n]) => n + " " + label).join(", ") + ".");
-  }
-
-  // After collection the first missing regular episode and any unfinished
-  // special imports still have schedule entries. Use actual broadcast ends.
-  const pending = [];
-  for (const show of shows.shows) {
-    const { id, nextEpisode } = show;
-    const slot = TranceSchedule.slot(show, nextEpisode.date, +now);
-    if (slot.finished && !slot.announcement?.specialTitle && !request.liveEpisodes.has(id + " " + nextEpisode.number)) {
-      pending.push({ id, start: slot.start, end: slot.end });
-    }
-    for (const event of TranceSchedule.broadcasts(show)) {
-      if (!event.specialTitle) continue;
-      const start = Date.parse(event.startsAt);
-      const end = TranceSchedule.broadcastEnd(start, event, id);
-      if (end <= +now) pending.push({ id, start, end });
-    }
-  }
-  if (!pending.length) return false;
-  pending.sort((a, b) => a.end - b.end);
-  const { id, start } = pending[0];
-  summary.push("Oldest pending broadcast is " + id.toUpperCase() + " " + TranceSchedule.broadcastDate(id, start) + ".");
-  // GDJB also checks old posts on quiet days. Only count a required
-  // request here, excluding optional rechecks, announcements and replays.
-  const gdjbDue = pending.some(item => item.id === "gdjb");
-  const required = collection.filter(({ url }) => url !== fsoeIndex &&
-    (gdjbDue || new URL(url).hostname !== "feed.podbean.com"));
-  const outage = required.length > 0 && required.every(({ status }) =>
-    status !== 404 && (status < 200 || status >= 300));
-  if (outage) summary.push("Collection outage. All required tracklist requests failed.");
-  return outage;
-}
-
-export async function updateData({ fetchImpl = fetch, now = new Date(), directory = "./data" } = {}) {
-  return updateSnapshot(directory, { aggregateStats, episodeSources }, snapshot => collectData(snapshot, fetchImpl, now));
-}
-
-async function collectData(snapshot, fetchImpl, now) {
-  const updatedAt = now.toISOString();
-  const { shows, episodes } = snapshot;
-  const request = sourceRequest(fetchImpl);
-  const summary = [];
-  const announced = await updateAnnouncements(shows, now, request, episodes, summary);
-  const extended = await refreshRecent(episodes.filter(e => shows.shows.some(show => show.id === e.show)), now, request, summary);
-  const firstAttempt = request.attempts.length;
-  const previousCount = episodes.length;
-  const result = await collectEpisodes(shows, episodes, updatedAt.slice(0, 10), request, now);
-  const collection = episodes.length === previousCount ? request.attempts.slice(firstAttempt) : [];
-  result.summary.push(...summary);
-  result.changed ||= extended;
-  if (announced) {
-    result.changed = true;
-    result.summary.push("Updated official broadcast details.");
-  }
-  if (await updateDurations(shows, episodes, request, now, result.summary)) {
-    result.changed = true;
-    result.summary.push("Updated recording durations and track timestamps.");
-  }
-  if (await refreshRecordings(episodes.filter(e => recent(e, now)), request, result.summary)) result.changed = true;
-  if (request.watchLimited) {
-    result.summary.push("YouTube rate limit reached. Further watch-page checks deferred until a later run.");
-  }
-  result.degraded = reportHealth(shows, now, request, collection, result.summary);
-  result.summary = [...new Set(result.summary)];
-  // A completed check can legitimately leave all episode data unchanged.
-  shows.checkedAt = updatedAt;
-  if (result.changed) {
-    shows.updatedAt = updatedAt;
-    snapshot.stats = aggregateStats(episodes, updatedAt);
-  } else {
-    result.summary.push("No data changes. Recorded the check time only.");
-  }
-  return result;
+// Old standalone extraction helpers remain available for maintenance and the
+// historical fixtures. Both automated and manual invocations use this entry.
+export async function updateData(options) {
+  const { mainUpdate } = await import("./main-update.mjs");
+  return mainUpdate(options);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { summary, degraded } = await updateData();
+  let result;
+  try {
+    result = await updateData();
+  } catch {
+    console.error("::error::Update failed before publication. Check snapshot validation and report generation.");
+    process.exit(1);
+  }
+  const { summary, degraded } = result;
   const report = summary.map((line) => `- ${line}\n`).join("");
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -1231,7 +1151,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await appendFile(process.env.GITHUB_OUTPUT, "degraded=" + degraded + "\n");
   }
   if (degraded) {
-    console.warn("::warning::All required tracklist requests failed. See the collection summary.");
+    console.warn("::warning::Collection needs attention. See the sanitized update summary.");
     if (!process.env.GITHUB_OUTPUT) process.exitCode = 1;
   }
 }

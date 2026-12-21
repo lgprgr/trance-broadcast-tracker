@@ -1,5 +1,11 @@
 import "../stats.js";
 
+export function creditTime(value) {
+  const match = value.match(/^\[?\(?(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)\)?\]?\s+(.+)$/);
+  if (!match || match[1] && +match[2] >= 60) return { text: value };
+  return { text: match[4], startSeconds: +(match[1] ?? 0) * 3600 + +match[2] * 60 + +match[3] };
+}
+
 const fields = ["artist", "title"];
 const unknown = value => /^ID$/i.test(value);
 const comparable = value => value.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();

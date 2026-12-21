@@ -2,6 +2,8 @@
 
 [Open the tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release history](CHANGELOG.md) · [Maintenance guide](MAINTENANCE.md)
 
+The current updater follows ten series. Alongside ASOT, Group Therapy, Future Sound of Egypt and Global DJ Broadcast it prepares VONYC Sessions, Resonation Radio, PRISMATIC, Pure Trance Radio, Planet Perfecto and Sun:Sets from activation onward. Two retired series remain available in the archive.
+
 An independent fan project for **A State of Trance (ASOT)** with Armin van Buuren and Above & Beyond’s **Trance Around the World (TATW)** and **Group Therapy (ABGT)**, Markus Schulz’s **Global DJ Broadcast (GDJB)**, Aly & Fila’s **Future Sound of Egypt (FSOE)**, and Roger Shah’s **Magic Island · Music for Balearic People (MI)**. Browse broadcasts, jump to tracks on YouTube and see how often each recording appears across the archive. The archive begins with the ASOT pilot on May 18, 2001. [Episode 001](https://www.astateoftrance.com/episode-001/) followed on June 1. TATW starts on January 13, 2004 and hands over to Group Therapy on November 10, 2012.
 
 ## Browse the tracker
@@ -54,10 +56,18 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 | Show | Regular broadcast | Official tracklist source |
 | --- | --- | --- |
-| FSOE | Wednesday, 22:00 Central European local time | [Future Sound of Egypt](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) with [CueNation](https://cuenation.com/?page=cues&folder=fsoe) for missing lists |
+| FSOE | Wednesday, 22:00 Central European local time | [Future Sound of Egypt](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) with secondary credits from [CueNation](https://cuenation.com/?page=cues&folder=fsoe) |
 | GDJB | Thursday, noon New York time | [Official podcast](https://gdjb.podbean.com/) |
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
+| VONYC Sessions | Sunday, 20:00 Berlin time | Paul van Dyk on YouTube |
+| Resonation Radio | Wednesday, 20:00 Amsterdam time | Ferry Corsten podcast |
+| PRISMATIC | Friday, date only | Tiësto on YouTube |
+| Pure Trance Radio | Thursday, provisional | Solarstone podcast |
+| Planet Perfecto | Thursday, date only | Perfecto Podcast |
+| Sun:Sets | Friday, date only | Chicane podcast |
+
+The podcast dates show expected releases. Weeks can be skipped. The four podcasts have no live countdown. FSOE’s Central European clock is provisional. New shows use initials on the timeline. Their first stored broadcasts determine which years have dots.
 
 Some broadcasts have only partial credits, especially for guest sets. The tracklists link to supplementary sources for [TATW](MAINTENANCE.md#trance-around-the-world), [2001–2009](MAINTENANCE.md#20012009-archives), [2010–2015](MAINTENANCE.md#20102015-archives), [2016–2019](MAINTENANCE.md#20162019-archives), [selected broadcasts from 2020–2022](MAINTENANCE.md#earlier-archives), [ABGT 599 and 600](MAINTENANCE.md#2024-archive) and [ASOT 1248 and ABGT 622 and 656](MAINTENANCE.md#2025-archive). Standard ASOT intros and outros keep their track numbers and any available timestamps. They are excluded from statistics.
 
@@ -65,10 +75,10 @@ Some broadcasts have only partial credits, especially for guest sets. The trackl
 
 The current year follows your browser’s time zone. **Today** marks the local broadcast date. Starting 24 hours before airtime the card has a steady highlight in the show’s color and shows whole hours remaining. In the final hour the same highlight pulses and **Countdown** shows hours and minutes, from **01:00** to **00:01**.
 
-- The calendar saves verified announcements up to 15 days ahead and shows one upcoming broadcast per show. The next saved broadcast takes over automatically when the current one ends.
-- **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast on an official YouTube channel. Its time takes priority.
+- The calendar keeps two regular slots per active show plus verified extras and shows the earliest eligible entry. The next saved broadcast takes over automatically when the current one ends.
+- **Not yet announced** uses the normal weekly slot. **Announced** means the calendar verified a scheduled broadcast with the official provider. Its time takes priority.
 - **LIVE** follows the schedule. At the saved start time the border pulses red and the badge shows the expected local end time, for example **LIVE until 4 PM**. Reduced motion keeps both highlights steady.
-- An end time or duration published in advance takes priority. Otherwise the calendar assumes two hours. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
+- An end time or duration published in advance takes priority. Otherwise the calendar uses one hour for Resonation Radio and two hours for the other broadcasts. At the scheduled end, the next episode takes over. Unexpected delays, cancellations and overruns can differ from this estimate.
 
 **Episode tracklists** pairs the shows by Monday–Sunday week. Unusual broadcast days include the weekday. Use the icons beside the episode for replays. Expand it for track order, artists, badges and individual song links. Select **ⓘ** for the record label, including on unidentified tracks where the show supplied one. A numbered episode or a Group Therapy special can appear as **Tracklist pending** when the broadcast ends even if the video is already available. It enters the statistics when its tracklist is saved.
 
@@ -115,11 +125,11 @@ The footer groups broadcast sources, replays, historical references and search l
 The calendar offers live players only. Episode rows offer available replays, including separate sets when the show has several parts. Missing links stay hidden.
 
 - **SoundCloud** opens a full episode from [Aly & Fila’s feed](https://feeds.soundcloud.com/users/soundcloud:users:9910169/sounds.rss) when available.
-- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html) or the [FSOE live choices](https://fsoe.lnk.to/FSOERadioLive). The Radio switch controls both. Amber headphones open the published episode on [Podbean](https://gdjb.podbean.com/).
+- **Radio waves** open [Markus Schulz’s GDJB player](https://www.markusschulz.com/gdjb.html) when available. Amber headphones open the official podcast audio or a saved Podbean episode. A show can have both a podcast and a YouTube replay.
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 
 - **Red YouTube icon** opens the official broadcast. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
-- **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Only confirmed matches get links. Some descriptions cover just part of a broadcast.
+- **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Some descriptions cover just part of a broadcast. On new episodes the official tracklist supplies timings when available. Otherwise CueNation timings may be used. Recordings can differ, so a link may land before or after the song.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** always searches for the artist and full track title, including the remix or edit. Unidentified tracks and standard ASOT intros and outros have no Spotify action. In merged rankings, choose the version you want to search for.
 - The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web.
@@ -142,11 +152,11 @@ Each song counts once per appearance, including repeats in an episode. Standard 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-For 14 days from the broadcast date, the daily updater rechecks saved ASOT, ABGT, FSOE and GDJB lists, even when they look complete. It can append newly published tracks, fill missing labels and resolve IDs when the surrounding credits match. Conflicting credits and later changes need manual review. TATW and MI are maintained manually.
+The updater revisits release and official tracklist sources for 15 elapsed days from the broadcast end or podcast release boundary. It checks [CueNation](https://cuenation.com/) for 65 days, including on shows with full official lists. Verified corrections can change the rankings. TATW and MI are maintained manually.
 
 ## When the data changes
 
-GitHub checks official sources **daily at 6 PM Detroit time**, including daylight saving time. The site works without a browser open. The header displays times in the visitor’s time zone.
+GitHub checks official sources **twice daily at 05:17 and 17:17 UTC**. GitHub can delay or skip a run. The site works without a browser open. The header displays times in the visitor’s time zone.
 
 | Header | What it tells you |
 | --- | --- |
@@ -157,9 +167,9 @@ GitHub checks official sources **daily at 6 PM Detroit time**, including dayligh
 
 Maintainers can run [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After the updater pushes a validated snapshot, [Deploy Trance Broadcast Tracker](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) publishes it. A [collection alert](MAINTENANCE.md#when-a-list-stays-pending) can appear even when publication succeeds.
 
-A missing first tracklist stays pending beyond 14 days. The updater retries it daily. Numbered episodes load in order, so a missing list can delay later episodes of that show. Group Therapy specials and Global DJ Broadcast weeks can load independently.
+A missing tracklist never holds up later episodes. After 15 days an expected slot with no evidence disappears from public history. A reliable late match can bring it back. Confirmed shows stay visible even while waiting for credits.
 
-The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from daily data checks.
+The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from automated data checks.
 
 ## Run locally
 
@@ -171,4 +181,4 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the local tracker](http://127.0.0.1:8000/) and stop the server with Ctrl+C. The footer badge is inserted only during deployment.
 
-Use `npm test` to run the tests. No package installation or build step is required. Start with the [developer handoff](docs/HANDOFF.md) for architecture, safe changes and diagnostics. The [maintenance guide](MAINTENANCE.md) covers collection, historical sources, troubleshooting and releases.
+Use Node 24 and Python 3 to run `npm test`. No npm installation or build step is required. Start with the [developer handoff](docs/HANDOFF.md) for architecture, safe changes and diagnostics. The [maintenance guide](MAINTENANCE.md) covers collection, historical sources, troubleshooting and releases.

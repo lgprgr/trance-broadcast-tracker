@@ -6,7 +6,7 @@ Start here when joining the project or handing a task to an AI assistant. Share 
 
 ## Get a working copy
 
-Use Git and Node.js 24, matching CI. Python 3 is convenient for a local HTTP server. There is no dependency installation, database server, API key or bundler required to run the site.
+Use Git and Node.js 24, matching CI. Python 3 runs the updater's XML reader and can serve local previews. There is no dependency installation, database server, API key or bundler required to run the site.
 
 ```sh
 git clone https://github.com/lgprgr/trance-broadcast-tracker.git
@@ -18,38 +18,32 @@ node scripts/check-data.mjs
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Opening the HTML directly can block JSON requests. Use a clean branch for changes. A push to `main` deploys publicly. The daily updater also writes to `main`, so fetch again before publishing. Preserve other contributors’ changes and newer episode imports.
+Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Opening the HTML directly can block JSON requests. Use a clean branch for changes. A push to `main` deploys publicly. The twice-daily updater also writes to `main`, so fetch again before publishing. Preserve other contributors’ changes and newer episode imports.
 
 **Public repository.** Keep tokens, credentials, private logs, local paths and personal details out of commits, screenshots and issue reports. Use repository secrets for any future authenticated automation. Never place a secret in browser code or published JSON. Treat remote titles, feeds and descriptions as untrusted data. Keep HTML escaping, channel checks and URL allowlists in place. Share a small sanitized fixture for a parsing bug.
 
 ## Follow one broadcast
 
-1. [shows.js](../shows.js) registers every series. [data/shows.json](../data/shows.json) holds only active schedules. [schedule.js](../schedule.js) computes source-local slots and converts instants for visitors. Detroit time controls the collection job, independently of the shows.
-2. [updateData](../scripts/update-data.mjs) validates the starting snapshot, checks announcements and recent credits, then collects finished episodes through `episodeSources`. It checks recording durations, chapters and [Mixcloud](../scripts/recordings.mjs) before validating and promoting the staged files. See [pending lists and alerts](../MAINTENANCE.md#when-a-list-stays-pending) for the retry rules.
-3. [data/episodes.json](../data/episodes.json) is the durable archive. On content changes `aggregateStats` rebuilds [data/stats.json](../data/stats.json). The updater and Pages both run `node scripts/check-data.mjs` to compare statistics and check every identified episode credit and both annual modes. See [track information](../MAINTENANCE.md#track-information).
-4. [index.html](../index.html) loads deferred scripts in dependency order. Shared modules expose globals to [app.js](../app.js) and are also imported by Node tests. `sync` polls the schedule and fetches the matching archive and statistics when their version changes. `renderYear` updates the selected view. `tick` maintains the clock independently of imports.
+Read the [agreed v1.0 specification](../MAIN_UPDATE_WORKFLOW.md) and [operating instructions](../MAINTENANCE.md#automated-updates-and-deployment). See the [source verification record](MAIN_UPDATE_VERIFICATION.md) for the tested samples and remaining runner checks. Read the [YouTube retention limits](MAIN_UPDATE_VERIFICATION.md#youtube-data-before-launch) before activation. The alternative publishers were checked for research only.
 
-| Show | Regular source-local slot | Collection and identity |
-| --- | --- | --- |
-| ASOT | Thursday 20:00 Amsterdam | Official episode article, verified YouTube announcements and recordings. Numbered sequence with dated exceptions such as the pilot. |
-| ABGT | Friday 19:00 London | Official feed and YouTube recordings. Numbered shows and separately retried specials. A seasonal title can refer to a different year from its air date. |
-| FSOE | Wednesday 22:00 Central Europe | [Official articles, CueNation fallback and Aly & Fila streams](../MAINTENANCE.md#future-sound-of-egypt). Coverage begins with 001 in 2006. The current Wednesday schedule starts with 500. |
-| MI | Closed 2008–2020 | [Magic Island](../MAINTENANCE.md#magic-island--music-for-balearic-people) has two dates for 200. No recurring requests. |
-| GDJB | Thursday 12:00 New York | [Podbean importer](../scripts/gdjb.mjs). Use the air date. Early GDJB (2002 onward) includes partial sets and non-Thursday dates. Automated coverage begins in 2025. A later week can arrive first. The first gap remains due. |
-| TATW | Historical, ended November 2012 | Saved archive only. Shares a timeline handover with ABGT but has its own calendar card. Preserve separate statistics and avoid counting the Bangalore closing set twice. |
+1. [shows.js](../shows.js) owns weekly clocks, historical dates and host relationships. [schedule.js](../schedule.js) computes UTC instants from local rules. The active list is independent of visitor preferences. TATW and MI are archive-only.
+2. [updateData](../scripts/update-data.mjs) delegates to [main-update.mjs](../scripts/main-update.mjs). [occurrences.mjs](../scripts/occurrences.mjs) prepares slots, matches providers and replenishes the queue. The original four schedules are accepted as input. Activation starts the six new series with two slots each. No old feed import occurs.
+3. For a broadcast such as Resonation Radio, YouTube supplies the time and stream. The feed can independently supply the audio and tracklist. For a podcast such as Pure Trance Radio, a release can precede or follow its expected date. A date-only slot falls due the following midnight UTC. Publication evidence stays separate. Both paths share [provider retrieval](../scripts/providers.mjs), [parsing](../scripts/parsers.mjs), [reconciliation](../scripts/reconcile.mjs) and expiry checks.
+4. When the first accepted list arrives, the occurrence moves from the show's pending queue to the archive with its ID intact. The existing aggregate runs once per changed snapshot. [snapshot-files.mjs](../scripts/snapshot-files.mjs) stages and validates the complete candidate. Only a validated commit is eligible for publication.
+5. The static browser reads the schedule, then the archive and matching statistics on version changes. The staged manifest carries an episode digest to detect equal-length mismatches. Browser time advances prepared events independently. The separate operator page reads sanitized history and public Actions status.
 
-A verified announcement can override the regular time. Each active weekly show has a `slot` in `shows.js`. The default duration is two hours. See [adding a show](../MAINTENANCE.md#adding-a-show) for collector contracts, date-based sequences and the required checks. A missing tracklist after airtime remains pending. The browser can project the next weekly slot without inventing episode numbers. See [announcement and holiday rules](../MAINTENANCE.md#broadcast-status) and [GDJB source exceptions](../MAINTENANCE.md#show-identities-and-assets).
+6. [Video refresh](../MAINTENANCE.md#youtube-video-refresh) reuses discovery reads, then rotates through stored IDs. Checkpoints stay with the report. Current titles and durations move through the ignored `data/video-display.json` and a two-day artifact. The browser checks the separate digest and expiry, with a fallback to the original records.
 
 ## Data contracts and safe corrections
 
 | Invariant | Why it matters |
 | --- | --- |
-| Episode key is `show` plus `number ?? date` | Several shows share dates. GDJB and unnumbered specials use `null`. A display-only `specialNumber` does not advance the series. Dates are broadcast-local `YYYY-MM-DD` strings. |
+| Legacy key is `show` plus `number ?? date`. New episodes use `id` | Use `originalDate` for regular slot occupancy. Extras have distinct provider-derived IDs. Several shows share dates. GDJB and unnumbered specials use `null`. A display-only `specialNumber` does not advance the series. Dates are broadcast-local `YYYY-MM-DD` strings. |
 | Each `tracklist` retains source order | Positions in histories and ID evidence are one-based. Keep repeated plays, placeholders and standard ASOT theme rows. Exclude those themes from statistics. Chapter offsets are seconds within the verified recording. |
-| `checkedAt` records a source check | A successful no-change check may update only this field. A manual data correction should preserve it. |
-| `shows.updatedAt` equals `stats.updatedAt` | This value versions the three core files. A recording link correction also requires a new version so open tabs fetch it. Total annual episode counts must equal the archive length. |
+| `checkedAt` records a source check | On a no-change run the report and temporary display file can advance. Pages overlays the check time on the staged manifest. A manual data correction should preserve it. |
+| `shows.updatedAt` equals `stats.updatedAt` | This value versions the three core files. A recording link correction also requires a new version so open tabs fetch it. Total annual episode counts must match the non-cancelled archive. |
 
-For a correction, capture the source URL, show, date, episode and affected positions. Check the relevant [historical notes](../MAINTENANCE.md#trance-around-the-world) and [ID evidence rules](../MAINTENANCE.md#reviewing-ids). Edit the source record, fix the parser if needed, then rebuild derived data. Keep schedule pointers consistent if a date or number changes. Do not run the network updater just to recalculate totals.
+For a correction, capture the source URL, show, date, episode and affected positions. Check the relevant [historical notes](../MAINTENANCE.md#trance-around-the-world) and [ID evidence rules](../MAINTENANCE.md#reviewing-ids). Edit the source record, fix the parser if needed, then rebuild derived data. Set `manual: true` on corrected rows or the occurrence to protect edits. The automatic list signature also detects edited rows. Preserve evidence, original slot and the legacy coverage anchor if a date or number changes. Do not run the network updater just to recalculate totals.
 
 Run this **write operation** in a separate working copy after editing the archive. It regenerates statistics and advances the shared version. It leaves the check time alone.
 
@@ -103,7 +97,7 @@ The last command uses an authenticated GitHub CLI. The [Actions page](https://gi
 | Blank page or stale year | Browser console and Network panel. Verify the project path and JSON responses, including status and content type. | Compare `updatedAt` and episode totals, reload after deployment, then validate a local checkout of the deployed revision. |
 | Source check ran but data is old | Compare `checkedAt` with `updatedAt`. Inspect the first missing slot, scheduled end and official publication. | For changed markup add a small parser fixture. Preserve the last valid episode and retry. For an expired GDJB feed gap consult the podcast archive. |
 | Statistics disagree | Match year, selected shows, remix mode, minimum, ID visibility and query. Count exact source positions. | Run the snapshot check. A passing stored aggregate with incorrect visible results points to filtering, grouping or rendering. |
-| Missing media | Check service preferences, approved host, matching episode and recording duration. | Inspect the provider separately. A Mixcloud outage should preserve older links. Check `chaptersChecked` and the official description. Recent recordings can receive later chapters for 14 days. |
+| Missing media | Check service preferences, approved host, matching episode and recording duration. | Review the provider result, the selected timing source and the corresponding source position. Only verified YouTube replays support timed links. Existing historical recordings remain available. |
 | Push rejected or newer automated commit | Fetch and compare `HEAD` with `origin/main`. | Reapply the intended changes to the latest archive and regenerate totals. Avoid force pushes or copying old snapshots over new episodes. |
 | Deploy succeeds but asset is missing | Inspect the public staging list and the deployed URL, including filename case. | Add the file to Pages staging, redeploy and verify over HTTP. A local file can exist without being deployed. |
 
@@ -111,6 +105,6 @@ The last command uses an authenticated GitHub CLI. The [Actions page](https://gi
 
 - Run `npm test` and `node scripts/check-data.mjs`. For a focused check, use `node --test scripts/schedule.test.mjs scripts/holiday.test.mjs` or the relevant `*.test.mjs`. Keep source tests deterministic with fixtures. A live fetch is a separate integration check.
 - Check desktop and narrow mobile screens. Open a numbered tracklist, a dated one and a multipart replay. Compare total and per-show histories in both remix modes. Test Spotify App/Web, a timed YouTube link, the two carousel ends and a disabled service. Check year rollover and a holiday special when touching schedule logic.
-- [Workflow details and permissions](../MAINTENANCE.md#automated-updates-and-deployment) cover the daily updater and Pages. Only the updater writes to `main`. Check the separate collection alert and deployment results. [Troubleshooting](../MAINTENANCE.md#troubleshooting) covers failed runs. A documentation-only push to `main` still runs Pages.
+- [Workflow details and permissions](../MAINTENANCE.md#automated-updates-and-deployment) cover the twice-daily updater and Pages. Only the updater writes to `main`. Check the separate collection alert and deployment results. [Troubleshooting](../MAINTENANCE.md#troubleshooting) covers failed runs. A documentation-only push to `main` still runs Pages.
 - For code regressions, start from current `main` and use `git revert` on the specific change in a repair branch. For data regressions, restore only the affected records, preserve subsequent imports and rebuild the snapshot. Test before publishing.
 - For a stable release, follow the [annotated tag procedure](../MAINTENANCE.md#publish-a-stable-version). Keep existing release tags immutable.

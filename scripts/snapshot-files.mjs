@@ -1,10 +1,11 @@
 import fs from "node:fs/promises";
 import { join } from "node:path";
+import { validateReport } from "./monitor.mjs";
 import { validateSnapshot } from "./snapshot.mjs";
 
 // Publish the schedule (and its new version) last. A rename is atomic only
 // for one file, so retain the entire starting set until promotion succeeds.
-const files = ["episodes", "stats", "shows"];
+const core = ["episodes", "stats", "shows"];
 const path = (directory, name) => join(directory, name + ".json");
 
 export async function updateSnapshot(directory, checks, collect) {
@@ -21,15 +22,27 @@ export async function updateSnapshot(directory, checks, collect) {
   let keepBackup = false;
   try {
     const original = {}, snapshot = {};
+    const files = [...core];
     for (const name of files) {
       const file = path(directory, name);
       if (!(await fs.lstat(file)).isFile()) throw new Error("Expected a regular file at " + file);
       original[name] = await fs.readFile(file, "utf8");
       snapshot[name] = JSON.parse(original[name]);
     }
-    validateSnapshot(snapshot, checks);
+    const monitorPath = path(directory, "monitoring");
+    const readReport = () => fs.readFile(monitorPath, "utf8").catch(error => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    original.monitoring = await readReport();
+    if (original.monitoring) {
+      snapshot.monitoring = JSON.parse(original.monitoring);
+      validateReport(snapshot.monitoring);
+    }
+    // A missing queue slot can be reconstructed from the saved boundary.
+    validateSnapshot(snapshot, { ...checks, repairSchedule: true });
     const result = await collect(snapshot);
-    const changed = result.changed ? files : ["shows"];
+    const changed = result.changed ? core.filter(name =>
+      JSON.stringify(snapshot[name]) !== JSON.stringify(JSON.parse(original[name]))) : [];
     const candidate = {};
     for (const name of files) {
       if (changed.includes(name)) {
@@ -40,20 +53,46 @@ export async function updateSnapshot(directory, checks, collect) {
         candidate[name] = JSON.parse(original[name]);
       }
     }
-    validateSnapshot(candidate, checks, result.changed ? JSON.parse(original.episodes) : undefined);
+    await result.report.step("validate", () => validateSnapshot(candidate, checks, JSON.parse(original.episodes)));
+    // The report is promoted last. A saved result is public only if the
+    // complete commit actually reaches main. Push and Pages are tracked in CI.
+    const report = result.report.finish(result.changed ? "saved" : "no-change", result.stats);
+    validateReport(report);
+    await fs.writeFile(path(work, "monitoring"), JSON.stringify(report) + "\n");
+    // The optional, unversioned file is promoted under the same writer lock.
+    // The previous report's digest rejects a mismatched file on recovery.
+    const display = path(directory, "video-display");
+    const oldDisplay = await fs.lstat(display).catch(error => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    if (oldDisplay && !oldDisplay.isFile()) throw Error("Unexpected display file");
+    const stagedDisplay = path(work, "video-display");
+    await fs.writeFile(stagedDisplay, JSON.stringify(result.report.videoDisplay ?? []));
+    files.push("monitoring");
+    changed.push("monitoring");
 
-    // A check-only run needs just one atomic rename and no rollback set.
+    // A check-only run needs no backup of the core archive.
     const before = join(work, "before");
     if (result.changed) await fs.mkdir(before);
     for (const name of files) {
       const file = path(directory, name);
+      if (name === "monitoring" && !original[name]) {
+        if (await readReport() != null) throw new Error("Monitoring changed during update");
+        continue;
+      }
       if (await fs.readFile(file, "utf8") !== original[name]) throw new Error("Changed during collection: " + file);
       if (changed.includes(name)) await fs.access(file, fs.constants.W_OK);
       if (result.changed) await fs.writeFile(path(before, name), original[name]);
     }
     const promoted = [];
+    let replaced = false;
     try {
       for (const name of changed) {
+        if (name === "monitoring") {
+          if (oldDisplay) await fs.copyFile(display, join(work, "previous-display"));
+          await fs.rename(stagedDisplay, display);
+          replaced = true;
+        }
         await fs.rename(path(work, name), path(directory, name));
         promoted.push(name);
       }
@@ -63,6 +102,8 @@ export async function updateSnapshot(directory, checks, collect) {
           await fs.copyFile(path(before, name), path(work, name));
           await fs.rename(path(work, name), path(directory, name));
         }
+        if (replaced && oldDisplay) await fs.rename(join(work, "previous-display"), display);
+        else if (replaced) await fs.unlink(display);
       } catch (rollback) {
         keepBackup = true;
         throw new AggregateError([error, rollback], recovery);

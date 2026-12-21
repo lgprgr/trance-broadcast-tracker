@@ -7,7 +7,7 @@ import "../stats.js";
 import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const episodes = load("episodes");
+const episodes = load("episodes").filter(e => e.status !== "CANCELLED");
 const { years, updatedAt } = load("stats");
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
@@ -483,7 +483,7 @@ test("FSOE continues in 2026 with a complete Wednesday run and consistent annual
   assert.ok(TranceShows.available("2025").includes("fsoe"));
   assert.ok(TranceShows.available("2026").includes("fsoe"));
   const entries = episodes.filter(e => e.show === "fsoe" && e.date.startsWith("2026"));
-  const initial = entries.filter(e => e.number <= 993).sort((a, b) => a.number - b.number);
+  const initial = entries.filter(e => e.number != null && e.number <= 993).sort((a, b) => a.number - b.number);
   assert.equal(initial.length, 50);
   for (const [i, e] of initial.entries()) {
     assert.equal(e.number, 944 + i);

@@ -10,12 +10,13 @@ import { aggregateStats, episodeSources } from "./update-data.mjs";
 const directory = process.argv[2] ?? "data";
 const load = name => JSON.parse(readFileSync(join(directory, name + ".json"), "utf8"));
 const shows = load("shows");
-const episodes = load("episodes");
+let episodes = load("episodes");
 const stats = load("stats");
 const previous = process.argv[3] && JSON.parse(readFileSync(process.argv[3], "utf8"));
 validateSnapshot({ shows, episodes, stats }, { aggregateStats, episodeSources }, previous);
 console.log("Verified", episodes.length, "episodes and statistics for snapshot", shows.updatedAt);
 
+episodes = episodes.filter(e => e.status !== "CANCELLED");
 // Exercise the same selection and title used by each button, including
 // merged single-version rows. Stats were independently rebuilt above.
 const { applyFilters, ranked, displayTitle, trackKey, isIdTrack, isAsotTheme } = TranceStats;

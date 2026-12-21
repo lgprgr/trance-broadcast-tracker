@@ -9,4 +9,5 @@ mkdir -p "$1"
 for name in shows episodes stats; do
   jq -c . "data/$name.json" > "$1/$name.json"
 done
+node scripts/stage-report.mjs "$1"
 node scripts/check-data.mjs "$@"

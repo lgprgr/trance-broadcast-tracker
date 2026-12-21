@@ -69,7 +69,43 @@
     return { start, end, announcement, live: now >= start && now < end, finished: now >= end };
   }
 
+  function reference(entry) {
+    if (definition(entry.show).podcast) {
+      return entry.releasedAt ? Date.parse(entry.releasedAt) : Date.parse(entry.date) + day;
+    }
+    const start = entry.startsAt || entry.expectedStart ? Date.parse(entry.startsAt ?? entry.expectedStart) :
+      entry.date && !entry.extra ? regularStart(entry.show, entry.date) : NaN;
+    return entry.actualEnd ? Date.parse(entry.actualEnd) : broadcastEnd(start, entry, entry.show);
+  }
+
+  function managedCalendar(show, now, zone) {
+    const pending = [], upcoming = [];
+    for (const entry of show.occurrences) {
+      if (entry.status === "CANCELLED" || entry.hidden || !entry.date) continue;
+      const end = reference(entry);
+      if (now >= end) {
+        pending.push({ ...entry, pending: true });
+        continue;
+      }
+      const podcast = !!definition(show.id).podcast;
+      const start = podcast ? Date.parse(entry.date) : Date.parse(entry.startsAt ?? entry.expectedStart);
+      if (!Number.isFinite(start)) continue;
+      const date = podcast ? entry.date : isoDate(start, zone);
+      const remaining = start - now;
+      upcoming.push({ date, instant: new Date(start), start, end, podcast,
+        live: !podcast && now >= start, today: date === isoDate(now, podcast ? "UTC" : zone),
+        withinDay: !podcast && remaining > 0 && remaining <= day,
+        countdown: !podcast && remaining > 0 && remaining <= hour,
+        streams: entry.streams, title: entry.title,
+        announcement: entry.status === "CONFIRMED" ? {
+          title: entry.title ?? definition(show.id).name + (entry.number ? " " + entry.number : ""),
+          videoId: entry.videoId } : null });
+    }
+    return { pending, upcoming: upcoming.sort((a, b) => a.start - b.start)[0] ?? null };
+  }
+
   function calendar(show, now, zone) {
+    if (show.occurrences) return managedCalendar(show, now, zone);
     const next = show.nextEpisode;
     if (!next) return { upcoming: null, pending: [] };
     const first = Date.parse(next.date);
@@ -120,6 +156,6 @@
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 
-  root.TranceSchedule = { calendar, countdown, regularStart, slot, broadcastEnd,
+  root.TranceSchedule = { reference, calendar, countdown, regularStart, slot, broadcastEnd,
     broadcastDate, broadcasts };
 })(globalThis);

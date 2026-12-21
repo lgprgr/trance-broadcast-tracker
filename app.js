@@ -20,11 +20,18 @@ function selectedShows() {
   return Object.fromEntries(ids.map(id => [id, state.shows[id]]));
 }
 
+function mark(id) {
+  const { logo, badge } = SHOWS[id];
+  return badge ? '<b class="radio-logo initials">' + badge + '</b>' :
+    '<img class="radio-logo" src="./marks/' + logo + '" alt="">';
+}
+
 function showLogos(id) {
-  const { logo, artistLogo, host } = SHOWS[id];
+  const { artistLogo, host } = SHOWS[id];
   return `<span class="show-logos" data-tip="${escapeHtml(SHOWS[id].name)} · ${escapeHtml(host)}">
-    <img class="radio-logo" src="./marks/${logo}" alt="${id.toUpperCase()}" />
-    <img class="artist-logo" src="./marks/${artistLogo}" alt="${escapeHtml(host)}" />
+    ${mark(id)}
+    ${artistLogo ? '<img class="artist-logo" src="./marks/' + artistLogo + '" alt="' + escapeHtml(host) + '">' :
+      '<span class="artist-logo artist-name">' + escapeHtml(host) + '</span>'}
   </span>`;
 }
 
@@ -63,11 +70,36 @@ function formatDate(value, show) {
 
 const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Detroit";
 
+// Presentation only. Never mutate the downloaded archive or timing evidence.
+let videoDisplay = new Map(), displayVersion, nextExpiry = Infinity;
+async function syncVideoDisplay(version) {
+  if (version === displayVersion) return false;
+  let rows = [];
+  if (version) {
+    try {
+      rows = await fetchJson("./data/video-display.json?v=" + encodeURIComponent(version), AbortSignal.timeout(5000));
+      const bytes = new TextEncoder().encode(JSON.stringify(rows));
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (!Array.isArray(rows) || Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== version) return false;
+    } catch {
+      return false; // A missing or propagating overlay never blocks the calendar.
+    }
+  }
+  videoDisplay = new Map(rows.filter(r => r.expires > Date.now()).map(r => [r.id, r]));
+  displayVersion = version;
+  nextExpiry = Math.min(...Array.from(videoDisplay.values(), r => r.expires));
+  return true;
+}
+
 function upcomingEpisode(show, now = Date.now()) {
-  return TranceSchedule.calendar(show, now, visitorZone).upcoming;
+  const next = TranceSchedule.calendar(show, now, visitorZone).upcoming;
+  const display = videoDisplay.get(next?.announcement?.videoId);
+  if (display) next.title = next.announcement.title = display.title;
+  return next;
 }
 
 function eventStatus(next, scheduled) {
+  if (next.podcast) return '<span class="confirmation">Podcast</span>';
   if (next.live) {
     const end = new Date(next.end);
     const localEnd = end.toLocaleTimeString("en-US", {
@@ -87,12 +119,12 @@ function broadcastProgress(next) {
   return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
-function renderBroadcastTime(instant, today) {
+function renderBroadcastTime(instant, today, podcast) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: visitorZone, weekday: "short", month: "short", day: "numeric",
+    timeZone: podcast ? "UTC" : visitorZone, weekday: "short", month: "short", day: "numeric",
   }).formatToParts(instant);
   const { weekday, month, day } = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const time = new Intl.DateTimeFormat("en-US", {
+  const time = podcast ? "" : new Intl.DateTimeFormat("en-US", {
     timeZone: visitorZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(instant);
   return `<time class="calendar-event-date" datetime="${instant.toISOString()}">
@@ -136,8 +168,8 @@ function renderAnnouncement(announcement) {
   return `<span class="announcement" data-tip="${escapeHtml(title)}">${escapeHtml(subtitle)}</span>`;
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { cache: "no-store" });
+async function fetchJson(url, signal) {
+  const response = await fetch(url, { cache: "no-store", signal });
   if (!response.ok) {
     throw new Error(`Data request failed (${response.status})`);
   }
@@ -226,16 +258,16 @@ function renderPreview(button, id, event) {
   const show = SHOWS[id];
   const date = event?.instant;
   const when = date ? new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", timeZone: visitorZone,
+    month: "short", day: "numeric", timeZone: event.podcast ? "UTC" : visitorZone,
   }).format(date) : "";
-  const detail = event?.live ? "Live" : event ? new Intl.DateTimeFormat("en-US", {
+  const detail = event?.podcast ? "Podcast" : event?.live ? "Live" : event ? new Intl.DateTimeFormat("en-US", {
     hour: "numeric", minute: "2-digit", timeZone: visitorZone,
   }).format(date) : "";
   button.dataset.show = id;
   button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}${event ? `, ${when} ${detail}` : ""}`);
   button.setAttribute("aria-controls", "shows tracklist");
   button.innerHTML = `<span class="turn-face" aria-hidden="true">
-    <img class="radio-logo" src="./marks/${show.logo}" alt="">
+    ${mark(id)}
     <b>${id.toUpperCase()}</b>
     ${turnArrow}
     ${event ? `<span>${when}</span><small>${detail}</small>` : ""}
@@ -311,7 +343,7 @@ function renderShows(shows, episodes) {
           <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
-              ${renderBroadcastTime(next.instant, next.today)}
+              ${renderBroadcastTime(next.instant, next.today, next.podcast)}
               ${broadcastProgress(next)}
               ${eventStatus(next, SHOWS[show.id].dateBased)}
             </div>
@@ -560,7 +592,7 @@ const services = {
   spotify: ["Spotify", spotifyIcon],
   mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
   soundcloud: ["SoundCloud", '<svg width="24" height="16" viewBox="0 0 32 18" fill="currentColor" aria-hidden="true"><path d="M13 4a8 8 0 0 1 14 5 4 4 0 1 1 1 8H13z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M1 12v2m3-5v7m3-9v9m3-12v12"/></svg>'],
-  podbean: ["Podbean", infoIcon("plays")],
+  podbean: ["Podcast", infoIcon("plays")],
   live: ["Live radio", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
   archive: ["TATW archive", infoIcon("plays")],
 };
@@ -628,8 +660,8 @@ function setupTooltips() {
 
 function setupStreams() {
   const list = $("#service-list");
-  const captions = { podbean: "Podbean", live: "Radio", archive: "TATW" };
-  const names = { live: "Live radio · GDJB and FSOE", archive: "Trance Around the World archive" };
+  const captions = { podbean: "Podcast", live: "Radio", archive: "TATW" };
+  const names = { live: "Live radio", archive: "Trance Around the World archive" };
   function service(key) {
     const [label, icon] = services[key];
     const name = names[key] ?? label;
@@ -700,18 +732,28 @@ function recordings(entry, key, links, pattern) {
 }
 
 function replayLinks(entry) {
-  if (entry.show === "gdjb") {
+  const url = entry.podcast?.url;
+  const audio = /^https:\/\/(?:mcdn\.podbean\.com|corstenscountdown\.radiopush\.net|sphinx\.acast\.com|traffic\.libsyn\.com|audio\.thisisdistorted\.com)\/[\w./%+=-]+\.(?:mp3|m4a)(?:\?dest-id=13439)?$/i.test(url)
+    ? audioLink("podbean", "Full podcast · " + SHOWS[entry.show].name + " · " + entry.date, url) : "";
+  if (entry.show === "gdjb" && !entry.id && !audio) {
     const podcast = entry.sources?.find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
     return audioLink("podbean", "Listen on Podbean · " + entry.date, podcast);
   }
   const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, SHOWS[entry.show].name + " " + (entry.number ?? entry.date));
   const cloud = entry.show === "fsoe" && /^https:\/\/soundcloud\.com\/alyandfila\/[\w-]+$/.test(entry.soundcloud)
     ? audioLink("soundcloud", "Listen on SoundCloud · FSOE " + entry.number, entry.soundcloud) : "";
-  return video + cloud + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
+  return video + audio + cloud + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
     + recordings(entry, "archive", entry.archiveAudio, archiveUrl);
 }
 
 function upcomingLinks(show, next) {
+  if (show.occurrences) {
+    if (next.podcast) return "";
+    if (next.streams?.gdjb === "https://www.markusschulz.com/gdjb.html") {
+      return audioLink("live", "GDJB live player", next.streams.gdjb);
+    }
+    return next.streams?.youtube ? youtubeLink({ videoId: next.streams.youtube, title: next.title }, show.name, true) : "";
+  }
   if (show.id === "fsoe") {
     return youtubeLink(next.announcement, show.name, true) + audioLink("live", "FSOE live · Choose YouTube or Twitch", "https://fsoe.lnk.to/FSOERadioLive");
   }
@@ -745,13 +787,14 @@ function renderTracklist(episode, badges) {
 
 function pendingEpisodes(shows, episodes) {
   return shows.shows.flatMap(show => TranceSchedule.calendar(show, Date.now(), visitorZone).pending)
-    .filter(row => !episodes.some(entry => entry.show === row.show && entry.number === row.number &&
+    .filter(row => row.id || !episodes.some(entry => entry.show === row.show && entry.number === row.number &&
       (row.number !== null || entry.date === row.date)));
 }
 
 function episodeSubtitle(entry) {
   const title = entry.broadcast?.title;
   if (entry.show === "fsoe") return entry.title ?? "";
+  if (!title && entry.id) return entry.title ?? "";
   if (!title) return entry.number || SHOWS[entry.show].dateBased ? entry.title ?? "" : "";
   if (!entry.number) return entry.title || title.replace(/^Group Therapy\s+/i, "");
   return title
@@ -769,6 +812,11 @@ function episodeSubtitle(entry) {
 }
 
 function episodeButton(entry, showId, id, multipart) {
+  const display = videoDisplay.get(entry.broadcast?.videoId ?? entry.videoId);
+  if (display && !entry.manual && !entry.broadcast?.manual) {
+    entry = { ...entry, ...(entry.id && !entry.title && { title: display.title }),
+      ...(entry.broadcast && { broadcast: { ...entry.broadcast, ...display } }) };
+  }
   const number = multipart?.number ?? entry.number ?? entry.specialNumber;
   let subtitle = episodeSubtitle(entry);
   if (multipart) {
@@ -777,7 +825,8 @@ function episodeButton(entry, showId, id, multipart) {
       .replace(/\s*[–—-]\s*Armin van Buuren$/i, "").trim();
     subtitle = [`Part ${multipart.part}`, detail].filter(Boolean).join(" · ");
   }
-  const name = SHOWS[showId].dateBased ? showId.toUpperCase() : number ? `${showId.toUpperCase()} ${number}` : subtitle ? "Special" : entry.title;
+  const name = SHOWS[showId].dateBased ? showId.toUpperCase() : number ? `${showId.toUpperCase()} ${number}` :
+    entry.id ? (entry.special ? "Special" : showId.toUpperCase()) : subtitle ? "Special" : entry.title;
   const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
@@ -822,7 +871,7 @@ function renderTracklists(shows, episodes) {
     const buttons = cells.map((entry, index) => {
       if (!entry) return '<div class="episode-gap" aria-hidden="true">—</div>';
       const showId = entry.show;
-      const id = `tracks-${showId}-${entry.number ?? entry.date}`;
+      const id = `tracks-${entry.id ?? (showId + "-" + (entry.number ?? entry.date))}`;
       if (!entry.pending) {
         entries.set(id, entry);
         panels.push(`<div id="${id}" class="episode-tracklist" data-show="${showId}"
@@ -1021,6 +1070,12 @@ async function boot() {
 
   function tick(force = false) {
     if (document.hidden) return;
+    if (Date.now() >= nextExpiry) {
+      for (const [id, row] of videoDisplay) if (row.expires <= Date.now()) videoDisplay.delete(id);
+      nextExpiry = Math.min(...Array.from(videoDisplay.values(), r => r.expires));
+      renderTracklists(shows, episodes);
+      force = true;
+    }
     // Only replace cards on a state transition. Clock ticks preserve focus,
     // open tracklists and media links, even when the network is offline.
     const key = eventSignature();
@@ -1077,21 +1132,38 @@ async function boot() {
     loading = true;
     try {
       const latest = await fetchJson("./data/shows.json?t=" + Date.now());
+      if (!latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && !SHOWS[show.id].finale &&
+          (show.occurrences || SHOWS[show.id].slot))) {
+        throw new Error("A newer show calendar is available. Reload the tracker.");
+      }
       if (shows && latest.updatedAt === shows.updatedAt) {
+        const refreshed = await syncVideoDisplay(latest.videoDigest);
         const changed = JSON.stringify(latest) !== JSON.stringify(shows);
         shows = latest;
-        tick(changed);
+        tick(changed || refreshed);
+        if (refreshed) renderTracklists(shows, episodes);
         return;
       }
       const version = encodeURIComponent(latest.updatedAt);
-      const [rows, totals] = await Promise.all([
+      const [archive, totals] = await Promise.all([
         fetchJson("./data/episodes.json?v=" + version),
         fetchJson("./data/stats.json?v=" + version),
       ]);
+      const rows = archive.filter(e => e.status !== "CANCELLED");
+      if (latest.episodeDigest) {
+        const bytes = new TextEncoder().encode(JSON.stringify(archive));
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== latest.episodeDigest) {
+          throw new Error("Episode data is still updating.");
+        }
+      }
       if (latest.updatedAt !== totals.updatedAt ||
           Object.values(totals.years).reduce((sum, year) => sum + year.totalEpisodes, 0) !== rows.length) {
         throw new Error("A data update is in progress. Reload the calendar in a moment.");
       }
+      await syncVideoDisplay(latest.videoDigest);
+      for (const show of latest.shows) upcomingEpisode(show);
+      TranceShows.activate(latest.shows);
       shows = latest;
       episodes = rows;
       stats = totals;
@@ -1108,14 +1180,20 @@ async function boot() {
     // Keep the search frame as wide as the naturally sized filters.
     const toolbar = $(".stats-toolbar");
     new ResizeObserver(() => {
-      const width = $(".filter-switches").getBoundingClientRect().width;
+      const width = $(".filter-switches")?.getBoundingClientRect().width;
       if (width) toolbar.style.setProperty("--filter-width", width + "px");
     }).observe($(".filter-switches"));
     setupTooltips();
     setupStreams();
     setupSpotify();
     trackInfo = setupTrackInfo(() => ({ episodes, stats }));
-    await sync();
+    for (;;) {
+      try { await sync(); break; }
+      catch {
+        $("#last-check").textContent = "Calendar unavailable · retrying";
+        await new Promise(resolve => setTimeout(resolve, 30000));
+      }
+    }
     checkCalendarYear();
     scheduleMidnight();
     const refresh = () => {

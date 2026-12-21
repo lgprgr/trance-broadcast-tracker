@@ -13,6 +13,7 @@
   const week = 7 * 86400000;
   const origin = id => root.TranceShows?.shows[id]?.firstWeeklyDate;
   function sequence(episode) {
+    if (episode.extra) return null;
     const start = origin(episode.show);
     if (!start) return episode.number;
     const day = new Date(episode.date).getUTCDay();

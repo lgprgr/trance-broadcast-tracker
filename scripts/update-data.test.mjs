@@ -402,66 +402,54 @@ async function snapshotFixture(t) {
     id, name: id, latestEpisode: { number, date, title: id },
     nextEpisode: { number: number && number + 1, date: next },
   }));
+  shows[0].announcement = { videoId: "evidence001", title: "ASOT 1207", number: 1207,
+    startsAt: "2025-01-09T19:00:00.000Z" };
   const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
     tracklist: [{ artist: "DJ", title: "First" }] }));
   episodes.push({ ...episodes[3], date: "2025-01-02" });
   const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes, stats: aggregateStats(episodes, updatedAt) };
   for (const [name, data] of Object.entries(snapshot)) await save(name, data);
   const read = async name => JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
-  const run = (time, fetchImpl) => updateData({ directory, fetchImpl, now: new Date("2025-01-" + time + "Z") });
+  const run = (time, fetchImpl) => updateData({ directory, fetchImpl, env: {}, apiKey: "fixture", pause: async () => {}, now: new Date("2025-01-" + time + "Z") });
   return { directory, save, read, run, snapshot };
 }
 
-const unpublished = () => new Response(null, { status: 404 });
-const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished();
+const unpublished = url => url.includes("youtube.googleapis.com") ? Response.json({ items: [] }) :
+  new Response(null, { status: 404 });
+const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished(url);
 
-test("only a data change advances the snapshot version, every check advances checkedAt", async t => {
-  t.mock.method(console, "warn", () => {});
+test("activation, a late article, then a monitoring-only run preserve versions", async t => {
   const { read, run, snapshot } = await snapshotFixture(t);
   const late = await run("09T23:00", unpublished);
-  assert.equal(late.changed, false);
+  assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
-  assert.equal((await read("shows")).updatedAt, snapshot.shows.updatedAt);
-  assert.equal((await read("shows")).checkedAt, "2025-01-09T23:00:00.000Z");
+  assert.equal((await read("shows")).shows.length, 10);
+  assert.equal((await read("episodes")).length, snapshot.episodes.length);
   assert.equal((await run("10T23:00", published)).changed, true);
   const stats = await read("stats");
   assert.equal(stats.updatedAt, "2025-01-10T23:00:00.000Z");
   assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
-  const quiet = await run("11T23:00", published);
+  const quiet = await run("10T23:30", published);
   assert.equal(quiet.changed, false);
-  assert.equal(quiet.degraded, false);
   assert.deepEqual(await read("stats"), stats);
   assert.equal((await read("shows")).updatedAt, stats.updatedAt);
-  assert.equal((await read("shows")).checkedAt, "2025-01-11T23:00:00.000Z");
+  assert.equal((await read("monitoring")).lastSave, "2025-01-10T23:30:00.000Z");
 });
 
-test("a collection outage triggers an alert while late lists stay pending and healthy updates still publish", async t => {
-  t.mock.method(console, "warn", () => {});
-  const { read, run, save, snapshot } = await snapshotFixture(t);
+test("an outage is reported while delayed lists stay pending and healthy changes still publish", async t => {
+  const { read, run, snapshot } = await snapshotFixture(t);
   const offline = () => new Response(null, { status: 503 });
-  const quiet = await run("09T20:59", offline);
-  assert.equal(quiet.degraded, false);
+  await run("09T20:59", unpublished);
   const outage = await run("09T21:00", offline);
   assert.equal(outage.degraded, true);
-  assert.equal(outage.changed, false);
-  const report = outage.summary.join(" ");
-  for (const source of ["ASOT article", "ABGT YouTube", "GDJB Podbean", "FSOE article", "Mixcloud"]) {
-    assert.ok(report.includes(source), report);
-  }
-  assert.match(report, /Collection outage/);
-  assert.match(report, /503/);
-  const late = await run("11T21:00", unpublished);
-  assert.equal(late.degraded, false);
-  assert.match(late.summary.join(" "), /Oldest pending broadcast is ASOT 2025-01-09/);
-  const shows = await read("shows");
-  shows.shows[2].nextEpisode.date = "2025-01-08";
-  await save("shows", shows);
-  const partial = await run("12T23:00", published);
+  assert.ok(outage.run.checks.some(c => c.operation === "article-primary" && c.status === 503));
+  assert.equal((await read("episodes")).length, snapshot.episodes.length);
+  const late = await run("10T00:00", unpublished);
+  assert.ok(late.run.checks.some(c => c.operation === "article-primary" && c.outcome === "pending"));
+  const partial = await run("10T01:00", published);
   assert.equal(partial.changed, true);
-  assert.equal(partial.degraded, false);
-  assert.match(partial.summary.join(" "), /Oldest pending broadcast is FSOE 2025-01-08/);
-  assert.doesNotMatch(partial.summary.join(" "), /Collection outage/);
   assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
+  assert.equal((await read("episodes")).at(-1).number, 1207);
 });
 
 test("a stale schedule stops before requests, and failed promotion restores all three files for retry", async t => {
@@ -487,10 +475,10 @@ test("a stale schedule stops before requests, and failed promotion restores all 
   await assert.rejects(run("10T23:00", published), /Simulated write failure/);
   failure.mock.restore();
   for (const [name, original] of Object.entries(snapshot)) assert.deepEqual(await read(name), original);
-  const optional = await run("10T23:00", url => url.includes("mixcloud") ? new Response(null, { status: 503 }) : published(url));
+  const optional = await run("10T23:00", url => url.includes("cuenation") ? new Response(null, { status: 503 }) : published(url));
   assert.equal(optional.changed, true);
   assert.equal(optional.degraded, false);
-  assert.match(optional.summary.join(" "), /Mixcloud catalog unavailable/);
+  assert.ok(optional.run.checks.some(c => c.operation === "cue-index" && c.status === 503));
 });
 
 test("durations require a matching, finished official recording and are cached", async () => {
@@ -635,4 +623,47 @@ test("feature labels belong to the published play and never to an unmarked ID", 
   const names = ["Service for Dreamers", "Progressive Pick", "Future Favorite", "Trending Track", "Exclusive Premiere"];
   const html = names.map(name => "<li>" + name.toUpperCase() + ": Artist – Song [Label]</li>").join("");
   assert.deepEqual(parseTracklist(html).map(t => t.feature), names);
+});
+
+test("overlapping collection and a concurrent human edit cannot overwrite the working snapshot", async t => {
+  const { run, read, save, snapshot } = await snapshotFixture(t);
+  const entered = Promise.withResolvers(), resume = Promise.withResolvers();
+  const writer = run("10T23:00", async url => {
+    entered.resolve();
+    await resume.promise;
+    return published(url);
+  });
+  await entered.promise;
+  try {
+    await assert.rejects(run("10T23:00", unpublished), /another updater/);
+    const original = await read("shows");
+    original.shows[0].name = "Edited during collection";
+    await save("shows", original);
+  } finally {
+    resume.resolve();
+  }
+  await assert.rejects(writer, /Changed during collection/);
+  assert.equal((await read("shows")).shows[0].name, "Edited during collection");
+  assert.deepEqual(await read("episodes"), snapshot.episodes);
+  assert.deepEqual(await read("stats"), snapshot.stats);
+  await assert.rejects(read("monitoring"), { code: "ENOENT" });
+  assert.equal((await run("10T23:00", published)).changed, true);
+  assert.equal((await read("shows")).shows[0].name, "Edited during collection");
+});
+
+test("a failed final report replacement rolls the candidate back to the last complete save", async t => {
+  const { run, read } = await snapshotFixture(t);
+  await run("09T23:00", unpublished);
+  const files = ["episodes", "stats", "shows", "monitoring", "video-display"];
+  const original = await Promise.all(files.map(read));
+  const { rename } = fs;
+  const failure = t.mock.method(fs, "rename", (from, to) => {
+    if (to.endsWith("/monitoring.json")) throw Error("Simulated report failure");
+    return rename(from, to);
+  });
+  await assert.rejects(run("10T23:00", published), /Simulated report failure/);
+  failure.mock.restore();
+  assert.deepEqual(await Promise.all(files.map(read)), original);
+  await run("10T23:00", published);
+  assert.equal((await read("episodes")).length, original[0].length + 1);
 });

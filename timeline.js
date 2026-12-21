@@ -11,8 +11,8 @@
       if (!byYear.has(year)) byYear.set(year, new Set());
       byYear.get(year).add(entry.show);
     }
-    const ids = Object.keys(shows).filter(id => episodes.some(e => e.show === id));
-    const start = Math.min(+current, ...ids.map(id => +yearOf(shows[id].debut)));
+    const ids = Object.keys(shows).filter(id => episodes.some(e => e.show === id) || shows[id].onActivation && shows[id].debut);
+    const start = Math.min(+current, ...ids.map(id => +yearOf(shows[id].debut ?? episodes.find(e => e.show === id).date)));
     const end = Math.max(+current + 1, ...byYear.keys());
     const years = Array.from({ length: end - start + 1 }, (_, i) => String(start + i));
     return { years, ids, byYear };
@@ -70,7 +70,8 @@
         label.dataset.show = id;
         label.dataset.tip = show.name;
         label.innerHTML = `<input id="show-${id}" type="checkbox" value="${id}">
-          <span class="toggle-face"><img class="radio-logo" src="./marks/${show.logo}" alt=""></span>`;
+          <span class="toggle-face">${show.badge ? '<b class="radio-logo initials">' + show.badge + '</b>' :
+            '<img class="radio-logo" src="./marks/' + show.logo + '" alt="">'}</span>`;
         label.querySelector("input").setAttribute("aria-label", show.name);
         return label;
       }));

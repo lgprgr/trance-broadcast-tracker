@@ -1,6 +1,6 @@
 import "../shows.js";
 import "../schedule.js";
-import { mergeCredits } from "./credits.mjs";
+import { mergeCredits, creditTime } from "./credits.mjs";
 import { isDeepStrictEqual } from "node:util";
 
 const feed = "https://feed.podbean.com/gdjb/feed.xml";
@@ -43,7 +43,8 @@ export function gdjbEpisode(date, url, title, description) {
         ? header.replace(/\s*\(Guest Mix\)$/i, "") : undefined;
       header = "";
     }
-    const credit = match[2].replace("KRISPR -n ", "KRISPR - ")
+    const parsed = creditTime(match[2]);
+    const credit = parsed.text.replace("KRISPR -n ", "KRISPR - ")
       .replace("This Town (Club Mix]", "This Town (Club Mix)")
       .replace("[Robert's Theme)", "(Robert's Theme)").replace("[Ottima Remix)", "(Ottima Remix)")
       .replace("Remix)]", "Remix)").replace("{Deeper Shades]", "[Deeper Shades]")
@@ -55,6 +56,7 @@ export function gdjbEpisode(date, url, title, description) {
     const artist = pair?.[1] ?? "ID";
     const name = pair?.[2] ?? "ID";
     const track = { artist, title: name };
+    if (parsed.startSeconds != null) track.startSeconds = parsed.startSeconds;
     if (guest) track.guest = guest;
     if (feature) track.feature = feature.replace("Deeper Shdaes", "Deeper Shades");
     tracklist.push(track);

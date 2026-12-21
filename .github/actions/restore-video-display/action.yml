@@ -1,0 +1,33 @@
+name: Restore temporary YouTube titles and durations
+description: Load the artifact from the writer that produced the checked-out snapshot.
+inputs:
+  token:
+    description: Read access to Actions artifacts in this repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: writer
+      shell: bash
+      run: |
+        if [[ -s data/monitoring.json ]]; then
+          jq -r 'select(.videoDigest) | .runs[-1] |
+            select([.id, .attempt] | all(test("^[1-9][0-9]{0,17}$"))) |
+            "run=\(.id)\nattempt=\(.attempt)"' data/monitoring.json >> "$GITHUB_OUTPUT"
+        fi
+    - id: restore
+      if: steps.writer.outputs.run != ''
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: video-display-${{ steps.writer.outputs.attempt }}
+        run-id: ${{ steps.writer.outputs.run }}
+        github-token: ${{ inputs.token }}
+        path: ${{ runner.temp }}/tbt-video
+    - if: steps.restore.outcome == 'success'
+      shell: bash
+      run: |
+        file="$RUNNER_TEMP/tbt-video/video-display.json"
+        if [[ -f "$file" && ! -L "$file" ]]; then
+          cp "$file" data/video-display.json
+        fi
