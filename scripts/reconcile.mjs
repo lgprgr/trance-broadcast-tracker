@@ -39,7 +39,7 @@ export function combine(primary, secondary, show) {
   const pri = primary ?? [], sec = secondary ?? [];
   const timing = pri.some(timed) ? "PRI" : sec.some(timed) ? "SEC" : null;
   const tracks = [];
-  let conflicts = 0;
+  const ranges = [];
   function add(i, j, resolve = false) {
     const official = pri[i], cue = sec[j];
     const row = withoutTime(official ?? cue);
@@ -58,7 +58,7 @@ export function combine(primary, secondary, show) {
   if (!primary || !secondary) {
     pri.forEach((_, i) => add(i));
     sec.forEach((_, j) => add(undefined, j));
-    return { tracks, timing, conflicts };
+    return { tracks, timing, conflicts: 0, ranges };
   }
   const pairs = anchors(pri, sec);
   let a = 0, b = 0;
@@ -71,7 +71,9 @@ export function combine(primary, secondary, show) {
         !known(pri[a]) && known(sec[b]) && compatible(pri[a], sec[b])) {
       add(a, b, true);
     } else {
-      if (j > b) conflicts++;
+      // The same unresolved section can contain different numbers of plays
+      // on each side. Preserve its boundaries without pairing rows by index.
+      if (j > b) ranges.push([a, i, b, j]);
       for (let n = a; n < i; n++) {
         const other = i - a === j - b && sec[b + n - a];
         // A conflicting version never supplies a new identification.
@@ -83,7 +85,7 @@ export function combine(primary, secondary, show) {
     a = i + 1;
     b = j + 1;
   }
-  return { tracks, timing, conflicts };
+  return { tracks, timing, conflicts: ranges.length, ranges };
 }
 
 // A hand edit (including an annotation or a time) invalidates the automatic
@@ -136,11 +138,16 @@ export function reconcile(entry, updates, now) {
     if (result.tracks.length < old.length) throw new SourceError("fragment");
     for (const [i, original] of old.entries()) {
       const next = result.tracks[i];
-      if (!compatible(original, next)) throw new SourceError("conflict");
+      const conflict = rule => {
+        const error = new SourceError("conflict");
+        error.blocked = { position: i + 1, proposed: next, rule };
+        return error;
+      };
+      if (!compatible(original, next)) throw conflict("protected-position");
       const missing = !known(original) && known(next);
       const neighbours = [old[i - 1], old[i + 1]].filter(Boolean);
       if (missing && (original.resolution || neighbours.some(t => !known(t)) ||
-          neighbours.length < (entry.show === "gdjb" ? 1 : 2))) throw new SourceError("conflict");
+          neighbours.length < (entry.show === "gdjb" ? 1 : 2))) throw conflict("uncertain-id");
       // Preserve credits and annotations, but never carry an old automatic
       // position or SEC offset into a new whole-episode timing selection.
       const { primaryPosition, secondaryPosition, identifiedBy, startSeconds, ...locked } = original;
@@ -148,7 +155,7 @@ export function reconcile(entry, updates, now) {
       if (entry.timing !== "SEC" && timed(original)) saved.startSeconds = startSeconds;
       if (missing) {
         const url = inputs[next.identifiedBy]?.url;
-        if (!url) throw new SourceError("conflict");
+        if (!url) throw conflict("missing-reference");
         for (const field of ["artist", "title"]) if (/^ID$/i.test(original[field])) saved[field] = next[field];
         saved.resolution = { original, sources: [url], checkedAt: now.toISOString() };
       }

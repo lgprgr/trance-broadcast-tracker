@@ -303,7 +303,10 @@ export async function secondary(client, entry, list, report) {
   const choice = candidates.find(c => c.url === saved) ?? (candidates.length === 1 ? candidates[0] : null);
   if (!choice) {
     report.event(show, "cue-secondary", entry, candidates.length ? "ambiguous" : "pending", { examined: candidates.length });
-    if (candidates.length) report.issue("ambiguous", show, "cue-secondary", entry, { countCandidates: candidates.length });
+    if (candidates.length) report.issue("ambiguous", show, "cue-secondary", entry, {
+      countCandidates: candidates.length,
+      listings: candidates.slice(0, 6).map(c => ({ title: publicTitle(c.title) })),
+    });
     return;
   }
   report.resolve("ambiguous/" + show + "/cue-secondary/" + (entry.id ?? show + "-" + (number ?? date)));

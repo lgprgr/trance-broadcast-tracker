@@ -1,7 +1,8 @@
-import { day, iso, settings } from "./config.mjs";
+import { day, iso, settings, sources } from "./config.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
+import { combine } from "./reconcile.mjs";
 
 const reasons = new Set(["api-key", "http", "empty", "oversize", "timeout", "offline", "rate-limit",
   "fragment", "credit", "duplicate", "numbering", "layout", "publisher", "xml", "xml-timeout", "media", "conflict",
@@ -13,6 +14,43 @@ export function publicTitle(value) {
   return value.replace(/[^\p{L}\p{N} .,:+&()#–—'-]/gu, " ").trim().slice(0, 100).trimEnd() || "(title withheld)";
 }
 const runNumber = value => /^\d{1,18}$/.test(value) ? String(value) : "0";
+
+export function publicCredit(track, position) {
+  return { position, title: publicTitle(track.artist + " – " + track.title) };
+}
+
+// Only fixed public directory addresses from the approved configuration.
+export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, {
+  officialLink: s.primary === "youtube" ? "https://www.youtube.com/channel/" + s.channel : s.index ?? s.feed,
+  cueLink: "https://cuenation.com/?page=cues&folder=" + s.cue,
+  primaryType: s.primary,
+}]));
+
+// Enrich only the current issue list at Pages build time. Reuse the actual
+// matching boundaries, without copying tracklists into 90 days of runs.
+export function explainIssues(issues, entries) {
+  const byId = new Map(entries.map(entry => [key(entry), entry]));
+  return issues.map(issue => {
+    const entry = byId.get(issue.episode);
+    const result = { ...issue, ...directories[issue.show] };
+    if (!entry) return result;
+    Object.assign(result, { date: entry.date, number: entry.number, tracks: entry.tracklist?.length });
+    const { PRI, SEC } = entry.trackSources ?? {};
+    if (issue.code !== "discrepancy" || !issue.conflicts || !PRI || !SEC) return result;
+    const { ranges } = combine(PRI.tracks, SEC.tracks, entry.show);
+    if (ranges.length !== issue.conflicts) return result;
+    const rows = (tracks, from, end) => tracks.slice(from, Math.min(end, from + 80))
+      .map((track, n) => publicCredit(track, from + n + 1));
+    result.comparison = {
+      pri: PRI.tracks.length, sec: SEC.tracks.length, legacy: !!PRI.legacy, timing: entry.timing,
+      truncated: ranges.length > 40 || ranges.some(([a, i, b, j]) => i - a > 80 || j - b > 80),
+      groups: ranges.slice(0, 40).map(([a, i, b, j]) => ({
+        pri: rows(PRI.tracks, a, i), sec: rows(SEC.tracks, b, j),
+      })),
+    };
+    return result;
+  });
+}
 
 export function nextRun(time, config = settings) {
   const base = Math.floor(+time / day) * day;
@@ -103,7 +141,18 @@ export class Monitor {
         this.event(show, operation, entry, "skipped", detail);
       } else if (operation === "reconcile" && failure.code === "conflict") {
         this.event(show, operation, entry, "rejected", detail);
-        this.issue("discrepancy", show, operation, entry, { reason: "conflict" });
+        const blocked = failure.blocked;
+        const evidence = { reason: "conflict" };
+        if (blocked && entry?.tracklist?.[blocked.position - 1]) {
+          const { proposed, position, rule } = blocked;
+          const role = proposed.identifiedBy;
+          evidence.blocked = {
+            rule, provider: role,
+            current: publicCredit(entry.tracklist[position - 1], position),
+            proposed: publicCredit(proposed, role === "SEC" ? proposed.secondaryPosition : proposed.primaryPosition),
+          };
+        }
+        this.issue("discrepancy", show, operation, entry, evidence);
       } else if (missingOK && failure.status === 404) {
         this.event(show, operation, entry, "pending", detail);
         if (!this.failed.has(id)) this.resolve(id);
@@ -167,7 +216,8 @@ export class Monitor {
 const fields = new Set((
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
   "level reason status retries accepted examined skipped rejected timed ref candidates countCandidates title " +
-  "provider primaryNumber secondaryNumber difference limit behind " +
+  "provider primaryNumber secondaryNumber difference limit behind listings blocked position rule current proposed reviewedAt " +
+  "comparison groups legacy truncated primaryType officialLink cueLink number " +
   "refresh total requested reused verified remaining overdue expired batches oldestDays " +
   "missingList conflicts expected observed minutes from to restored id attempt trigger revision start config steps " +
   "checks changes recovery resolved shows created updated replays tracks times deployment save name ms outcome " +
@@ -175,6 +225,10 @@ const fields = new Set((
 ).split(" "));
 export function validateReport(report) {
   function valid(value, field) {
+    if (field === "officialLink" || field === "cueLink") {
+      if (!Object.values(directories).some(row => row[field] === value)) throw Error("Unknown public directory");
+      return;
+    }
     if (value == null || typeof value === "boolean" || Number.isFinite(value)) return;
     if (Array.isArray(value)) return value.forEach(v => valid(v, field));
     if (typeof value === "string") {

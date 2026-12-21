@@ -8,30 +8,89 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>Update monitor · Trance Broadcast Tracker</title>
 <style>
-:root {color-scheme:dark; font:15px/1.5 system-ui,sans-serif;background:#141616;color:#eeefef}
-body{max-width:1180px;padding:24px 4vw;margin:auto}header{border-bottom:1px solid #414649}
-h1,h2,p{margin:.45em 0} h1{font-size:1.85rem}h2{font-size:1.2rem;margin-top:1.6em}
-small,dt,th{color:#adb9bf}a,button{color:#7ae1ff}button{font:inherit;background:#21282b;border:1px solid #445459;border-radius:6px;padding:4px 10px;cursor:pointer}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin:18px auto}dd{margin:0;font-weight:600}
-details{padding:10px 0;border-top:1px solid #414649}summary{cursor:pointer;overflow-wrap:anywhere}details[open]>summary{margin-bottom:12px}
+:root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#101416;color:#edf2f3;--panel:#191f22;--line:#343e42;--soft:#abbabf;--mint:#78e1c0}
+*{box-sizing:border-box}
+body{max-width:1220px;margin:auto;padding:32px clamp(16px,4vw,54px) 64px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.04em;line-height:1.2}
+h2{font-size:1.35rem;letter-spacing:-.02em}h3{font-size:1rem}p{max-width:78ch}
+small,.muted,dt,th,time{color:var(--soft)}small,.muted,dt,time{font-size:.86rem}
+a,button{color:#91d8ff}a{text-underline-offset:3px}a:hover{color:white}
+button,select,input{font:inherit;background:#141a1d;border:1px solid #475357;border-radius:7px;padding:8px 12px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,summary:hover{background:#222b30}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.row,.tools,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row{justify-content:space-between}.brand{color:var(--mint);text-transform:uppercase;letter-spacing:.15em;font-size:.74rem;font-weight:700;margin-bottom:6px}
+#zone{font-size:.88rem}#overview{margin-top:22px;font-weight:600}
+#remote{font-size:.9rem;color:var(--soft);margin-top:4px}
+#summary,.panel,#issues>details,#history{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 12px}
+#summary>div{padding:16px 18px}#summary>div+div{border-left:1px solid var(--line)}
+dt{font-weight:600}dd{margin:4px 0;font-weight:620;font-size:1.02rem}
+dd time{font:inherit;color:inherit}small{display:block}
+.panel{padding:16px 18px;margin-top:16px}#summary+.muted,#video>p{max-width:none}progress{display:block;width:100%;height:9px;accent-color:var(--mint);margin:10px 0}
+#video summary{color:#91d8ff;font-size:.9rem;margin-top:8px}#video p{margin-top:7px;font-size:.92rem}
+.section{margin:32px 0 14px}.tools{gap:8px}.tools>*{font-size:.9rem}#search{width:15rem}
+.warning{color:#ffd08a}.maintenance,.failed{color:#ff9997}.healthy{color:var(--mint)}
+#issues>details{margin-bottom:9px;overflow:hidden}
+#issues>details>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:16px;list-style:none;padding:15px 18px}
+#issues>details>summary::-webkit-details-marker{display:none}
+#issues>details>summary:after{content:'+';font-size:1.35rem;color:var(--soft)}
+#issues>details[open]>summary:after{content:'−'}
+summary{overflow-wrap:anywhere}
+.subject,.headline,.dates span{display:block}
+.subject{font-size:.86rem;font-weight:600;color:#c7d3d7;margin-bottom:4px}
+.badge{font-size:.74rem;padding:2px 7px;background:#ffffff0a;border-radius:5px;margin-right:8px;display:inline-block}
+.headline{font-weight:600;font-size:1.03rem}
+.dates{font-size:.82rem;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+.dates time{font-size:inherit}.dates span:first-child,.dates span:first-child time{color:#e3eaec}
+.body{border-top:1px solid var(--line);padding:18px;background:#151b1e;overflow-wrap:anywhere}
+.body h3{margin-bottom:4px;color:#c2d1d6}.body p{margin-bottom:16px}.body ul{padding-left:20px}
+.actions{margin:12px 0 16px}.technical{font-size:.86rem;color:var(--soft)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101212;padding:12px;max-height:440px;overflow:auto}
-.warning{color:#ffcf86}.maintenance,.failed{color:#ff9997}.healthy{color:#82dec1}
-#history{overflow-x:auto}table{width:100%;font-size:.88rem;text-align:left;border-collapse:collapse}
-td,th{padding:7px;border-bottom:1px solid #374044;white-space:nowrap}td[colspan]{white-space:normal;max-width:80vw}
-td details{margin:0 14px}td button{border:none;background:transparent;padding:0}#remote{padding:8px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:1px 0}
+.pair>div{background:#20282c;padding:10px 14px;min-width:0}
+.pair b{display:block;color:var(--soft);font-size:.82rem;margin-bottom:4px}
+.credit{display:flex;gap:8px;margin:4px 0}.position{color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.compare{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+#history{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;text-align:left}
+td,th{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}td[colspan]{white-space:normal;max-width:80vw}
+td details{margin:8px 12px}td button{border:none;background:transparent;padding:0}td button time{color:inherit}
+#issues time{white-space:nowrap}#issues .subject{line-height:1.85}
+[hidden]{display:none!important}
+#history tr:last-child td{border-bottom:none}
+@media(max-width:800px){
+#summary{grid-template-columns:1fr}#summary>div{padding:12px 15px}#summary>div+div{border-left:0;border-top:1px solid var(--line)}
+#issues>details>summary{grid-template-columns:1fr 16px;gap:7px;padding:14px}
+.dates{grid-row:2;text-align:left}#issues>details>summary:after{grid-column:2;grid-row:1}
+.body{padding:14px}.tools{width:100%}#search{width:100%}.tools select{flex:1;min-width:0}
+}
+@media(max-width:580px){.pair{grid-template-columns:1fr}.pair+.pair{margin-top:8px}.credit{font-size:.94rem}}
 </style>
 <script src="./shows.js" defer></script>
 <script src="./monitoring.js" defer></script>
 </head>
 <body>
-<header><small>TRANCE BROADCAST TRACKER · UTC</small><h1>Update monitor</h1>
-<div id="remote" role="status">Checking the published report and GitHub Actions…</div>
-<dl id="summary"></dl></header>
+<header>
+<div class="row">
+<div><p class="brand">Trance Broadcast Tracker</p><h1>Update monitor</h1></div>
+<label>Times in <select id="zone"><option value="local">Browser time</option><option value="UTC">UTC</option></select></label>
+</div>
+<p id="overview" role="status">Loading the latest report…</p>
+<div id="remote" role="status"></div>
+<dl id="summary"></dl>
+<section id="video" class="panel" hidden></section>
+</header>
 <main>
-<h2 id="attention">Open issues</h2>
-<section id="issues"></section>
-<h2>Run history</h2>
-<p><small>Select a start time for checks and changes by show and episode. Track and time counts refer to affected episodes.</small></p>
+<div class="row section">
+<div><h2 id="attention">Open issues</h2><small id="count" aria-live="polite"></small></div>
+<div class="tools">
+<input type="search" id="search" aria-label="Search issues" placeholder="Show, episode or track">
+<select id="filter" aria-label="Issue type"><option value="">All issue types</option></select>
+</div>
+</div>
+<section id="issues" aria-labelledby="attention"></section>
+<div class="section"><h2>Run history</h2>
+<small>Select a start time for the checks, saved changes and diagnostic download. Track and timing counts refer to episodes. Technical records use UTC.</small></div>
 <div id="history"></div>
 </main>
 </body>

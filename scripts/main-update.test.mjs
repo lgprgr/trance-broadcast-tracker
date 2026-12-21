@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { day, settings, sources, windows, iso } from "./config.mjs";
 import { prepare, matchItems, streams, shiftWarning, classify } from "./occurrences.mjs";
-import { Monitor, validateReport, publicTitle } from "./monitor.mjs";
+import { Monitor, validateReport, explainIssues, publicTitle } from "./monitor.mjs";
 import { requests, SourceError } from "./request.mjs";
 import { combine, reconcile } from "./reconcile.mjs";
 import { parseFeed, rssTracks, cueListings, cueTracks, parseNotes, articleTracks } from "./parsers.mjs";
-import { youtube, videoItem, compareListings, gdjb } from "./providers.mjs";
+import { youtube, videoItem, compareListings, secondary, gdjb } from "./providers.mjs";
 import { collect } from "./main-update.mjs";
 import { aggregateStats } from "./update-data.mjs";
 
@@ -765,4 +765,58 @@ test("a local feed reader stall gets one retry on the original bytes and a disti
   calls = 0;
   assert.throws(() => parseFeed("perfecto", "<rss/>", () => { calls++; return "invalid"; }), /^Error: xml$/);
   assert.equal(calls, 1);
+});
+
+test("monitor compares matching sections, preserves original positions and screens public links and credits", () => {
+  const PRI = rows(4), SEC = rows(4);
+  PRI[1].title = "Track (Original Mix)";
+  SEC[1].title = "Track (Club Mix)";
+  SEC.splice(1, 0, { artist: "Intro", title: "https://example.test/?token=hidden" });
+  const entry = { show: "asot", number: 1306, date: "2026-12-03",
+    trackSources: { PRI: { tracks: PRI, legacy: true }, SEC: { tracks: SEC } } };
+  const issues = [{ show: "asot", episode: "asot-1306", code: "discrepancy", conflicts: 1 }];
+  const [result] = explainIssues(issues, [entry]);
+  assert.equal(result.comparison.groups.length, 1);
+  const [group] = result.comparison.groups;
+  assert.deepEqual(group.pri.map(t => t.position), [2]);
+  assert.deepEqual(group.sec.map(t => t.position), [2, 3]);
+  assert.equal(group.sec[0].title, "(title withheld)");
+  assert.match(group.sec[1].title, /Club Mix/);
+  assert.match(group.pri[0].title, /Original Mix/);
+  assert.ok(result.comparison.legacy);
+  assert.equal(issues[0].comparison, undefined);
+  assert.equal(explainIssues(issues, [])[0].comparison, undefined);
+  assert.doesNotMatch(JSON.stringify(result), /hidden|example.test/);
+  validateReport({ runs: [], issues: [result] });
+  assert.throws(() => validateReport({ runs: [], issues: [{ ...result, cueLink: "https://example.test/" }] }));
+});
+
+test("multiple CueNation editions include safe listing names without selecting or fetching a candidate", async () => {
+  const report = new Monitor({}, start);
+  const entry = { show: "asot", number: 1300, date: "2026-10-22" };
+  const candidates = ["ASOT 1300 XXL", "ASOT 1300 (ADE Edition)", "private@example.test"].map(title =>
+    ({ number: 1300, title, url: "https://example.test/?untrusted" }));
+  await secondary(null, entry, candidates, report);
+  const result = report.finish("no-change");
+  validateReport(result);
+  assert.equal(result.issues[0].countCandidates, 3);
+  assert.deepEqual(result.issues[0].listings.map(c => c.title), ["ASOT 1300 XXL", "ASOT 1300 (ADE Edition)", "(title withheld)"]);
+  assert.doesNotMatch(JSON.stringify(result), /example.test|untrusted/);
+});
+
+test("a blocked change records only the protected position and the proposed source credit", async () => {
+  const report = new Monitor({}, start);
+  const entry = { show: "asot", number: 1304, tracklist: rows(12) };
+  const before = structuredClone(entry);
+  const SEC = source([{ artist: "Artist", title: "Intro", extra: "private" }, ...rows(12)]);
+  await report.check("asot", "reconcile", entry, () => reconcile(entry, { SEC }, start));
+  assert.deepEqual(entry, before);
+  const saved = report.finish("no-change");
+  validateReport(saved);
+  const { blocked } = saved.issues[0];
+  assert.equal(blocked.current.position, 1);
+  assert.equal(blocked.proposed.position, 1);
+  assert.equal(blocked.provider, "SEC");
+  assert.match(blocked.proposed.title, /Intro/);
+  assert.doesNotMatch(JSON.stringify(saved), /private/);
 });
