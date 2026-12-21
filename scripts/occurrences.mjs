@@ -106,6 +106,7 @@ function plan(show, entries, item, now, config, display) {
   if (!info) return;
   const date = matchDate(id, item);
   const podcast = definition(id).podcast;
+  if (podcast && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10)) return;
   const live = item.provider === sources[id].details;
   const direct = entries.find(e => item.provider === "youtube" ?
     item.external === e.videoId || item.external === e.broadcast?.videoId :

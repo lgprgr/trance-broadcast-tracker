@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { settings, sources, windows, iso, day } from "./config.mjs";
-import { key, prepare, matchItems, streams, shiftWarning } from "./occurrences.mjs";
+import { key, prepare, matchItems, streams, shiftWarning, classify } from "./occurrences.mjs";
 import { hasPrimary, reconcile } from "./reconcile.mjs";
 import { Monitor, previousRuns, validateReport } from "./monitor.mjs";
 import { requests } from "./request.mjs";
@@ -118,7 +118,17 @@ export async function collect(snapshot, client, report, now, config = settings) 
       if (sources[id].primary === "rss") ctx.primaryListing = audio;
       if (sources[id].primary === "youtube") ctx.primaryListing = videos.get(id);
       if (collectAudio && audio.length) attach(ctx, audio, now, report, config);
-      if (TranceShows.shows[id].podcast && videos.has(id)) attach(ctx, videos.get(id), now, report, config);
+      if (TranceShows.shows[id].podcast && videos.has(id)) {
+        // The video can premiere days after the podcast. A pre-activation
+        // release still counts for monitoring, but cannot claim a new slot.
+        const earlier = new Set(audio.filter(item => item.number &&
+          item.published.slice(0, 10) < ctx.show.firstSlot &&
+          item.published.slice(0, 10) < ctx.show.activatedAt.slice(0, 10)).map(item => item.number));
+        const eligible = videos.get(id).filter(item => !earlier.has(classify(id, item)?.number));
+        if (eligible.length < videos.get(id).length) report.event(id, "youtube", null, "skipped",
+          { reason: "before-activation", skipped: videos.get(id).length - eligible.length });
+        attach(ctx, eligible, now, report, config);
+      }
       for (const e of entries) {
         if (!windows(e, now, config).replay) continue;
         for (const provider of sources[id].replays) {

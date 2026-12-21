@@ -24,14 +24,13 @@ Visit [localhost](http://127.0.0.1:8000/) and stop the server with Ctrl+C. Openi
 
 ## Follow one broadcast
 
-Read the [agreed v1.0 specification](../MAIN_UPDATE_WORKFLOW.md) and [operating instructions](../MAINTENANCE.md#automated-updates-and-deployment). See the [source verification record](MAIN_UPDATE_VERIFICATION.md) for the tested samples and remaining runner checks. Read the [YouTube retention limits](MAIN_UPDATE_VERIFICATION.md#youtube-data-before-launch) before activation. The alternative publishers were checked for research only.
+Read the [agreed v1.0 specification](../MAIN_UPDATE_WORKFLOW.md) and [operating instructions](../MAINTENANCE.md#automated-updates-and-deployment). See the [source verification record](MAIN_UPDATE_VERIFICATION.md) for the tested samples and remaining runner checks. Read the [YouTube retention limits](MAIN_UPDATE_VERIFICATION.md#youtube-data-and-retention) before changing the collector. The alternative publishers were checked for research only.
 
 1. [shows.js](../shows.js) owns weekly clocks, historical dates and host relationships. [schedule.js](../schedule.js) computes UTC instants from local rules. The active list is independent of visitor preferences. TATW and MI are archive-only.
 2. [updateData](../scripts/update-data.mjs) delegates to [main-update.mjs](../scripts/main-update.mjs). [occurrences.mjs](../scripts/occurrences.mjs) prepares slots, matches providers and replenishes the queue. The original four schedules are accepted as input. Activation starts the six new series with two slots each. No old feed import occurs.
 3. For a broadcast such as Resonation Radio, YouTube supplies the time and stream. The feed can independently supply the audio and tracklist. For a podcast such as Pure Trance Radio, a release can precede or follow its expected date. A date-only slot falls due the following midnight UTC. Publication evidence stays separate. Both paths share [provider retrieval](../scripts/providers.mjs), [parsing](../scripts/parsers.mjs), [reconciliation](../scripts/reconcile.mjs) and expiry checks.
 4. When the first accepted list arrives, the occurrence moves from the show's pending queue to the archive with its ID intact. The existing aggregate runs once per changed snapshot. [snapshot-files.mjs](../scripts/snapshot-files.mjs) stages and validates the complete candidate. Only a validated commit is eligible for publication.
 5. The static browser reads the schedule, then the archive and matching statistics on version changes. The staged manifest carries an episode digest to detect equal-length mismatches. Browser time advances prepared events independently. The separate operator page reads sanitized history and public Actions status.
-
 6. [Video refresh](../MAINTENANCE.md#youtube-video-refresh) reuses discovery reads, then rotates through stored IDs. Checkpoints stay with the report. Current titles and durations move through the ignored `data/video-display.json` and a two-day artifact. The browser checks the separate digest and expiry, with a fallback to the original records.
 
 ## Data contracts and safe corrections

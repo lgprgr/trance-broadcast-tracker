@@ -184,7 +184,9 @@ export function compareListings(id, entries, primary, secondary, report) {
 export async function gdjb(client, show, report) {
   return await report.check("gdjb", "gdjb-player", null, async info => {
     const html = await body(client, gdjbPlayer, info);
-    if (!/gdjb-live-schedule/i.test(html) || !/global dj broadcast/i.test(html)) throw new SourceError("layout");
+    const branded = /global\s+dj\s+broadcast/i.test(html.replace(/<[^>]*>|&nbsp;|&#160;/gi, " ")) ||
+      /gdjb-audio/i.test(html) && /markus\s+schulz/i.test(html);
+    if (!/gdjb-live-schedule/i.test(html) || !branded) throw new SourceError("layout");
     show.player = true;
     const items = [];
     for (const [, json] of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {

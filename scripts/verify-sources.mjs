@@ -1,6 +1,6 @@
 // Opt-in, read-only samples. No database or monitoring writes.
-import { sources, gdjbPlayer, settings } from "./config.mjs";
-import { youtube } from "./providers.mjs";
+import { sources, settings } from "./config.mjs";
+import { youtube, gdjb } from "./providers.mjs";
 import { Monitor } from "./monitor.mjs";
 import { requests, SourceError } from "./request.mjs";
 import { parseFeed, parseNotes, rssTracks, cueListings, cueTracks, articleLinks, articleTracks } from "./parsers.mjs";
@@ -38,8 +38,10 @@ async function sample(id, config) {
     } catch (error) { data.article = reason(error); }
   }
   if (id === "gdjb") {
-    try { data.player = /gdjb-live-schedule/.test(await get(gdjbPlayer)); }
-    catch (error) { data.player = reason(error); }
+    const show = { id }, report = new Monitor({}, new Date());
+    await gdjb(client, show, report);
+    const check = report.run.checks.at(-1);
+    data.player = show.player && !report.failed.size || [check.reason, check.status];
   }
   try {
     const entries = cueListings(id, await get("https://cuenation.com/?page=cues&folder=" + config.cue));

@@ -7,7 +7,7 @@ import { Monitor, validateReport, publicTitle } from "./monitor.mjs";
 import { requests, SourceError } from "./request.mjs";
 import { combine, reconcile } from "./reconcile.mjs";
 import { parseFeed, rssTracks, cueListings, cueTracks, parseNotes, articleTracks } from "./parsers.mjs";
-import { youtube, videoItem, compareListings } from "./providers.mjs";
+import { youtube, videoItem, compareListings, gdjb } from "./providers.mjs";
 import { collect } from "./main-update.mjs";
 import { aggregateStats } from "./update-data.mjs";
 
@@ -605,21 +605,48 @@ function cueIndex(folder, title) {
 test("all nine numbered shows compare listings on activation without fetching historical details", async () => {
   const { run, snapshot } = fixture();
   const calls = [];
-  const { report, previous } = await run(start, async url => {
+  const activation = later(1);
+  const delayed = video("perfecto", "video000842", "Planet Perfecto 842", iso(activation));
+  const collectSample = async url => {
     calls.push(url);
+    if (url.includes(sources.perfecto.channel)) return Response.json({
+      items: [{ id: { videoId: delayed.id }, snippet: delayed.snippet }],
+    });
+    if (url.includes("/videos?")) return Response.json({ items: [delayed] });
     if (url === sources.perfecto.feed) return new Response(
       '<rss xmlns:itunes="urn:itunes"><channel><title>Perfecto Podcast</title>' +
       '<itunes:author>Paul Oakenfold</itunes:author><item><title>Planet Perfecto Podcast 842</title>' +
       '<guid>842</guid><pubDate>Thu, 17 Dec 2026 08:00:00 +0000</pubDate></item></channel></rss>');
     if (url.includes("folder=planetperfecto")) return cueIndex("planetperfecto", "Planet Perfecto 834 (2026-10-26)");
     return empty(url);
-  });
+  };
+  const { report, previous } = await run(activation, collectSample);
   assert.equal(calls.filter(u => u.includes("page=cues")).length, 9);
   assert.equal(calls.filter(u => u === sources.perfecto.feed).length, 1);
   assert.ok(!calls.some(u => u.includes("page=tracklist")));
   assert.equal(report.run.checks.filter(c => c.operation === "episode-numbers").length, 9);
   assert.equal(previous.issues.find(i => i.code === "source-gap").difference, 8);
+  const queue = snapshot.shows.shows.find(s => s.id === "perfecto").occurrences;
+  assert.deepEqual(queue.map(e => e.number), [null, null]);
+  assert.ok(report.run.checks.some(c => c.show === "perfecto" && c.reason === "before-activation"));
+  const second = await run(later(1.5), collectSample);
+  assert.equal(second.result.changed, false);
+  assert.equal(second.previous.issues.find(i => i.code === "source-gap").difference, 8);
   assert.equal(snapshot.episodes.length, 0);
+});
+
+test("GDJB player needs both a live schedule and show identity, never confirms a generic slot", async () => {
+  const marker = '<p class="gdjb-live-schedule">Every Thursday</p>';
+  for (const [html, ok] of [
+    [marker + '<h1>Global <b>DJ</b>&nbsp;Broadcast</h1>', true],
+    [marker + 'Markus Schulz <audio id="gdjb-audio"></audio>', true],
+    [marker, false], ["Global DJ Broadcast", false],
+  ]) {
+    const show = { id: "gdjb" }, report = new Monitor({}, start);
+    assert.deepEqual(await gdjb(fakeClient(() => new Response(html)), show, report), []);
+    assert.equal(!!show.player, ok);
+    assert.equal(report.failed.size, ok ? 0 : 1);
+  }
 });
 
 test("source gap uses the published RSS number despite held notes, survives outages and clears below three", async () => {
