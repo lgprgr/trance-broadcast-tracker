@@ -61,7 +61,11 @@ const guidance = {
 function issueList(issues) {
   $("attention").textContent = "Open issues · " + issues.length;
   if (!issues.length) $("issues").append(node("p", "No unresolved issues in this report."));
-  for (const issue of [...issues].sort((a, b) => a.level.localeCompare(b.level))) {
+  // A single lagging feed can affect many releases. Put it just after
+  // maintenance alerts and before individual credit discrepancies.
+  const priority = issue => issue.level === "maintenance" ? 0 :
+    issue.code === "source-gap" ? 1 : issue.code === "discrepancy" ? 3 : 2;
+  for (const issue of [...issues].sort((a, b) => priority(a) - priority(b))) {
     const description = guidance[issue.code];
     const heading = issue.code === "source-gap"
       ? [issue.level, globalThis.TranceShows?.shows[issue.show]?.name ?? issue.show,
