@@ -2,6 +2,7 @@ import fs, { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateSnapshot } from "./snapshot.mjs";
@@ -417,6 +418,31 @@ async function snapshotFixture(t) {
 const unpublished = url => url.includes("youtube.googleapis.com") ? Response.json({ items: [] }) :
   new Response(null, { status: 404 });
 const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished(url);
+
+test("the command-line entry point completes a disposable Actions run", async t => {
+  const { directory } = await snapshotFixture(t);
+  await fs.mkdir(join(directory, "data"));
+  for (const file of ["episodes.json", "stats.json", "shows.json"]) {
+    await fs.rename(join(directory, file), join(directory, "data", file));
+  }
+  const preload = join(directory, "offline.mjs");
+  await writeFile(preload, `
+    globalThis.fetch = ${unpublished};
+    globalThis.Date = class extends Date {
+      constructor(...args) { super(...(args.length ? args : ["2025-01-09T23:00:00Z"])); }
+    };
+  `);
+  const entry = fileURLToPath(new URL("./update-data.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, ["--import", preload, entry], {
+    cwd: directory, encoding: "utf8", timeout: 20000,
+    env: { PATH: process.env.PATH, YOUTUBE_API_KEY: "fixture", GITHUB_OUTPUT: join(directory, "output") },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await readFile(join(directory, "output"), "utf8"), /degraded=false/);
+  const report = JSON.parse(await readFile(join(directory, "data", "monitoring.json"), "utf8"));
+  assert.equal(report.runs.at(-1).shows, 10);
+  assert.equal(report.runs.at(-1).save, "saved");
+});
 
 test("activation, a late article, then a monitoring-only run preserve versions", async t => {
   const { read, run, snapshot } = await snapshotFixture(t);

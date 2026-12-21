@@ -7,6 +7,7 @@ import "../schedule.js";
 import "../stats.js";
 import { isDeepStrictEqual } from "node:util";
 import { appendFile } from "node:fs/promises";
+import { mainUpdate } from "./main-update.mjs";
 const ABGT_CHANNEL = "UCVE-ybBDg3UHSUylEVdPAsw";
 const ABGT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + ABGT_CHANNEL;
 const DISCOVERY_WINDOW = 15 * 86400000;
@@ -1128,15 +1129,14 @@ export function sourceRequest(fetchImpl) {
 
 // Old standalone extraction helpers remain available for maintenance and the
 // historical fixtures. Both automated and manual invocations use this entry.
-export async function updateData(options) {
-  const { mainUpdate } = await import("./main-update.mjs");
-  return mainUpdate(options);
-}
+// The collector reuses parsers from this module. A dynamic import here would
+// wait on our own top-level await when run directly by npm.
+export { mainUpdate as updateData };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let result;
   try {
-    result = await updateData();
+    result = await mainUpdate();
   } catch {
     console.error("::error::Update failed before publication. Check snapshot validation and report generation.");
     process.exit(1);
