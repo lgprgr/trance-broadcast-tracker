@@ -18,6 +18,23 @@ const runNumber = value => /^\d{1,18}$/.test(value) ? String(value) : "0";
 export function publicCredit(track, position) {
   return { position, title: publicTitle(track.artist + " – " + track.title) };
 }
+// Editing needs lossless text. Never use a shortened diagnostic as a credit.
+export function creditText(value) {
+  return typeof value === "string" && value.length <= 200 && value.trim() === value &&
+    /^[\p{L}\p{M}\p{N} .,:+&()#–—'’"!?%/_\[\]*-]+$/u.test(value) &&
+    !/https?:|www\.|\/\/|^\/|\/\.|token|cookie|secret|authorization|bearer|password|api[ _-]?key|[a-z0-9_-]{26}/i.test(value);
+}
+
+// Only a substantive change can invalidate an acknowledgement. In
+// particular, another identical run must not refill the owner's inbox.
+export function evidenceRef(issue, entry) {
+  const { checked, last, count, reviewedAt, retries, examined, accepted, skipped, ...facts } = issue;
+  if (issue.code === "discrepancy" && entry?.trackSources) {
+    facts.credits = ["PRI", "SEC"].map(role =>
+      entry.trackSources[role]?.tracks.map(t => [t.artist, t.title]));
+  }
+  return digest(JSON.stringify(facts));
+}
 
 // Only fixed public directory addresses from the approved configuration.
 export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, {
@@ -101,9 +118,11 @@ export class Monitor {
     const old = this.issues.get(id);
     const count = (old?.count ?? 0) + (this.seen.has(id) ? 0 : 1);
     this.seen.add(id);
-    this.issues.set(id, { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
+    const issue = { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
       last: this.run.start, count, level: maintenance || code === "source" && count >= this.config.failures
-        ? "maintenance" : "warning", ...evidence });
+        ? "maintenance" : "warning", ...evidence };
+    if (old?.checked?.ref && old.checked.ref === evidenceRef(issue, entry)) issue.checked = old.checked;
+    this.issues.set(id, issue);
   }
   resolve(id) {
     if (this.issues.delete(id)) this.run.resolved.push(id);
@@ -143,7 +162,7 @@ export class Monitor {
         this.event(show, operation, entry, "rejected", detail);
         const blocked = failure.blocked;
         const evidence = { reason: "conflict" };
-        if (blocked && entry?.tracklist?.[blocked.position - 1]) {
+        if (blocked?.proposed && entry?.tracklist?.[blocked.position - 1]) {
           const { proposed, position, rule } = blocked;
           const role = proposed.identifiedBy;
           evidence.blocked = {
@@ -202,6 +221,7 @@ export class Monitor {
     run.status = failed ? "failed" : run.errors ? "maintenance" : run.warnings ? "warning" : "healthy";
     const runs = (this.previous.runs ?? []).filter(r => Date.parse(r.start) > +this.now - day * config.historyDays);
     return { generated: run.finish, lastSave: failed ? this.previous.lastSave : run.start,
+      ...(this.previous.lastReview && { lastReview: this.previous.lastReview }),
       schedule: { utcHours: config.utcHours, minute: config.minute }, next: iso(nextRun(this.now, config)),
       ...(this.videoChecks && !failed && { videoChecks: this.videoChecks }),
       ...(this.videoDigest && !failed && { videoDigest: this.videoDigest }),
@@ -214,6 +234,7 @@ export class Monitor {
 // Provider-controlled titles are the only free text. All other strings are
 // public identifiers, enums or UTC calendar values.
 const fields = new Set((
+  "checked lastReview at choice saved via artist song changed manualEdition cuePosition reviewed handled pending controls evidence " +
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
   "level reason status retries accepted examined skipped rejected timed ref candidates countCandidates title " +
   "provider primaryNumber secondaryNumber difference limit behind listings blocked position rule current proposed reviewedAt " +
@@ -232,7 +253,7 @@ export function validateReport(report) {
     if (value == null || typeof value === "boolean" || Number.isFinite(value)) return;
     if (Array.isArray(value)) return value.forEach(v => valid(v, field));
     if (typeof value === "string") {
-      if (field === "title" ? value === publicTitle(value) :
+      if (field === "artist" || field === "song" ? creditText(value) : field === "title" ? value === publicTitle(value) :
           /^[\w./:+-]{0,200}$/.test(value) && !/\/\/|token|password|secret|cookie|bearer|authorization/i.test(value)) return;
     } else if (typeof value === "object") {
       for (const [k, child] of Object.entries(value)) {

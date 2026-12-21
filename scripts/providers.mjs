@@ -300,20 +300,29 @@ export async function secondary(client, entry, list, report) {
     c.date === date && (show === "gdjb" || !entry.special && c.number ||
       entry.special && entry.title && TranceStats.normalize(c.title).includes(TranceStats.normalize(entry.title))));
   const saved = entry.trackSources?.SEC?.url;
-  const choice = candidates.find(c => c.url === saved) ?? (candidates.length === 1 ? candidates[0] : null);
+  const edition = entry.manualEdition;
+  const choice = edition ? candidates.find(c => digest(c.url) === edition.ref) :
+    candidates.find(c => c.url === saved) ?? (candidates.length === 1 ? candidates[0] : null);
+  const listings = candidates.slice(0, 6).map(c => ({ title: publicTitle(c.title), ref: digest(c.url) }));
+  const changed = edition && (!choice || edition.evidence !== editionEvidence(candidates.length, listings));
+  if (changed || !choice && candidates.length) {
+    report.issue("ambiguous", show, "cue-secondary", entry, {
+      countCandidates: candidates.length, listings, ...(edition && { reason: choice ? "changed" : "unavailable" }),
+    });
+  }
   if (!choice) {
     report.event(show, "cue-secondary", entry, candidates.length ? "ambiguous" : "pending", { examined: candidates.length });
-    if (candidates.length) report.issue("ambiguous", show, "cue-secondary", entry, {
-      countCandidates: candidates.length,
-      listings: candidates.slice(0, 6).map(c => ({ title: publicTitle(c.title) })),
-    });
     return;
   }
-  report.resolve("ambiguous/" + show + "/cue-secondary/" + (entry.id ?? show + "-" + (number ?? date)));
+  if (!changed) report.resolve("ambiguous/" + show + "/cue-secondary/" + (entry.id ?? show + "-" + (number ?? date)));
   return report.check(show, "cue-secondary", entry, async info => {
     const tracks = cueTracks(show, await body(client, choice.url, info), choice);
     info.accepted = tracks.length;
     info.timed = tracks.filter(t => t.startSeconds != null).length;
     return { url: choice.url, tracks, number: choice.number };
   }, true);
+}
+
+export function editionEvidence(count, listings) {
+  return digest(JSON.stringify([count, listings.map(l => [l.ref, l.title]).sort()]));
 }

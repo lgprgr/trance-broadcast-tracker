@@ -8,6 +8,7 @@ on:
 concurrency:
   group: tracker-data-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
   update:

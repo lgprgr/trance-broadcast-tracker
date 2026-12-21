@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Update monitor · Trance Broadcast Tracker</title>
 <style>
 :root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#101416;color:#edf2f3;--panel:#191f22;--line:#343e42;--soft:#abbabf;--mint:#78e1c0}
@@ -40,6 +40,8 @@ summary{overflow-wrap:anywhere}
 .subject,.headline,.dates span{display:block}
 .subject{font-size:.86rem;font-weight:600;color:#c7d3d7;margin-bottom:4px}
 .badge{font-size:.74rem;padding:2px 7px;background:#ffffff0a;border-radius:5px;margin-right:8px;display:inline-block}
+.has-draft .subject:after{content:"Unsaved";display:inline-block;margin-left:8px;padding:0 7px;border:1px solid #476660;border-radius:5px;color:var(--mint);font-size:.76rem}
+.body>details:not(.technical)>summary{color:#91d8ff}.body details h3{margin-top:12px}
 .headline{font-weight:600;font-size:1.03rem}
 .dates{font-size:.82rem;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
 .dates time{font-size:inherit}.dates span:first-child,.dates span:first-child time{color:#e3eaec}
@@ -52,6 +54,29 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101212;padding:12px;
 .pair b{display:block;color:var(--soft);font-size:.82rem;margin-bottom:4px}
 .credit{display:flex;gap:8px;margin:4px 0}.position{color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
 .compare{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.tabs,.draftbar,.review-row,.choices button,.decision{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{gap:4px;background:#0a1012;border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{font-weight:600;font-size:.94rem;background:none;color:var(--soft);border-color:transparent}
+.tabs [aria-pressed=true]{background:#233934;color:var(--mint);border-color:#39564e}
+#count{margin-top:8px}.review-row{margin:0 0 16px}.review-row small{max-width:58ch}
+#issues .review-row button,.choose{color:var(--mint);border-color:#42645b;background:#172826}
+.choose,.compact{padding:5px 10px;font-size:.87rem}
+.decision{background:#182123;padding:10px 14px;flex-wrap:nowrap;justify-content:space-between}
+.decision+.decision{border-top:1px solid var(--line)}.decision button{flex-shrink:0}
+.decision>div{min-width:0}.decision time{white-space:normal!important}.decision .action{font-size:.84rem}
+.decision+ .pair{margin-top:8px}.decision p{margin:0}
+.draftbar{position:sticky;bottom:14px;z-index:1;width:fit-content;max-width:100%;margin:16px auto 0;border:1px solid #54786f;box-shadow:0 6px 28px #0009;border-radius:14px;background:#192723;padding:10px 14px;justify-content:center}
+.primary,.primary:hover{display:inline-block;font:inherit;font-weight:650;background:var(--mint);color:#10201b;padding:9px 14px;border-radius:8px;border:0;text-decoration:none}
+.primary:hover{background:#a5f2d7}button:disabled{opacity:.55;cursor:default}
+dialog{width:min(565px,94vw);background:var(--panel);border:1px solid #45555b;border-radius:16px;padding:clamp(16px,3vw,26px);color:inherit;overflow-wrap:anywhere;max-height:90dvh}
+dialog::backdrop{background:#05090cba}dialog h2{margin:5px 0 12px}dialog p,dialog small{margin:8px 0}
+dialog input,textarea{display:block;width:100%;margin:6px 0 14px;font-size:16px}
+dialog textarea{font:13px monospace;background:#101416;color:inherit;border:1px solid var(--line);padding:8px}
+.choices button{text-align:left;margin:8px 0;width:100%;padding:12px 14px;gap:2px}
+.choices span{display:block;flex-basis:100%;color:#edf2f3}.choices b{font-size:.85rem;color:var(--mint)}
+.choices button:hover{border-color:var(--mint)}.batch-item{padding:10px 0;border-top:1px solid var(--line)}
+.batch-item span{flex:1;min-width:12ch}dialog ol{padding-left:22px}dialog li{margin:6px 0}
+#receipt{margin:12px 0}.body .saved-summary{margin-bottom:10px}
 #history{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;text-align:left}
 td,th{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}td[colspan]{white-space:normal;max-width:80vw}
 td details{margin:8px 12px}td button{border:none;background:transparent;padding:0}td button time{color:inherit}
@@ -67,6 +92,7 @@ td details{margin:8px 12px}td button{border:none;background:transparent;padding:
 @media(max-width:580px){.pair{grid-template-columns:1fr}.pair+.pair{margin-top:8px}.credit{font-size:.94rem}}
 </style>
 <script src="./shows.js" defer></script>
+<script src="./review.js" defer></script>
 <script src="./monitoring.js" defer></script>
 </head>
 <body>
@@ -82,16 +108,24 @@ td details{margin:8px 12px}td button{border:none;background:transparent;padding:
 </header>
 <main>
 <div class="row section">
-<div><h2 id="attention">Open issues</h2><small id="count" aria-live="polite"></small></div>
+<div><div class="tabs" role="group" aria-label="Warning status">
+<button id="attention" aria-pressed="true">Needs review</button>
+<button id="reviewed" aria-pressed="false">Reviewed</button></div></div>
 <div class="tools">
 <input type="search" id="search" aria-label="Search issues" placeholder="Show, episode or track">
 <select id="filter" aria-label="Issue type"><option value="">All issue types</option></select>
 </div>
 </div>
+<small id="count" aria-live="polite"></small>
+<div id="receipt" role="status" hidden></div>
 <section id="issues" aria-labelledby="attention"></section>
 <div class="section"><h2>Run history</h2>
 <small>Select a start time for the checks, saved changes and diagnostic download. Track and timing counts refer to episodes. Technical records use UTC.</small></div>
 <div id="history"></div>
 </main>
+<aside class="draftbar" aria-label="Unpublished changes" hidden id="draftbar">
+<span id="draftCount" role="status"></span><button class="primary" id="save">Review &amp; save</button>
+</aside>
+<dialog id="decision" aria-labelledby="dialogTitle"></dialog>
 </body>
 </html>

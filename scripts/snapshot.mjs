@@ -1,17 +1,61 @@
 import "../shows.js";
 import "../schedule.js";
 import { sources, mediaAllowed, gdjbPlayer, settings } from "./config.mjs";
-import { signature } from "./reconcile.mjs";
+import { key as occurrenceKey } from "./occurrences.mjs";
+import { signature, automaticCredit } from "./reconcile.mjs";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 
+// A review is narrower than collection. Only named plays and edition
+// preferences may change. Removing the overrides must give the exact same
+// source, timing, ordering, features and automatic credits on both sides.
+function checkReview(before, after, positions) {
+  if (!positions) {
+    assert.ok(isDeepStrictEqual(before, after), "Unexpected change during review");
+    return;
+  }
+  const expected = { ...before };
+  if (positions.has("edition")) {
+    if (after.manualEdition) expected.manualEdition = after.manualEdition;
+    else delete expected.manualEdition;
+  }
+  if ([...positions].some(Number.isInteger)) {
+    assert.equal(before.trackSources.applied, signature(before.tracklist));
+    assert.equal(after.trackSources.applied, signature(after.tracklist));
+    expected.trackSources = { ...before.trackSources, applied: after.trackSources.applied };
+    expected.tracklist = before.tracklist.map((track, i) => {
+      if (!positions.has(i + 1)) return track;
+      const next = after.tracklist[i];
+      assert.deepEqual(automaticCredit(next), automaticCredit(track));
+      return next;
+    });
+  }
+  assert.deepEqual(after, expected, "Unapproved change during review");
+}
+
+function choices(episode) {
+  return episode.tracklist.filter(t => t.manualCredit).map(t => {
+    const { base, ...decision } = t.manualCredit;
+    return decision;
+  });
+}
+
 // The scheduled writer can append plays and identify IDs. Even a fully
 // regenerated snapshot must retain all previously published positions.
-function checkPublished(episodes, previous) {
+function checkPublished(episodes, previous, review) {
   const key = e => e.id ?? e.show + " " + (e.number ?? e.date);
+  if (review) {
+    assert.equal(episodes.length, previous.length);
+    previous.forEach((entry, i) => checkReview(entry, episodes[i], review.get(occurrenceKey(entry))));
+    return;
+  }
   const current = new Map(episodes.map(e => [key(e), e]));
   for (const before of previous) {
     const after = current.get(key(before));
+    assert.deepEqual(after?.manualEdition, before.manualEdition, "Changed manual edition");
+    if (before.tracklist.some(t => t.manualCredit) || after?.tracklist.some(t => t.manualCredit)) {
+      assert.deepEqual(choices(after), choices(before), "Changed protected credit");
+    }
     if (before.id) {
       assert.equal(after?.show, before.show, "Removed occurrence " + before.id);
       assert.equal(after.originalDate, before.originalDate, "Moved original slot " + before.id);
@@ -31,8 +75,9 @@ function checkPublished(episodes, previous) {
     assert.ok(after.tracklist.length >= before.tracklist.length, "Shortened " + key(before));
     for (const [i, track] of before.tracklist.entries()) {
       for (const field of ["artist", "title"]) {
-        if (!/^ID$/i.test(track[field])) {
-          assert.equal(after.tracklist[i][field], track[field], `Changed ${key(before)} track ${i + 1} ${field}`);
+        const original = automaticCredit(track)[field];
+        if (!/^ID$/i.test(original)) {
+          assert.equal(automaticCredit(after.tracklist[i])[field], original, `Changed ${key(before)} track ${i + 1} ${field}`);
         }
       }
     }
@@ -72,6 +117,10 @@ function checkVideo(video, key, scheduled = false) {
 }
 
 function checkMedia(episode, key) {
+  if (episode.manualEdition) {
+    const { at, ref, title, evidence } = episode.manualEdition;
+    assert.ok(instant(at) && [ref, evidence].every(v => /^[a-f0-9]{24}$/.test(v)) && text(title), "Invalid edition choice");
+  }
   if ("title" in episode) assert.ok(text(episode.title), "Invalid title for " + key);
   if ("sources" in episode) assert.ok(links(episode.sources), "Invalid sources for " + key);
   if ("broadcast" in episode) checkVideo(episode.broadcast, key);
@@ -130,6 +179,15 @@ function checkOccurrence(entry, ids) {
 
 function checkProvenance(entry) {
   const { trackSources: inputs, timing } = entry;
+  for (const track of entry.tracklist ?? []) {
+    if (!track.manualCredit) continue;
+    const { at, via, value, base, evidence, cuePosition } = track.manualCredit;
+    assert.ok(instant(at) && ["PRI", "SEC", "edit"].includes(via) && /^[a-f0-9]{24}$/.test(evidence) &&
+      inputs?.PRI?.tracks[track.primaryPosition - 1] && (via !== "SEC" || positive(cuePosition)), "Invalid manual credit");
+    assert.ok(Object.keys(value).length && Object.keys(base).length === Object.keys(value).length &&
+      Object.keys(value).every(k => ["artist", "title"].includes(k) && text(base[k]) && track[k] === value[k]),
+    "Invalid protected fields");
+  }
   if (!inputs) return;
   assert.ok(inputs.PRI || inputs.SEC);
   for (const source of [inputs.PRI, inputs.SEC].filter(Boolean)) {
@@ -152,7 +210,7 @@ function checkProvenance(entry) {
 }
 
 export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, stats },
-    { aggregateStats, episodeSources, repairSchedule = false }, previous) {
+    { aggregateStats, episodeSources, repairSchedule = false, review }, previous) {
   assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
   assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
   const registry = TranceShows.shows;
@@ -310,5 +368,5 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   }
 
   assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");
-  if (previous) checkPublished(episodes, previous);
+  if (previous) checkPublished(episodes, previous, review);
 }

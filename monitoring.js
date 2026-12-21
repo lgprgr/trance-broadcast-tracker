@@ -87,6 +87,15 @@ function explain(i) {
   const primary = primaryName(i);
   const source = sourceNames[i.operation] || "source";
   const result = (type, title, why, kept, action) => ({ type, title, why, kept, action });
+  if (i.code === "manual") {
+    const edition = i.operation === "cue-secondary";
+    return result("Manual choices", edition ? "Chosen CueNation edition" :
+      i.reviewed ? "Protected track credits" : "New information about a protected credit",
+      edition ? "You selected a recording for this episode." : "The original source warning has cleared. Your choices remain protected.",
+      "Normal checks continue within the original time limits.",
+      edition ? "Remove the preference to return to normal selection. Existing imports stay saved." :
+        "Compare the current primary credit with the saved play. Keep, change or undo your choice below.");
+  }
   if (i.code === "source-gap") {
     const behind = i.behind === "SEC" ? "CueNation" : "the " + primary;
     return result("Source gaps", (i.behind === "SEC" ? "CueNation" : "Primary source") + " is " + i.difference + " episodes behind · Primary #" + i.primaryNumber + " vs CueNation #" + i.secondaryNumber,
@@ -97,10 +106,17 @@ function explain(i) {
       " has a newer episode than shown here, send the listing and this diagnostic for a check of the show mapping or number reader. If the numbers match, the publisher may be behind. You can wait for it to catch up.");
   }
   if (i.code === "ambiguous" && i.operation === "cue-secondary") {
+    if (i.manualEdition?.at && i.reviewed && !i.reason) return result("Episode matches", "CueNation edition selected",
+      "You selected one recording for this episode.", "The next eligible check will use that edition.",
+      "If the edition is wrong, choose another or remove your preference.");
+    if (i.reason) return result("Episode matches", i.reason === "changed" ? "The CueNation editions changed" :
+      "Your CueNation edition is missing", "The latest listings differ from the ones you reviewed.",
+      "Your choice stays protected. A missing edition cannot be replaced automatically.",
+      "Check the date and recording against the available editions below.");
     return result("Episode matches", i.countCandidates + " CueNation listings match this episode",
       "The tracker found more than one possible edition when looking for an extra tracklist and track times on CueNation. It cannot tell which recording matches. This affects the whole episode.",
-      "It skipped both the credits and the times from these candidates. The saved episode is unchanged by this check.",
-      "Compare the episode date, edition, guest sets and length against the original broadcast. If one listing matches, send its link and the episode number to a maintainer. If these are different cuts, leave them separate.");
+      "The tracker skipped the credits and times from these candidates. The saved episode is unchanged.",
+      "Compare the date, guests and length with the broadcast. Select an edition only when it matches. If these are different cuts, keep them separate.");
   }
   if (i.code === "ambiguous") return result("Episode matches", i.operation === "cue-number" ?
     "Another episode already has this CueNation number" : "Uncertain match for a " + source,
@@ -111,6 +127,7 @@ function explain(i) {
     const b = i.blocked;
     if (i.reason === "conflict") return result("Protected credits",
       b ? "A proposed change would affect track #" + b.current.position : "A proposed change conflicts with the saved tracklist",
+      b?.rule === "manual-credit" ? "The tracker could not safely locate your protected play in the proposed list." :
       b?.rule === "uncertain-id" ? "There are too few reliable neighboring credits to identify the unknown track safely." :
       b?.rule === "missing-reference" ? "The new identification lacks a source reference." :
       "The proposed list would change a protected credit or its position. An extra intro, for example, can shift all later tracks.",
@@ -122,10 +139,11 @@ function explain(i) {
     const c = i.comparison;
     return result("Track differences", n ? n + (n === 1 ? " section differs" : " sections differ") + " between the primary list and CueNation" : "The new " + rejected + " list was held back",
       held + (n ? "Each section is a stretch of credits the tracker could not confidently match in order. One section may contain several tracks. Differences can be as small as a spelling change or as significant as a different remix." : ""),
-      (n ? "The tracker favors the primary credits and skips uncertain CueNation additions. Other confirmed matches can still be saved. " : "") +
+      (n ? "Your saved choices come first. Elsewhere the tracker favors the primary credits and skips uncertain CueNation additions. " : "") +
       (c ? "The episode has " + i.tracks + " saved tracks. " + (c.timing ? "Track times come only from " +
         (c.timing === "PRI" ? "the primary list" : "CueNation") + ". Unmatched times stay blank." : "No track times are available.") : ""),
-      "Compare titles, artist aliases and remix names in each section. If both describe the same play, no correction is needed. For a missing play or wrong version, send the section, source links and track numbers with the diagnostic.");
+      c ? "Choose a credit for each saved play you want to fix. Other plays stay open. Accepting a credit protects both artist and title. Editing locks only the fields you change." :
+        "Compare the source lists. A shorter or reordered tracklist needs a separate check before changing the archive.");
   }
   if (i.code === "source" || i.code === "video-refresh") {
     const video = i.code === "video-refresh";
@@ -167,11 +185,19 @@ function explain(i) {
   return result("Other checks", ...(other[i.code] || ["Review needed", "An unexpected check needs review.", "See the last saved report.", "Download the diagnostic for investigation."]));
 }
 function comparison(box, i) {
-  if (i.listings?.length) {
+  reviews.editions(box, i);
+  if (i.listings?.length && !i.manualEdition?.pending) {
     box.append(node("h3", "Possible editions on CueNation"));
     const list = node("ul");
     for (const entry of i.listings) list.append(node("li", entry.title));
     box.append(list);
+  }
+  if (i.controls?.length) {
+    box.append(node("h3", "Protected plays"));
+    for (const row of i.controls) {
+      box.append(node("small", "Primary #" + row.position + " · " + reviews.credit(row)));
+      reviews.play(box, i, row, []);
+    }
   }
   const c = i.comparison, b = i.blocked;
   if (!c && !b) {
@@ -179,8 +205,8 @@ function comparison(box, i) {
     return;
   }
   box.append(node("h3", b ? "First protected position" : "Where the lists differ"));
-  if (c) box.append(node("p", (c.legacy ? "The primary column uses the saved tracklist, which can differ from today’s " + primaryName(i) + ". " : "") +
-    "Numbers are positions within each source. Compare each section as a whole, since individual rows may not correspond." +
+  if (c) box.append(node("p", (c.legacy ? "Primary shows the archived list. " : "") +
+    "Each source numbers its own tracks. Choose a credit only for the same play. Leave any others open." +
     (c.truncated ? " This view shows up to 40 sections and 80 tracks per side in each." : ""), "muted"));
   const table = node("div", null, "compare");
   function column(label, tracks) {
@@ -189,7 +215,7 @@ function comparison(box, i) {
     if (!tracks.length) col.append(node("span", "No entry in this section", "muted"));
     for (const t of tracks) {
       const line = node("div", null, "credit");
-      line.append(node("span", "#" + t.position, "position"), node("span", t.title));
+      line.append(node("span", "#" + t.position, "position"), node("span", reviews.credit(t)));
       col.append(line);
     }
     return col;
@@ -200,18 +226,22 @@ function comparison(box, i) {
     pair.append(column(b ? "Saved track" : "Section " + (index + 1) + " · Primary list (" + c.pri + " tracks)", g.pri),
       column(b ? "Proposed by " + (b.provider === "SEC" ? "CueNation" : "the primary list") : "CueNation (" + c.sec + " tracks)", g.sec));
     table.append(pair);
+    for (const row of g.pri) reviews.play(table, i, row, g.sec);
   });
   box.append(table);
 }
 function issueBody(i, message) {
   const body = node("div", null, "body");
-  body.append(node("h3", "What happened"), node("p", message.why));
+  reviews.warning(body, i);
+  const info = i.comparison && !i.rejected?.length ? details("Why these tracks were flagged and how changes work") : body;
+  if (info !== body) body.append(info);
+  info.append(node("h3", "What happened"), node("p", message.why));
   if (i.reviewedAt) {
     const note = node("p", "Source evidence rechecked separately on ", "muted");
     note.append(time(i.reviewedAt));
-    body.append(note);
+    info.append(note);
   }
-  body.append(node("h3", "What the tracker did"), node("p", message.kept),
+  info.append(node("h3", "What the tracker did"), node("p", message.kept),
     node("h3", "What you can check"), node("p", message.action));
   const links = node("div", null, "actions");
   for (const [url, label] of [[i.officialLink, "Open " + primaryName(i)], [i.cueLink, "Open CueNation listings"]]) {
@@ -234,7 +264,10 @@ function issueBody(i, message) {
   return body;
 }
 function issueList(issues) {
-  $("attention").textContent = "Open issues · " + issues.length;
+  const reviewed = issues.filter(i => i.reviewed).length;
+  $("attention").textContent = "Needs review · " + (issues.length - reviewed);
+  $("reviewed").textContent = "Reviewed · " + reviewed;
+  let showReviewed = false;
   const priority = issue => issue.level === "maintenance" ? 0 :
     issue.code === "source-gap" ? 1 : issue.code === "discrepancy" ? 3 : 2;
   const rows = [], types = new Map();
@@ -243,14 +276,27 @@ function issueList(issues) {
     const box = details(""), summary = box.firstChild;
     box.id = "issue-" + i.key;
     const left = node("span"), label = node("span", null, "subject");
-    label.append(node("span", i.level === "maintenance" ? "Needs attention" : "Warning", "badge " + i.level), subject(i));
+    label.append(node("span", i.reviewed ? "Reviewed" : i.level === "maintenance" ? "Needs attention" : "Warning",
+      "badge " + (i.reviewed ? "healthy" : i.level)), subject(i));
     left.append(label, node("span", message.title, "headline"));
+    if (i.comparison && (i.handled || i.pending)) left.append(node("small", i.handled + " protected · " + i.pending +
+      " undecided" + (i.comparison.groups.some(g => g.pri.length !== g.sec.length) ? " · Different list lengths" : "")));
+    if (i.changed || i.controls?.some(t => t.saved.changed)) {
+      left.append(node("small", "New evidence for a protected credit", "warning"));
+    }
     const right = node("span", null, "dates");
     const first = node("span", "First seen "), last = node("span", "Last seen ");
     first.append(time(i.first));
     last.append(time(i.last));
-    right.append(first, last, node("span", "Open for " + age(Date.now() - Date.parse(i.first)) +
-      " · Seen in " + i.count + (i.count === 1 ? " run" : " runs")));
+    if (i.code !== "manual") {
+      right.append(first, last, node("span", (i.reviewed ? "" : "Open for " + age(Date.now() - Date.parse(i.first)) +
+        " · ") + "Seen in " + i.count + (i.count === 1 ? " run" : " runs")));
+    }
+    if (i.checked || i.code === "manual") {
+      const stamp = node("span", i.checked ? "Reviewed " : "Chosen ");
+      stamp.append(time(i.checked?.at ?? i.first));
+      right.append(stamp);
+    }
     summary.append(left, right);
     box.ontoggle = () => {
       if (box.open && box.childElementCount === 1) box.append(issueBody(i, message));
@@ -259,8 +305,8 @@ function issueList(issues) {
     const type = message.type;
     types.set(type, (types.get(type) ?? 0) + 1);
     const text = [i.show, subject(i), i.episode, i.date, i.number, message.title, message.why, JSON.stringify(i.comparison),
-      JSON.stringify(i.blocked), JSON.stringify(i.listings)].join(" ").toLowerCase();
-    rows.push({ box, type, text });
+      JSON.stringify(i.blocked), JSON.stringify(i.listings), JSON.stringify(i.controls), i.manualEdition?.title].join(" ").toLowerCase();
+    rows.push({ box, type, text, reviewed: !!i.reviewed });
   }
   const filter = $("filter"), search = $("search");
   for (const [type, n] of types) filter.add(new Option(type + " (" + n + ")", type));
@@ -268,12 +314,20 @@ function issueList(issues) {
     const words = search.value.toLowerCase().trim().split(/\s+/);
     let visible = 0;
     for (const row of rows) {
-      row.box.hidden = !!filter.value && filter.value !== row.type || !words.every(w => row.text.includes(w));
+      row.box.hidden = showReviewed !== row.reviewed || !!filter.value && filter.value !== row.type || !words.every(w => row.text.includes(w));
       if (!row.box.hidden) visible++;
     }
-    $("count").textContent = !issues.length ? "No unresolved issues." : !visible ? "No matches. Clear the search or change the filter." :
-      visible + " shown · First seen means when the tracker first noticed the issue.";
+    $("attention").setAttribute("aria-pressed", String(!showReviewed));
+    $("reviewed").setAttribute("aria-pressed", String(showReviewed));
+    $("issues").setAttribute("aria-labelledby", showReviewed ? "reviewed" : "attention");
+    $("count").textContent = !visible && (search.value || filter.value) ? "No matches. Clear the search or change the filter." :
+      showReviewed ? "Checked warnings and saved choices. Checks continue on schedule. Changed evidence returns to Needs review." :
+      !visible ? "Nothing needs your review." : visible + " shown · First seen means when the tracker first noticed the issue.";
   }
+  for (const id of ["reviewed", "attention"]) $(id).onclick = () => {
+    showReviewed = id === "reviewed";
+    apply();
+  };
   search.oninput = filter.onchange = apply;
   apply();
   function openLinkedIssue() {
@@ -284,6 +338,7 @@ function issueList(issues) {
       return;
     }
     if (box.hidden) {
+      showReviewed = rows.find(r => r.box === box).reviewed;
       search.value = filter.value = "";
       apply();
     }
@@ -355,11 +410,12 @@ function videoProgress(r) {
   note.append(node("span", r.remaining.toLocaleString() + " awaiting a first successful check · " + r.overdue + " overdue",
     r.expired ? "maintenance" : r.overdue ? "warning" : ""), " · Oldest check or wait " + (r.oldestDays ? r.oldestDays + (r.oldestDays === 1 ? " day" : " days") : "under a day"));
   const more = details("What gets checked and stored?");
-  more.append(node("p", "The tracker asks YouTube about the channel, visibility, episode identity and available duration. It includes upcoming broadcasts. It does not play the audio or verify song times."),
+  more.append(node("p", "Last run verified " + r.verified + " IDs. It requested " + r.requested +
+    " in the rotation and reused " + r.reused + " results from show searches. " + r.rejected + " failed verification."),
+    node("p", "The tracker asks YouTube about the channel, visibility, episode identity and available duration. It includes upcoming broadcasts. It does not play the audio or verify song times."),
     node("p", "A video can count in more than one run. The progress bar counts each current ID once. Checks repeat on a rolling basis with a 21-day target."),
     node("p", "Refreshed titles and durations are in a temporary public file outside Git. The site stops using them after 28 days without a successful refresh. Saved episode credits, links and track times remain in the archive."));
-  box.append(header, bar, note, node("p", "Last run verified " + r.verified + " IDs. It requested " + r.requested +
-    " in the rotation and reused " + r.reused + " results from show searches. " + r.rejected + " failed verification."), more);
+  box.append(header, bar, note, more);
 }
 async function load() {
   const data = await get("./data/monitoring.json");
@@ -378,19 +434,17 @@ async function load() {
   }
   const overdue = Date.now() > Date.parse(data.next);
   const status = $("overview");
-  status.textContent = "Last published check covered " + run.shows + " shows · " + run.warnings + " warnings · " +
-    run.errors + " requiring maintenance";
-  status.className = run.status;
-  const attempt = metric("Latest update started", time(run.start), "Start time of the most recent attempt on record.");
+  const pending = data.issues.filter(i => !i.reviewed).length;
+  status.textContent = pending + " awaiting review · " + run.errors + " requiring maintenance · " + run.shows + " shows checked";
+  status.className = run.errors ? "maintenance" : pending ? "warning" : "healthy";
+  const attempt = metric("Latest update started", time(run.start), "Collection and validation took " + duration(run.ms) + ".");
   metric("Last saved report generated", time(data.generated), age(Date.now() - Date.parse(data.generated)) +
     " ago · " + (run.save === "no-change" ? "No episode or schedule changes." : "Changes saved."));
   metric("Next scheduled check", time(data.next), overdue ? "Overdue. GitHub may have delayed or missed this run." :
     "Expected in " + age(Date.parse(data.next) - Date.now()) + ". GitHub can delay the start.", overdue ? "warning" : "");
-  const reportTime = node("p", "The published check started ", "muted");
-  reportTime.append(time(data.lastSave), " and took " + duration(run.ms) + " to collect and validate the data.");
-  $("summary").after(reportTime);
   if (run.refresh) videoProgress(run.refresh);
   issueList(data.issues);
+  reviews.init(data);
   historyTable(data.runs);
   if (!location.hostname.endsWith("github.io")) {
     $("remote").append("Local preview. Deployment unverified.");
@@ -403,7 +457,10 @@ async function load() {
     const same = String(last.id) === run.id && String(last.run_attempt) === run.attempt;
     const state = (last.conclusion ?? last.status).replaceAll("_", " ");
     if (!same) attempt.querySelector("dd").replaceChildren(time(last.run_started_at ?? last.created_at));
-    attempt.querySelector("small").textContent = (state === "success" ? "GitHub finished successfully." : "GitHub reports " + state + ".") + (same ? " This report covers that run." : " The saved report is from an earlier check.");
+    const note = attempt.querySelector("small");
+    note.textContent = state === "success" ? "GitHub finished successfully." : "GitHub reports " + state + ".";
+    if (same) note.append(" Checks took " + duration(run.ms) + ".");
+    else note.append(" The published check started ", time(data.lastSave), " and took " + duration(run.ms) + ".");
     if (!same || last.conclusion !== "success") attempt.querySelector("small").className = "warning";
     $("remote").append(link(last.id), " · " + state);
     const { jobs } = await get(api + "runs/" + last.id + "/jobs");

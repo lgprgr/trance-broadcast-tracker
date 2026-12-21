@@ -11,6 +11,36 @@ const compatible = (a, b) => ["artist", "title"].every(k =>
   /^ID$/i.test(a[k]) || normalize(a[k]) === normalize(b[k]));
 const withoutTime = ({ startSeconds, ...track }) => track;
 export const signature = tracks => digest(JSON.stringify(tracks));
+export function automaticCredit(track) {
+  if (!track.manualCredit) return track;
+  const { manualCredit, ...row } = track;
+  return { ...row, ...manualCredit.base };
+}
+
+// A saved choice belongs to a particular primary play. Identical source
+// sequences preserve even repeated plays. After insertions or reordering,
+// require an unambiguous ordered match. Never relocate a choice by row alone.
+function restoreChoices(entry, inputs, tracks) {
+  const old = entry.trackSources.PRI.tracks, fresh = inputs.PRI.tracks;
+  const ids = old.map(identity), next = fresh.map(identity);
+  const stable = ids.length === next.length && ids.every((v, i) => v === next[i]);
+  const matches = stable ? null : new Map(anchors(old, fresh));
+  for (const [index, track] of entry.tracklist.entries()) {
+    const choice = track.manualCredit;
+    if (!choice) continue;
+    const from = track.primaryPosition - 1, id = ids[from];
+    const to = stable ? from : matches.get(from);
+    const row = tracks.find(t => t.primaryPosition === to + 1);
+    if (!row || !stable && (ids.indexOf(id) !== ids.lastIndexOf(id) || next.indexOf(id) !== next.lastIndexOf(id)) ||
+        !entry.id && tracks[index] !== row) {
+      const error = new SourceError("conflict");
+      error.blocked = { position: index + 1, proposed: tracks[index], rule: "manual-credit" };
+      throw error;
+    }
+    const base = Object.fromEntries(Object.keys(choice.value).map(k => [k, row[k]]));
+    Object.assign(row, choice.value, { manualCredit: { ...choice, base } });
+  }
+}
 export const hasPrimary = e => !!e.trackSources?.PRI || (!e.trackSources && !!e.tracklist &&
   (e.show !== "fsoe" || !e.sources?.every(url => url.startsWith("https://cuenation.com/"))));
 
@@ -94,9 +124,10 @@ export function combine(primary, secondary, show) {
 export function reconcile(entry, updates, now) {
   if (!updates.PRI && !updates.SEC) return;
   const legacy = !entry.id;
-  const old = entry.tracklist ?? [];
-  if (entry.manual || old.some(t => t.manual) || entry.trackSources &&
-      entry.trackSources.applied !== signature(old)) throw new SourceError("manual");
+  const saved = entry.tracklist ?? [];
+  if (entry.manual || saved.some(t => t.manual) || entry.trackSources &&
+      entry.trackSources.applied !== signature(saved)) throw new SourceError("manual");
+  const old = saved.map(automaticCredit);
   const inputs = { ...entry.trackSources };
   if (legacy && !entry.trackSources) {
     const role = hasPrimary(entry) ? "PRI" : "SEC";
@@ -167,6 +198,7 @@ export function reconcile(entry, updates, now) {
   if (!entry.trackSources && rejected.length && !Object.keys(updates).some(k => !rejected.includes(k))) {
     throw new SourceError("fragment");
   }
+  if (saved.some(t => t.manualCredit)) restoreChoices(entry, inputs, result.tracks);
   entry.tracklist = result.tracks;
   entry.timing = result.timing;
   entry.trackSources = { ...inputs, applied: signature(result.tracks) };

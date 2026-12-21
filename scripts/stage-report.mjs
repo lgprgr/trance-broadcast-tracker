@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { explainIssues, validateReport } from "./monitor.mjs";
+import { validateReport } from "./monitor.mjs";
+import { reviewModel } from "./reviews.mjs";
 import { readDisplay, displayDigest, displayFile } from "./video-display.mjs";
 
 const directory = process.argv[2];
@@ -18,7 +19,7 @@ writeFileSync(displayFile(directory), JSON.stringify(display));
 if (display.length) manifest.videoDigest = displayDigest(display);
 if (report.lastSave && Date.parse(report.lastSave) > Date.parse(manifest.checkedAt)) manifest.checkedAt = report.lastSave;
 const archive = JSON.parse(readFileSync(join(directory, "episodes.json"), "utf8"));
-report.issues = explainIssues(report.issues, [...archive, ...manifest.shows.flatMap(s => s.occurrences ?? [])]);
+report.issues = reviewModel(report, [...archive, ...manifest.shows.flatMap(s => s.occurrences ?? [])]).issues;
 validateReport(report);
 manifest.episodeDigest = createHash("sha256").update(JSON.stringify(archive)).digest("hex");
 writeFileSync(file, JSON.stringify(manifest) + "\n");
