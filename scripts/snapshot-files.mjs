@@ -53,13 +53,11 @@ export async function updateSnapshot(directory, checks, collect) {
         candidate[name] = JSON.parse(original[name]);
       }
     }
-    const validate = () => validateSnapshot(candidate, checks, JSON.parse(original.episodes));
-    if (checks.review) validate();
-    else await result.report.step("validate", validate);
+    const validate = () => validateSnapshot(candidate, checks, JSON.parse(original.episodes), JSON.parse(original.shows));
+    await result.report.step("validate", validate);
     // The report is promoted last. A saved result is public only if the
     // complete commit actually reaches main. Push and Pages are tracked in CI.
-    const report = checks.review ? snapshot.monitoring :
-      result.report.finish(result.changed ? "saved" : "no-change", result.stats);
+    const report = result.report.finish(result.changed ? "saved" : "no-change", result.stats);
     validateReport(report);
     await fs.writeFile(path(work, "monitoring"), JSON.stringify(report) + "\n");
     // The optional, unversioned file is promoted under the same writer lock.
@@ -70,7 +68,7 @@ export async function updateSnapshot(directory, checks, collect) {
     });
     if (oldDisplay && !oldDisplay.isFile()) throw Error("Unexpected display file");
     const stagedDisplay = path(work, "video-display");
-    if (!checks.review) await fs.writeFile(stagedDisplay, JSON.stringify(result.report.videoDisplay ?? []));
+    await fs.writeFile(stagedDisplay, JSON.stringify(result.report.videoDisplay ?? []));
     files.push("monitoring");
     changed.push("monitoring");
 
@@ -91,7 +89,7 @@ export async function updateSnapshot(directory, checks, collect) {
     let replaced = false;
     try {
       for (const name of changed) {
-        if (name === "monitoring" && !checks.review) {
+        if (name === "monitoring") {
           if (oldDisplay) await fs.copyFile(display, join(work, "previous-display"));
           await fs.rename(stagedDisplay, display);
           replaced = true;

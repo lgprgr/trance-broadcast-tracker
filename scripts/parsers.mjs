@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { sources, iso, mediaAllowed } from "./config.mjs";
 import { gdjbEpisode } from "./gdjb.mjs";
-import { cleanHtml, decodeHtml, splitCredit, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./update-data.mjs";
+import { cleanHtml, decodeHtml, splitCredit, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./credits.mjs";
 import { SourceError } from "./request.mjs";
 
 export const digest = value => createHash("sha256").update(value).digest("hex").slice(0, 24);
@@ -33,6 +33,12 @@ export function checkedList(tracks) {
   if (songs.length < 10 || !songs.some(t => !TranceStats.isIdTrack(t))) throw new SourceError("fragment");
   if (tracks.length > 500 || tracks.some(t => !t.artist || !t.title || /https?:\/\/|<[^>]+>/.test(t.artist + t.title))) {
     throw new SourceError("credit");
+  }
+  let previous = -1;
+  for (const { startSeconds } of tracks) {
+    if (startSeconds == null) continue;
+    if (!Number.isSafeInteger(startSeconds) || startSeconds <= previous) throw new SourceError("duplicate");
+    previous = startSeconds;
   }
   const half = tracks.length / 2;
   if (Number.isInteger(half) && tracks.slice(0, half).every((t, i) =>
@@ -123,12 +129,15 @@ export function parseFeed(id, xml, runReader = execFileSync) {
   return { title: feed.title, author: feed.author, items, rejected: feed.items.length - items.length };
 }
 
-export function rssTracks(id, item) {
+export function rssTracks(id, item, info = {}) {
   if (sources[id].primary !== "rss" || !item.notes) return;
   const text = plain(item.notes);
   const confirmation = id === "ptr" ? text.match(/pure trance radio (?:episode |podcast )?#?(\d+)/i) :
     id === "perfecto" ? text.match(/playlist\s*:\s*(?:episode )?#?(\d+)/i) : null;
-  if (confirmation && +confirmation[1] !== item.number) throw new SourceError("conflict");
+  if (confirmation && +confirmation[1] !== item.number) {
+    info.notesNumber = Number(confirmation[1]);
+    throw new SourceError("conflict");
+  }
   if ((id === "ptr" || id === "perfecto") && !confirmation && item.number) throw new SourceError("unconfirmed");
   if (/(?:read more|show more|continue reading|\.\.\.|…)\s*$/i.test(text)) throw new SourceError("fragment");
   if (id === "gdjb") {
@@ -157,36 +166,4 @@ export function articleTracks(entry, html, url) {
     return checkedList(parseTracklist(html, number));
   }
   return checkedList(fsoeEpisode(entry, html, url)?.tracklist);
-}
-
-export function cueListings(id, html) {
-  const config = sources[id], entries = [];
-  for (const [, path, label] of html.matchAll(/href="(\/\?page=tracklist[^"]+)"\s+title="([^"]+)"/gi)) {
-    const title = decodeHtml(label), url = decodeHtml(path);
-    if (!url.startsWith("/?page=tracklist&folder=" + config.cue + "&filename=") ||
-        !config.alias.test(title) || /[&#]/.test(url.split("filename=")[1])) continue;
-    const date = title.match(/\((20\d\d-\d\d-\d\d)\)/)?.[1];
-    entries.push({ title, date, number: numberOf(id, title), url: "https://cuenation.com" + url });
-  }
-  if (!entries.length) throw new SourceError("layout");
-  return entries;
-}
-
-export function cueTracks(id, html, listing) {
-  const title = cleanHtml(html.match(/<title>(.*?)<\/title>/is)?.[1] ?? "");
-  if (!sources[id].alias.test(title) || numberOf(id, title) !== listing.number ||
-      listing.date && !title.includes(listing.date)) throw new SourceError("conflict");
-  const tracks = [];
-  for (const [, row] of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
-    const credit = row.match(/class="performertitle">([\s\S]*?)<\/td>/i);
-    if (!credit) continue;
-    const value = cleanHtml(credit[1]);
-    const offset = row.match(/class="timeindex[^"]*">\[([\d:]+)\]/i)?.[1];
-    const startSeconds = offset && seconds(offset);
-    if (id !== "asot" && /^(?:(?:FSOE|Group Therapy|Vonyc Sessions|Sun:Sets|PRISMATIC|Planet Perfecto|Resonation|Pure Trance(?: Radio)?|GDJB|Global DJ Broadcast) - )?(?:Intro|Outro)$/i.test(value)) continue;
-    const theme = id === "asot" && value.match(/^ASOT - (Intro|Outro)$/i);
-    const track = theme ? { artist: "Armin van Buuren", title: "A State of Trance (" + theme[1] + ")" } : identified(value);
-    tracks.push({ ...track, ...(startSeconds != null && { startSeconds }) });
-  }
-  return checkedList(tracks);
 }

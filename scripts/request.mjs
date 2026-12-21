@@ -20,7 +20,6 @@ export function requests(fetchImpl = fetch, key = process.env.YOUTUBE_API_KEY, p
     const youtube = host === "youtube.googleapis.com";
     if (youtube && !key) throw new SourceError("api-key");
     if (limited.has(host) || outages.get(host) >= 2) throw new SourceError("deferred");
-    if (host === "cuenation.com" && stats.requests) await pause(150);
     for (let attempt = 0; attempt < 2; attempt++) {
       stats.requests++;
       if (attempt) stats.retries++;

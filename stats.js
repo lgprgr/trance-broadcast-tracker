@@ -27,7 +27,9 @@
   function hasChapter(episode, track) {
     const seconds = track.startSeconds;
     const video = episode.broadcast;
-    return Number.isSafeInteger(seconds) && seconds >= 0 && video && (episode.timing || seconds < video.durationSeconds) &&
+    if (episode.tracklistSource?.startsWith("https://www.youtube.com/watch?v=") &&
+        !episode.tracklistSource.endsWith("=" + video?.videoId)) return false;
+    return Number.isSafeInteger(seconds) && seconds >= 0 && video && (video.durationSeconds == null ? !!episode.tracklistSource : seconds < video.durationSeconds) &&
       /^[\w-]{11}$/.test(video.videoId);
   }
 

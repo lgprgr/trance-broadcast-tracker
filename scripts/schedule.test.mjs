@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scheduledBroadcast, collectEpisodes, updateAnnouncements } from "./update-data.mjs";
+import "../shows.js";
 import "../schedule.js";
 
 const { calendar, countdown, regularStart } = TranceSchedule;
@@ -12,11 +12,6 @@ const show = () => ({ id: "abgt", latestEpisode: { number: 707, date: "2026-12-1
   nextEpisode: { number: 708, date: "2026-12-18" } });
 const stream = { title: "Group Therapy 708 with Above & Beyond and Guest",
   videoId: "abcdefghijk", number: 708, startsAt: instant(0) };
-const channelId = "UCVE-ybBDg3UHSUylEVdPAsw";
-const player = (live, details) => ({
-  videoDetails: { title: stream.title, videoId: stream.videoId, channelId, ...details },
-  microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { startTimestamp: instant(0), ...live } } },
-});
 
 test("the 24-hour highlight and final-hour pulse are independent of local midnight", () => {
   const card = (ms, tz = zone) => calendar(show(), start - ms, tz).upcoming;
@@ -73,52 +68,18 @@ test("announcement overrides the habitual day, early end restores regular weekda
   assert.equal(result.upcoming.date, "2026-12-25");
 });
 
-test("an announced longer show stays live through refresh and blocks early imports", async t => {
-  t.mock.method(console, "warn", () => {});
+test("an announced longer show stays live until its own end", () => {
   const s = show();
-  const shows = { shows: [s] };
   s.announcement = { ...stream, startsAt: instant(30), endsAt: instant(210) };
   const at = offset => calendar(s, start + offset * minute, zone);
   assert.equal(at(0).upcoming.live, false);
   assert.equal(at(30).upcoming.live, true);
-  const now = new Date(instant(160));
-  await updateAnnouncements(shows, now, () => new Response(null, { status: 503 }));
   assert.equal(at(209).upcoming.live, true);
-  let calls = 0;
-  await collectEpisodes(shows, [], "2026-12-18", () => { calls++; }, now);
-  assert.equal(calls, 0);
   assert.equal(at(210).pending[0].number, 708);
   assert.equal(at(210).upcoming.date, "2026-12-25");
 });
 
-test("use a preannounced end or premiere length and reject invalid or elapsed lengths", () => {
-  const read = (fields, details) => scheduledBroadcast(player(fields, details), new Date(instant(-1)));
-  assert.equal(read({ scheduledEndTime: instant(180) }).endsAt, instant(180));
-  assert.equal(read({ endTimestamp: instant(95) }).endsAt, instant(95));
-  assert.equal(read({}, { isUpcoming: true, lengthSeconds: "9000" }).endsAt, instant(150));
-  assert.equal(read({ endTimestamp: instant(-1) }).endsAt, undefined);
-  assert.equal(read({}, { lengthSeconds: "45" }).endsAt, undefined);
-  assert.equal(scheduledBroadcast(player({}, { isLive: true }), new Date(instant(1))), null);
-});
-
-test("older missing tracklists stay separate and the latest schedule survives rollover", async t => {
-  t.mock.method(console, "warn", () => {});
-  const s = show();
-  s.latestEpisode = { number: 706, date: "2026-12-04" };
-  s.nextEpisode = { number: 707, date: "2026-12-11" };
-  s.announcement = stream;
-  const active = calendar(s, start + 60 * minute, zone);
-  assert.equal(active.upcoming.live, true);
-  assert.deepEqual(active.pending.map(t => t.number), [707]);
-  const after = new Date(instant(121));
-  await updateAnnouncements({ shows: [s] }, after, () => new Response(null, { status: 503 }));
-  assert.equal(s.announcement, undefined);
-  assert.deepEqual(calendar(s, +after, zone).pending.map(t => t.number), [707, 708]);
-  assert.equal(calendar(s, start + 400 * 86400000, zone).upcoming.date.slice(0, 4), "2028");
-});
-
-test("GDJB follows Eastern noon and retries missing broadcasts without inferring numbers", async t => {
-  t.mock.method(console, "warn", () => {});
+test("GDJB follows Eastern noon without inferring numbers", () => {
   assert.equal(regularStart("gdjb", "2026-07-02"), Date.parse("2026-07-02T16:00:00Z"));
   const sample = { id: "gdjb", latestEpisode: { date: "2026-12-17", number: null },
     nextEpisode: { date: "2026-12-24", number: null } };
@@ -126,17 +87,4 @@ test("GDJB follows Eastern noon and retries missing broadcasts without inferring
   const { pending, upcoming } = calendar(sample, +now, zone);
   assert.equal(upcoming.start, Date.parse("2026-12-31T17:00:00Z"));
   assert.deepEqual(pending, [{ show: "gdjb", number: null, date: "2026-12-24", pending: true }]);
-  let requests = 0;
-  const request = () => { requests++; return { ok: false, status: 503 }; };
-  const schedule = { shows: [sample] };
-  await updateAnnouncements(schedule, now, request);
-  assert.equal(requests, 0);
-  const episodes = [];
-  for (const date of ["2026-12-24", "2026-12-25"]) {
-    const result = await collectEpisodes(schedule, episodes, date, request, new Date(date + "T19:01Z"));
-    assert.equal(result.changed, false);
-    assert.deepEqual(sample.nextEpisode, { date: "2026-12-24", number: null });
-    assert.deepEqual(episodes, []);
-  }
-  assert.equal(requests, 2);
 });

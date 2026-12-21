@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateSnapshot } from "./snapshot.mjs";
-import { aggregateStats, episodeSources } from "./update-data.mjs";
+import { aggregateStats } from "./credits.mjs";
 
 const directory = process.argv[2] ?? "data";
 const load = name => JSON.parse(readFileSync(join(directory, name + ".json"), "utf8"));
@@ -13,7 +13,7 @@ const shows = load("shows");
 let episodes = load("episodes");
 const stats = load("stats");
 const previous = process.argv[3] && JSON.parse(readFileSync(process.argv[3], "utf8"));
-validateSnapshot({ shows, episodes, stats }, { aggregateStats, episodeSources }, previous);
+validateSnapshot({ shows, episodes, stats }, { aggregateStats }, previous);
 console.log("Verified", episodes.length, "episodes and statistics for snapshot", shows.updatedAt);
 
 episodes = episodes.filter(e => e.status !== "CANCELLED");

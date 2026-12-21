@@ -1,8 +1,7 @@
-import { day, iso, settings, sources } from "./config.mjs";
+import { day, iso, settings, sources, gdjbPlayer } from "./config.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
-import { combine } from "./reconcile.mjs";
 
 const reasons = new Set(["api-key", "http", "empty", "oversize", "timeout", "offline", "rate-limit",
   "fragment", "credit", "duplicate", "numbering", "layout", "publisher", "xml", "xml-timeout", "media", "conflict",
@@ -15,59 +14,12 @@ export function publicTitle(value) {
 }
 const runNumber = value => /^\d{1,18}$/.test(value) ? String(value) : "0";
 
-export function publicCredit(track, position) {
-  return { position, title: publicTitle(track.artist + " – " + track.title) };
-}
-// Editing needs lossless text. Never use a shortened diagnostic as a credit.
-export function creditText(value) {
-  return typeof value === "string" && value.length <= 200 && value.trim() === value &&
-    /^[\p{L}\p{M}\p{N} .,:+&()#–—'’"!?%/_\[\]*-]+$/u.test(value) &&
-    !/https?:|www\.|\/\/|^\/|\/\.|token|cookie|secret|authorization|bearer|password|api[ _-]?key|[a-z0-9_-]{26}/i.test(value);
-}
-
-// Only a substantive change can invalidate an acknowledgement. In
-// particular, another identical run must not refill the owner's inbox.
-export function evidenceRef(issue, entry) {
-  const { checked, last, count, reviewedAt, retries, examined, accepted, skipped, ...facts } = issue;
-  if (issue.code === "discrepancy" && entry?.trackSources) {
-    facts.credits = ["PRI", "SEC"].map(role =>
-      entry.trackSources[role]?.tracks.map(t => [t.artist, t.title]));
-  }
-  return digest(JSON.stringify(facts));
-}
-
-// Only fixed public directory addresses from the approved configuration.
 export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, {
   officialLink: s.primary === "youtube" ? "https://www.youtube.com/channel/" + s.channel : s.index ?? s.feed,
-  cueLink: "https://cuenation.com/?page=cues&folder=" + s.cue,
+  detailsLink: s.details === "youtube" ? "https://www.youtube.com/channel/" + s.channel :
+    s.details === "gdjb" ? gdjbPlayer : s.feed,
   primaryType: s.primary,
 }]));
-
-// Enrich only the current issue list at Pages build time. Reuse the actual
-// matching boundaries, without copying tracklists into 90 days of runs.
-export function explainIssues(issues, entries) {
-  const byId = new Map(entries.map(entry => [key(entry), entry]));
-  return issues.map(issue => {
-    const entry = byId.get(issue.episode);
-    const result = { ...issue, ...directories[issue.show] };
-    if (!entry) return result;
-    Object.assign(result, { date: entry.date, number: entry.number, tracks: entry.tracklist?.length });
-    const { PRI, SEC } = entry.trackSources ?? {};
-    if (issue.code !== "discrepancy" || !issue.conflicts || !PRI || !SEC) return result;
-    const { ranges } = combine(PRI.tracks, SEC.tracks, entry.show);
-    if (ranges.length !== issue.conflicts) return result;
-    const rows = (tracks, from, end) => tracks.slice(from, Math.min(end, from + 80))
-      .map((track, n) => publicCredit(track, from + n + 1));
-    result.comparison = {
-      pri: PRI.tracks.length, sec: SEC.tracks.length, legacy: !!PRI.legacy, timing: entry.timing,
-      truncated: ranges.length > 40 || ranges.some(([a, i, b, j]) => i - a > 80 || j - b > 80),
-      groups: ranges.slice(0, 40).map(([a, i, b, j]) => ({
-        pri: rows(PRI.tracks, a, i), sec: rows(SEC.tracks, b, j),
-      })),
-    };
-    return result;
-  });
-}
 
 export function nextRun(time, config = settings) {
   const base = Math.floor(+time / day) * day;
@@ -121,7 +73,6 @@ export class Monitor {
     const issue = { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
       last: this.run.start, count, level: maintenance || code === "source" && count >= this.config.failures
         ? "maintenance" : "warning", ...evidence };
-    if (old?.checked?.ref && old.checked.ref === evidenceRef(issue, entry)) issue.checked = old.checked;
     this.issues.set(id, issue);
   }
   resolve(id) {
@@ -146,6 +97,7 @@ export class Monitor {
     try {
       const result = await action(info);
       if (!this.failed.has(id)) this.resolve(id);
+      if (operation.startsWith("youtube-")) this.resolve("source/workflow/youtube");
       this.event(show, operation, entry, result == null ? "pending" : "accepted", info);
       return result;
     } catch (error) {
@@ -156,29 +108,14 @@ export class Monitor {
       const failure = error instanceof SourceError && reasons.has(error.code) ? error : new SourceError("parser");
       const detail = { ...info, reason: failure.code, status: failure.status || info.status || 0,
         retries: failure.retries || info.retries || 0 };
-      if (failure.code === "manual") {
-        this.event(show, operation, entry, "skipped", detail);
-      } else if (operation === "reconcile" && failure.code === "conflict") {
-        this.event(show, operation, entry, "rejected", detail);
-        const blocked = failure.blocked;
-        const evidence = { reason: "conflict" };
-        if (blocked?.proposed && entry?.tracklist?.[blocked.position - 1]) {
-          const { proposed, position, rule } = blocked;
-          const role = proposed.identifiedBy;
-          evidence.blocked = {
-            rule, provider: role,
-            current: publicCredit(entry.tracklist[position - 1], position),
-            proposed: publicCredit(proposed, role === "SEC" ? proposed.secondaryPosition : proposed.primaryPosition),
-          };
-        }
-        this.issue("discrepancy", show, operation, entry, evidence);
-      } else if (missingOK && failure.status === 404) {
+      if (missingOK && failure.status === 404) {
         this.event(show, operation, entry, "pending", detail);
         if (!this.failed.has(id)) this.resolve(id);
       } else {
         this.failed.add(id);
         this.event(show, operation, entry, "rejected", detail);
-        this.issue("source", show, operation, entry, detail);
+        if (failure.code === "api-key") this.issue("source", "workflow", "youtube", null, detail);
+        else this.issue("source", show, operation, entry, detail);
       }
     }
   }
@@ -197,11 +134,10 @@ export class Monitor {
           JSON.stringify(times(prior)) !== JSON.stringify(times(entry))) this.run.times++;
       const allowed = ["title", "date", "number", "startsAt", "endsAt", "actualStart", "actualEnd",
         "streams", "releasedAt", "status", "hidden", "videoId", "broadcast", "podcast", "tracklist",
-        "timing", "sources", "trackSources", "guest", "edition", "special", "evidence", "originalDate"];
+        "tracklistSource", "sources", "review", "guest", "edition", "special", "evidence", "originalDate"];
       this.run.changes.push({ show: entry.show, episode: key(entry), action: prior ? "updated" : "created",
         fields: allowed.filter(k => fields.includes(k)), tracks: entry.tracklist?.length ?? 0,
-        timing: entry.timing ?? null, pri: entry.trackSources?.PRI?.tracks.length ?? 0,
-        sec: entry.trackSources?.SEC?.tracks.length ?? 0 });
+        timed: times(entry).filter(n => n !== null).length });
     }
   }
   finish(save, stats = {}) {
@@ -221,7 +157,6 @@ export class Monitor {
     run.status = failed ? "failed" : run.errors ? "maintenance" : run.warnings ? "warning" : "healthy";
     const runs = (this.previous.runs ?? []).filter(r => Date.parse(r.start) > +this.now - day * config.historyDays);
     return { generated: run.finish, lastSave: failed ? this.previous.lastSave : run.start,
-      ...(this.previous.lastReview && { lastReview: this.previous.lastReview }),
       schedule: { utcHours: config.utcHours, minute: config.minute }, next: iso(nextRun(this.now, config)),
       ...(this.videoChecks && !failed && { videoChecks: this.videoChecks }),
       ...(this.videoDigest && !failed && { videoDigest: this.videoDigest }),
@@ -234,26 +169,26 @@ export class Monitor {
 // Provider-controlled titles are the only free text. All other strings are
 // public identifiers, enums or UTC calendar values.
 const fields = new Set((
-  "checked lastReview at choice saved via artist song changed manualEdition cuePosition reviewed handled pending controls evidence " +
+  "checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
-  "level reason status retries accepted examined skipped rejected timed ref candidates countCandidates title " +
-  "provider primaryNumber secondaryNumber difference limit behind listings blocked position rule current proposed reviewedAt " +
-  "comparison groups legacy truncated primaryType officialLink cueLink number " +
+  "level reason status retries accepted examined skipped rejected timed ref candidates title " +
+  "number notesNumber videoId " +
   "refresh total requested reused verified remaining overdue expired batches oldestDays " +
-  "missingList conflicts expected observed minutes from to restored id attempt trigger revision start config steps " +
+  "expected observed from to restored id attempt trigger revision start config steps " +
   "checks changes recovery resolved shows created updated replays tracks times deployment save name ms outcome " +
-  "action fields timing pri sec dates expired unresolved date due replay primary secondary finish requests errors warnings"
+  "action fields dates unresolved date due finish requests errors warnings"
 ).split(" "));
 export function validateReport(report) {
   function valid(value, field) {
-    if (field === "officialLink" || field === "cueLink") {
+    if (field === "videoId" && value !== undefined && !/^[\w-]{11}$/.test(value)) throw Error("Invalid recording");
+    if (field === "officialLink" || field === "detailsLink") {
       if (!Object.values(directories).some(row => row[field] === value)) throw Error("Unknown public directory");
       return;
     }
     if (value == null || typeof value === "boolean" || Number.isFinite(value)) return;
     if (Array.isArray(value)) return value.forEach(v => valid(v, field));
     if (typeof value === "string") {
-      if (field === "artist" || field === "song" ? creditText(value) : field === "title" ? value === publicTitle(value) :
+      if (field === "title" ? value === publicTitle(value) :
           /^[\w./:+-]{0,200}$/.test(value) && !/\/\/|token|password|secret|cookie|bearer|authorization/i.test(value)) return;
     } else if (typeof value === "object") {
       for (const [k, child] of Object.entries(value)) {
@@ -288,7 +223,7 @@ export function validateReport(report) {
 }
 
 
-// A failed checkout or push cannot publish its own report. Reconcile the
+// A failed checkout or push cannot publish its own report. Check the
 // previous attempt on the next run, using only public Actions status fields.
 export async function previousRuns(report, fetchImpl) {
   const { previous, run } = report;

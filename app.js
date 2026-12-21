@@ -189,7 +189,7 @@ function renderDataStatus(shows) {
     field.textContent = date.toLocaleString("en-US", {
       month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: visitorZone,
     });
-    const detail = selector === "#last-check" ? "Check for broadcast updates started" : "TBT data last changed, including manual corrections";
+    const detail = selector === "#last-check" ? "Check for broadcast updates started" : "TBT data last changed";
     field.dataset.tip = detail + " · " + date.toLocaleString("en-US", {
       dateStyle: "full", timeStyle: "long", timeZone: visitorZone,
     });
@@ -764,7 +764,7 @@ function upcomingLinks(show, next) {
 }
 
 function renderTracklist(episode, badges) {
-  const sources = (episode.sources ?? [])
+  const sources = (episode.tracklistSource ? [episode.tracklistSource] : episode.sources ?? [])
     .filter(url => /^https:\/\/(?:futuresoundofegypt\.com|www\.freezenet\.ca|music\.apple\.com|www\.mixesdb\.com|cuenation\.com|watchthedj\.com|miroppb\.com|tranceattack\.net|www\.astateoftrance\.com)\//.test(url))
     .map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${new URL(url).hostname.replace(/^www\./, "")}</a>`);
   const note = sources.length ? `<p class="track-sources">Tracklist from ${sources.join(" · ")}. Coverage may be partial.</p>` : "";
@@ -813,7 +813,7 @@ function episodeSubtitle(entry) {
 
 function episodeButton(entry, showId, id, multipart) {
   const display = videoDisplay.get(entry.broadcast?.videoId ?? entry.videoId);
-  if (display && !entry.manual && !entry.broadcast?.manual) {
+  if (display && !entry.manual && !entry.broadcast?.manual && (entry.review?.episode ?? "new") === "new") {
     entry = { ...entry, ...(entry.id && !entry.title && { title: display.title }),
       ...(entry.broadcast && { broadcast: { ...entry.broadcast, ...display } }) };
   }

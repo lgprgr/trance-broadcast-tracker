@@ -3,7 +3,7 @@ import { sources, settings } from "./config.mjs";
 import { youtube, gdjb } from "./providers.mjs";
 import { Monitor } from "./monitor.mjs";
 import { requests, SourceError } from "./request.mjs";
-import { parseFeed, parseNotes, rssTracks, cueListings, cueTracks, articleLinks, articleTracks } from "./parsers.mjs";
+import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks } from "./parsers.mjs";
 
 const client = requests();
 const get = async url => (await client.get(url)).text;
@@ -43,12 +43,6 @@ async function sample(id, config) {
     const check = report.run.checks.at(-1);
     data.player = show.player && !report.failed.size || [check.reason, check.status];
   }
-  try {
-    const entries = cueListings(id, await get("https://cuenation.com/?page=cues&folder=" + config.cue));
-    const listing = entries.filter(x => x.date && (x.number || id === "gdjb"))
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
-    data.cue = [listing.number, listing.date, ...counts(cueTracks(id, await get(listing.url), listing))];
-  } catch (error) { data.cue = reason(error); }
   console.log(JSON.stringify(data));
 }
 const selection = Object.keys(sources).filter(id => process.argv.length === 2 || process.argv.includes(id));

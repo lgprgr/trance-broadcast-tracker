@@ -9,13 +9,13 @@ const node = (tag, text, style) => {
   if (style) el.className = style;
   return el;
 };
-const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 $("zone").options[0].textContent = localZone.replaceAll("_", " ");
 function formatted(value) {
   return new Date(value).toLocaleString(undefined, {
     timeZone: $("zone").value === "UTC" ? "UTC" : localZone,
     year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-    second: "2-digit", timeZoneName: "short",
+    timeZoneName: "short",
   });
 }
 function time(value) {
@@ -28,13 +28,6 @@ function time(value) {
 $("zone").onchange = () => {
   for (const stamp of document.querySelectorAll("time")) stamp.textContent = formatted(stamp.dateTime);
 };
-function age(ms) {
-  const minutes = Math.max(0, Math.floor(ms / 60000));
-  if (!minutes) return "under a minute";
-  if (minutes < 60) return minutes + " min";
-  const hours = Math.floor(minutes / 60);
-  return hours < 24 ? hours + "h " + minutes % 60 + "m" : Math.floor(hours / 24) + "d " + hours % 24 + "h";
-}
 const duration = ms => (ms / 1000).toFixed(1) + "s";
 const get = async url => {
   const result = await fetch(url, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(12000) });
@@ -58,423 +51,185 @@ function download(data) {
   };
   return exportButton;
 }
-function details(title, data) {
-  const box = node("details");
-  box.append(node("summary", title));
-  if (data) box.append(node("pre", JSON.stringify(data, null, 2)));
-  return box;
-}
-const primaryName = i => ({ article: "official episode articles", youtube: "official YouTube channel",
-  rss: "publisher’s podcast feed" })[i.primaryType] || "primary source";
-const showName = id => globalThis.TranceShows?.shows[id]?.name ?? (id === "workflow" ? "Tracker" : id.toUpperCase());
-function subject(i) {
-  const suffix = i.episode?.slice(i.show.length + 1);
-  const number = i.number ?? (/^\d+$/.test(suffix) ? suffix : null);
-  const date = i.date ?? (/^\d{4}-\d\d-\d\d$/.test(suffix) ? suffix : null);
-  return [showName(i.show), number && "#" + number, date?.replaceAll("-", "‑"), !date && !number && suffix].filter(Boolean).join(" · ");
-}
-const sourceNames = {
-  "cue-secondary": "CueNation tracklist", "cue-index": "CueNation episode list",
-  "rss-feed": "publisher’s podcast feed", "rss-primary": "podcast tracklist", "rss-replay": "podcast audio",
-  "article-index": "official article list", "article-primary": "official episode article",
-  "youtube-upcoming": "YouTube upcoming broadcasts", "youtube-recent": "recent YouTube videos",
-  "youtube-primary": "YouTube description", "youtube-metadata": "YouTube video details",
-  "youtube-replay": "YouTube replay", "youtube-refresh": "YouTube recording check",
-  "gdjb-player": "official live player", reconcile: "tracklist comparison",
-  youtube: "YouTube listing", rss: "podcast listing", gdjb: "official schedule",
-};
-function explain(i) {
-  const primary = primaryName(i);
-  const source = sourceNames[i.operation] || "source";
-  const result = (type, title, why, kept, action) => ({ type, title, why, kept, action });
-  if (i.code === "manual") {
-    const edition = i.operation === "cue-secondary";
-    return result("Manual choices", edition ? "Chosen CueNation edition" :
-      i.reviewed ? "Protected track credits" : "New information about a protected credit",
-      edition ? "You selected a recording for this episode." : "The original source warning has cleared. Your choices remain protected.",
-      "Normal checks continue within the original time limits.",
-      edition ? "Remove the preference to return to normal selection. Existing imports stay saved." :
-        "Compare the current primary credit with the saved play. Keep, change or undo your choice below.");
-  }
-  if (i.code === "source-gap") {
-    const behind = i.behind === "SEC" ? "CueNation" : "the " + primary;
-    return result("Source gaps", (i.behind === "SEC" ? "CueNation" : "Primary source") + " is " + i.difference + " episodes behind · Primary #" + i.primaryNumber + " vs CueNation #" + i.secondaryNumber,
-      "The " + primary + " lists #" + i.primaryNumber + ". CueNation lists #" + i.secondaryNumber +
-      ". A gap of " + i.limit + " or more in either direction triggers this warning. It compares the latest published numbers, not the number of missing tracklists.",
-      "The tracker keeps both sources and checks again on the next run. This comparison alone changes no episodes.",
-      "Open both listings below. If " + behind +
-      " has a newer episode than shown here, send the listing and this diagnostic for a check of the show mapping or number reader. If the numbers match, the publisher may be behind. You can wait for it to catch up.");
-  }
-  if (i.code === "ambiguous" && i.operation === "cue-secondary") {
-    if (i.manualEdition?.at && i.reviewed && !i.reason) return result("Episode matches", "CueNation edition selected",
-      "You selected one recording for this episode.", "The next eligible check will use that edition.",
-      "If the edition is wrong, choose another or remove your preference.");
-    if (i.reason) return result("Episode matches", i.reason === "changed" ? "The CueNation editions changed" :
-      "Your CueNation edition is missing", "The latest listings differ from the ones you reviewed.",
-      "Your choice stays protected. A missing edition cannot be replaced automatically.",
-      "Check the date and recording against the available editions below.");
-    return result("Episode matches", i.countCandidates + " CueNation listings match this episode",
-      "The tracker found more than one possible edition when looking for an extra tracklist and track times on CueNation. It cannot tell which recording matches. This affects the whole episode.",
-      "The tracker skipped the credits and times from these candidates. The saved episode is unchanged.",
-      "Compare the date, guests and length with the broadcast. Select an edition only when it matches. If these are different cuts, keep them separate.");
-  }
-  if (i.code === "ambiguous") return result("Episode matches", i.operation === "cue-number" ?
-    "Another episode already has this CueNation number" : "Uncertain match for a " + source,
-    i.title || "The listing could refer to a different slot, replacement or extra edition.",
-    "The tracker held the uncertain match to prevent duplicate plays.",
-    "Check the date and edition against the official schedule. If it is a separate special, send both links with the diagnostic.");
-  if (i.code === "discrepancy") {
-    const b = i.blocked;
-    if (i.reason === "conflict") return result("Protected credits",
-      b ? "A proposed change would affect track #" + b.current.position : "A proposed change conflicts with the saved tracklist",
-      b?.rule === "manual-credit" ? "The tracker could not safely locate your protected play in the proposed list." :
-      b?.rule === "uncertain-id" ? "There are too few reliable neighboring credits to identify the unknown track safely." :
-      b?.rule === "missing-reference" ? "The new identification lacks a source reference." :
-      "The proposed list would change a protected credit or its position. An extra intro, for example, can shift all later tracks.",
-      "The tracker rejected this list update and kept the saved order and times.",
-      "Check where the recordings start. Compare this position and the surrounding tracks. If an extra intro or a different cut explains the shift, share the two lists for review before changing any credits.");
-    const n = i.conflicts;
-    const rejected = (i.rejected || []).map(role => role === "SEC" ? "CueNation" : "primary").join(" and ");
-    const held = rejected ? "The new " + rejected + " list failed a completeness check. It may be shorter, lose known credits or times, or have too few matching tracks. The previous version was retained. " : "";
-    const c = i.comparison;
-    return result("Track differences", n ? n + (n === 1 ? " section differs" : " sections differ") + " between the primary list and CueNation" : "The new " + rejected + " list was held back",
-      held + (n ? "Each section is a stretch of credits the tracker could not confidently match in order. One section may contain several tracks. Differences can be as small as a spelling change or as significant as a different remix." : ""),
-      (n ? "Your saved choices come first. Elsewhere the tracker favors the primary credits and skips uncertain CueNation additions. " : "") +
-      (c ? "The episode has " + i.tracks + " saved tracks. " + (c.timing ? "Track times come only from " +
-        (c.timing === "PRI" ? "the primary list" : "CueNation") + ". Unmatched times stay blank." : "No track times are available.") : ""),
-      c ? "Choose a credit for each saved play you want to fix. Other plays stay open. Accepting a credit protects both artist and title. Editing locks only the fields you change." :
-        "Compare the source lists. A shorter or reordered tracklist needs a separate check before changing the archive.");
-  }
-  if (i.code === "source" || i.code === "video-refresh") {
-    const video = i.code === "video-refresh";
-    const causes = {
-      "api-key": "The updater could not find its YouTube credential.",
-      "rate-limit": "The provider is limiting requests.", timeout: "The provider took too long to respond.",
-      offline: "The provider could not be reached.", empty: "The response was empty.",
-      layout: "The page did not contain the expected episode information.", xml: "The feed was unreadable.",
-      "xml-timeout": "The feed reader ran out of time.", media: "The audio sample could not be confirmed as a full recording.",
-      identity: "The publisher, channel or episode identity did not match.", unavailable: "The video was missing or could not be confirmed as playable.",
-      unconfirmed: "There was not enough information to confirm the episode.", conflict: "The source details conflict with the expected episode or duration.",
-      fragment: "The list appears incomplete.", duplicate: "The list contains repeated data or times.",
-      numbering: "The track numbering is inconsistent.", credit: "A track credit could not be read.",
-      publisher: "The feed identity did not match this show.", http: "The provider returned an error.",
-    };
-    return result("Source checks", video ? "A saved YouTube video could not be verified" : "Could not verify the " + source,
-      (causes[i.reason] || "The tracker could not safely read this response.") + (i.status ? " HTTP " + i.status + "." : ""),
-      "Saved data was retained. The updater retries eligible checks automatically.",
-      i.reason === "api-key" || i.status === 403 && i.operation.startsWith("youtube") ? "Check the Actions secret, YouTube API access and project quota. Never share the key." :
-      video ? "Open the recording and check its channel, visibility, episode number and length. Share the diagnostic if the recording is correct." :
-      "Open the source and check the episode number and format. If it looks correct and the warning repeats, send the diagnostic so the reader can be checked.");
-  }
-  const other = {
-    "missing-primary": ["Primary tracklist missing", "The primary check window ended. " +
-      ({ "secondary-only": "Only CueNation supplied a list.", failed: "A primary check failed.", pending: "No primary list was found." }[i.reason] || ""),
-      "Any saved list stays visible. CueNation can still supply information during its own window.",
-      "Check the " + primary + " for a late tracklist. Share the official link if it has appeared."],
-    "missing-list": ["No tracklist by the deadline", "Neither list arrived during the check windows.", "The episode remains on file.", "If a list exists, share the source link for manual review."],
-    "missing-evidence": ["No evidence this episode aired", "Only the recurring schedule supports this episode.", "The slot is hidden but preserved.", "Check for a skipped week or special. Share any confirmed replay or tracklist."],
-    shift: ["Broadcast times have shifted", "Several regular broadcasts differ from the schedule by " + i.minutes + " minutes.", "The weekly rule stays unchanged.", "Check the broadcaster’s local clock and whether the change is permanent."],
-    gap: ["A scheduled check may have been missed", "The interval between updates exceeded the schedule.", "The updater recovers slots within their original deadlines.", "Check the run history for missed dates and expired checks."],
-    "refresh-delay": ["Video checks are overdue", i.overdue + " videos have reached the refresh target.", "Expired labels fall back to the archive.", "Check recent runs and YouTube quota."],
-    display: ["Temporary video details unavailable", "The previous display file was missing or invalid.", "The archive stays available while the file rebuilds.", "Check the previous run’s video artifact if this repeats."],
-    deployment: ["The last publication failed", "Pages did not finish deploying.", "Visitors may see an older version.", "Check the failed deployment in GitHub Actions and rerun it after fixing the error."],
-    "missing-report": ["An earlier run has no saved report", "That run was interrupted or could not finish.", "The last saved report remains available.", "Check the affected run in GitHub Actions for a cancellation or failed save."],
-    unsafe: ["Update could not be saved", "The candidate failed a safety check or write.", "The last validated snapshot remains the reference.", "Check validation, permissions and concurrent edits before retrying."],
-    rule: ["Weekly schedule needs confirmation", "The weekly rule changed.", "Automatic recovery for the affected show paused.", "Confirm the new rule and effective date before resuming."],
-  };
-  return result("Other checks", ...(other[i.code] || ["Review needed", "An unexpected check needs review.", "See the last saved report.", "Download the diagnostic for investigation."]));
-}
-function comparison(box, i) {
-  reviews.editions(box, i);
-  if (i.listings?.length && !i.manualEdition?.pending) {
-    box.append(node("h3", "Possible editions on CueNation"));
-    const list = node("ul");
-    for (const entry of i.listings) list.append(node("li", entry.title));
-    box.append(list);
-  }
-  if (i.controls?.length) {
-    box.append(node("h3", "Protected plays"));
-    for (const row of i.controls) {
-      box.append(node("small", "Primary #" + row.position + " · " + reviews.credit(row)));
-      reviews.play(box, i, row, []);
-    }
-  }
-  const c = i.comparison, b = i.blocked;
-  if (!c && !b) {
-    if (i.conflicts) box.append(node("p", "This report has only the count. No matching pair of saved lists was available for a track breakdown.", "muted"));
-    return;
-  }
-  box.append(node("h3", b ? "First protected position" : "Where the lists differ"));
-  if (c) box.append(node("p", (c.legacy ? "Primary shows the archived list. " : "") +
-    "Each source numbers its own tracks. Choose a credit only for the same play. Leave any others open." +
-    (c.truncated ? " This view shows up to 40 sections and 80 tracks per side in each." : ""), "muted"));
-  const table = node("div", null, "compare");
-  function column(label, tracks) {
-    const col = node("div");
-    col.append(node("b", label));
-    if (!tracks.length) col.append(node("span", "No entry in this section", "muted"));
-    for (const t of tracks) {
-      const line = node("div", null, "credit");
-      line.append(node("span", "#" + t.position, "position"), node("span", reviews.credit(t)));
-      col.append(line);
-    }
-    return col;
-  }
-  const groups = b ? [{pri: [b.current], sec: [b.proposed]}] : c.groups;
-  groups.forEach((g, index) => {
-    const pair = node("div", null, "pair");
-    pair.append(column(b ? "Saved track" : "Section " + (index + 1) + " · Primary list (" + c.pri + " tracks)", g.pri),
-      column(b ? "Proposed by " + (b.provider === "SEC" ? "CueNation" : "the primary list") : "CueNation (" + c.sec + " tracks)", g.sec));
-    table.append(pair);
-    for (const row of g.pri) reviews.play(table, i, row, g.sec);
-  });
-  box.append(table);
-}
-function issueBody(i, message) {
-  const body = node("div", null, "body");
-  reviews.warning(body, i);
-  const info = i.comparison && !i.rejected?.length ? details("Why these tracks were flagged and how changes work") : body;
-  if (info !== body) body.append(info);
-  info.append(node("h3", "What happened"), node("p", message.why));
-  if (i.reviewedAt) {
-    const note = node("p", "Source evidence rechecked separately on ", "muted");
-    note.append(time(i.reviewedAt));
-    info.append(note);
-  }
-  info.append(node("h3", "What the tracker did"), node("p", message.kept),
-    node("h3", "What you can check"), node("p", message.action));
-  const links = node("div", null, "actions");
-  for (const [url, label] of [[i.officialLink, "Open " + primaryName(i)], [i.cueLink, "Open CueNation listings"]]) {
-    if (!url?.startsWith("https://")) continue;
-    const a = node("a", label + " ↗");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    links.append(a);
-  }
-  body.append(links);
-  comparison(body, i);
-  const { officialLink, cueLink, ...issue } = i;
-  const share = node("a", "Link to this issue");
-  share.href = "#issue-" + i.key;
-  links.append(share, download({ issue, explanation: message }));
-  const raw = details("Technical details · UTC", issue);
-  raw.className = "technical";
-  body.append(raw);
-  return body;
-}
-function issueList(issues) {
-  const reviewed = issues.filter(i => i.reviewed).length;
-  $("attention").textContent = "Needs review · " + (issues.length - reviewed);
-  $("reviewed").textContent = "Reviewed · " + reviewed;
-  let showReviewed = false;
-  const priority = issue => issue.level === "maintenance" ? 0 :
-    issue.code === "source-gap" ? 1 : issue.code === "discrepancy" ? 3 : 2;
-  const rows = [], types = new Map();
-  for (const i of [...issues].sort((a, b) => priority(a) - priority(b) || Date.parse(a.first) - Date.parse(b.first))) {
-    const message = explain(i);
-    const box = details(""), summary = box.firstChild;
-    box.id = "issue-" + i.key;
-    const left = node("span"), label = node("span", null, "subject");
-    label.append(node("span", i.reviewed ? "Reviewed" : i.level === "maintenance" ? "Needs attention" : "Warning",
-      "badge " + (i.reviewed ? "healthy" : i.level)), subject(i));
-    left.append(label, node("span", message.title, "headline"));
-    if (i.comparison && (i.handled || i.pending)) left.append(node("small", i.handled + " protected · " + i.pending +
-      " undecided" + (i.comparison.groups.some(g => g.pri.length !== g.sec.length) ? " · Different list lengths" : "")));
-    if (i.changed || i.controls?.some(t => t.saved.changed)) {
-      left.append(node("small", "New evidence for a protected credit", "warning"));
-    }
-    const right = node("span", null, "dates");
-    const first = node("span", "First seen "), last = node("span", "Last seen ");
-    first.append(time(i.first));
-    last.append(time(i.last));
-    if (i.code !== "manual") {
-      right.append(first, last, node("span", (i.reviewed ? "" : "Open for " + age(Date.now() - Date.parse(i.first)) +
-        " · ") + "Seen in " + i.count + (i.count === 1 ? " run" : " runs")));
-    }
-    if (i.checked || i.code === "manual") {
-      const stamp = node("span", i.checked ? "Reviewed " : "Chosen ");
-      stamp.append(time(i.checked?.at ?? i.first));
-      right.append(stamp);
-    }
-    summary.append(left, right);
-    box.ontoggle = () => {
-      if (box.open && box.childElementCount === 1) box.append(issueBody(i, message));
-    };
-    $("issues").append(box);
-    const type = message.type;
-    types.set(type, (types.get(type) ?? 0) + 1);
-    const text = [i.show, subject(i), i.episode, i.date, i.number, message.title, message.why, JSON.stringify(i.comparison),
-      JSON.stringify(i.blocked), JSON.stringify(i.listings), JSON.stringify(i.controls), i.manualEdition?.title].join(" ").toLowerCase();
-    rows.push({ box, type, text, reviewed: !!i.reviewed });
-  }
-  const filter = $("filter"), search = $("search");
-  for (const [type, n] of types) filter.add(new Option(type + " (" + n + ")", type));
-  function apply() {
-    const words = search.value.toLowerCase().trim().split(/\s+/);
-    let visible = 0;
-    for (const row of rows) {
-      row.box.hidden = showReviewed !== row.reviewed || !!filter.value && filter.value !== row.type || !words.every(w => row.text.includes(w));
-      if (!row.box.hidden) visible++;
-    }
-    $("attention").setAttribute("aria-pressed", String(!showReviewed));
-    $("reviewed").setAttribute("aria-pressed", String(showReviewed));
-    $("issues").setAttribute("aria-labelledby", showReviewed ? "reviewed" : "attention");
-    $("count").textContent = !visible && (search.value || filter.value) ? "No matches. Clear the search or change the filter." :
-      showReviewed ? "Checked warnings and saved choices. Checks continue on schedule. Changed evidence returns to Needs review." :
-      !visible ? "Nothing needs your review." : visible + " shown · First seen means when the tracker first noticed the issue.";
-  }
-  for (const id of ["reviewed", "attention"]) $(id).onclick = () => {
-    showReviewed = id === "reviewed";
-    apply();
-  };
-  search.oninput = filter.onchange = apply;
-  apply();
-  function openLinkedIssue() {
-    if (!location.hash.startsWith("#issue-")) return;
-    const box = $(location.hash.slice(1));
-    if (!box) {
-      $("count").textContent = "The linked issue is no longer in the open list.";
-      return;
-    }
-    if (box.hidden) {
-      showReviewed = rows.find(r => r.box === box).reviewed;
-      search.value = filter.value = "";
-      apply();
-    }
-    box.open = true;
-    requestAnimationFrame(() => box.scrollIntoView());
-  }
-  window.addEventListener("hashchange", openLinkedIssue);
-  openLinkedIssue();
-}
-function inspect(run) {
-  const cell = node("td");
-  cell.colSpan = 12;
-  if (run.id !== "0") cell.append(link(run.id), " · ");
-  const { checks, changes, ...summary } = run;
-  cell.append(download(run), details("Run, validation, recovery and save", summary));
-  const rows = [...checks, ...changes];
-  for (const show of [...new Set(rows.map(item => item.show))].sort()) {
-    const items = rows.filter(item => item.show === show);
-    const box = details(showName(show) + " · " + items.length + " operations");
-    for (const id of new Set(items.map(item => item.episode))) {
-      box.append(details(id || "Source listings", items.filter(item => item.episode === id)));
-    }
-    cell.append(box);
-  }
-  return cell;
-}
-function historyTable(runs) {
-  const table = node("table"), head = node("tr");
-  for (const title of ["Check started", "Trigger", "Result", "Duration", "Shows", "New / updated",
-    "Replays", "Tracklists", "Timing", "Warnings", "Errors", "Save"]) head.append(node("th", title));
-  table.append(head);
-  for (const run of [...runs].reverse()) {
-    const row = node("tr"), toggle = node("button", time(run.start)), content = node("tr");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.onclick = () => {
-      if (!content.firstChild) content.append(inspect(run));
-      content.hidden = !content.hidden;
-      toggle.setAttribute("aria-expanded", String(!content.hidden));
-    };
-    const start = node("td");
-    start.append(toggle);
-    row.append(start);
-    for (const value of [run.trigger === "workflow_dispatch" ? "Manual" : run.trigger === "schedule" ? "Scheduled" : "Local", run.status, duration(run.ms), run.shows, run.created + " / " + run.updated,
-      run.replays, run.tracks, run.times, run.warnings, run.errors, run.save === "no-change" ? "No episode changes" : run.save]) {
-      row.append(node("td", value, value === run.status ? run.status : ""));
-    }
-    content.hidden = true;
-    table.append(row, content);
-  }
-  $("history").append(table);
-}
+
 function metric(label, value, note, style) {
-  const box = node("div");
-  box.append(node("dt", label), node("dd", value, style), node("small", note));
-  $("summary").append(box);
-  return box;
+  const row = node("div");
+  row.append(node("dt", label), node("dd", value, style), node("small", note));
+  $("summary").append(row);
 }
-function videoProgress(r) {
-  const box = $("video");
-  box.hidden = false;
-  const header = node("div", null, "row"), completed = r.total - r.remaining;
-  header.append(node("h3", "YouTube metadata checks"), node("strong", completed.toLocaleString() + " of " +
-    r.total.toLocaleString() + " IDs verified at least once"));
-  const bar = node("progress");
-  bar.max = r.total || 1;
-  bar.value = completed;
-  bar.setAttribute("aria-label", "Video IDs verified at least once");
-  const note = node("div", null, "muted");
-  note.append(node("span", r.remaining.toLocaleString() + " awaiting a first successful check · " + r.overdue + " overdue",
-    r.expired ? "maintenance" : r.overdue ? "warning" : ""), " · Oldest check or wait " + (r.oldestDays ? r.oldestDays + (r.oldestDays === 1 ? " day" : " days") : "under a day"));
-  const more = details("What gets checked and stored?");
-  more.append(node("p", "Last run verified " + r.verified + " IDs. It requested " + r.requested +
-    " in the rotation and reused " + r.reused + " results from show searches. " + r.rejected + " failed verification."),
-    node("p", "The tracker asks YouTube about the channel, visibility, episode identity and available duration. It includes upcoming broadcasts. It does not play the audio or verify song times."),
-    node("p", "A video can count in more than one run. The progress bar counts each current ID once. Checks repeat on a rolling basis with a 21-day target."),
-    node("p", "Refreshed titles and durations are in a temporary public file outside Git. The site stops using them after 28 days without a successful refresh. Saved episode credits, links and track times remain in the archive."));
-  box.append(header, bar, note, more);
+function date(value) {
+  if (!value) return "—";
+  return value.includes("T") ? time(value) : new Date(value).toLocaleDateString(undefined,
+    { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+function sourceLink(url, label) {
+  const a = node("a", label);
+  if (url?.startsWith("https://")) a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+const showName = id => TranceShows.shows[id]?.name ?? "Update workflow";
+const providers = { article: "Official site", rss: "Podcast notes", youtube: "YouTube" };
+function showRow(s, data, run) {
+  const tr = node("tr");
+  function cell(value, label, style) {
+    const td = node("td", value, style);
+    if (label) td.dataset.label = label;
+    tr.append(td);
+    return td;
+  }
+  const issues = data.issues.filter(i => i.show === s.id);
+  const schedule = run.checks?.find(c => c.show === s.id && c.operation === "schedule");
+  cell(showName(s.id)).append(node("small", s.category === "podcast" ? "Podcast" : "Broadcast"));
+  const next = cell(date(s.next), "Next episode");
+  if (s.next) next.append(node("small", s.status === "CONFIRMED" ? "Confirmed" : "Expected"));
+  const saved = cell(s.latest ? date(s.latest) : "None yet", "Latest list");
+  if (s.waiting) saved.append(node("small", s.waiting + " pending"));
+  cell(sourceLink(s.officialLink, providers[s.primaryType]), "Tracklist source");
+  const incomplete = run.checks?.some(c => c.show === s.id && (c.outcome === "rejected" || c.reason === "provider-paused"));
+  const status = issues.length ? issues.length + (issues.length === 1 ? " issue" : " issues") :
+    !schedule ? "Awaiting check" : incomplete ? "Partly checked" : s.waiting ? "Waiting for list" : "OK";
+  const result = cell(status, "Status", issues.length || incomplete ? "warning" : status === "OK" ? "healthy" : "");
+  if (schedule?.missed) result.append(node("small", schedule.missed + " of " + schedule.sample + " off schedule"));
+  $("shows").append(tr);
+}
+
+function explain(i) {
+  const source = i.operation.startsWith("youtube") ? "YouTube" : i.operation.startsWith("rss") ? "Podcast feed" :
+    i.operation === "gdjb-player" ? "GDJB player" : "Official episode page";
+  const reasons = {
+    "api-key": "The updater cannot access the YouTube API key. Check the Actions secret.",
+    "rate-limit": "The provider limited requests. Check the next run before changing anything.",
+    conflict: "The published details disagree with the episode number or recording. Check the number in the notes and the length of the replay.",
+    unconfirmed: "The show notes do not confirm the episode number. Check whether the publisher has added it.",
+    fragment: "The tracklist appears incomplete. Check for a cut-off description or missing section.",
+    duplicate: "The list repeats a section or has timestamps out of order. Check the original sequence.",
+    numbering: "Track numbers skip or repeat. Check where the publisher starts a new section.",
+    media: "The audio file could not be verified. Check the official episode and try its play button.",
+    identity: "The channel or episode identifier differs from the saved one. Confirm the publisher and date.",
+    publisher: "The feed does not match the expected show and host. Verify the feed address.",
+    "xml-timeout": "The feed reader timed out twice. Check the next run and the feed size.",
+  };
+  const retry = "Open the source and check whether it loads. If it looks correct and the warning repeats, check the reader against the publisher’s current format.";
+  switch (i.code) {
+    case "source":
+      if (i.notesNumber) return ["The playlist says #" + i.notesNumber,
+        "The episode title and the playlist give different numbers. Check the publisher’s notes before accepting the list."];
+      return [source + " check failed" + (i.status >= 400 ? " (HTTP " + i.status + ")" : ""), reasons[i.reason] ?? retry];
+    case "ambiguous": return ["Unclear episode match", "Multiple entries may fit, or a date or number conflicts. Compare the publisher’s title and date with the calendar before assigning a special."];
+    case "shift": return ["The weekly schedule may have changed", i.missed + " of the last " + i.sample +
+      " regular episodes were off schedule. Check the publisher’s weekly schedule before changing the fixed rule."];
+    case "unconfirmed": return ["Official details still missing", "A day has passed without confirmation. Check for a delay, a skipped week or a changed feed. Collection continues for up to 15 days."];
+    case "missing-evidence": return ["No release confirmed in 15 days", "Check whether the show aired. An unconfirmed calendar slot is hidden until someone checks the archive."];
+    case "missing-list": return ["No official list after 15 days", "Automatic collection has ended for this episode. Check the publisher’s notes during the next backfill."];
+    case "protected": return [i.reason === "fragment" ? "The new list looks incomplete" : "Saved " + i.operation + " kept",
+      "The publisher’s information changed. Check it alongside the saved record during your next review. No automatic replacement was made."];
+    case "rule": return ["Weekly rule changed", "Check the first slot and the saved schedule before restarting collection for this show."];
+    case "video-refresh": {
+      const problem = {
+        unconfirmed: "The API returned a video, but its visibility, length, title or publication date failed a check.",
+        unavailable: "The saved video was missing from the API response or could not be played.",
+        identity: "The channel or video ID has changed.",
+        conflict: "The episode number or duration conflicts with the saved record.",
+      };
+      return ["Recording could not be verified", (problem[i.reason] ?? "The response was incomplete.") +
+        " Open the recording and check the episode and runtime. The saved link stays in place while the updater retries."];
+    }
+    case "refresh-delay": return ["YouTube checks are behind", i.overdue + " checks are overdue. Check the API quota and recent update runs."];
+    case "display": return ["Temporary YouTube data unavailable", "Check the last run’s video file. Display details return as the videos are checked."];
+    case "gap": return ["Scheduled checks were missed", "Check the update runs. Missing dates are recovered automatically, but older tracklists may need a backfill."];
+    default: return ["Publication needs checking", "Open the latest GitHub run and check validation, saving and publication. The last published copy remains available."];
+  }
+}
+function warning(i, series) {
+  const [headline, detail] = explain(i);
+  const box = node("details", null, "panel");
+  const header = node("summary");
+  const subject = [showName(i.show), i.number ? "#" + i.number : i.date, i.title].filter(Boolean).join(" · ");
+  header.append(node("b", subject, i.level === "maintenance" ? "failed" : "warning"), headline);
+  const seen = node("small", "First seen ");
+  seen.append(time(i.first));
+  if (i.first !== i.last) seen.append(" · Last seen ", time(i.last));
+  header.append(seen);
+  const body = node("div", node("p", detail), "explanation");
+  if (i.code === "shift") {
+    const part = i.part === "release" ? "Podcast release" : "Broadcast " + i.part;
+    const sample = node("p", part + " · Expected ");
+    sample.append(date(i.expected), " · Reported ", date(i.observed));
+    body.append(sample);
+  }
+  if (i.candidates?.length) body.append(node("p", "Possible matches · " + i.candidates.join(", ")));
+  const show = series.find(s => s.id === i.show);
+  if (show) {
+    const links = node("div", null, "row");
+    links.append(sourceLink(show.detailsLink, "Episode source ↗"));
+    if (show.detailsLink !== show.officialLink) links.append(sourceLink(show.officialLink, "Tracklist source ↗"));
+    if (i.code === "video-refresh" && /^[\w-]{11}$/.test(i.videoId)) {
+      links.append(sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Recording ↗"));
+    }
+    body.append(links);
+  }
+  box.append(header, body);
+  $("issues").append(box);
+}
+
+function history(run, current) {
+  const item = node("div", null, "row");
+  const detail = node("div", time(run.start));
+  const summary = !current ? "Earlier workflow" : run.errors + run.warnings ?
+    (run.errors + run.warnings) + " open issues" : "No open issues";
+  detail.append(node("small", summary + " · " + run.shows + " shows · " + run.tracks + " lists saved · " +
+    run.replays + " replays · " + duration(run.ms)));
+  item.append(detail);
+  if (run.id !== "0") item.append(link(run.id));
+  $("history").append(item);
 }
 async function load() {
   const data = await get("./data/monitoring.json");
   const run = data.runs.at(-1);
-  if (!run) {
-    $("overview").textContent = "No published update attempt yet.";
-    $("summary").hidden = true;
-    if (location.hostname.endsWith("github.io")) {
-      try {
-        const list = await get(api + "workflows/update-data.yml/runs?branch=main&per_page=1");
-        const last = list.workflow_runs[0];
-        if (last && Number.isSafeInteger(last.id)) $("remote").append("Latest workflow · ", link(last.id), " · " + (last.conclusion ?? last.status));
-      } catch { $("remote").append("GitHub status unavailable."); }
-    }
+  if (!run || !data.series) {
+    $("overview").textContent = "Waiting for the first published report.";
     return;
   }
-  const overdue = Date.now() > Date.parse(data.next);
+  const pending = run.config !== data.version;
+  const overdue = Date.now() - Date.parse(data.next) > 3600000;
+  const count = data.issues.length;
   const status = $("overview");
-  const pending = data.issues.filter(i => !i.reviewed).length;
-  status.textContent = pending + " awaiting review · " + run.errors + " requiring maintenance · " + run.shows + " shows checked";
-  status.className = run.errors ? "maintenance" : pending ? "warning" : "healthy";
-  const attempt = metric("Latest update started", time(run.start), "Collection and validation took " + duration(run.ms) + ".");
-  metric("Last saved report generated", time(data.generated), age(Date.now() - Date.parse(data.generated)) +
-    " ago · " + (run.save === "no-change" ? "No episode or schedule changes." : "Changes saved."));
-  metric("Next scheduled check", time(data.next), overdue ? "Overdue. GitHub may have delayed or missed this run." :
-    "Expected in " + age(Date.parse(data.next) - Date.now()) + ". GitHub can delay the start.", overdue ? "warning" : "");
-  if (run.refresh) videoProgress(run.refresh);
-  issueList(data.issues);
-  reviews.init(data);
-  historyTable(data.runs);
-  if (!location.hostname.endsWith("github.io")) {
-    $("remote").append("Local preview. Deployment unverified.");
-    return;
+  status.textContent = count ? count + (count === 1 ? " issue needs attention" : " issues need attention") :
+    overdue ? "The scheduled report is overdue" : pending ? "Waiting for the first check under the new rules" :
+    "All " + run.shows + " shows checked · No open issues";
+  status.className = count || overdue ? "warning" : pending ? "" : "healthy";
+  $("summary").hidden = false;
+  metric("Last published check", time(run.start), pending ? "Earlier workflow" :
+    run.tracks + " lists saved · " + run.replays + " replays added");
+  metric("Next scheduled check", time(data.next), overdue ? "Check GitHub for a delayed or missed run." :
+    "Daily at 00:00 and 12:00 UTC", overdue ? "warning" : "");
+  if (run.refresh) {
+    const { total, verified, remaining, rejected } = run.refresh;
+    metric("YouTube videos checked", (total - remaining).toLocaleString() + " of " + total.toLocaleString(),
+      verified + " verified last run · " + rejected + " rejected");
   }
+  $("attention").hidden = !count;
+  for (const issue of data.issues) warning(issue, data.series);
+  for (const show of data.series) showRow(show, data, run);
+  for (const saved of data.runs.slice(-6).reverse()) history(saved, saved.config === data.version);
+  $("download").append(download({ issues: data.issues, run }));
+  if (!location.hostname.endsWith("github.io")) return;
   try {
-    const list = await get(api + "workflows/update-data.yml/runs?branch=main&per_page=10");
+    const list = await get(api + "workflows/update-data.yml/runs?branch=main&per_page=1");
     const last = list.workflow_runs[0];
-    if (!last || !Number.isSafeInteger(last.id)) throw Error();
+    if (!Number.isSafeInteger(last?.id)) throw Error();
     const same = String(last.id) === run.id && String(last.run_attempt) === run.attempt;
     const state = (last.conclusion ?? last.status).replaceAll("_", " ");
-    if (!same) attempt.querySelector("dd").replaceChildren(time(last.run_started_at ?? last.created_at));
-    const note = attempt.querySelector("small");
-    note.textContent = state === "success" ? "GitHub finished successfully." : "GitHub reports " + state + ".";
-    if (same) note.append(" Checks took " + duration(run.ms) + ".");
-    else note.append(" The published check started ", time(data.lastSave), " and took " + duration(run.ms) + ".");
-    if (!same || last.conclusion !== "success") attempt.querySelector("small").className = "warning";
-    $("remote").append(link(last.id), " · " + state);
-    const { jobs } = await get(api + "runs/" + last.id + "/jobs");
-    const steps = jobs.flatMap(job => job.steps ?? []);
-    const save = steps.find(s => s.name === "Commit refreshed data");
-    const verify = steps.find(s => s.name === "Verify published files");
-    if (save?.conclusion === "failure") $("remote").append(" · Save failed. Check push access and newer commits.");
-    if (verify?.conclusion === "success" && same) $("remote").append(" · Published files verified");
-    else $("remote").append(" · Publication unverified");
-    for (const job of jobs.filter(j => ["failure", "cancelled", "timed_out"].includes(j.conclusion))) {
-      $("remote").append(node("p", job.name + " · " + job.conclusion, "failed"));
+    $("remote").append(link(last.id), " · " + state + (same ? "" : " · Newer than this report"));
+    if (!same || state !== "success") {
+      $("remote").className = "warning";
+      status.className = "warning";
+      if (!count) status.textContent = "Latest update · " + state;
     }
   } catch {
-    $("remote").append(" GitHub status unavailable. Check the saved report time below.");
+    $("remote").textContent = "GitHub status unavailable. Showing the last published report.";
   }
 }
 load().catch(() => {

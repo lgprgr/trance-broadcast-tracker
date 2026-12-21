@@ -56,7 +56,7 @@ Specials follow their air dates. The [Anjuna25 special](https://www.youtube.com/
 
 | Show | Regular broadcast | Official tracklist source |
 | --- | --- | --- |
-| FSOE | Wednesday, 22:00 Central European local time | [Future Sound of Egypt](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) with secondary credits from [CueNation](https://cuenation.com/?page=cues&folder=fsoe) |
+| FSOE | Wednesday, 22:00 Central European local time | [Future Sound of Egypt](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) |
 | GDJB | Thursday, noon New York time | [Official podcast](https://gdjb.podbean.com/) |
 | ASOT | Thursday, 20:00 Amsterdam time | [A State of Trance episode pages](https://www.astateoftrance.com/home/) |
 | ABGT | Friday, 19:00 London time | [Above & Beyond’s YouTube descriptions](https://www.youtube.com/channel/UCVE-ybBDg3UHSUylEVdPAsw/streams) |
@@ -129,7 +129,7 @@ The calendar offers live players only. Episode rows offer available replays, inc
 - **Cloud** opens a recording from [Armin van Buuren](https://www.mixcloud.com/ArminvanBuuren/) or [Above & Beyond](https://www.mixcloud.com/aboveandbeyond/). Free listening can have replay or regional limits. When an episode has multiple recordings, choose a part from the menu.
 
 - **Red YouTube icon** opens the official broadcast. Hover over a recording link for its runtime. Videos lasting at least 2 hours 15 minutes also display the rounded duration below the icon.
-- **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Some descriptions cover just part of a broadcast. On new episodes the official tracklist supplies timings when available. Otherwise CueNation timings may be used. Recordings can differ, so a link may land before or after the song.
+- **YouTube icon with a time** jumps to that track in the recording. Rankings use a compact YouTube icon for the latest timed play of that version in the selected year and enabled shows. Open **Plays** for individual timestamps. Some descriptions cover just part of a broadcast. On new episodes the official tracklist supplies timings when available. Missing times stay blank. Recordings can differ, so a link may land before or after the song.
 - **Mint headphones** open audio from the independent [TATW podcast archive](https://podcasts.apple.com/us/podcast/above-beyond-trance-around-the-world/id1860845254). Its feed covers 001–450, with separate parts for 026, 301, 350, 400 and 450. Browser settings may cause an MP3 to download. The two extra specials have no matching feed entries.
 - **Green Spotify icon** always searches for the artist and full track title, including the remix or edit. Unidentified tracks and standard ASOT intros and outros have no Spotify action. In merged rankings, choose the version you want to search for.
 - The **Spotify** logo starts enabled and applies to tracklists, rankings and play histories. Click the three dots beside Spotify to choose **App** or **Web**. App uses `spotify:search:` and depends on browser and device support. If the app does not open, choose Web.
@@ -152,11 +152,11 @@ Each song counts once per appearance, including repeats in an episode. Standard 
 
 To see unresolved plays, turn off **Hide IDs** and set **Minimum plays** to **All**, then search for `ID`. Each unknown or partially credited play shows its episode and track number. Even with **Merge remixes** on, two placeholders count separately until the credits are verified.
 
-The updater revisits release and official tracklist sources for 15 elapsed days from the broadcast end or podcast release boundary. It checks [CueNation](https://cuenation.com/) for 65 days, including on shows with full official lists. Verified corrections can change the rankings. TATW and MI are maintained manually.
+The updater revisits release and official tracklist sources for 15 elapsed days from the broadcast end or podcast release boundary. Each show uses one official list. Historical imports can cite other sources. Verified corrections can change the rankings. TATW and MI are maintained manually.
 
 ## When the data changes
 
-GitHub checks official sources **twice daily at 05:17 and 17:17 UTC**. GitHub can delay or skip a run. The site works without a browser open. The header displays times in the visitor’s time zone.
+GitHub checks official sources **twice daily at 00:00 and 12:00 UTC**. GitHub can delay or skip a run. The site works without a browser open. The header displays times in the visitor’s time zone.
 
 | Header | What it tells you |
 | --- | --- |
@@ -167,7 +167,7 @@ GitHub checks official sources **twice daily at 05:17 and 17:17 UTC**. GitHub ca
 
 Maintainers can run [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). With repository write access, choose **Run workflow** on `main` and confirm. After the updater pushes a validated snapshot, [Deploy Trance Broadcast Tracker](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/pages.yml) publishes it. A [collection alert](MAINTENANCE.md#when-a-list-stays-pending) can appear even when publication succeeds.
 
-A missing tracklist never holds up later episodes. After 15 days an expected slot with no evidence disappears from public history. A reliable late match can bring it back. Confirmed shows stay visible even while waiting for credits.
+A missing tracklist never holds up later episodes. After 15 days an expected slot with no evidence disappears from public history. A later backfill can restore it. Confirmed shows stay visible even while waiting for credits.
 
 The **Stable** badge in the footer links to the latest dated release included in the deployment. It tracks software releases separately from automated data checks.
 

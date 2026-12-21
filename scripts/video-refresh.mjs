@@ -1,6 +1,6 @@
 import { day, sources } from "./config.mjs";
 import { digest, numberOf } from "./parsers.mjs";
-import { classify, key } from "./occurrences.mjs";
+import { classify, key, locked } from "./occurrences.mjs";
 import { readVideos, videoItem, videoLimit } from "./providers.mjs";
 import { displayDigest } from "./video-display.mjs";
 
@@ -107,7 +107,7 @@ export async function refreshVideos(snapshot, client, report, observed) {
           count >= config.failures);
       }
     }
-    if (display && !entry.manual && !entry.broadcast?.manual && display.expires > +now &&
+    if (display && !locked(entry, "episode") && !entry.broadcast?.manual && display.expires > +now &&
         display.expires <= job.verified + config.refreshExpiryDays * day) report.videoDisplay.push(display);
     const age = (+now - (job.verified || job.since)) / day;
     if (!job.verified) summary.remaining++;

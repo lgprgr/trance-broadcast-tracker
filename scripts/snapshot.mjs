@@ -1,85 +1,35 @@
 import "../shows.js";
 import "../schedule.js";
 import { sources, mediaAllowed, gdjbPlayer, settings } from "./config.mjs";
-import { key as occurrenceKey } from "./occurrences.mjs";
-import { signature, automaticCredit } from "./reconcile.mjs";
+import { key, locked } from "./occurrences.mjs";
+import { checkedList } from "./parsers.mjs";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 
-// A review is narrower than collection. Only named plays and edition
-// preferences may change. Removing the overrides must give the exact same
-// source, timing, ordering, features and automatic credits on both sides.
-function checkReview(before, after, positions) {
-  if (!positions) {
-    assert.ok(isDeepStrictEqual(before, after), "Unexpected change during review");
-    return;
-  }
-  const expected = { ...before };
-  if (positions.has("edition")) {
-    if (after.manualEdition) expected.manualEdition = after.manualEdition;
-    else delete expected.manualEdition;
-  }
-  if ([...positions].some(Number.isInteger)) {
-    assert.equal(before.trackSources.applied, signature(before.tracklist));
-    assert.equal(after.trackSources.applied, signature(after.tracklist));
-    expected.trackSources = { ...before.trackSources, applied: after.trackSources.applied };
-    expected.tracklist = before.tracklist.map((track, i) => {
-      if (!positions.has(i + 1)) return track;
-      const next = after.tracklist[i];
-      assert.deepEqual(automaticCredit(next), automaticCredit(track));
-      return next;
-    });
-  }
-  assert.deepEqual(after, expected, "Unapproved change during review");
-}
-
-function choices(episode) {
-  return episode.tracklist.filter(t => t.manualCredit).map(t => {
-    const { base, ...decision } = t.manualCredit;
-    return decision;
-  });
-}
-
-// The scheduled writer can append plays and identify IDs. Even a fully
-// regenerated snapshot must retain all previously published positions.
-function checkPublished(episodes, previous, review) {
-  const key = e => e.id ?? e.show + " " + (e.number ?? e.date);
-  if (review) {
-    assert.equal(episodes.length, previous.length);
-    previous.forEach((entry, i) => checkReview(entry, episodes[i], review.get(occurrenceKey(entry))));
-    return;
-  }
-  const current = new Map(episodes.map(e => [key(e), e]));
-  for (const before of previous) {
-    const after = current.get(key(before));
-    assert.deepEqual(after?.manualEdition, before.manualEdition, "Changed manual edition");
-    if (before.tracklist.some(t => t.manualCredit) || after?.tracklist.some(t => t.manualCredit)) {
-      assert.deepEqual(choices(after), choices(before), "Changed protected credit");
+// A collection run can promote a slot to the archive. Its original date,
+// review state and protected content must survive that move.
+function checkPublished(episodes, shows, previous, previousShows) {
+  const queued = data => data?.shows.flatMap(s => s.occurrences ?? []) ?? [];
+  const current = new Map([...episodes, ...queued(shows)].map(e => [key(e), e]));
+  for (const before of [...previous, ...queued(previousShows)]) {
+    const id = key(before);
+    const after = current.get(id);
+    assert.ok(after && after.show === before.show, "Removed " + id);
+    assert.equal(after.originalDate, before.originalDate, "Moved original slot " + id);
+    assert.deepEqual(after.review, before.review, "Changed review " + id);
+    if (!before.id) assert.equal(after.date, before.date, "Moved " + id);
+    if (locked(before, "episode")) {
+      const details = ({ tracklist, tracklistSource, ...rest }) => rest;
+      assert.deepEqual(details(after), details(before), "Changed protected episode " + id);
     }
-    if (before.id) {
-      assert.equal(after?.show, before.show, "Removed occurrence " + before.id);
-      assert.equal(after.originalDate, before.originalDate, "Moved original slot " + before.id);
-      if (before.manual || before.tracklist.some(t => t.manual) ||
-          before.trackSources?.applied !== signature(before.tracklist)) {
-        assert.deepEqual(after.tracklist, before.tracklist, "Changed manual credit " + before.id);
-      } else if (!isDeepStrictEqual(after.tracklist, before.tracklist)) {
-        assert.equal(after.trackSources?.applied, signature(after.tracklist), "Unverified list " + before.id);
-        for (const role of ["PRI", "SEC"]) {
-          assert.ok((after.trackSources?.[role]?.tracks.length ?? 0) >=
-            (before.trackSources?.[role]?.tracks.length ?? 0), "Lost evidence " + before.id);
-        }
-      }
-      continue;
-    }
-    assert.equal(after?.date, before.date, "Removed or moved " + key(before));
-    assert.ok(after.tracklist.length >= before.tracklist.length, "Shortened " + key(before));
-    for (const [i, track] of before.tracklist.entries()) {
-      for (const field of ["artist", "title"]) {
-        const original = automaticCredit(track)[field];
-        if (!/^ID$/i.test(original)) {
-          assert.equal(automaticCredit(after.tracklist[i])[field], original, `Changed ${key(before)} track ${i + 1} ${field}`);
-        }
-      }
+    if (locked(before, "tracklist") || locked(before, "timestamps") ||
+        before.tracklist && !before.tracklistSource || before.tracklist?.some(t => t.manual || t.resolution)) {
+      assert.ok(isDeepStrictEqual(after.tracklist, before.tracklist) &&
+        after.tracklistSource === before.tracklistSource, "Changed protected list " + id);
+    } else if (before.tracklist) {
+      assert.ok(after.tracklistSource && after.tracklist?.length >= before.tracklist.length, "Shortened " + id);
+      const timed = e => e.tracklist.filter(t => t.startSeconds != null).length;
+      assert.ok(timed(after) >= timed(before), "Lost timestamps " + id);
     }
   }
 }
@@ -117,9 +67,11 @@ function checkVideo(video, key, scheduled = false) {
 }
 
 function checkMedia(episode, key) {
-  if (episode.manualEdition) {
-    const { at, ref, title, evidence } = episode.manualEdition;
-    assert.ok(instant(at) && [ref, evidence].every(v => /^[a-f0-9]{24}$/.test(v)) && text(title), "Invalid edition choice");
+  if ("review" in episode) {
+    const review = episode.review;
+    assert.ok(review && typeof review === "object" && !Array.isArray(review) &&
+      Object.entries(review).every(([field, state]) => ["episode", "tracklist", "timestamps"].includes(field) &&
+        ["new", "review", "verified"].includes(state)), "Invalid review status for " + key);
   }
   if ("title" in episode) assert.ok(text(episode.title), "Invalid title for " + key);
   if ("sources" in episode) assert.ok(links(episode.sources), "Invalid sources for " + key);
@@ -174,43 +126,24 @@ function checkOccurrence(entry, ids) {
   if (entry.endsAt) assert.ok(Date.parse(entry.endsAt) > Date.parse(entry.startsAt), "Invalid end");
   if (entry.actualEnd) assert.ok(Date.parse(entry.actualEnd) >
     Date.parse(entry.actualStart ?? entry.startsAt ?? entry.expectedStart), "Invalid actual end");
-  if (entry.tracklist) assert.ok(!entry.hidden && entry.trackSources, "Invalid archived occurrence");
+  if (entry.tracklist) assert.ok(!entry.hidden && (entry.tracklistSource || locked(entry, "tracklist")),
+    "Missing tracklist source");
 }
 
-function checkProvenance(entry) {
-  const { trackSources: inputs, timing } = entry;
-  for (const track of entry.tracklist ?? []) {
-    if (!track.manualCredit) continue;
-    const { at, via, value, base, evidence, cuePosition } = track.manualCredit;
-    assert.ok(instant(at) && ["PRI", "SEC", "edit"].includes(via) && /^[a-f0-9]{24}$/.test(evidence) &&
-      inputs?.PRI?.tracks[track.primaryPosition - 1] && (via !== "SEC" || positive(cuePosition)), "Invalid manual credit");
-    assert.ok(Object.keys(value).length && Object.keys(base).length === Object.keys(value).length &&
-      Object.keys(value).every(k => ["artist", "title"].includes(k) && text(base[k]) && track[k] === value[k]),
-    "Invalid protected fields");
-  }
-  if (!inputs) return;
-  assert.ok(inputs.PRI || inputs.SEC);
-  for (const source of [inputs.PRI, inputs.SEC].filter(Boolean)) {
-    assert.ok(Array.isArray(source.tracks) && source.tracks.length && (source.legacy || links([source.url])),
-      "Invalid source evidence");
-  }
-  const timed = role => inputs[role]?.tracks.some(t => t.startSeconds != null);
-  assert.equal(timing, timed("PRI") ? "PRI" : timed("SEC") ? "SEC" : null, "Mixed timing provenance");
-  for (const track of entry.tracklist) {
-    assert.ok(track.identifiedBy === "PRI" || track.identifiedBy === "SEC", "Missing identification provenance");
-    for (const [role, field] of [["PRI", "primaryPosition"], ["SEC", "secondaryPosition"]]) {
-      if (track[field] || track.identifiedBy === role) {
-        assert.ok(positive(track[field]) && inputs[role]?.tracks[track[field] - 1], "Missing source position");
-      }
-    }
-    if (track.startSeconds == null || !entry.id || track.manual) continue;
-    const position = timing === "PRI" ? track.primaryPosition : track.secondaryPosition;
-    assert.equal(inputs[timing]?.tracks[position - 1]?.startSeconds, track.startSeconds, "Moved timestamp");
-  }
+function official(entry) {
+  const { show, tracklistSource: url } = entry;
+  const provider = sources[show];
+  if (!provider || typeof url !== "string") return false;
+  if (provider.primary === "youtube") return /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(url);
+  if (provider.primary === "rss") return url === provider.feed ||
+    show === "gdjb" && /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url);
+  return show === "asot" ? /^https:\/\/www\.astateoftrance\.com\/[\w/-]+$/.test(url) :
+    url.startsWith("https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-" + entry.number + "-") &&
+    /^https:\/\/[\w./-]+$/.test(url);
 }
 
 export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, stats },
-    { aggregateStats, episodeSources, repairSchedule = false, review }, previous) {
+    { aggregateStats, repairSchedule = false }, previous, previousShows) {
   assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
   assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
   const registry = TranceShows.shows;
@@ -223,6 +156,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   const numbered = new Map();
   for (const show of shows) {
     if (!managed) break;
+    assert.equal(show.category, registry[show.id].podcast ? "podcast" : "broadcast", "Invalid show category");
     assert.ok(instant(show.activatedAt) && validDate(show.firstSlot) && text(show.rule) &&
       Array.isArray(show.occurrences) && sources[show.id], "Invalid managed schedule");
     for (const e of show.occurrences) {
@@ -261,14 +195,15 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     assert.ok(!seen.has(key), "Duplicate episode " + key);
     seen.add(key);
     checkMedia(episode, key);
-    checkProvenance(episode);
+    if (episode.tracklistSource) {
+      assert.ok(official(episode), "Unexpected official list source " + key);
+      checkedList(tracklist);
+    }
     assert.ok(Array.isArray(tracklist) && tracklist.length > 0, "Missing tracklist for " + key);
     if (broadcast?.videoId) {
       assert.ok(!videos.has(broadcast.videoId), "Recording reused for " + key);
       videos.add(broadcast.videoId);
     }
-    // Recent radio articles and video chapters can differ in order. Closed
-    // years get an additional chronological check in archive.test.mjs.
     for (const [index, track] of tracklist.entries()) {
       const position = key + " track " + (index + 1);
       assert.ok(text(track?.artist) && text(track.title), "Missing credit in " + position);
@@ -284,7 +219,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
       }
       if (startSeconds == null) continue;
       assert.ok(Number.isInteger(startSeconds) && startSeconds >= 0 &&
-        (episode.trackSources || startSeconds < broadcast?.durationSeconds), "Timestamp outside recording in " + position);
+        (broadcast?.durationSeconds == null ? !!(episode.tracklistSource || locked(episode, "timestamps")) : startSeconds < broadcast.durationSeconds), "Timestamp outside recording in " + position);
     }
     if (number === null || episode.id) continue; // Unnumbered specials count towards statistics only.
     assert.ok(positive(number) && !registry[show].dateBased, "Invalid episode number for " + key);
@@ -329,7 +264,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     checkMedia(latestEpisode, id + " latestEpisode");
     checkMedia(nextEpisode, id + " nextEpisode");
     const { number, date } = latestEpisode;
-    assert.ok(Object.hasOwn(episodeSources, id), "No episode source for " + id);
+    assert.ok(Object.hasOwn(sources, id), "No episode source for " + id);
     const slot = registry[id].slot;
     assert.ok(slot?.zone && Number.isInteger(slot.hour) && slot.hour >= 0 && slot.hour < 24 &&
       Number.isInteger(slot.minute ?? 0) && (slot.minute ?? 0) >= 0 && (slot.minute ?? 0) < 60,
@@ -368,5 +303,5 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   }
 
   assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");
-  if (previous) checkPublished(episodes, previous, review);
+  if (previous) checkPublished(episodes, { shows }, previous, previousShows);
 }

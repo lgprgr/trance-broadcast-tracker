@@ -50,20 +50,18 @@ node scripts/check-data.mjs
 | [timeline.js](timeline.js) | Year range, show lines and keyboard navigation. |
 | [shows.js](shows.js) | Show identities, date ranges, host columns and the weekly handover. |
 | [track-info.js](track-info.js) | Archive facts, Classic anniversaries and both annual rankings. |
-| [scripts/update-data.mjs](scripts/update-data.mjs) | CLI, existing articles and credits, legacy import helpers and statistics generation. |
+| [scripts/update-data.mjs](scripts/update-data.mjs) | Command line entry point for collection and its GitHub Actions summary. |
 | [scripts/main-update.mjs](scripts/main-update.mjs), [scripts/occurrences.mjs](scripts/occurrences.mjs) | Run sequence, managed slots, discovery, matching, eligibility, deadlines and recovery. |
 | [scripts/config.mjs](scripts/config.mjs), [scripts/providers.mjs](scripts/providers.mjs) | Thresholds, approved sources and roles, channel IDs, hosts, shared provider requests. |
-| [scripts/request.mjs](scripts/request.mjs), [scripts/parsers.mjs](scripts/parsers.mjs), [scripts/rss.py](scripts/rss.py) | Request cache, bounded network access, XML, notes, articles and cue sheets. |
-| [scripts/reconcile.mjs](scripts/reconcile.mjs) | Source positions, track selection, timing and credit protection. |
+| [scripts/request.mjs](scripts/request.mjs), [scripts/parsers.mjs](scripts/parsers.mjs), [scripts/rss.py](scripts/rss.py) | Request cache, bounded network access, XML, show notes and articles. |
 | [scripts/video-refresh.mjs](scripts/video-refresh.mjs), [scripts/video-display.mjs](scripts/video-display.mjs) | Known video rotation and temporary public labels. |
 | [scripts/monitor.mjs](scripts/monitor.mjs), [scripts/stage-report.mjs](scripts/stage-report.mjs), [monitoring.js](monitoring.js) | Public diagnostics, pruning, publication and owner view. |
-| [review.js](review.js), [scripts/reviews.mjs](scripts/reviews.mjs), [scripts/save-reviews.mjs](scripts/save-reviews.mjs) | Drafts, available choices, evidence checks and manual saves. |
-| [scripts/credits.mjs](scripts/credits.mjs) | Compare recent tracklists, preserve known credits and record ID resolutions. |
+| [scripts/credits.mjs](scripts/credits.mjs) | Read articles, explicit time prefixes and YouTube chapters. Includes historical ASOT helpers and statistics generation. |
 | [scripts/snapshot.mjs](scripts/snapshot.mjs) | Shared archive, schedule, evidence and statistics checks. |
 | [scripts/snapshot-files.mjs](scripts/snapshot-files.mjs) | Stage updates, preserve the starting files and recover from failed replacements. |
 | [scripts/stage-data.sh](scripts/stage-data.sh) | Compact the three JSON files with `jq` and run snapshot checks before publication. |
 | [scripts/recordings.mjs](scripts/recordings.mjs) | Legacy recording matching for existing archive work. |
-| [scripts/gdjb.mjs](scripts/gdjb.mjs) | GDJB podcast import, missing weeks and follow-up ID checks. |
+| [scripts/gdjb.mjs](scripts/gdjb.mjs) | Read GDJB episode notes and guest sections. |
 | [data/shows.json](data/shows.json) | Active schedules, activation boundaries, pending occurrences, legacy coverage anchors, `checkedAt` and `updatedAt`. |
 | [data/episodes.json](data/episodes.json) | Saved tracklists, dates, optional broadcast metadata and per-track `startSeconds`. GDJB and unnumbered specials use a null episode number. |
 | [data/stats.json](data/stats.json) | Generated annual counts by normalized artist and full title, including per-show totals. The browser applies remix grouping later. |
@@ -74,20 +72,20 @@ The updater and browser share `TranceStats.trackKey` in `stats.js`. Aggregation 
 
 ## Automated updates and deployment
 
-1. [Update episode data](.github/workflows/update-data.yml) runs at 05:17 and 17:17 UTC. To run manually use **Actions → Update episode data → Run workflow → main**. Both paths take the same non-cancelling concurrency lock. Keep cron and `scripts/config.mjs` hours and minute together. GitHub can delay, drop or disable schedules. See [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+1. [Update episode data](.github/workflows/update-data.yml) runs at 00:00 and 12:00 UTC. To run manually use **Actions → Update episode data → Run workflow → main**. Both paths take the same non-cancelling concurrency lock. Keep cron and `scripts/config.mjs` hours and minute together. GitHub can delay, drop or disable schedules. See [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 2. See the [YouTube data limits](docs/MAIN_UPDATE_VERIFICATION.md#youtube-data-and-retention). A missing key triggers provider failures in the current updater. For the approved refresh design, configure `YOUTUBE_API_KEY` as an Actions secret restricted to YouTube Data API v3. Only collection receives this secret. Store no key in Git, browser code or URLs. Enable Actions, allow the update job to push to main, use the GitHub Actions Pages source and allow unattended deployment through the `github-pages` environment. No external scheduler is needed.
 3. The writer tests before and after collection, stages compact JSON and checks the candidate against the original archive. Its single commit contains the report and any changed core files. An out-of-date push fails. Never force it. Rerun from the latest main. A separate health job can signal collection problems after valid changes deploy.
-4. [Deploy Trance Broadcast Tracker](.github/workflows/pages.yml) is reusable and also accepts main pushes and manual dispatch. Both writers call it explicitly because of [GitHub token trigger rules](https://docs.github.com/en/actions/concepts/security/github_token). It tests current main, stages public assets, checks the compact data, inserts the stable footer, uploads a uniquely named artifact and deploys in a separate job. The final job compares eight live files against the staged SHA-256 checksums with bounded retries. A mismatch leaves publication unverified. Inspect the deployed commit and CDN state.
+4. [Deploy Trance Broadcast Tracker](.github/workflows/pages.yml) is reusable and also accepts main pushes and manual dispatch. The scheduled writer calls it explicitly because of [GitHub token trigger rules](https://docs.github.com/en/actions/concepts/security/github_token). It tests current main, stages public assets, checks the compact data, inserts the stable footer, uploads a uniquely named artifact and deploys in a separate job. The final job compares ten live files against the staged SHA-256 checksums with bounded retries. A mismatch leaves publication unverified. Inspect the deployed commit and CDN state.
 5. Visible tabs check the manifest every minute and on return. Its staged `checkedAt` includes report-only checks. A new `updatedAt` triggers a fresh archive and statistics download. Version, count and staged archive digest checks protect against stale combinations. A failed refresh keeps the previous snapshot.
 
 ### YouTube video refresh
 
-The owner approved a rolling metadata refresh inside the twice-daily run. The [configured roles](scripts/config.mjs) are unchanged. [Video refresh](scripts/video-refresh.mjs) runs after discovery and reconciliation. It checks known official video IDs separately from the 15-day replay and PRI windows and the 65-day CueNation window. It never imports old episodes, changes credits, adjusts timestamps, recalculates rankings or selects a new source.
+[Video refresh](scripts/video-refresh.mjs) runs after collection. It checks known official videos independently of the 15-day episode window. It cannot import historical episodes or modify credits and rankings.
 
 - Reuse each video response already obtained for the current schedule. For the rest, start with unchecked videos in descending air date order. Then rotate by oldest successful verification, using the newest episode first for ties. Prioritize work that has reached the 21-day target. An inserted or reordered row cannot reset the pass.
 - `refreshBatch` defaults to 50 known IDs per run, one [videos.list](https://developers.google.com/youtube/v3/docs/videos/list) request. Increase the budget automatically when the inventory exceeds 42 normal runs of capacity. Split calls at 50 IDs. Allow one extra batch for overdue work. Reserve part of the normal budget for individual retries. A rejected item never counts as refreshed.
 - The writer saves compact checkpoints in the current monitoring file. Each row holds a recording digest, first seen time, last attempt and last successful verification in UTC milliseconds. Only the current checkpoint set is kept. Pages strips these rows before publication. The Git repository is public.
-- The monitor shows verified counts, recordings still awaiting a first check, oldest age and overdue count. A missing, private, mismatched, truncated or wrong-channel response leaves the archive untouched. Repeated failures escalate. A 21-day delay warns and 28 days requires maintenance. Inspect the channel, visibility, quota and last successful writer run before intervening. Recovery clears the warning.
+- The monitor shows first-pass progress and the latest verification results. The downloadable report includes age and overdue counts. A missing, private, mismatched, truncated or wrong-channel response leaves the archive untouched. Repeated failures escalate. A 21-day delay warns and 28 days requires maintenance. Inspect the channel, visibility, quota and last successful writer run before intervening. Recovery clears the warning.
 
 #### Temporary display file
 
@@ -101,59 +99,40 @@ Track panels use local plays and labels. Classic compares the earliest exact ver
 
 ### Broadcast status
 
-Use the [source table and timing rules](MAIN_UPDATE_WORKFLOW.md#4-show-configuration-and-approved-sources). Change weekly definitions in `shows.js` and thresholds, source identifiers and URL restrictions in `scripts/config.mjs`. Increase the configuration version when rules change. For a changed recurring rule, establish the cutover and preserve occupied original slots before resuming collection. A mismatched rule pauses automatic reconstruction for that show.
-
-On first use the old cursor and verified announcements become managed slots. The legacy `latestEpisode` is a coverage anchor. Six new shows start at the current eligible slot or the next one. `firstSlot`, `activatedAt`, the saved rule and all occupied original dates bound subsequent recovery. Each original weekly date owns one regular ID, even after cancellation or rescheduling. Keep extras and their independent IDs. Ambiguous specials wait for reliable evidence. The scheduler fills holes, including expired ones, without extending retrieval deadlines. Only the active shows are collected.
-
-Each run prepares two regular slots, checks official broadcast details and live options, then replay providers, official lists (PRI), CueNation (SEC), statistics and validation. The browser advances the saved schedule between runs. A podcast has a date and no live clock. A generic GDJB player confirms no specific broadcast. Three distinct regular scheduled shifts prompt review. Never infer a cancellation from a missing listing.
+Check the [weekly rules and source assignments](MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule). Edit local clocks in `shows.js` and sources or thresholds in `scripts/config.mjs`. Keep the active category consistent with the show definition. Every managed weekly episode has an immutable ID and original slot date. Preserve `firstSlot`, `activatedAt` and the legacy coverage anchor. Resolve a changed weekly rule against already occupied dates before updating its stored rule.
 
 ### When a list stays pending
 
-Keep pending and hidden records in `shows[].occurrences`. The first accepted list moves the same ID to `episodes.json`. Use the actual end, confirmed end or scheduled duration for broadcasts and the actual release or following midnight UTC for podcasts. Elapsed days 0–14 allow all checks. At day 15 report missing PRI and hide only unsupported slots. SEC continues until day 65 and can restore hidden slots. At day 65 keep the data, flag missing lists and escalate unsupported slots. Cancelled slots remain occupied and excluded. No after-deadline retry or archive import is automatic.
+The updater checks the designated publisher for 15 days. A slot can have a replay while waiting for a tracklist. Check the episode identity, date, publisher, completeness and numbering. A blank list stays pending. A parser failure raises a source warning. A shorter list or one with fewer timestamps cannot replace a saved list. After the deadline use a separate historical correction if needed.
 
-### Reviewing IDs
+The public operator page is unlinked. It reads the staged `data/monitoring.json` and the latest public Actions status. Open a warning for the cause, first and last observations and next step. Download diagnostics to investigate. Failed source checks escalate after three distinct attempts and clear on recovery. The writer retains 90 days of run history and the current unresolved issues. For an interrupted deployment, inspect Actions directly. A failed writer cannot publish its own report.
 
-Use `trackSources.PRI` and `trackSources.SEC` with one-based source positions to trace the combined list. Keep repeated plays. Known official versions win over conflicts. A securely surrounded ID can be identified by SEC. Check discrepancies and held fragments against the approved episode source. Mark manual corrections as described in [the handoff](docs/HANDOFF.md#data-contracts-and-safe-corrections). Existing legacy positions keep stricter protections.
+To preview the monitor locally, stage `bash scripts/stage-data.sh "$work/public/data"`, copy `monitoring.html monitoring.js shows.js` into `"$work/public/"`, then serve that directory. The staging step adds the show overview and omits the video checkpoints. Every committed file is public.
 
-Timing is selected for the entire episode. Any PRI times win, including zero and partial lists. Otherwise use supplied CueNation times. Never align, interpolate or adjust them. A YouTube replay can receive those times directly. Podcast audio always opens the full recording.
+### Review status
 
-### Reviewing warnings and correcting tracks
+An episode in either JSON file can carry this object.
 
-Open the [update monitor](https://lgprgr.github.io/trance-broadcast-tracker/monitoring.html) and start in **Needs review**. Search by show, episode or title. The owner approved a single GitHub confirmation for a batch of decisions and protection for manually selected fields. This extends the original read-only report. The automated workflow remains unattended.
+```json
+{ "review": { "episode": "verified", "tracklist": "review", "timestamps": "new" } }
+```
 
-| What you want | What to do |
-| --- | --- |
-| I checked this and it looks fine | **Mark reviewed** moves this warning to **Reviewed** when published. **Reopen** reverses it. Identical checks stay quiet. A different cause, listing, gap or severity brings it back. A successful recovery closes the warning. Critical failures remain visible. |
-| One track has two names | Under the saved play, choose **Choose credit**. Confirm the primary name, pick the exact CueNation play, or edit the artist or title. A source choice protects both fields. An edit protects the changed fields and retains earlier locks. Only select a different source position if you recognize the same play. |
-| Only some tracks are settled | Leave the rest alone. The episode stays open. Equal-length sections move to Reviewed once all plays are handled. Extra rows, held lists and incomplete comparisons still need a separate check. **Mark whole warning reviewed** accepts the current situation without locking any more credits. |
-| The sources changed | Compare the new evidence with the saved choice. **Review choice** lets you keep it, replace it or undo it. Undo returns to the current automatic credit. Old manual edits made directly in the archive retain their previous protection. |
-| Multiple CueNation editions match | Choose a recording only when its date and edition match. The next eligible check uses that exact listing. A missing edition never falls back to another one. Removing a preference restores normal matching, which can reuse a previously imported listing. Existing imports remain. |
+- `new` means unchecked. Automation uses it for new records. A missing status in an older import means the same thing.
+- `review` means check again. Preserve the current value and include it in the next human or AI review.
+- `verified` means accepted. Skip that part in later backfills unless the owner requests another check.
 
-**Save once.** Click **Review & save**, remove any unwanted drafts, then **Copy & open GitHub**. In [Save monitor choices](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/review.yml) select **Run workflow** on `main`, paste in the single field and run it. Use **Copy manually** if the browser blocks the clipboard. Leave the monitor tab open. Refresh it after successful publication to see the receipt and saved choices. Drafts use this tab’s session storage when available. Closing it can discard unsent changes. All submitted text is public. Never enter credentials.
+Change only the scopes examined. Protecting episode details freezes dates, identity and replay choices. Protecting credits or timestamps freezes the whole ordered list, including its times. Automation can still check the publisher and report changes during the 15-day window. Legacy manual flags, prior ID resolutions and historical lists without an automatic source stay protected.
 
-If GitHub rejects a batch, refresh the report and remove or redo outdated drafts. An invalid choice prevents the entire batch from being committed. A successful push followed by a failed deployment needs a Pages retry. Check the commit before resubmitting. The monitor's run history counts all warnings found during collection, including those you reviewed. The tabs show current review work.
+To find unverified material in the archive for one show, run the following read-only query. Change `asot` to the required ID. Inspect `data/shows.json` separately for slots still awaiting a list.
 
-The [manual workflow](.github/workflows/review.yml) requires the repository owner on main, shares the collection lock and reads input from GitHub's event file. It reconstructs valid choices against current evidence, tests both snapshots, validates preserved fields and publishes one commit. Reviewing a warning changes only the report. Credit or edition changes advance the data version and rebuild statistics using the usual rules. No review refreshes YouTube, changes `checkedAt`, advances the collection history or extends a check window.
+```sh
+jq -c --arg show asot '.[] | select(.show == $show) |
+  . as $e | ["episode","tracklist","timestamps"] |
+  map(select(($e.review[.] // "new") != "verified")) |
+  select(length > 0) | {id: ($e.id // $e.number // $e.date), check: .}' data/episodes.json
+```
 
-`manualCredit` on a play stores the locked values, underlying automatic fields, source or edit, selection time, evidence digest and any selected CueNation position. The primary and secondary input lists remain independent. The collector compares automatic credits and reapplies the selected fields only on the same play. An uncertain move or repeated play holds the proposed update for inspection. `manualEdition` records the selected listing on the episode or pending slot. These choices outlive the 90-day report history. The current warning's `checked` field records its review time and evidence digest. `lastReview` identifies the latest published batch. Git retains earlier decisions and undo history.
-
-### Workflow dependencies and recovery
-
-Open the standalone operator page at the project URL followed by `monitoring.html`. It is public and unlinked. The compact `data/monitoring.json` holds up to 90 days of run details plus unresolved issues. Pruning affects the current file only. Keep secrets, raw provider output, signed URLs and exception text out of diagnostics and exports. Check the latest attempt and successful save separately. Expand a run, show, episode or issue and download only the sanitized diagnostics.
-
-The dashboard uses browser time with an optional UTC display. Episode dates stay in the show's calendar. First seen is when the tracker raised the issue, which can be later than the actual problem. Last seen and the count describe the runs that flagged it. The saved report can be older than the latest attempt. Check the GitHub result above the cards. Video coverage counts distinct IDs with at least one successful metadata check. The last run can recheck IDs already counted.
-
-Search by episode, artist or track and filter by issue type. The link inside an issue opens that item while it remains unresolved. Episode matches can list up to six competing CueNation editions. A protected change shows the first position that stopped the update. A difference is one unmatched section between reliably aligned credits, potentially several tracks on either side. Compare each source's original positions, without assuming one-to-one correspondence. The primary column can reflect saved archive credits. Open the source listings to check current publisher data.
-
-At Pages staging, `reviewModel` and `explainIssues` rebuild sections from saved lists using the matching logic in `combine`. The display limits are 40 sections with 80 credits per side per section. Only the current issues get this comparison and fixed directory links. The diagnostic export omits links. Technical data remains in UTC. To preview the complete monitoring view locally, use the staged data directory and serve it alongside `monitoring.html`, `monitoring.js`, `review.js` and `shows.js`. A separate evidence check of ASOT 1300, 1304 and 1307 added sanitized details marked with `reviewedAt` to the initial open issues. A follow-up confirmed both ASOT 1300 listings and attached their reference digests. These checks left original run records, counts and timestamps unchanged.
-
-For numbered shows, `source-gap` compares the highest published episode number in the assigned primary listing with the highest number in the CueNation folder. A difference of at least `settings.episodeGapWarning` (default 3) in either direction opens one warning per show. The heading identifies the trailing source and both numbers. This comparison measures listings, so a held playlist can still count as a published episode. Check the visible listings first. If a newer number is visible, inspect the feed or export, folder mapping and number extraction. Otherwise the source may have stopped publishing.
-
-The comparison starts on activation. It reads the two indexes once per run, sharing responses with normal collection. It skips unnumbered editions, known extras, cancellations, upcoming items and date-based GDJB. A failed or unattempted comparison preserves the last warning. A successful comparison below the threshold resolves it. Before any episode is due only the listings are needed. No extra episode details are fetched, windows extended or historical releases imported.
-
-First failures retain evidence. Three failed runs on the same check escalate until that check recovers. A pending release or a deferred check does not count as a failure. Check credentials and quota on YouTube rejection, XML or parser layout on broken extraction, and publisher, number and original slot on a conflict. Use the smallest read-only source check and add a fixture before changing a parser. Never replace a missing source without approval.
-
-A failed save cannot publish its own report. Consult the Actions summary and job results. The last published page calculates staleness at load time and checks public Actions status on GitHub Pages. An inaccessible API leaves remote status unknown. Subsequent runs compare the previous attempt with published history and record gaps. Review expired intervals separately. Local preview omits the remote status request.
+Record the source, original credit and evidence for an ID correction. Follow the [rebuild and validation steps](docs/HANDOFF.md#data-contracts-and-safe-corrections) in a working copy. Preserve closed archives and original slot IDs. Keep assisted work outside the unattended workflow.
 
 ## Troubleshooting
 
@@ -162,8 +141,8 @@ A failed save cannot publish its own report. Consult the Actions summary and job
 | Last check advanced, data unchanged | Read the update run summary. The next episode may be in the future or awaiting an official tracklist. |
 | Last check did not advance | Check the episode updater and its Pages jobs. A successful check still needs a successful deployment. A deployment alone does not check sources. |
 | Data reached `main` but Pages failed | If only the deploy job failed and the artifact is current and unexpired, use **Re-run failed jobs**. Otherwise run **Deploy Trance Broadcast Tracker** on `main` to publish the latest commit without fetching episodes again. Separate jobs reduce the risk of [GitHub listing a new artifact too late](https://github.com/actions/deploy-pages/issues/451). |
-| A show stays pending | Compare the original slot, known identifiers and source positions with the official listing. Inspect ambiguous matches and expired windows. |
-| A video has no track timestamps | Check the selected timing role and matching source positions. Gaps in a partial primary set stay blank. Only a verified YouTube replay gets timed links. |
+| A show stays pending | Compare the original slot and saved identifiers with the official listing. Check the 15-day cutoff. |
+| A video has no track timestamps | Check whether the official tracklist includes times. Gaps stay blank. Only a verified YouTube replay gets timed links. |
 | The page reports an update in progress | Reload after deployment. If it persists, verify all three data files came from the same snapshot using the check above. |
 | The stable badge is missing or old | Verify the dated tag is pushed, its commit is reachable from `main` and a deployment completed after it was pushed. Local previews omit the badge. |
 
@@ -203,7 +182,7 @@ Replay links come from [Roger Shah](https://www.mixcloud.com/rogershah/) and the
 
 The working FSOE clock is Wednesday 22:00 Europe/Amsterdam for two hours, pending confirmation. Match the numbered [Aly & Fila streams](https://www.youtube.com/@alyandfila/streams) by channel, number and date. The upload time can differ from the air date, as for episodes 944 and 947. Keep Wednesday as the regular anchor. A verified upcoming event overrides its slot. Replays have no inferred song offsets.
 
-After airtime, the official article lookup reads the [official index](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) for custom slugs and tries the standard article URL when unlisted. Check the canonical number, remove station intros and outros and separate Wonder of the Week from labels. The [CueNation sheet](https://cuenation.com/?page=cues&folder=fsoe) is checked independently during the secondary window. Run `node --test scripts/fsoe.test.mjs scripts/main-update.test.mjs` when editing these parsers.
+After airtime, the official article lookup reads the [official index](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) for custom slugs and tries the standard article URL when unlisted. Check the canonical number, remove station intros and outros and separate Wonder of the Week from labels. Run `node --test scripts/fsoe.test.mjs scripts/main-update.test.mjs` when editing these parsers.
 
 The 2006–2025 backfill uses one [CueNation](https://cuenation.com/?page=cues&folder=fsoe) edition per numbered broadcast, favoring the most identified credits. Episode [475](https://futuresoundofegypt.com/blogs/blog/fsoe475) uses the official countdown. The show initially aired monthly, moved to weekly in 2008, then switched to Wednesdays at 500. Sequence by number. Six separately dated anniversary events for 300, 350 and 400 have partial sets with null numbers. Never add a second copy of a set from a different recording.
 

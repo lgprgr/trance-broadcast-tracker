@@ -1,9 +1,9 @@
 import { sources, iso, gdjbPlayer, windows } from "./config.mjs";
-import { parseFeed, parseNotes, rssTracks, cueListings, cueTracks, articleLinks, articleTracks,
+import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks,
   digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
-import { asotUrl } from "./update-data.mjs";
-import { classify } from "./occurrences.mjs";
+import { asotUrl } from "./credits.mjs";
+import { classify, locked } from "./occurrences.mjs";
 import { publicTitle } from "./monitor.mjs";
 
 async function body(client, url, info) {
@@ -80,7 +80,6 @@ export async function readVideos(client, batch, info, observed, maintenance = fa
 export async function youtube(client, shows, report, now, config, observed = new Map()) {
   const owners = new Map();
   const listings = new Map();
-  const recent = new Set();
   const add = (id, video) => {
     if (!/^[\w-]{11}$/.test(video)) return;
     if (!owners.has(video)) owners.set(video, new Set());
@@ -93,7 +92,7 @@ export async function youtube(client, shows, report, now, config, observed = new
     const expired = new Set();
     for (const entry of entries) {
       const w = windows(entry, now, config);
-      if (entry.status === "CANCELLED" || w.due && !w.replay && !(w.primary && source.primary === "youtube")) {
+      if (entry.status === "CANCELLED" || w.due && !w.open) {
         expired.add(entry.videoId);
         expired.add(entry.broadcast?.videoId);
         continue;
@@ -101,7 +100,7 @@ export async function youtube(client, shows, report, now, config, observed = new
       add(id, entry.videoId);
       add(id, entry.broadcast?.videoId);
     }
-    for (const upcoming of source.details ? [true, false] : [false]) {
+    for (const upcoming of source.details === "youtube" ? [true, false] : [false]) {
       await report.check(id, upcoming ? "youtube-upcoming" : "youtube-recent", null, async info => {
         const items = await api(client, "search", { channelId: source.channel, part: "snippet", type: "video",
           order: "date", maxResults: 25, ...(upcoming && { eventType: "upcoming" }) }, info);
@@ -109,7 +108,6 @@ export async function youtube(client, shows, report, now, config, observed = new
         for (const item of items) {
           if (!item.id?.videoId || item.snippet?.channelId !== source.channel) throw new SourceError("identity");
           if (expired.has(item.id.videoId) || !classify(id, { title: item.snippet.title, provider: "youtube" })) continue;
-          if (!upcoming) recent.add(item.id.videoId);
           add(id, item.id.videoId);
           accepted++;
         }
@@ -131,7 +129,6 @@ export async function youtube(client, shows, report, now, config, observed = new
           if (raw.snippet?.channelId !== sources[id].channel) throw new SourceError("identity");
           const item = videoItem(id, raw, now);
           if (!item) continue;
-          item.recent = recent.has(raw.id);
           listings.get(id).push(item);
           accepted++;
         }
@@ -142,43 +139,6 @@ export async function youtube(client, shows, report, now, config, observed = new
     }
   }
   return listings;
-}
-
-// Compare the numbered listings themselves. A published episode still counts
-// if its notes are missing or held for review. Never infer a number from a slot.
-export function compareListings(id, entries, primary, secondary, report) {
-  if (TranceShows.shows[id].dateBased) return;
-  const provider = sources[id].primary;
-  const excluded = new Set(entries.filter(e => e.extra || e.status === "CANCELLED" ||
-    TranceSchedule.reference(e) > +report.now).map(e => e.number));
-  function latest(list) {
-    let highest = 0;
-    for (const item of list ?? []) {
-      if (item.upcoming || item.published && Date.parse(item.published) > +report.now ||
-          item.date && Date.parse(item.date) > +report.now) continue;
-      if (item.provider === "youtube" && (!item.recent || !item.published || item.scheduled && !item.actualEnd)) continue;
-      const info = item.title ? classify(id, item) : item;
-      if (info?.number > highest && !info.cancelled && !info.extra && !excluded.has(info.number)) highest = info.number;
-    }
-    return highest;
-  }
-  // A failed batch or search can leave only older, already known videos.
-  const incomplete = provider === "youtube" && report.run.checks.some(c => c.show === id &&
-    ["youtube-recent", "youtube-metadata"].includes(c.operation) && ["rejected", "skipped"].includes(c.outcome));
-  const primaryNumber = incomplete ? 0 : latest(primary);
-  const secondaryNumber = latest(secondary);
-  const operation = "episode-numbers";
-  if (!primaryNumber || !secondaryNumber) {
-    report.event(id, operation, null, "skipped", { reason: "no-comparable-listings" });
-    return;
-  }
-  const difference = Math.abs(primaryNumber - secondaryNumber);
-  const limit = report.config.episodeGapWarning;
-  const evidence = { provider, primaryNumber, secondaryNumber, difference, limit };
-  report.event(id, operation, null, difference >= limit ? "warning" : "accepted", evidence);
-  if (difference >= limit) {
-    report.issue("source-gap", id, operation, null, { ...evidence, behind: primaryNumber > secondaryNumber ? "SEC" : "PRI" });
-  } else report.resolve("source-gap/" + id + "/" + operation);
 }
 
 export async function gdjb(client, show, report) {
@@ -222,13 +182,14 @@ export async function podcast(client, id, report) {
       }
     }
     info.accepted = [...unique.values()].filter(Boolean).length;
+    if (!info.accepted) throw new SourceError("empty");
     return [...unique.values()].filter(Boolean);
   }) ?? [];
 }
 
 export async function replay(client, entry, item, report) {
   const { show } = entry;
-  if (entry.manual || !sources[show].replays.includes(item.provider)) return;
+  if (locked(entry, "episode") || !sources[show].replays.includes(item.provider)) return;
   await report.check(show, item.provider + "-replay", entry, async info => {
     if (item.provider === "youtube") {
       if (!item.playable) return;
@@ -259,7 +220,7 @@ export async function primary(client, entry, matches, links, report, now = repor
   const provider = sources[id].primary;
   const item = matches.find(m => m.provider === provider);
   const operation = provider + "-primary";
-  if (provider === "article" ? !number : !item || item.provider === "rss" && Date.parse(item.published) > +now) {
+  if (provider === "article" ? !number : !item || item.upcoming || Date.parse(item.published) > +now) {
     report.event(id, operation, entry, "pending");
     return;
   }
@@ -267,62 +228,17 @@ export async function primary(client, entry, matches, links, report, now = repor
     let url = item?.reference, tracks;
     if (provider === "article") {
       const prefix = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-" + number + "-";
-      const saved = entry.sources?.find(u => id === "asot" ?
+      const saved = entry.tracklistSource ?? entry.sources?.find(u => id === "asot" ?
         /^https:\/\/www\.astateoftrance\.com\/[\w/-]+$/.test(u) : u.startsWith(prefix) && /^[\w-]+$/.test(u.slice(prefix.length)));
       url = saved ?? links.get(number) ?? (id === "asot" ? asotUrl(number) : prefix + "with-aly-fila");
       tracks = articleTracks(entry, await body(client, url, info), url);
-    } else tracks = provider === "rss" ? rssTracks(id, item) : parseNotes(id, item.notes);
+    } else tracks = provider === "rss" ? rssTracks(id, item, info) : parseNotes(id, item.notes);
     if (!tracks) return;
+    const duration = matches.find(m => m.provider === "youtube" && m.playable)?.durationSeconds ??
+      entry.broadcast?.durationSeconds;
+    if (duration && tracks.some(t => t.startSeconds >= duration)) throw new SourceError("conflict");
     info.accepted = tracks.length;
     info.timed = tracks.filter(t => t.startSeconds != null).length;
     return { url, tracks };
   }, true);
-}
-
-export async function cues(client, id, report) {
-  const url = "https://cuenation.com/?page=cues&folder=" + sources[id].cue;
-  return report.check(id, "cue-index", null, async info => {
-    const list = cueListings(id, await body(client, url, info));
-    info.examined = list.length;
-    return list;
-  });
-}
-
-export async function secondary(client, entry, list, report) {
-  const { show, number, date } = entry;
-  if (!list) return;
-  if (!number && ["prismatic", "perfecto"].includes(show)) {
-    // Some cue dates differ from the publisher date by an entire week.
-    report.event(show, "cue-secondary", entry, "pending", { reason: "number-required" });
-    return;
-  }
-  const candidates = list.filter(c => number ? c.number === number :
-    c.date === date && (show === "gdjb" || !entry.special && c.number ||
-      entry.special && entry.title && TranceStats.normalize(c.title).includes(TranceStats.normalize(entry.title))));
-  const saved = entry.trackSources?.SEC?.url;
-  const edition = entry.manualEdition;
-  const choice = edition ? candidates.find(c => digest(c.url) === edition.ref) :
-    candidates.find(c => c.url === saved) ?? (candidates.length === 1 ? candidates[0] : null);
-  const listings = candidates.slice(0, 6).map(c => ({ title: publicTitle(c.title), ref: digest(c.url) }));
-  const changed = edition && (!choice || edition.evidence !== editionEvidence(candidates.length, listings));
-  if (changed || !choice && candidates.length) {
-    report.issue("ambiguous", show, "cue-secondary", entry, {
-      countCandidates: candidates.length, listings, ...(edition && { reason: choice ? "changed" : "unavailable" }),
-    });
-  }
-  if (!choice) {
-    report.event(show, "cue-secondary", entry, candidates.length ? "ambiguous" : "pending", { examined: candidates.length });
-    return;
-  }
-  if (!changed) report.resolve("ambiguous/" + show + "/cue-secondary/" + (entry.id ?? show + "-" + (number ?? date)));
-  return report.check(show, "cue-secondary", entry, async info => {
-    const tracks = cueTracks(show, await body(client, choice.url, info), choice);
-    info.accepted = tracks.length;
-    info.timed = tracks.filter(t => t.startSeconds != null).length;
-    return { url: choice.url, tracks, number: choice.number };
-  }, true);
-}
-
-export function editionEvidence(count, listings) {
-  return digest(JSON.stringify([count, listings.map(l => [l.ref, l.title]).sort()]));
 }
