@@ -1,18 +1,18 @@
 # Trance Broadcast Tracker · Main update workflow
 
-Version 2.0 · December 21, 2026 · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
+Version 2.1 · December 22, 2026 · [Previous v2.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/e08bb5f/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
 
-[Update episode data](.github/workflows/update-data.yml) runs at **00:00 and 12:00 UTC** for all ten active shows. Manual dispatch runs the same writer. [Pages](.github/workflows/pages.yml) publishes the validated snapshot. TATW and Magic Island remain archive-only.
+[Update episode data](.github/workflows/update-data.yml) runs at **00:00 and 12:00 UTC** for all ten active shows. Manual dispatch may first apply a confirmed [Verify or Undo batch](MAINTENANCE.md#verify-or-undo-a-warning), then runs the same writer. [Pages](.github/workflows/pages.yml) publishes the validated snapshot. TATW and Magic Island remain archive-only.
 
 ## How an episode reaches the site
 
 1. Keep two upcoming regular slots per show. Use local broadcast clocks with daylight saving or a date-only podcast release. Preserve each original slot ID even after a move. Never infer numbers by counting weeks.
 2. Confirm the publisher, date, episode identity, title and number when available. A generic player provides a link. An individual event can confirm its clock. For podcasts use the feed’s UTC release day. Hold uncertain matches.
 3. Check replays and the one official list from the end of the broadcast or release until **just before 15 elapsed days**. Use actual end, announced end or scheduled duration in that order. Until podcast publication, use midnight UTC following the expected day.
-4. Move a slot with a valid list from `data/shows.json` to `data/episodes.json` with its identity intact. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, fewer timestamps and conflicts with protected data. A missing list never blocks later episodes.
+4. Move a slot with a valid list from `data/shows.json` to `data/episodes.json` with its identity intact. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, lost timestamps and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
 5. Link timed plays only to the corresponding YouTube replay. Podcast audio opens the full recording. Continue [video maintenance](MAINTENANCE.md#youtube-video-refresh) beyond 15 days, keeping refreshed titles and durations outside Git.
 6. Rebuild [annual statistics](MAINTENANCE.md#rebuild-statistics) on snapshot changes. The browser filters and groups versions. Test before and after collection. Validate the complete candidate before committing. A failed source can leave one episode pending. A failed snapshot check blocks publication.
-7. Verify published files and expose dated issues, recent runs and video progress through the [read-only monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
+7. Verify published files and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
 
 ## Sources and weekly schedule
 
@@ -33,13 +33,15 @@ Version 2.0 · December 21, 2026 · [Original v1.0](https://github.com/lgprgr/tr
 
 ## Warnings and review
 
-- Compare actual start and end against the original clock, using announced values when necessary. Allow up to ten minutes per boundary. Compare podcasts by release day. Warn after three consecutive mismatches or five in the last ten completed regular slots. Count each episode once. Missing observations break the streak. Exclude specials, extras and cancellations. Never adjust a weekly rule automatically.
+- Compare actual start and end against the original clock, using announced values when necessary. Allow up to 15 minutes per boundary. Compare podcasts by release day. Warn after three consecutive mismatches or five in the last ten completed regular slots. Count each episode once. Missing observations break the streak. Exclude specials, extras and cancellations. Never adjust a weekly rule automatically.
+- [Recording and list ranges](scripts/ranges.mjs) apply across all shows. Resonation, PRISMATIC, Planet Perfecto and Sun:Sets expect 60 minutes (45–75) and 8–30 tracks. The others, including Pure Trance Radio, expect 120 minutes (105–135) and 15–60 tracks. Exclude ASOT station themes. For publisher-marked specials, extras and extended announced slots, waive both upper limits. Keep the lower warnings. An unusually long file alone cannot prove a special.
+- Accept structurally sound official lists outside the range. Keep warnings separate from malformed, truncated, duplicated or conflicting evidence. Check each recording independently. A range warning alone never fails collection. Verified deviations remain visible separately and continue to be checked.
 - Flag failed checks, unsafe responses and ambiguous identities. Repeated source failures escalate after three attempts across runs. Flag an unconfirmed regular slot after one day. After 15 days hide unsupported expectations, keep evidenced episodes visible and flag missing lists for backfill. A GDJB feed item can establish a broadcast without proving its clock.
-- Check protected records within the same window. Report conflicts. Only a reviewer can mark a scope verified.
+- Check protected records within the same window. Report conflicts. Only an authorized reviewer can mark an item verified. Missing flags mean unverified. A manual edit protects that field independently.
 
 ## Decisions already made
 
-The earlier workflow compared and merged two lists, followed up for 65 days and supported editing from monitoring. It made credits and warnings difficult to review. The owner chose one official list, explicit timestamps, a 15-day window and separate assisted corrections. The [21 affected lists were restored](docs/MAIN_UPDATE_VERIFICATION.md). Keep historical citations. Do not restore secondary collection, inferred timing, source-gap warnings or a monitoring write path without a new decision.
+The earlier workflow compared and merged two lists, followed up for 65 days and supported editing from monitoring. It made credits and warnings difficult to review. The owner chose one official list, explicit timestamps, a 15-day window and separate assisted corrections. The [21 affected lists were restored](docs/MAIN_UPDATE_VERIFICATION.md). Keep historical citations. Do not restore secondary collection, inferred timing, source-gap warnings or direct public writes. Monitoring prepares batches. Only authenticated repository writers can submit them through Actions.
 
 ## Decisions for later
 
@@ -50,4 +52,5 @@ Keep proposals here, separate from approved rules. Discuss them with the owner b
 - Whether late releases justify changing the 15-day limit.
 - Statistics calculation, then public layout and episode presentation.
 - Dynamic rankings, badges and browser remix grouping.
-- How to review assisted backfills and whether monitoring should ever offer corrections.
+- Whether to store every slot in `episodes.json` from creation and derive the compact calendar at publication. Keep pending slots out of rankings. Preserve the current browser transition at the end of a broadcast.
+- Keep manual corrections with the owner and AI. Discuss any future expansion beyond Verify and Undo first.

@@ -352,7 +352,7 @@ export function fsoeEpisode({ number, date }, html, url) {
     if (wonder) track.feature = "Wonder of the Week";
     tracklist.push(track);
   }
-  if (tracklist.length < 10 || !tracklist.some(t => !TranceStats.isIdTrack(t))) return null;
+  if (!tracklist.some(t => !TranceStats.isIdTrack(t))) return null;
   const title = cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ?? "")
     .split(/with Aly & Fila\s*[:–-]\s*/i)[1]?.split(" | ")[0]?.trim();
   return { show: "fsoe", number, date, ...(title && { title }), sources: [url], tracklist };

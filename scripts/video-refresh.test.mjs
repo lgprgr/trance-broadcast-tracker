@@ -72,7 +72,7 @@ test("new arrivals, replacement IDs, active reads, duplicates and manual recordi
   const { run, snapshot } = fixture(55);
   const active = video(55);
   snapshot.episodes.at(-1).videoId = active;
-  snapshot.episodes.at(-2).manual = true;
+  snapshot.episodes.at(-2).manual = ["broadcast"];
   snapshot.episodes[0].status = "CANCELLED";
   const first = await run(start, ok, new Map([[active, raw(active)]]));
   assert.equal(first.progress.total, 54);
@@ -151,7 +151,7 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
     if (id === video(5)) v.contentDetails.duration = "PT1H35M";
     if (id === video(6)) v.snippet.title = "password value";
     if (id === video(8)) v.contentDetails.duration = 12;
-    if (id === video(9)) v.contentDetails.duration = "PT20M";
+    if (id === video(9)) v.contentDetails.duration = "PT0S";
     if (id === video(10)) delete v.snippet.publishedAt;
     return v;
   }) });
@@ -161,7 +161,7 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
     assert.equal(result.progress.rejected, 9);
     const problems = result.saved.issues.filter(i => i.code === "video-refresh");
     assert.deepEqual(problems.map(i => i.reason).sort(),
-      ["unavailable", "visibility", "identity", "conflict", "timestamp", "title", "layout", "length", "publication"].sort());
+      ["missing", "visibility", "identity", "conflict", "timestamp", "title", "layout", "length", "publication"].sort());
     if (t === 1) assert.ok(result.saved.issues.every(i => i.level === "maintenance"));
   }
   const invalid = await run(at(1.5), () => ok([video(999)]));
@@ -243,4 +243,53 @@ test("Actions transfers the temporary file separately and checks the published c
   assert.doesNotMatch(writer, /git add.*video-display/);
   assert.match(pages, /sha256sum .*video-display/);
   assert.match(await load(".gitignore"), /^video-display\.json$/m);
+});
+
+test("short replay is a successful check, acceptance applies only to that recording and direction", async () => {
+  const { snapshot, run } = fixture(1);
+  const entry = snapshot.episodes[0];
+  const shortened = ids => Response.json({ items: ids.map(id => ({ ...raw(id), contentDetails: { duration: "PT1H9M" } })) });
+  const first = await run(start, shortened);
+  assert.equal(first.progress.verified, 1);
+  assert.equal(first.progress.rejected, 0);
+  const issue = first.saved.issues[0];
+  assert.equal(issue.reason, "short");
+  assert.equal(issue.level, "warning");
+  assert.doesNotMatch(JSON.stringify(first.saved), /durationSeconds|PT1H9M/);
+  entry.verified = ["youtube-short:" + issue.ref];
+  for (const t of [0.5, 1, 1.5]) {
+    const next = await run(at(t), shortened);
+    assert.equal(next.saved.runs.at(-1).status, "healthy");
+    assert.equal(next.saved.issues[0].level, "verified");
+    assert.equal(next.saved.issues[0].count, 1 + t * 2);
+  }
+  const changed = await run(at(2), ids => Response.json({ items: ids.map(id => ({
+    ...raw(id), snippet: { ...raw(id).snippet, title: "Group Therapy 300" },
+  })) }));
+  assert.ok(changed.saved.issues.some(i => i.reason === "conflict" && i.level === "warning"));
+  entry.broadcast.videoId = video(2);
+  entry.number = 2;
+  const replaced = await run(at(2.5), shortened);
+  assert.equal(replaced.saved.issues.length, 1);
+  assert.equal(replaced.saved.issues[0].level, "warning");
+  assert.notEqual(replaced.saved.issues[0].ref, issue.ref);
+  assert.equal((await run(at(3))).saved.issues.length, 0);
+});
+
+test("a disappeared video loses its temporary overlay while all saved details and credits survive", async () => {
+  const { snapshot, run } = fixture(1);
+  Object.assign(snapshot.episodes[0], { title: "Official programme", edition: "Anniversary", guest: "Guest", special: true });
+  const prior = structuredClone(snapshot);
+  assert.equal((await run(start)).display.length, 1);
+  for (const t of [0.5, 1, 1.5]) {
+    const result = await run(at(t), () => ok([]));
+    assert.equal(result.display.length, 0);
+    assert.equal(result.saved.issues[0].reason, "missing");
+    assert.equal(result.saved.issues[0].level, t === 1.5 ? "maintenance" : "warning");
+    assert.deepEqual(snapshot, prior);
+  }
+  const recovered = await run(at(2));
+  assert.equal(recovered.saved.issues.length, 0);
+  assert.equal(recovered.display.length, 1);
+  assert.deepEqual(snapshot, prior);
 });

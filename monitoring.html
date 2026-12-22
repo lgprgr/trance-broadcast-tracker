@@ -27,6 +27,12 @@
   #summary>div{padding:17px 18px}#summary>div+div{border-left:1px solid var(--line)}
   dd{font-weight:650;margin:4px 0}dt{font-weight:550}
   .healthy{color:var(--mint)}.warning{color:#ffd08a}.failed{color:#ff9997}
+  .pick{display:flex;align-items:center;gap:8px;font-size:.93rem;color:var(--mint);cursor:pointer}
+  .pick input{accent-color:var(--mint);width:17px;height:17px;margin:0}
+  .pick,.explanation .row{margin-top:12px}
+  #batch{margin:16px 0;padding:16px 18px;border-color:#467366}
+  #batch p{margin-top:10px}#batch summary{padding:10px 0}
+  textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px;color:inherit}
   .panel+.panel{margin-top:10px}
   summary{padding:14px 18px;overflow-wrap:anywhere}summary b{margin-right:8px}summary small{margin:3px 0 0 18px}
   .explanation{border-top:1px solid var(--line);padding:15px 18px} .explanation p{margin-bottom:12px;max-width:78ch}
@@ -58,6 +64,14 @@
   <p id="remote" class="muted"></p>
   <dl id="summary" hidden></dl>
   <section id="attention" hidden><h2>Needs attention</h2><div id="issues"></div></section>
+  <section id="accepted" hidden><h2>Verified deviations</h2><div id="verified"></div></section>
+  <section id="batch" class="panel" hidden>
+    <div class="row"><strong id="selection"></strong><button id="copy">Copy changes</button></div>
+    <p id="copy-status" role="status"></p>
+    <p>Open <a href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>. Choose <b>Run workflow</b> on <b>main</b>, paste your changes into <b>Review batch</b> and confirm. Refresh this page after publication.</p>
+    <details id="inspect"><summary>View or copy the batch manually</summary><textarea aria-label="Review batch" id="payload" readonly rows="4"></textarea></details>
+    <small>Only a repository writer can save. Changes stay in this tab until submitted. A stale batch saves nothing.</small>
+  </section>
   <section>
     <h2>Active shows</h2>
     <div class="panel"><table>

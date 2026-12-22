@@ -45,7 +45,7 @@ export function gdjbEpisode(date, url, title, description) {
     if (feature) track.feature = feature.replace("Deeper Shdaes", "Deeper Shades");
     tracklist.push(track);
   }
-  if (tracklist.length < 10) throw Error("Incomplete GDJB tracklist");
+  if (!tracklist.length) throw Error("Incomplete GDJB tracklist");
   const subtitle = decode(title).replace(/^(?:Markus Schulz - )?Global DJ Broadcast[: -]*/i, "")
     .replace(/^Marksu Schulz /, "Markus Schulz ").replace(/^Markus Schulz Year in Review/, "Year in Review")
     .replace(/ (Part \d)$/, " · $1").replace(/ \([A-Z][a-z]{2} \d{1,2} 20\d\d\)$/, "");

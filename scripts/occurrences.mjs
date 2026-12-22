@@ -1,16 +1,16 @@
 import { sources, day, iso, dateOf, addDays, settings, windows, gdjbPlayer } from "./config.mjs";
 import { numberOf, digest } from "./parsers.mjs";
 import "../stats.js";
+import { details, detailLocked } from "./review.mjs";
+import { isDeepStrictEqual } from "node:util";
 
 const definition = id => TranceShows.shows[id];
 const { reference, regularStart, broadcastDate, broadcasts } = TranceSchedule;
 const eligible = (entry, now) => entry.status !== "CANCELLED" && reference(entry) > +now;
 export const key = e => e.id ?? e.show + "-" + (e.number ?? e.date);
-export const newReview = () => ({ episode: "new", tracklist: "new", timestamps: "new" });
-export const locked = (entry, field) => !!entry.manual || ["review", "verified"].includes(entry.review?.[field]);
 const rule = id => JSON.stringify([definition(id).weekday("9999-12-31"), definition(id).slot ?? "date"]);
 const episode = (show, date) => ({
-  show, review: newReview(), id: show + "-" + date, originalDate: date, date, number: null, status: "EXPECTED",
+  show, id: show + "-" + date, originalDate: date, date, number: null, status: "EXPECTED",
   ...(!definition(show).podcast && { expectedStart: iso(regularStart(show, date)) }),
 });
 
@@ -72,9 +72,11 @@ export function prepare(show, archive, now, config = settings) {
   return { added };
 }
 
+export const excerpt = /\b(?:preview|trailer|teaser|clip|highlights?|shortened|subscriber.only|members.only|exclusive excerpt|shorts?)\b/i;
+
 export function classify(id, item) {
   const { title, provider } = item;
-  if (!title || /\b(?:preview|trailer|teaser|clip|highlights?|shortened|subscriber.only|members.only|exclusive excerpt|shorts?)\b/i.test(title)) return;
+  if (!title || excerpt.test(title)) return;
   const alias = sources[id].alias;
   const series = alias.test(title);
   const dedicated = provider === "rss";
@@ -116,7 +118,7 @@ function plan(show, entries, item, now, config, display) {
     item.provider === "rss" && (item.external === e.guid || item.external === e.podcast?.guid ||
       id === "gdjb" && item.reference !== sources.gdjb.feed && e.sources?.includes(item.reference)));
   const numbered = info.number && entries.find(e => e.number === info.number && e.status !== "CANCELLED");
-  const titleOf = e => display?.get(e.videoId)?.title ?? e.title;
+  const titleOf = e => detailLocked(e, "title") ? e.title : display?.get(e.videoId)?.title ?? e.title;
   const named = info.special && entries.find(e => e.special && titleOf(e) &&
     TranceStats.normalize(titleOf(e)) === TranceStats.normalize(item.title) &&
     (!date || !e.date || Math.abs(Date.parse(date) - Date.parse(e.date)) <= 7 * day));
@@ -146,7 +148,7 @@ function plan(show, entries, item, now, config, display) {
     if (!info.special || !podcast && !live && item.provider !== "rss") return ambiguous([]);
     if (item.published && Date.parse(item.published) < Date.parse(show.activatedAt) && !item.scheduled &&
         (!date || date < show.firstSlot)) return;
-    entry = { id: id + "-extra-" + digest(item.external), show: id, review: newReview(), extra: true,
+    entry = { id: id + "-extra-" + digest(item.external), show: id, extra: true,
       status: "EXPECTED", number: null, special: true, ...(date && { date }) };
     // An upload date alone never establishes when an extra broadcast aired.
     if (!podcast && !item.scheduled && !item.actualStart) delete entry.date;
@@ -204,29 +206,21 @@ export function matchItems(show, entries, items, now, report, config = settings)
       show.occurrences.push(entry);
     }
     report.matched(show.id, item, entry);
-    if (locked(entry, "episode")) {
-      const different = (reported, saved) => reported && Date.parse(reported) !== Date.parse(saved);
-      const changed = info.cancelled || info.number && info.number !== entry.number ||
-        live && (different(item.scheduled, entry.startsAt ?? entry.expectedStart) ||
-          different(item.actualStart, entry.actualStart ?? entry.startsAt) || different(item.actualEnd, entry.actualEnd) ||
-          different(item.scheduledEnd, entry.endsAt)) ||
-        definition(show.id).podcast && item.provider === "rss" && item.published?.slice(0, 10) !== entry.date;
-      if (changed) report.issue("protected", show.id, "episode", entry);
-      else if (item.provider === sources[show.id].details) report.resolve("protected/" + show.id + "/episode/" + key(entry));
-      if (!changed) matches.push(replacement ?? choice);
-      continue;
-    }
+    const before = entry.verified || entry.manual ? structuredClone(entry) : null;
     if (info.cancelled) {
-      if (entry.id) entry.status = "CANCELLED";
+      if (entry.id && !detailLocked(entry, "status")) entry.status = "CANCELLED";
+      else if (entry.id) report.issue("protected", show.id, "episode", entry);
       continue;
     }
     if (entry.id) {
       if (info.number && (!entry.number || choice.direct)) entry.number = info.number;
+      if (item.provider === "rss" && report.videoTitles.has(entry) && !report.videoTitles.get(entry) &&
+          !detailLocked(entry, "title") && item.title !== "(title withheld)") report.videoTitles.set(entry, item.title);
       if (live || !entry.title || definition(show.id).podcast && item.provider === "rss") {
         // Keep the original independent title for storage. In-memory matching
         // can still use the full special title during this run.
         if (item.provider === "youtube" && !report.videoTitles.has(entry)) report.videoTitles.set(entry, entry.title);
-        entry.title = item.title;
+        if (item.title !== "(title withheld)") entry.title = item.title;
       }
       if (info.special) entry.special = true;
       if (item.provider !== "youtube") {
@@ -263,6 +257,17 @@ export function matchItems(show, entries, items, now, report, config = settings)
       }
       entry.evidence = true;
     }
+    if (before) {
+      const changed = details.filter(field => detailLocked(before, field) && !isDeepStrictEqual(before[field], entry[field]));
+      const identityConflict = changed.some(f => ["number", "videoId", "guid", "streams"].includes(f));
+      for (const field of identityConflict ? details : changed) {
+        if (field in before) entry[field] = before[field];
+        else delete entry[field];
+      }
+      if (changed.length) report.issue("protected", show.id, "episode", entry, { fields: changed });
+      else if (item.provider === sources[show.id].details) report.resolve("protected/" + show.id + "/episode/" + key(entry));
+      if (identityConflict) continue;
+    }
     if (replacement) report.matched(show.id, replacement.item, entry);
     matches.push(replacement ?? choice);
   }
@@ -271,7 +276,7 @@ export function matchItems(show, entries, items, now, report, config = settings)
 
 export function streams(show, entries, now) {
   for (const entry of entries) {
-    if (!entry.id || locked(entry, "episode") || !eligible(entry, now)) continue;
+    if (!entry.id || detailLocked(entry, "streams") || !eligible(entry, now)) continue;
     for (const provider of sources[show.id].streams) {
       const destination = provider === "gdjb" && show.player ? gdjbPlayer :
         provider === "youtube" && entry.videoId && entry.status === "CONFIRMED" ? entry.videoId : null;

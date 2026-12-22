@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T18:26:07.458Z",
+  "updatedAt": "2026-12-22T19:23:12.029Z",
   "shows": [
     {
       "id": "asot",
@@ -23,11 +23,6 @@
           "number": 1309,
           "status": "CONFIRMED",
           "expectedStart": "2026-12-24T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          },
           "special": true,
           "videoId": "Phbnp1Z82No",
           "startsAt": "2026-12-24T17:00:00.000Z",
@@ -43,12 +38,7 @@
           "date": "2026-12-31",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-31T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-31T19:00:00.000Z"
         }
       ],
       "category": "broadcast"
@@ -82,12 +72,7 @@
           "streams": {
             "youtube": "ZDuXF20o3Xw"
           },
-          "evidence": true,
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "evidence": true
         },
         {
           "show": "abgt",
@@ -104,12 +89,7 @@
           "streams": {
             "youtube": "Jef9bU3SgzY"
           },
-          "evidence": true,
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "evidence": true
         }
       ],
       "category": "broadcast"
@@ -138,11 +118,6 @@
           "expectedStart": "2026-12-24T17:00:00.000Z",
           "streams": {
             "gdjb": "https://www.markusschulz.com/gdjb.html"
-          },
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
           }
         },
         {
@@ -155,11 +130,6 @@
           "expectedStart": "2026-12-31T17:00:00.000Z",
           "streams": {
             "gdjb": "https://www.markusschulz.com/gdjb.html"
-          },
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
           }
         }
       ],
@@ -187,12 +157,7 @@
           "date": "2026-12-23",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-23T21:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-23T21:00:00.000Z"
         },
         {
           "show": "fsoe",
@@ -201,12 +166,7 @@
           "date": "2026-12-30",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-30T21:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-30T21:00:00.000Z"
         }
       ],
       "category": "broadcast"
@@ -227,12 +187,7 @@
           "date": "2026-12-27",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-27T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-27T19:00:00.000Z"
         },
         {
           "show": "vonyc",
@@ -241,12 +196,7 @@
           "date": "2027-01-03",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2027-01-03T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2027-01-03T19:00:00.000Z"
         }
       ],
       "category": "broadcast"
@@ -267,12 +217,7 @@
           "date": "2026-12-23",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-23T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-23T19:00:00.000Z"
         },
         {
           "show": "resonation",
@@ -281,12 +226,7 @@
           "date": "2026-12-30",
           "number": null,
           "status": "EXPECTED",
-          "expectedStart": "2026-12-30T19:00:00.000Z",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "expectedStart": "2026-12-30T19:00:00.000Z"
         }
       ],
       "category": "broadcast"
@@ -306,12 +246,7 @@
           "originalDate": "2026-12-25",
           "date": "2026-12-25",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         },
         {
           "show": "prismatic",
@@ -319,12 +254,7 @@
           "originalDate": "2027-01-01",
           "date": "2027-01-01",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         }
       ],
       "category": "podcast"
@@ -344,12 +274,7 @@
           "originalDate": "2026-12-24",
           "date": "2026-12-24",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         },
         {
           "show": "ptr",
@@ -357,12 +282,7 @@
           "originalDate": "2026-12-31",
           "date": "2026-12-31",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         }
       ],
       "category": "podcast"
@@ -382,12 +302,7 @@
           "originalDate": "2026-12-24",
           "date": "2026-12-24",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         },
         {
           "show": "perfecto",
@@ -395,12 +310,7 @@
           "originalDate": "2026-12-31",
           "date": "2026-12-31",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         }
       ],
       "category": "podcast"
@@ -420,12 +330,7 @@
           "originalDate": "2026-12-25",
           "date": "2026-12-25",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         },
         {
           "show": "sunsets",
@@ -433,12 +338,7 @@
           "originalDate": "2027-01-01",
           "date": "2027-01-01",
           "number": null,
-          "status": "EXPECTED",
-          "review": {
-            "episode": "new",
-            "tracklist": "new",
-            "timestamps": "new"
-          }
+          "status": "EXPECTED"
         }
       ],
       "category": "podcast"

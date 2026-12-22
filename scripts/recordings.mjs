@@ -1,4 +1,4 @@
-import { locked } from "./occurrences.mjs";
+import { detailLocked } from "./review.mjs";
 
 // Offline backfill candidates only. Review the matching title and edition
 // before saving. Upload dates alone cannot identify a special.
@@ -33,7 +33,7 @@ export function matchMixcloud(episodes, show, uploads) {
       const match = name.match(/^(?:Group Therapy #?|Above & Beyond - #?ABGT #|#)(\d+)\b(?!\.\d)/i);
       if (match) episode = numbered.get(Number(match[1]));
     }
-    if (!episode || episode.mixcloud || locked(episode, "episode") || episode.status === "CANCELLED") continue;
+    if (!episode || episode.mixcloud || detailLocked(episode, "mixcloud") || episode.status === "CANCELLED") continue;
     if (!groups.has(episode)) groups.set(episode, new Map());
     groups.get(episode).set(url, part || 0);
   }

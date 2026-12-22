@@ -229,7 +229,7 @@ test("offline rebuild validates edits before writing and preserves the last sour
   assert.notEqual(rebuild().status, 0);
   const episodes = snapshot.episodes;
   episodes[0].tracklist.push({ artist: "DJ", title: "Second" });
-  episodes[0].review = { tracklist: "verified" };
+  episodes[0].verified = ["tracklist"];
   await save("episodes", episodes);
   const result = rebuild(directory);
   assert.equal(result.status, 0, result.stderr);
@@ -240,7 +240,7 @@ test("offline rebuild validates edits before writing and preserves the last sour
   assert.deepEqual(await read("episodes"), episodes);
   assert.deepEqual((await fs.readdir(directory)).sort(), ["episodes.json", "shows.json", "stats.json"]);
 
-  episodes[0].review.tracklist = "invalid";
+  episodes[0].verified = ["invalid"];
   await save("episodes", episodes);
   assert.notEqual(rebuild(directory).status, 0);
   assert.deepEqual(await read("shows"), shows);
@@ -375,7 +375,7 @@ test("the pre-push check rejects rewriting a historical list", async t => {
   }
   const tracks = episodes[2].tracklist;
   tracks[0].title = "Replacement";
-  assert.match((await check()).stderr, /Changed protected list fsoe-892/);
+  assert.match((await check()).stderr, /Changed historical list fsoe-892/);
 });
 
 test("ASOT article extraction keeps the full search credit without storing a Spotify URL", async () => {

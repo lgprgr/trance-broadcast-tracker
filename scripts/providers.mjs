@@ -2,8 +2,10 @@ import { sources, iso, gdjbPlayer, windows } from "./config.mjs";
 import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks,
   digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
-import { asotUrl } from "./credits.mjs";
-import { classify, locked } from "./occurrences.mjs";
+import { asotUrl, cleanHtml } from "./credits.mjs";
+import { detailLocked } from "./review.mjs";
+import { checkRange } from "./ranges.mjs";
+import { classify } from "./occurrences.mjs";
 import { publicTitle } from "./monitor.mjs";
 
 async function body(client, url, info) {
@@ -46,12 +48,12 @@ export function videoItem(id, raw, now) {
   const upcoming = ["live", "upcoming"].includes(snippet.liveBroadcastContent) ||
     !actualEnd && (!!actualStart || Date.parse(scheduled) > +now);
   const published = timestamp(snippet.publishedAt);
-  const full = durationSeconds >= (["asot", "abgt", "fsoe", "vonyc"].includes(id) ? 5400 : 2400);
-  if (!upcoming && !full && !/cancelled|canceled/i.test(title)) return;
+  const measured = Number.isSafeInteger(durationSeconds) && durationSeconds > 0;
+  if (!upcoming && !measured && !/cancelled|canceled/i.test(title)) return;
   return { provider: "youtube", external: raw.id, title, scheduled, scheduledEnd: validEnd(live.scheduledEndTime),
     actualStart, actualEnd, published: TranceShows.shows[id].podcast ? actualStart ?? published : published,
     upcoming, durationSeconds, notes: snippet.description, reference: "https://www.youtube.com/watch?v=" + raw.id,
-    playable: !upcoming && full && status.uploadStatus === "processed" && Date.parse(published) <= +now &&
+    playable: !upcoming && measured && status.uploadStatus === "processed" && Date.parse(published) <= +now &&
       (!scheduled || !!actualEnd) && !contentDetails?.regionRestriction?.allowed?.length &&
       !contentDetails?.regionRestriction?.blocked?.includes("US") };
 }
@@ -189,7 +191,10 @@ export async function podcast(client, id, report) {
 
 export async function replay(client, entry, item, report) {
   const { show } = entry;
-  if (locked(entry, "episode") || !sources[show].replays.includes(item.provider)) return;
+  if (!sources[show].replays.includes(item.provider)) return;
+  if (item.provider === "rss" && item.durationSeconds > 0)
+    checkRange(report, entry, "rss", item.durationSeconds, item.external);
+  if (detailLocked(entry, item.provider === "youtube" ? "broadcast" : "podcast")) return;
   await report.check(show, item.provider + "-replay", entry, async info => {
     if (item.provider === "youtube") {
       if (!item.playable) return;
@@ -197,8 +202,11 @@ export async function replay(client, entry, item, report) {
       entry.broadcast = { videoId: item.external };
     } else {
       if (!item.audio) throw new SourceError("media");
-      if (entry.podcast?.url === item.audio) return true;
       if (entry.podcast?.guid && entry.podcast.guid !== item.external) throw new SourceError("identity");
+      if (entry.podcast?.url === item.audio) {
+        entry.podcast.durationSeconds = item.durationSeconds;
+        return true;
+      }
       const { status, retries } = await client.audio(show, item.audio);
       Object.assign(info, { status, retries });
       entry.podcast = { url: item.audio, guid: item.external, durationSeconds: item.durationSeconds };
@@ -231,7 +239,22 @@ export async function primary(client, entry, matches, links, report, now = repor
       const saved = entry.tracklistSource ?? entry.sources?.find(u => id === "asot" ?
         /^https:\/\/www\.astateoftrance\.com\/[\w/-]+$/.test(u) : u.startsWith(prefix) && /^[\w-]+$/.test(u.slice(prefix.length)));
       url = saved ?? links.get(number) ?? (id === "asot" ? asotUrl(number) : prefix + "with-aly-fila");
-      tracks = articleTracks(entry, await body(client, url, info), url);
+      const html = await body(client, url, info);
+      tracks = articleTracks(entry, html, url);
+      // Keep the publisher's independent article name if a video goes away.
+      // Never archive a title from the temporary YouTube display.
+      const title = publicTitle(cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ??
+        html.match(/<title>(.*?)<\/title>/is)?.[1] ?? ""));
+      const details = classify(id, { title, provider: "article" });
+      if (entry.id && details?.number === number) {
+        if (!detailLocked(entry, "title")) {
+          if (report.videoTitles.has(entry)) report.videoTitles.set(entry, title);
+          else entry.title = title;
+        }
+        for (const field of ["guest", "edition", "special"]) {
+          if (details[field] && !detailLocked(entry, field)) entry[field] = details[field];
+        }
+      }
     } else tracks = provider === "rss" ? rssTracks(id, item, info) : parseNotes(id, item.notes);
     if (!tracks) return;
     const duration = matches.find(m => m.provider === "youtube" && m.playable)?.durationSeconds ??

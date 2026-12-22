@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { directories, validateReport } from "./monitor.mjs";
 import { settings } from "./config.mjs";
+import { applyVerification, verification } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
 import { readDisplay, displayDigest, displayFile } from "./video-display.mjs";
@@ -25,8 +26,14 @@ const entries = new Map([...archive, ...manifest.shows.flatMap(s => s.occurrence
 for (const issue of report.issues) {
   const entry = entries.get(issue.episode);
   if (entry) Object.assign(issue, { date: entry.date, number: entry.number });
-  if (entry && issue.code === "video-refresh") {
+  if (entry && verification(issue)) {
+    applyVerification(issue, entry);
+    issue.flag = verification(issue);
+  }
+  if (entry && (issue.code === "video-refresh" || issue.operation === "youtube" && issue.code === "range")) {
     issue.videoId = [entry.broadcast?.videoId, entry.videoId].find(id => id && digest(id) === issue.ref);
+    if (issue.videoId && issue.code === "video-refresh" && issue.level === "maintenance" &&
+        ["missing", "visibility"].includes(issue.reason)) (manifest.unavailableVideos ??= []).push(issue.videoId);
   }
 }
 report.version = settings.version;

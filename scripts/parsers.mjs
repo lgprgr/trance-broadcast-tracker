@@ -30,8 +30,8 @@ function identified(value) {
 export function checkedList(tracks) {
   if (!tracks?.length) throw new SourceError("layout");
   const songs = tracks.filter(t => !TranceStats.isAsotTheme(t));
-  if (songs.length < 10 || !songs.some(t => !TranceStats.isIdTrack(t))) throw new SourceError("fragment");
-  if (tracks.length > 500 || tracks.some(t => !t.artist || !t.title || /https?:\/\/|<[^>]+>/.test(t.artist + t.title))) {
+  if (!songs.some(t => !TranceStats.isIdTrack(t))) throw new SourceError("fragment");
+  if (tracks.some(t => !t.artist || !t.title || /https?:\/\/|<[^>]+>/.test(t.artist + t.title))) {
     throw new SourceError("credit");
   }
   let previous = -1;
@@ -119,7 +119,7 @@ export function parseFeed(id, xml, runReader = execFileSync) {
     const durationSeconds = seconds(item.duration);
     const notes = content || description || summary;
     const number = numberOf(id, title);
-    const audio = mediaAllowed(id, media.url) && /^audio\//.test(media.type) && durationSeconds >= 2400 &&
+    const audio = mediaAllowed(id, media.url) && /^audio\//.test(media.type) && Number.isSafeInteger(durationSeconds) && durationSeconds > 0 &&
       (!media.length || Number(media.length) >= 5000000);
     const reference = id === "gdjb" && /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(link) ? link : config.feed;
     items.push({ provider: "rss", external: digest(guid), title, number, published: iso(Date.parse(published)),

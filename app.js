@@ -72,6 +72,10 @@ const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America
 
 // Presentation only. Never mutate the downloaded archive or timing evidence.
 let videoDisplay = new Map(), displayVersion, nextExpiry = Infinity;
+let unavailableVideos = new Set();
+function protectedTitle(entry) {
+  return ["manual", "verified"].some(k => entry?.[k]?.some(f => ["episode", "title", "broadcast"].includes(f)));
+}
 async function syncVideoDisplay(version) {
   if (version === displayVersion) return false;
   let rows = [];
@@ -94,7 +98,9 @@ async function syncVideoDisplay(version) {
 function upcomingEpisode(show, now = Date.now()) {
   const next = TranceSchedule.calendar(show, now, visitorZone).upcoming;
   const display = videoDisplay.get(next?.announcement?.videoId);
-  if (display) next.title = next.announcement.title = display.title;
+  if (display && !protectedTitle(show.occurrences?.find(e => e.videoId === display.id))) {
+    next.title = next.announcement.title = display.title;
+  }
   return next;
 }
 
@@ -143,7 +149,7 @@ function youtubeIcon(width, height) {
 function youtubeLink(broadcast, fallback, live = false) {
   const name = escapeHtml(broadcast?.title || fallback);
   const icon = youtubeIcon(19, 14);
-  if (!/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
+  if (unavailableVideos.has(broadcast?.videoId) || !/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
     return "";
   }
   const seconds = broadcast.durationSeconds;
@@ -566,7 +572,7 @@ function setupSpotify() {
 }
 
 function trackTimestamp(episode, track, compact = false) {
-  if (!TranceStats.hasChapter(episode, track)) return "";
+  if (unavailableVideos.has(episode.broadcast?.videoId) || !TranceStats.hasChapter(episode, track)) return "";
   const seconds = track.startSeconds;
   const video = episode.broadcast;
   const pad = value => String(value).padStart(2, "0");
@@ -792,6 +798,7 @@ function pendingEpisodes(shows, episodes) {
 }
 
 function episodeSubtitle(entry) {
+  if (protectedTitle(entry) && entry.title) return entry.title;
   const title = entry.broadcast?.title;
   if (entry.show === "fsoe") return entry.title ?? "";
   if (!title && entry.id) return entry.title ?? "";
@@ -813,7 +820,7 @@ function episodeSubtitle(entry) {
 
 function episodeButton(entry, showId, id, multipart) {
   const display = videoDisplay.get(entry.broadcast?.videoId ?? entry.videoId);
-  if (display && !entry.manual && !entry.broadcast?.manual && (entry.review?.episode ?? "new") === "new") {
+  if (display && !protectedTitle(entry)) {
     entry = { ...entry, ...(entry.id && !entry.title && { title: display.title }),
       ...(entry.broadcast && { broadcast: { ...entry.broadcast, ...display } }) };
   }
@@ -1139,9 +1146,12 @@ async function boot() {
       if (shows && latest.updatedAt === shows.updatedAt) {
         const refreshed = await syncVideoDisplay(latest.videoDigest);
         const changed = JSON.stringify(latest) !== JSON.stringify(shows);
+        const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(shows.unavailableVideos);
+        unavailableVideos = new Set(latest.unavailableVideos);
         shows = latest;
         tick(changed || refreshed);
-        if (refreshed) renderTracklists(shows, episodes);
+        if (refreshed || linksChanged) renderTracklists(shows, episodes);
+        if (linksChanged) renderStats(stats, episodes);
         return;
       }
       const version = encodeURIComponent(latest.updatedAt);
@@ -1162,6 +1172,7 @@ async function boot() {
         throw new Error("A data update is in progress. Reload the calendar in a moment.");
       }
       await syncVideoDisplay(latest.videoDigest);
+      unavailableVideos = new Set(latest.unavailableVideos);
       for (const show of latest.shows) upcomingEpisode(show);
       TranceShows.activate(latest.shows);
       shows = latest;

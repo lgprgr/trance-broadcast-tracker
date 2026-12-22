@@ -1,7 +1,8 @@
 import "../shows.js";
 import "../schedule.js";
 import { sources, mediaAllowed, gdjbPlayer, settings } from "./config.mjs";
-import { key, locked } from "./occurrences.mjs";
+import { key } from "./occurrences.mjs";
+import { checkProtection, validateFlags, locked } from "./review.mjs";
 import { checkedList } from "./parsers.mjs";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
@@ -16,16 +17,11 @@ function checkPublished(episodes, shows, previous, previousShows) {
     const after = current.get(id);
     assert.ok(after && after.show === before.show, "Removed " + id);
     assert.equal(after.originalDate, before.originalDate, "Moved original slot " + id);
-    assert.deepEqual(after.review, before.review, "Changed review " + id);
+    checkProtection(before, after, id);
     if (!before.id) assert.equal(after.date, before.date, "Moved " + id);
-    if (locked(before, "episode")) {
-      const details = ({ tracklist, tracklistSource, ...rest }) => rest;
-      assert.deepEqual(details(after), details(before), "Changed protected episode " + id);
-    }
-    if (locked(before, "tracklist") || locked(before, "timestamps") ||
-        before.tracklist && !before.tracklistSource || before.tracklist?.some(t => t.manual || t.resolution)) {
+    if (before.tracklist && !before.tracklistSource) {
       assert.ok(isDeepStrictEqual(after.tracklist, before.tracklist) &&
-        after.tracklistSource === before.tracklistSource, "Changed protected list " + id);
+        after.tracklistSource === before.tracklistSource, "Changed historical list " + id);
     } else if (before.tracklist) {
       assert.ok(after.tracklistSource && after.tracklist?.length >= before.tracklist.length, "Shortened " + id);
       const timed = e => e.tracklist.filter(t => t.startSeconds != null).length;
@@ -67,12 +63,7 @@ function checkVideo(video, key, scheduled = false) {
 }
 
 function checkMedia(episode, key) {
-  if ("review" in episode) {
-    const review = episode.review;
-    assert.ok(review && typeof review === "object" && !Array.isArray(review) &&
-      Object.entries(review).every(([field, state]) => ["episode", "tracklist", "timestamps"].includes(field) &&
-        ["new", "review", "verified"].includes(state)), "Invalid review status for " + key);
-  }
+  validateFlags(episode, key);
   if ("title" in episode) assert.ok(text(episode.title), "Invalid title for " + key);
   if ("sources" in episode) assert.ok(links(episode.sources), "Invalid sources for " + key);
   if ("broadcast" in episode) checkVideo(episode.broadcast, key);
@@ -207,6 +198,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     for (const [index, track] of tracklist.entries()) {
       const position = key + " track " + (index + 1);
       assert.ok(text(track?.artist) && text(track.title), "Missing credit in " + position);
+      validateFlags(track, position, true);
       assert.ok(!("spotifyUrl" in track), "Stored Spotify URL in " + position);
       for (const field of ["label", "feature", "guest", "section"]) {
         if (field in track) assert.equal(typeof track[field], "string", "Invalid " + field + " in " + position);
@@ -219,7 +211,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
       }
       if (startSeconds == null) continue;
       assert.ok(Number.isInteger(startSeconds) && startSeconds >= 0 &&
-        (broadcast?.durationSeconds == null ? !!(episode.tracklistSource || locked(episode, "timestamps")) : startSeconds < broadcast.durationSeconds), "Timestamp outside recording in " + position);
+        (broadcast?.durationSeconds == null ? !!(episode.tracklistSource || locked(episode, "timestamps") || locked(track, "startSeconds")) : startSeconds < broadcast.durationSeconds), "Timestamp outside recording in " + position);
     }
     if (number === null || episode.id) continue; // Unnumbered specials count towards statistics only.
     assert.ok(positive(number) && !registry[show].dateBased, "Invalid episode number for " + key);

@@ -46,19 +46,19 @@
     },
     prismatic: {
       name: "PRISMATIC", host: "Tiësto", column: "tiesto", badge: "PR",
-      podcast: true, weekday: () => 5,
+      podcast: true, durationMinutes: 60, weekday: () => 5,
     },
     ptr: {
       name: "Pure Trance Radio", host: "Solarstone", column: "solarstone", badge: "PTR",
-      podcast: true, weekday: () => 4, provisional: true,
+      podcast: true, durationMinutes: 120, weekday: () => 4, provisional: true,
     },
     perfecto: {
       name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", badge: "PP",
-      podcast: true, weekday: () => 4,
+      podcast: true, durationMinutes: 60, weekday: () => 4,
     },
     sunsets: {
       name: "Sun:Sets", host: "Chicane", column: "chicane", badge: "S:S",
-      podcast: true, weekday: () => 5,
+      podcast: true, durationMinutes: 60, weekday: () => 5,
     },
   };
 

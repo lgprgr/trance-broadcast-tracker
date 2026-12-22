@@ -1,4 +1,5 @@
 import { day, iso, settings, sources, gdjbPlayer } from "./config.mjs";
+import { applyVerification } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
@@ -73,6 +74,7 @@ export class Monitor {
     const issue = { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
       last: this.run.start, count, level: maintenance || code === "source" && count >= this.config.failures
         ? "maintenance" : "warning", ...evidence };
+    applyVerification(issue, entry);
     this.issues.set(id, issue);
   }
   resolve(id) {
@@ -134,7 +136,7 @@ export class Monitor {
           JSON.stringify(times(prior)) !== JSON.stringify(times(entry))) this.run.times++;
       const allowed = ["title", "date", "number", "startsAt", "endsAt", "actualStart", "actualEnd",
         "streams", "releasedAt", "status", "hidden", "videoId", "broadcast", "podcast", "tracklist",
-        "tracklistSource", "sources", "review", "guest", "edition", "special", "evidence", "originalDate"];
+        "tracklistSource", "sources", "verified", "manual", "guest", "edition", "special", "evidence", "originalDate"];
       this.run.changes.push({ show: entry.show, episode: key(entry), action: prior ? "updated" : "created",
         fields: allowed.filter(k => fields.includes(k)), tracks: entry.tracklist?.length ?? 0,
         timed: times(entry).filter(n => n !== null).length });
@@ -152,7 +154,7 @@ export class Monitor {
     run.retries = stats.retries ?? 0;
     const issues = [...this.issues.values()];
     run.errors = issues.filter(i => i.level === "maintenance").length;
-    run.warnings = issues.length - run.errors;
+    run.warnings = issues.filter(i => i.level === "warning").length;
     run.findings = issues.filter(i => this.seen.has(i.key));
     run.status = failed ? "failed" : run.errors ? "maintenance" : run.warnings ? "warning" : "healthy";
     const runs = (this.previous.runs ?? []).filter(r => Date.parse(r.start) > +this.now - day * config.historyDays);
@@ -169,7 +171,7 @@ export class Monitor {
 // Provider-controlled titles are the only free text. All other strings are
 // public identifiers, enums or UTC calendar values.
 const fields = new Set((
-  "checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +
+  "positions minimum maximum flag checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
   "level reason status retries accepted examined skipped rejected timed ref candidates title " +
   "number notesNumber videoId " +

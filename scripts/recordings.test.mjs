@@ -50,7 +50,7 @@ test("offline backfills skip protected episodes and never infer a special from a
   const rows = [{ show: "abgt", number: null, date: "2025-12-26" }, { show: "abgt", number: 699 }];
   const item = upload("Group Therapy 699 with Above & Beyond", "guest-l%C3%B8rean", "aboveandbeyond");
   const special = { ...upload("Group Therapy Best Of 2024", "best", "aboveandbeyond"), created_time: rows[0].date };
-  for (const fields of [{ manual: true }, { review: { episode: "review" } }, { review: { episode: "verified" } },
+  for (const fields of [{ manual: ["mixcloud"] }, { verified: ["mixcloud"] }, { verified: ["episode"] },
     { status: "CANCELLED" }]) {
     assert.equal(matchMixcloud([{ ...rows[1], ...fields }], "abgt", [item]), 0);
   }

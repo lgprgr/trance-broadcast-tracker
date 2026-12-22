@@ -230,7 +230,7 @@ function video(id, videoId, title, publishedAt, liveStreamingDetails) {
     contentDetails: { duration: "PT1H" }, status: { privacyStatus: "public", uploadStatus: "processed" }, liveStreamingDetails };
 }
 
-test("batched metadata is reused, owner is mandatory and early or short videos are not replays", async () => {
+test("batched metadata is reused, owner is mandatory and early or undated live uploads are not replays", async () => {
   const { show, entries, report } = setup("resonation");
   const raw = video(show.id, "abcdefghijk", "Resonation Radio 317", iso(start),
     { scheduledStartTime: entries[0].expectedStart });
@@ -250,7 +250,7 @@ test("batched metadata is reused, owner is mandatory and early or short videos a
   assert.equal(new URL(urls[2]).searchParams.get("id"), raw.id);
   assert.equal(results.get(show.id)[0].playable, false);
   assert.ok(!videoItem("prismatic", raw, start));
-  assert.ok(!videoItem(show.id, { ...raw, contentDetails: { duration: "PT6M" } }, later(10)));
+  assert.equal(videoItem(show.id, { ...raw, contentDetails: { duration: "PT6M" } }, later(10)).playable, false);
   assert.ok(!videoItem(show.id, { ...raw, status: { privacyStatus: "private" } }, later(10)));
 });
 
@@ -504,18 +504,18 @@ test("a local feed reader stall gets one retry on the original bytes and a disti
   assert.equal(calls, 1);
 });
 
-test("broadcast drift counts episodes, prefers actual times and accepts a ten-minute margin", () => {
+test("broadcast drift counts episodes, prefers actual times and accepts a 15-minute margin", () => {
   const { show } = setup("asot");
   prepare(show, [], later(98));
   const since = show.occurrences.slice(0, 10);
   const at = (e, minutes) => iso(Date.parse(e.expectedStart) + minutes * 60000);
-  const observed = since.map(e => ({ ...e, startsAt: at(e, 60), actualStart: at(e, -10), actualEnd: at(e, 130) }));
+  const observed = since.map(e => ({ ...e, startsAt: at(e, 60), actualStart: at(e, -15), actualEnd: at(e, 135) }));
   const check = (list = observed) => scheduleCheck("asot", list, later(98));
   assert.equal(check().missed, 0);
   const recent = observed.slice(-3);
-  recent[0].actualStart = at(recent[0], 11);
-  recent[1].actualEnd = at(recent[1], 109);
-  recent[2].actualEnd = at(recent[2], 135);
+  recent[0].actualStart = at(recent[0], 16);
+  recent[1].actualEnd = at(recent[1], 104);
+  recent[2].actualEnd = at(recent[2], 136);
   assert.equal(check(recent.slice(1)).part, undefined);
   assert.equal(check().part, "end");
   assert.equal(check().streak, 3);
@@ -525,7 +525,7 @@ test("broadcast drift counts episodes, prefers actual times and accepts a ten-mi
   assert.equal(check().part, "end");
   assert.equal(check([...recent, { ...since.at(-1), special: true }]).sample, 3);
   assert.equal(check([...recent, { ...since.at(-1), status: "CANCELLED" }]).sample, 3);
-  assert.equal(check([{ ...since[0], startsAt: at(since[0], 12) }]).missed, 1);
+  assert.equal(check([{ ...since[0], startsAt: at(since[0], 16) }]).missed, 1);
   assert.equal(check(since).checked, 0);
   assert.equal(scheduleCheck("asot", recent, start).sample, 0);
 });
@@ -567,7 +567,7 @@ test("the podcast feed owns the release date even when a video is published firs
 
 test("complete lists replace a single source as a unit and protected scopes keep the saved version", () => {
   const { entries: [e], report } = setup("resonation");
-  assert.deepEqual(e.review, { episode: "new", tracklist: "new", timestamps: "new" });
+  assert.ok(!("review" in e || "verified" in e || "manual" in e));
   const save = tracks => saveTracklist(e, { tracks, url: sources.resonation.feed }, report);
   save(rows());
   assert.ok(e.tracklist.every(t => t.startSeconds == null));
@@ -583,20 +583,20 @@ test("complete lists replace a single source as a unit and protected scopes keep
   assert.deepEqual(e.tracklist, revised);
   assert.equal([...report.issues.values()][0].reason, "fragment");
   for (const scope of ["tracklist", "timestamps"]) {
-    for (const status of ["review", "verified"]) {
-      e.review[scope] = status;
-      save(rows(14, true));
-      assert.deepEqual(e.tracklist, revised);
-      assert.equal([...report.issues.values()][0].reason, "manual");
-      save(structuredClone(revised));
-      assert.equal(report.issues.size, 0);
-    }
-    e.review[scope] = "new";
+    e.verified = [scope];
+    save(rows(14, true));
+    assert.deepEqual(e.tracklist, revised);
+    assert.equal([...report.issues.values()][0].reason, "manual");
+    save(structuredClone(revised));
+    assert.equal(report.issues.size, 0);
+    delete e.verified;
   }
-  const original = structuredClone(e);
-  e.tracklist[0].manual = true;
+  e.tracklist[0].manual = ["artist"];
+  e.tracklist[0].artist = "Corrected";
   save(rows(14, true));
-  assert.equal(e.tracklist.length, original.tracklist.length);
+  assert.equal(e.tracklist.length, 14);
+  assert.equal(e.tracklist[0].artist, "Corrected");
+  assert.equal(e.tracklist[6].title, "Song 6");
   validateReport(report.finish("saved"));
 });
 
@@ -605,7 +605,7 @@ test("verified episode metadata stays protected and still reports changes", () =
   const first = entries[0];
   const item = event("Group Therapy 709", first.expectedStart);
   accept(item);
-  first.review.episode = "verified";
+  first.verified = ["episode"];
   const prior = structuredClone(first);
   accept({ ...item, scheduled: entries[1].expectedStart });
   assert.deepEqual(first, prior);
@@ -680,8 +680,15 @@ test("all ten shows import only the configured official list, then repeat withou
   };
   const result = await run(later(6), request);
   assert.deepEqual(unknown, []);
-  assert.deepEqual(result.previous.issues.filter(i => i.code !== "gap"), []);
+  const issues = result.previous.issues.filter(i => i.code !== "gap");
+  assert.ok(issues.every(i => i.code === "range" && i.level === "warning"));
+  assert.deepEqual(issues.filter(i => i.reason === "few").map(i => i.show).sort(),
+    ["abgt", "asot", "fsoe", "gdjb", "ptr", "vonyc"]);
+  assert.deepEqual(issues.filter(i => i.operation === "rss").map(i => i.show).sort(), ["gdjb", "ptr"]);
+  assert.deepEqual(issues.filter(i => i.operation === "youtube").map(i => i.show).sort(),
+    ["perfecto", "prismatic", "resonation"]);
   assert.equal(snapshot.episodes.length, 10);
+  assert.equal(snapshot.episodes.find(e => e.show === "asot").title, "ASOT 1309");
   for (const e of snapshot.episodes) {
     const { primary } = sources[e.show];
     assert.equal(e.tracklist.length, 12, e.show);
@@ -695,10 +702,10 @@ test("all ten shows import only the configured official list, then repeat withou
   assert.equal((await run(later(6), request)).result.changed, false);
   assert.equal(snapshot.episodes.length, 10);
   const wrong = structuredClone(snapshot);
-  wrong.episodes[0].review.tracklist = "typo";
-  assert.throws(() => validateSnapshot(wrong, { aggregateStats }), /review status/);
-  wrong.episodes[0].review.tracklist = "verified";
-  assert.throws(() => validateSnapshot(wrong, { aggregateStats }, snapshot.episodes), /Changed review/);
+  wrong.episodes[0].verified = ["typo"];
+  assert.throws(() => validateSnapshot(wrong, { aggregateStats }), /Invalid verified/);
+  wrong.episodes[0].verified = ["tracklist"];
+  assert.throws(() => validateSnapshot(wrong, { aggregateStats }, snapshot.episodes), /Changed verified/);
 });
 
 test("one missing YouTube credential yields a single alert and recovers on the next successful read", async () => {

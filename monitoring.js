@@ -79,7 +79,7 @@ function showRow(s, data, run) {
     tr.append(td);
     return td;
   }
-  const issues = data.issues.filter(i => i.show === s.id);
+  const issues = data.issues.filter(i => i.show === s.id && i.level !== "verified");
   const schedule = run.checks?.find(c => c.show === s.id && c.operation === "schedule");
   cell(showName(s.id)).append(node("small", s.category === "podcast" ? "Podcast" : "Broadcast"));
   const next = cell(date(s.next), "Next episode");
@@ -113,6 +113,18 @@ function explain(i) {
   };
   const retry = "Open the source and check whether it loads. If it looks correct and the warning repeats, check the reader against the publisher’s current format.";
   switch (i.code) {
+    case "range": {
+      const list = i.operation === "tracks";
+      const what = list ? "Official list" : i.operation === "youtube" ? "YouTube recording" : "Podcast audio";
+      const low = ["short", "few"].includes(i.reason);
+      const observed = list ? i.tracks : i.observed;
+      const unit = list ? " tracks" : " min";
+      const headline = what + (observed ? " · " + observed + unit : low ? " is shorter than usual" : " is longer than usual");
+      const action = list ? "Check for a missing section or a special edition." : "Check the episode number, beginning and ending of the recording.";
+      const state = i.level === "verified" ? "This exception is accepted. Checks continue." :
+        "Verify only if you accept this exception. All other checks continue.";
+      return [headline, "Usually " + i.minimum + "–" + i.maximum + unit + ". " + action + " " + state];
+    }
     case "source":
       if (i.notesNumber) return ["The playlist says #" + i.notesNumber,
         "The episode title and the playlist give different numbers. Check the publisher’s notes before accepting the list."];
@@ -123,23 +135,29 @@ function explain(i) {
     case "unconfirmed": return ["Official details still missing", "A day has passed without confirmation. Check for a delay, a skipped week or a changed feed. Collection continues for up to 15 days."];
     case "missing-evidence": return ["No release confirmed in 15 days", "Check whether the show aired. An unconfirmed calendar slot is hidden until someone checks the archive."];
     case "missing-list": return ["No official list after 15 days", "Automatic collection has ended for this episode. Check the publisher’s notes during the next backfill."];
-    case "protected": return [i.reason === "fragment" ? "The new list looks incomplete" : "Saved " + i.operation + " kept",
-      "The publisher’s information changed. Check it alongside the saved record during your next review. No automatic replacement was made."];
+    case "protected": {
+      if (i.reason === "fragment") return ["The new list looks incomplete",
+        "The publisher supplied fewer tracks or timestamps. The previous list was kept."];
+      return ["Protected " + (i.fields?.join(", ") || i.operation) + " kept", i.positions ?
+        "Reviewed values differ from the official list at positions " + i.positions.join(", ") + ". Other entries can still update. Check the credits and times against the source." :
+        "The source differs from a protected value or the track order is uncertain. Compare the saved entry with the publisher before editing."];
+    }
     case "rule": return ["Weekly rule changed", "Check the first slot and the saved schedule before restarting collection for this show."];
     case "video-refresh": {
       const problem = {
         unconfirmed: "The API returned a video, but its visibility, length, title or publication date failed a check.",
-        unavailable: "The saved video was missing from the API response or could not be played.",
+        missing: "YouTube did not return this recording.",
+        unavailable: "The video could not be played.",
         identity: "The channel or video ID has changed.",
         visibility: "YouTube did not mark the recording as public.",
         title: "The title was missing or could not be safely displayed.",
-        length: "The runtime was missing or too short for a full episode.",
+        length: "The recording had no usable runtime.",
         publication: "YouTube did not supply a valid publication date.",
         timestamp: "A saved track starts beyond the end of this video.",
-        conflict: "The video title gives a different episode number.",
+        conflict: "The title suggests an excerpt or a different episode number.",
       };
       return ["Recording could not be verified", (problem[i.reason] ?? "The response was incomplete.") +
-        " Open the recording and check the episode and runtime. The saved link stays in place while the updater retries."];
+        " Check the recording and episode. Saved episode details and credits are kept while the updater retries."];
     }
     case "refresh-delay": return ["YouTube checks are behind", i.overdue + " checks are overdue. Check the API quota and recent update runs."];
     case "display": return ["Temporary YouTube data unavailable", "Check the last run’s video file. Display details return as the videos are checked."];
@@ -147,15 +165,37 @@ function explain(i) {
     default: return ["Publication needs checking", "Open the latest GitHub run and check validation, saving and publication. The last published copy remains available."];
   }
 }
+const changes = new Map();
+function selectChange(id, value) {
+  if (value) changes.set(id, value);
+  else changes.delete(id);
+  $("batch").hidden = !changes.size;
+  $("selection").textContent = changes.size + (changes.size === 1 ? " change" : " changes") + " ready to submit";
+  $("payload").value = JSON.stringify([...changes.values()]);
+  $("copy-status").textContent = "";
+}
+$("copy").onclick = async () => {
+  const payload = $("payload").value;
+  try {
+    await navigator.clipboard.writeText(payload);
+    if ($("payload").value === payload) $("copy-status").textContent = "Copied. Confirm the batch on GitHub to save it.";
+  } catch {
+    $("inspect").open = true;
+    $("payload").select();
+    $("copy-status").textContent = "Copy the selected text, then confirm it on GitHub.";
+  }
+};
 function warning(i, series) {
   const [headline, detail] = explain(i);
   const box = node("details", null, "panel");
   const header = node("summary");
   const subject = [showName(i.show), i.number ? "#" + i.number : i.date, i.title].filter(Boolean).join(" · ");
-  header.append(node("b", subject, i.level === "maintenance" ? "failed" : "warning"), headline);
+  const verified = i.level === "verified";
+  header.append(node("b", subject, verified ? "healthy" : i.level === "maintenance" ? "failed" : "warning"), headline);
   const seen = node("small", "First seen ");
   seen.append(time(i.first));
   if (i.first !== i.last) seen.append(" · Last seen ", time(i.last));
+  if (i.count > 1) seen.append(" · Seen " + i.count + " times");
   header.append(seen);
   const body = node("div", node("p", detail), "explanation");
   if (i.code === "shift") {
@@ -169,14 +209,23 @@ function warning(i, series) {
   if (show) {
     const links = node("div", null, "row");
     links.append(sourceLink(show.detailsLink, "Episode source ↗"));
-    if (i.code !== "video-refresh" && show.detailsLink !== show.officialLink) links.append(sourceLink(show.officialLink, "Tracklist source ↗"));
-    if (i.code === "video-refresh" && /^[\w-]{11}$/.test(i.videoId)) {
+    if (!i.videoId && show.detailsLink !== show.officialLink) links.append(sourceLink(show.officialLink, "Tracklist source ↗"));
+    if (/^[\w-]{11}$/.test(i.videoId)) {
       links.append(sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Recording ↗"));
     }
     body.append(links);
   }
+  if (i.flag) {
+    const choice = node("input");
+    choice.type = "checkbox";
+    choice.onchange = () => selectChange(i.key, choice.checked &&
+      [verified ? "undo" : "verify", i.episode, i.flag, i.first]);
+    const label = node("label", choice, "pick");
+    label.append(verified ? "Undo verification" : "Verify this deviation");
+    body.append(label);
+  }
   box.append(header, body);
-  $("issues").append(box);
+  $(verified ? "verified" : "issues").append(box);
 }
 
 const amount = (n, label) => n + " " + label + (n === 1 ? "" : "s");
@@ -201,7 +250,8 @@ async function load() {
   }
   const pending = run.config !== data.version;
   const overdue = Date.now() - Date.parse(data.next) > 3600000;
-  const count = data.issues.length;
+  const count = data.issues.filter(i => i.level !== "verified").length;
+  $("accepted").hidden = count === data.issues.length;
   const status = $("overview");
   status.textContent = count ? count + (count === 1 ? " issue needs attention" : " issues need attention") :
     overdue ? "The scheduled report is overdue" : pending ? "Waiting for the first check under the new rules" :
@@ -218,6 +268,14 @@ async function load() {
       verified + " verified last run · " + rejected + " rejected");
   }
   $("attention").hidden = !count;
+  const videos = data.issues.filter(i => i.code === "range" && i.videoId);
+  if (videos.length) {
+    const rows = await get("./data/video-display.json").catch(() => []);
+    for (const issue of videos) {
+      const row = Array.isArray(rows) && rows.find(r => r.id === issue.videoId && r.expires > Date.now());
+      if (row?.durationSeconds) issue.observed = Math.round(row.durationSeconds / 60);
+    }
+  }
   for (const issue of data.issues) warning(issue, data.series);
   for (const show of data.series) showRow(show, data, run);
   for (const saved of data.runs.slice(-6).reverse()) history(saved, saved.config === data.version);

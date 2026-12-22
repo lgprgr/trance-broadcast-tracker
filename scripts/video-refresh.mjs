@@ -1,6 +1,8 @@
 import { day, sources } from "./config.mjs";
 import { digest, numberOf } from "./parsers.mjs";
-import { classify, key, locked } from "./occurrences.mjs";
+import { checkRange } from "./ranges.mjs";
+import { detailLocked } from "./review.mjs";
+import { classify, excerpt, key } from "./occurrences.mjs";
 import { readVideos, videoItem, videoLimit } from "./providers.mjs";
 import { displayDigest } from "./video-display.mjs";
 
@@ -44,7 +46,7 @@ function plan(jobs, observed, now, config) {
 
 function verify(job, raw, now) {
   const { entry, id } = job;
-  if (!raw) return { reason: "unavailable" };
+  if (!raw) return { reason: "missing" };
   if (raw.id !== id || raw.snippet?.channelId !== sources[entry.show].channel) return { reason: "identity" };
   let item;
   try {
@@ -58,7 +60,7 @@ function verify(job, raw, now) {
   if (!item) return { reason: "length" };
   if (!item.published) return { reason: "publication" };
   const number = numberOf(entry.show, item.title);
-  if (number && entry.number && number !== entry.number) return { reason: "conflict" };
+  if (excerpt.test(item.title) || number && entry.number && number !== entry.number) return { reason: "conflict" };
   if (entry.broadcast?.videoId === id) {
     if (!item.playable) return { reason: "unavailable" };
     if (entry.tracklist?.some(t => t.startSeconds >= item.durationSeconds)) return { reason: "timestamp" };
@@ -99,18 +101,21 @@ export async function refreshVideos(snapshot, client, report, observed) {
         job.verified = +now;
         summary.verified++;
         const { guest, edition } = classify(entry.show, item) ?? {};
+        if (item.playable) checkRange(report, entry, "youtube", item.durationSeconds, ref, edition);
         display = { id, title: item.title, ...(guest && { guest }), ...(edition && { edition }),
           ...(item.playable && { durationSeconds: item.durationSeconds }),
           expires: +now + config.refreshExpiryDays * day };
         report.resolve(issue);
       } else {
+        if (["missing", "unavailable", "visibility", "identity", "conflict"].includes(reason)) display = null;
         summary.rejected++;
+        if (report.issues.has(issue) && report.issues.get(issue).reason !== reason) report.resolve(issue);
         const count = (report.issues.get(issue)?.count ?? 0) + 1;
         report.issue("video-refresh", entry.show, "youtube-refresh", entry, { ref, reason },
           count >= config.failures);
       }
     }
-    if (display && !locked(entry, "episode") && !entry.broadcast?.manual && display.expires > +now &&
+    if (display && !detailLocked(entry, "broadcast") && !detailLocked(entry, "title") && display.expires > +now &&
         display.expires <= job.verified + config.refreshExpiryDays * day) report.videoDisplay.push(display);
     const age = (+now - (job.verified || job.since)) / day;
     if (!job.verified) summary.remaining++;
@@ -118,7 +123,9 @@ export async function refreshVideos(snapshot, client, report, observed) {
     if (age >= config.refreshExpiryDays) summary.expired++;
     summary.oldestDays = Math.max(summary.oldestDays, Math.floor(age));
   }
+  const refs = new Set(jobs.map(job => job.ref));
   for (const issue of report.issues.values()) {
+    if (issue.code === "range" && issue.operation === "youtube" && !refs.has(issue.ref)) report.resolve(issue.key);
     if (issue.code === "video-refresh" && !active.has(issue.key)) report.resolve(issue.key);
   }
   if (summary.overdue) report.issue("refresh-delay", "workflow", "youtube-refresh", null,

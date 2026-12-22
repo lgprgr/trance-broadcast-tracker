@@ -1,6 +1,9 @@
 import fs from "node:fs/promises";
 import { settings, sources, windows, iso, day } from "./config.mjs";
-import { key, prepare, matchItems, streams, scheduleCheck, locked } from "./occurrences.mjs";
+import { key, prepare, matchItems, streams, scheduleCheck } from "./occurrences.mjs";
+import { preserveTracks, detailLocked } from "./review.mjs";
+import { applyVerification, checkCount } from "./ranges.mjs";
+import { checkedList } from "./parsers.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { Monitor, previousRuns, validateReport } from "./monitor.mjs";
 import { requests } from "./request.mjs";
@@ -10,23 +13,33 @@ import { youtube, gdjb, podcast, replay, articles, primary } from "./providers.m
 import { updateSnapshot } from "./snapshot-files.mjs";
 import { aggregateStats } from "./credits.mjs";
 
-// Replace the complete publisher list or leave the saved one intact.
-// Older imports have no automatic source and belong to the archive.
+// Keep the publisher order. A reviewed credit may survive at its own position.
+const publishedFields = ({ manual, verified, resolution, ...fields }) => fields;
 export function saveTracklist(entry, { url, tracks }, report) {
   const existing = entry.tracklist;
-  const protectedList = locked(entry, "tracklist") || locked(entry, "timestamps") ||
-    existing?.some(t => t.manual || t.resolution) || existing && !entry.tracklistSource;
+  checkCount(entry, tracks, url, report);
   const timed = list => list.filter(t => t.startSeconds != null).length;
-  const partial = existing && (tracks.length < existing.length || timed(tracks) < timed(existing));
-  if ((protectedList || partial) && !isDeepStrictEqual(existing, tracks)) {
-    report.issue("protected", entry.show, "tracklist", entry, {
-      reason: partial ? "fragment" : "manual", tracks: existing?.length ?? 0, proposed: tracks.length,
-    });
-    return;
+  const candidate = preserveTracks(entry, tracks);
+  const partial = existing && (tracks.length < existing.length || candidate && timed(candidate) < timed(existing));
+  let unsafe = !candidate || existing && !entry.tracklistSource;
+  if (!unsafe && candidate !== tracks) {
+    try {
+      checkedList(candidate);
+      if (candidate.some(t => t.startSeconds >= entry.broadcast?.durationSeconds)) unsafe = true;
+    } catch {
+      unsafe = true;
+    }
   }
-  report.resolve("protected/" + entry.show + "/tracklist/" + key(entry));
-  if (protectedList || entry.tracklistSource === url && isDeepStrictEqual(existing, tracks)) return;
-  entry.tracklist = tracks;
+  const positions = unsafe ? [] : candidate.flatMap((t, i) =>
+    isDeepStrictEqual(publishedFields(t), publishedFields(tracks[i])) ? [] : [i + 1]);
+  if (partial || unsafe || positions.length) {
+    report.issue("protected", entry.show, "tracklist", entry, {
+      reason: partial ? "fragment" : "manual", ...(positions.length && { positions }),
+      tracks: existing?.length ?? 0, proposed: tracks.length,
+    });
+  } else report.resolve("protected/" + entry.show + "/tracklist/" + key(entry));
+  if (unsafe || partial || entry.tracklistSource === url && isDeepStrictEqual(existing, candidate)) return;
+  entry.tracklist = candidate;
   entry.tracklistSource = url;
 }
 
@@ -38,7 +51,7 @@ function deadlines(entry, report, now, config) {
   const confirmed = podcast ? entry.releasedAt : entry.actualStart || entry.startsAt ||
     (show === "gdjb" && entry.guid);
   const evidence = confirmed || entry.evidence || entry.tracklist || entry.broadcast || entry.podcast;
-  if (!locked(entry, "episode")) {
+  if (!detailLocked(entry, "hidden")) {
     if (expired && !evidence && !entry.extra) entry.hidden = true;
     else delete entry.hidden;
   }
@@ -93,7 +106,11 @@ function attach(ctx, items, now, report, config) {
 export async function collect(snapshot, client, report, now, config = settings) {
   const { shows, episodes } = snapshot;
   const original = JSON.stringify(shows.shows);
-  const before = new Map([...episodes, ...shows.shows.flatMap(s => s.occurrences ?? [])]
+  const all = [...episodes, ...shows.shows.flatMap(s => s.occurrences ?? [])];
+  for (const issue of report.issues.values()) {
+    if (issue.code === "range") applyVerification(issue, all.find(e => key(e) === issue.episode));
+  }
+  const before = new Map(all
     .filter(e => e.id || +now - Date.parse(e.date) < (config.collectionDays + 2) * day)
     .map(e => [key(e), structuredClone(e)]));
   let contexts, videos;
