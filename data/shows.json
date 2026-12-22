@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T23:22:04.588Z",
+  "updatedAt": "2026-12-22T18:26:07.458Z",
   "shows": [
     {
       "id": "asot",
@@ -20,13 +20,20 @@
           "id": "asot-2026-12-24",
           "originalDate": "2026-12-24",
           "date": "2026-12-24",
-          "number": null,
-          "status": "EXPECTED",
+          "number": 1309,
+          "status": "CONFIRMED",
           "expectedStart": "2026-12-24T19:00:00.000Z",
           "review": {
             "episode": "new",
             "tracklist": "new",
             "timestamps": "new"
+          },
+          "special": true,
+          "videoId": "Phbnp1Z82No",
+          "startsAt": "2026-12-24T17:00:00.000Z",
+          "evidence": true,
+          "streams": {
+            "youtube": "Phbnp1Z82No"
           }
         },
         {
@@ -437,5 +444,5 @@
       "category": "podcast"
     }
   ],
-  "checkedAt": "2026-12-21T00:55:00.318Z"
+  "checkedAt": "2026-12-22T18:26:07.458Z"
 }
