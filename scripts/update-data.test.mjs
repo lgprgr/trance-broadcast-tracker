@@ -222,6 +222,31 @@ const unpublished = url => url.includes("youtube.googleapis.com") ? Response.jso
   new Response(null, { status: 404 });
 const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished(url);
 
+test("offline rebuild validates edits before writing and preserves the last source check", async t => {
+  const { directory, save, read, snapshot } = await snapshotFixture(t);
+  const script = fileURLToPath(new URL("./rebuild-stats.mjs", import.meta.url));
+  const rebuild = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: directory, encoding: "utf8" });
+  assert.notEqual(rebuild().status, 0);
+  const episodes = snapshot.episodes;
+  episodes[0].tracklist.push({ artist: "DJ", title: "Second" });
+  episodes[0].review = { tracklist: "verified" };
+  await save("episodes", episodes);
+  const result = rebuild(directory);
+  assert.equal(result.status, 0, result.stderr);
+  const shows = await read("shows"), stats = await read("stats");
+  assert.notEqual(shows.updatedAt, snapshot.shows.updatedAt);
+  assert.deepEqual(shows, { ...snapshot.shows, updatedAt: stats.updatedAt });
+  assert.deepEqual(stats, aggregateStats(episodes, shows.updatedAt));
+  assert.deepEqual(await read("episodes"), episodes);
+  assert.deepEqual((await fs.readdir(directory)).sort(), ["episodes.json", "shows.json", "stats.json"]);
+
+  episodes[0].review.tracklist = "invalid";
+  await save("episodes", episodes);
+  assert.notEqual(rebuild(directory).status, 0);
+  assert.deepEqual(await read("shows"), shows);
+  assert.deepEqual(await read("stats"), stats);
+});
+
 test("the command-line entry point completes a disposable Actions run", async t => {
   const { directory } = await snapshotFixture(t);
   await fs.mkdir(join(directory, "data"));

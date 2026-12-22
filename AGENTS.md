@@ -1,11 +1,28 @@
-# Trance Broadcast Tracker
+# Trance Broadcast Tracker · Start here
 
-Read [the handoff](docs/HANDOFF.md), [the workflow specification](MAIN_UPDATE_WORKFLOW.md) and the applicable sections of [maintenance](MAINTENANCE.md) before changing data collection. The original specification is versioned. Document proposed rule changes separately until agreed. The December 19 technical audit describes an earlier commit and has outstanding items. Check current behavior before applying any recommendation.
+Help listeners find the next broadcast or podcast, hear a particular track in context and see how often a version was played across shows and years. This is an independent fan project maintained by one owner. A missing credit is easier to fix than a plausible invention.
 
-- The only scheduled writer is `.github/workflows/update-data.yml`. Its normal and manual paths run `npm run update-data`. This command writes files. Use a disposable copy for integration work. Never test by triggering a live deployment.
-- Edit source configuration in `scripts/config.mjs`, weekly rules in `shows.js`, and parser fixtures next to the implementation. Preserve the approved provider roles, original slot IDs, curated history, manual flags, TATW/ABGT handover and closed MI/TATW archives. Keep historical imports separate.
-- Do not edit derived rankings by hand. Use the handoff rebuild procedure for authorized corrections. Preserve newer bot changes before publishing. A main push deploys.
-- Use one configured publisher per tracklist. Collect only its explicit timestamps for 15 days. Keep the monitor read-only. Before a backfill, read [review status](MAINTENANCE.md#review-status) and skip verified scopes. Treat missing flags as new, keep questionable data protected and preserve older source citations. Record unresolved product decisions in [the workflow](MAIN_UPDATE_WORKFLOW.md#decisions-for-later).
-- Run `npm test`, `node scripts/check-data.mjs` and `bash scripts/stage-data.sh "$(mktemp -d)"`. Check the candidate as well as the starting copy. Test the timeline, date-only podcasts, both replay links, time zero, historical navigation and monitoring exports locally when affected.
-- Keep refreshed YouTube titles and durations outside Git. Preserve the [rolling verification and temporary display](MAINTENANCE.md#youtube-video-refresh) path, use a disposable copy for checks, and test the site with fresh, missing and expired display data. Include `.gitignore` in rehearsal copies.
-- All staged files, Git history and logs are public. Keep credentials in Actions secrets. Use the structured diagnostic fields only. Never include raw responses or exception text. The operational page must stay out of public navigation and sitemaps.
+## How to work with the owner
+
+- Start from the requested outcome. Inspect current behavior, recent commits, tests and [decisions for later](MAIN_UPDATE_WORKFLOW.md#decisions-for-later). A historical audit, sample or idea is context, never approval to build it.
+- Keep the site fast, reliable, inexpensive and easy to undo. Prefer existing HTML, CSS, JavaScript, JSON and GitHub Actions. Reuse shared rules. Remove superseded paths and update the relevant guide with the change.
+- Check current best practices and original provider documentation where relevant. Challenge assumptions. Offer a simpler or creative option with a concrete example, cost, risk and recommendation. **Discuss additions before implementing them.** This includes features, providers, sources of truth, scoring, design changes, dependencies, services and workflows. Keep unrelated ideas separate from approved work.
+- Within agreed scope, resolve routine details independently. Ask briefly when evidence conflicts or a product decision is needed. Show a small working example early. Use local previews for tests. Publish an agreed change when authorized and share the result, checks and remaining uncertainties.
+
+## Find the right procedure
+
+| Task | Start here |
+| --- | --- |
+| Run, test, troubleshoot or publish | [Handoff](docs/HANDOFF.md) |
+| Change collection, schedule or a provider | Read the handoff, [approved workflow](MAIN_UPDATE_WORKFLOW.md), relevant [maintenance notes](MAINTENANCE.md) and [source checks](docs/MAIN_UPDATE_VERIFICATION.md) first |
+| Backfill, correct, verify or rebuild statistics | [Review status](MAINTENANCE.md#review-status) → [backfill](MAINTENANCE.md#backfill-or-correct-data) → [rebuild](MAINTENANCE.md#rebuild-statistics) |
+| Add a series | [Show checklist](docs/HANDOFF.md#add-a-show) |
+| Change layout, navigation, rankings or badges | [Visitor behavior](README.md) and [site guide](docs/HANDOFF.md#website-and-design) |
+| Investigate or extend monitoring | [Monitor guide](docs/HANDOFF.md#monitoring) |
+
+## Guardrails
+
+- Only [Update episode data](.github/workflows/update-data.yml) schedules writes. Both paths run `npm run update-data`. Rehearse **only in a disposable copy** including `.gitignore`. Never trigger production to test. A push to `main` deploys, including docs. Fetch again before publishing, preserve newer bot changes and never force-push.
+- Keep one publisher per list, its explicit times and the 15-day window. Preserve original slot IDs, coverage anchors, manual work, verified scopes and historical sources. TATW and MI stay closed. Preserve the TATW/ABGT handover. Keep assisted backfills separate and monitoring read-only.
+- Treat Git, artifacts, Pages and logs as public. Use Actions secrets and structured diagnostics. No credentials, raw responses, exception text or personal paths. Keep [temporary YouTube metadata](MAINTENANCE.md#youtube-video-refresh) outside Git. Keep monitoring out of site navigation and sitemaps.
+- Run the [three checks](docs/HANDOFF.md#check-and-preview) on the starting copy and the candidate. Run the affected desktop and mobile checks. Review the staged diff and add only intended files. No work should depend on untracked notes.

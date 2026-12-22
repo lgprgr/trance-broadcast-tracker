@@ -1,5 +1,7 @@
-// Use only the artists' public catalogs. Titles, not upload dates, identify
-// backfilled shows (Armin's early archive was uploaded on one day).
+import { locked } from "./occurrences.mjs";
+
+// Offline backfill candidates only. Review the matching title and edition
+// before saving. Upload dates alone cannot identify a special.
 const accounts = { asot: "ArminvanBuuren", abgt: "aboveandbeyond" };
 
 export function matchMixcloud(episodes, show, uploads) {
@@ -10,7 +12,7 @@ export function matchMixcloud(episodes, show, uploads) {
   const specials = rows.filter(e => !e.number);
   const byTitle = new Map(specials.map(e => [e.title, e]));
   const groups = new Map();
-  for (const { name, url, audio_length, created_time } of uploads) {
+  for (const { name, url, audio_length } of uploads) {
     if (typeof name !== "string" || typeof url !== "string" || !url.startsWith("https://www.mixcloud.com/" + account + "/") ||
         !/^https:\/\/www\.mixcloud\.com\/\w+\/(?:[\w-]|%[A-F0-9]{2})+\/$/.test(url) || !(audio_length >= 900)) continue;
     let episode, part;
@@ -30,11 +32,8 @@ export function matchMixcloud(episodes, show, uploads) {
     } else {
       const match = name.match(/^(?:Group Therapy #?|Above & Beyond - #?ABGT #|#)(\d+)\b(?!\.\d)/i);
       if (match) episode = numbered.get(Number(match[1]));
-      else if (/^Group Therapy (Best Of|Journey To|Reflections Special|Summer Special)/i.test(name)) {
-        episode = specials.find(e => e.date === created_time?.slice(0, 10));
-      }
     }
-    if (!episode || episode.mixcloud) continue;
+    if (!episode || episode.mixcloud || locked(episode, "episode") || episode.status === "CANCELLED") continue;
     if (!groups.has(episode)) groups.set(episode, new Map());
     groups.get(episode).set(url, part || 0);
   }
@@ -48,24 +47,4 @@ export function matchMixcloud(episodes, show, uploads) {
     added++;
   }
   return added;
-}
-
-export async function refreshRecordings(episodes, request, summary) {
-  let count = 0;
-  for (const [show, account] of Object.entries(accounts)) {
-    if (!episodes.some(e => e.show === show && !e.mixcloud)) continue;
-    try {
-      const response = await request("https://api.mixcloud.com/" + account + "/cloudcasts/?limit=100");
-      if (!response.ok) throw Error("HTTP " + response.status);
-      const { data } = await response.json();
-      if (!Array.isArray(data) || !data.length) throw Error("Empty catalog");
-      const added = matchMixcloud(episodes, show, data);
-      count += added;
-      summary.push(show.toUpperCase() + " Mixcloud checked " + data.length + " uploads, linked " + added + ".");
-    } catch (error) {
-      summary.push(show.toUpperCase() + " Mixcloud catalog unavailable.");
-      console.warn("::warning::Mixcloud " + show + " unavailable. " + error.message);
-    }
-  }
-  return count > 0;
 }

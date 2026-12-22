@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { matchMixcloud, refreshRecordings } from "./recordings.mjs";
+import { matchMixcloud } from "./recordings.mjs";
 
 function upload(name, slug, account = "ArminvanBuuren") {
   return { name, url: "https://www.mixcloud.com/" + account + "/" + slug + "/", audio_length: 7200 };
@@ -46,21 +46,17 @@ test("split shows keep their parts while separate broadcast dates get their own 
   assert.equal(rows[2].mixcloud["Full episode"], items[2].url);
 });
 
-test("one unavailable catalog is retried without refetching the completed show", async t => {
-  t.mock.method(console, "warn", () => {});
-  const rows = [{ show: "asot", number: 1 }, { show: "abgt", number: 699 }];
+test("offline backfills skip protected episodes and never infer a special from an upload date", () => {
+  const rows = [{ show: "abgt", number: null, date: "2025-12-26" }, { show: "abgt", number: 699 }];
   const item = upload("Group Therapy 699 with Above & Beyond", "guest-l%C3%B8rean", "aboveandbeyond");
-  const requests = [];
-  const request = url => {
-    requests.push(new URL(url).pathname);
-    return url.includes("aboveandbeyond") ? Response.json({ data: [item] }) : new Response(null, { status: 503 });
-  };
-  assert.equal(await refreshRecordings(rows, request, []), true);
+  const special = { ...upload("Group Therapy Best Of 2024", "best", "aboveandbeyond"), created_time: rows[0].date };
+  for (const fields of [{ manual: true }, { review: { episode: "review" } }, { review: { episode: "verified" } },
+    { status: "CANCELLED" }]) {
+    assert.equal(matchMixcloud([{ ...rows[1], ...fields }], "abgt", [item]), 0);
+  }
+  assert.equal(matchMixcloud(rows, "abgt", [special, item]), 1);
+  assert.equal(rows[0].mixcloud, undefined);
   assert.equal(rows[1].mixcloud["Full episode"], item.url);
-  assert.deepEqual(requests.sort(), ["/ArminvanBuuren/cloudcasts/", "/aboveandbeyond/cloudcasts/"]);
-  requests.length = 0;
-  assert.equal(await refreshRecordings(rows, request, []), false);
-  assert.deepEqual(requests, ["/ArminvanBuuren/cloudcasts/"]);
 });
 
 test("recordings stay attached to their actual series, episode and part", () => {

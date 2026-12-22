@@ -1,90 +1,44 @@
 # Stable versions
 
-[Live tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Developer handoff](docs/HANDOFF.md) · [Release procedure](MAINTENANCE.md#publish-a-stable-version)
+[Live tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Changes since the latest dated tag](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261218.2...main) · [Full historical notes](https://github.com/lgprgr/trance-broadcast-tracker/blob/c5bf3e3ad857e40cfd5f38ca06bc10f4d378d7cc/CHANGELOG.md)
 
-This history covers dated software tags. Routine episode imports and check times are recorded in the data files and Git history.
+## On main since 20261218.2
 
-## [20261218.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218.2) · December 18, 2026
+- Expanded to ten active series, added historical GDJB, FSOE and Magic Island coverage, and introduced twice-daily collection with one official list per show.
+- Restored the 21 affected tracklists, separated temporary video labels from the archive and simplified monitoring. See the [current rules](MAIN_UPDATE_WORKFLOW.md) and [verification record](docs/MAIN_UPDATE_VERIFICATION.md).
+- Consolidated maintenance instructions and the offline statistics rebuild. Retired the unused Mixcloud catalog fetch. Kept the reviewed archive and manual matching helper.
 
-- Clarified the broadcast check and data update times. Aligned show and streaming switches in equal-width columns and kept Spotify’s destination control separate.
-- Preserved enabled shows across year changes. Unavailable years are dimmed, and keyboard navigation skips them. A single show spans the full width. Historical cards show names and logos, with separate TATW and ABGT cards in 2012.
-- Added a final-day countdown and live highlights. The daily updater looks 15 days ahead and limits follow-up credit and timestamp checks to 14 days.
-- Separated live links, episode replays and timestamped songs. Spotify always searches for the full credit. Discogs search is available in the track panel.
-- Added first-play history, archive-based Classics and flames across complete streaks. Annual trophies follow the current remix mode. Track panels and badges use the local archive without a separate catalog workflow.
-- Verified 2,620 episodes through ABGT 708. The daily updater and Pages deployment validate episode panels and annual rankings before publication.
+## Tagged releases
 
-## [20261218](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218) · December 18, 2026
+These are historical milestones. The footer shows the latest reachable dated tag. Git history records individual imports and deployments.
 
-- Renamed the project **Trance Broadcast Tracker (TBT)**. Update bookmarks to [the new site](https://lgprgr.github.io/trance-broadcast-tracker/). The old Pages address no longer serves the tracker.
-- Extended the archive back to the ASOT pilot in 2001 and added Above & Beyond’s TATW and ABGT history plus GDJB from January 2025. This tag contains 2,619 broadcasts and 70,621 counted plays.
-- Added a responsive year timeline, show filters, bounded paired navigation and historical calendar cards. Annual rankings include every enabled show in the selected year.
-- Added independent listening preferences, live destinations, podcast replays, multipart recordings and daily Mixcloud checks. Improved single-remix credits, play histories and minimum-play filtering.
-- Added GDJB podcast imports, queued announcements and separate ABGT holiday handling. Pages validates the compact archive before publishing.
-- Added a [maintainer handoff](docs/HANDOFF.md) with data contracts, correction steps and troubleshooting.
+| Tag | Main change |
+| --- | --- |
+| [20261218.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218.2) | Local check times, show selection, countdown, listening controls and archive-based badges |
+| [20261218](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261218) | Trance Broadcast Tracker name, historical timeline, TATW, GDJB and paired navigation |
+| [20261216.3](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.3) | 2024–25 archives, New Year handling and standard ASOT theme exclusion |
+| [20261216.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.2) | Compact remix labels and mobile layout |
+| [20261216](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216) | Track information, feature labels and ranking highlights |
+| [20261213](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261213) | Broadcast cards, local countdown and separate ID histories |
+| [20261212.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261212.2) | Play histories, chapter links, Spotify destinations and stable badge |
+| [20261212](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261212) | Scheduled checks, background refresh and separate data change time |
+| [20261211](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261211) | Dated release baseline |
 
-| Show | Broadcasts at this tag | Most recent saved broadcast |
-| --- | ---: | --- |
-| ASOT | 1,324 | 1308 · December 17, 2026 |
-| TATW | 452 | 450 · November 10, 2012 |
-| ABGT | 740 | 707 · December 11, 2026 |
-| GDJB | 103 | December 17, 2026 |
+## Publish a stable version
 
-[Compare with 20261216.3](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261216.3...20261218)
+Only tag an agreed release. Follow the [checks and publishing procedure](docs/HANDOFF.md#publish-and-recover), update this log and its comparison link, commit on current `main` and fetch tags. Choose an unused date as `YYYYMMDD`, then `.2`, `.3` and so on. Keep tags immutable.
 
-## [20261216.3](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.3) · December 16, 2026
+```sh
+git fetch origin main --tags
+git ls-remote --tags origin "refs/tags/$(date +%Y%m%d)*"
+```
 
-- Added the 2024 and 2025 archives with 209 broadcasts, annual rankings, play histories and links to available recording timestamps.
-- Limited Upcoming episodes to the current year in the browser’s time zone. Other years open directly on Episode tracklists. The panel moves to the new year at local midnight on January 1.
-- Excluded the standard ASOT intro and outro from annual statistics and streaks across all years. Their tracklist positions and timestamp links are preserved. Named Year Mix pieces still count.
+After checking for collisions, set `version` to the chosen tag. Run from the release commit on `main`.
 
-[Compare with 20261216.2](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261216.2...20261216.3)
+```sh
+git tag -a "${version:?set the release tag}" -m "Trance Broadcast Tracker $version (stable)" &&
+git push --atomic origin main "refs/tags/$version" &&
+git ls-remote --tags origin "refs/tags/$version*"
+```
 
-## [20261216.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216.2) · December 16, 2026
-
-- Shortened remix labels in annual statistics. Track information and Spotify searches still use the full title for each version.
-- Kept each remix’s controls and play count together when its name wraps. On small screens, each version gets its own line.
-
-[Compare with 20261216](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261216...20261216.2)
-
-## [20261216](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261216) · December 16, 2026
-
-- Added track information popovers with record labels, verified release links, play history highlights and separate rankings for individual versions and combined remixes.
-- Added compact badges for official ASOT and ABGT features, including Service for Dreamers, First Play and guest mixes. Moved record labels into the popover to make room.
-- Added streak, Top 3 and Classic icons to episode tracklists. Open episodes stay expanded and refresh their rankings when new data arrives.
-- Added up to three highlights under each annual rank for active streaks, release timing and comebacks without increasing row height.
-- Automated release lookups from official label catalogs after successful episode updates. The calendar remains available when a catalog cannot be reached.
-- Added snapshot checks and separated the Pages upload and deployment jobs to make publishing more reliable.
-
-[Compare with 20261213](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261213...20261216)
-
-## [20261213](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261213) · December 13, 2026
-
-- Redesigned the upcoming episode cards with announcement status, a 24-hour countdown, local Today highlights and a red LIVE indicator.
-- The browser uses the announced schedule or the regular two-hour slot to move finished episodes into the tracklist section. The daily update remains scheduled for 6 PM Detroit time.
-- Added recurring ID reviews against official sources. The initial review resolved 15 plays and restored 22 missing ASOT entries.
-- Kept unresolved plays separate in statistics and linked each one to its own episode and track position.
-
-[Compare with 20261212.2](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261212.2...20261213)
-
-## [20261212.2](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261212.2) · December 12, 2026
-
-- Added expandable play histories for total and per-show counts, including remix names and track positions.
-- Added first-play badges across the saved archive and links to matched YouTube chapter times.
-- Made Spotify search consistent across tracklists, statistics and histories. Added synchronized switches, an App/Web picker and distinct service icons.
-- Simplified regular episode dates, refined the search field and kept ranking columns aligned through four digits.
-- Added the stable version link to the deployed footer.
-
-[Compare with 20261212](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261212...20261212.2)
-
-## [20261212](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261212) · December 12, 2026
-
-- Scheduled daily checks for 6 PM Detroit time and separated the last check from the last data change.
-- Added background checks in visible tabs and automatic year selection at local New Year.
-- Updated the logo, header and statistics controls. Added runtime labels for extended recordings.
-
-[Compare with 20261211](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261211...20261212)
-
-## [20261211](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261211) · December 11, 2026
-
-- Established the dated release baseline with official tracklists, weekly episode alignment, pending episodes and annual statistics.
-- Included local broadcast times, verified episode titles, YouTube links and daily and manual data checks.
+Compare the peeled tag with the release commit and verify the live footer after Pages succeeds. A tag by itself does not trigger deployment. The npm package version is independent.

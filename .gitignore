@@ -1,4 +1,16 @@
 .DS_Store
+._*
 node_modules/
+__pycache__/
 *.log
+.env
+.env.*
+*.key
+*.pem
+/TECHNICAL_AUDIT.md
+
+# Build output, update recovery files and downloaded diagnostics
+/public/
+/data/.update-data/
+tracker-diagnostics*.json
 video-display.json
