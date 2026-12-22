@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { settings, sources, windows, iso, day } from "./config.mjs";
 import { key, prepare, matchItems, streams, scheduleCheck } from "./occurrences.mjs";
-import { preserveTracks, detailLocked } from "./review.mjs";
+import { preserveTracks, detailLocked, assisted } from "./review.mjs";
 import { applyVerification, checkCount } from "./ranges.mjs";
 import { checkedList } from "./parsers.mjs";
 import { isDeepStrictEqual } from "node:util";
@@ -30,8 +30,17 @@ export function saveTracklist(entry, { url, tracks }, report) {
       unsafe = true;
     }
   }
-  const positions = unsafe ? [] : candidate.flatMap((t, i) =>
-    isDeepStrictEqual(publishedFields(t), publishedFields(tracks[i])) ? [] : [i + 1]);
+  const positions = [], adapted = [];
+  if (!unsafe) candidate.forEach((row, i) => {
+    const proposed = publishedFields(tracks[i]), saved = publishedFields(row);
+    const fields = [...new Set([...Object.keys(saved), ...Object.keys(proposed)])]
+      .filter(f => !isDeepStrictEqual(saved[f], proposed[f]));
+    if (!fields.length) return;
+    const manual = fields.every(f => assisted(row, f) ||
+      entry.manual?.includes(f === "startSeconds" ? "timestamps" : "tracklist"));
+    (manual ? adapted : positions).push(i + 1);
+  });
+  if (adapted.length) report.event(entry.show, "tracklist", entry, "adapted", { positions: adapted });
   if (partial || unsafe || positions.length) {
     report.issue("protected", entry.show, "tracklist", entry, {
       reason: partial ? "fragment" : "manual", ...(positions.length && { positions }),
@@ -81,9 +90,8 @@ function context(show, archive, now, report, config) {
     return;
   }
   report.resolve("rule/" + id + "/schedule");
-  const entries = [...archive.filter(e => e.show === id && (e.id ||
-    +now - Date.parse(e.date) < (config.collectionDays + 2) * day)),
-    ...show.occurrences];
+  const entries = archive.filter(e => e.show === id && (e.id ||
+    +now - Date.parse(e.date) < (config.collectionDays + 2) * day));
   const restored = result.added.filter(e => windows(e, now, config).due);
   if (report.gap || restored.length) {
     const dates = restored.map(e => ({ date: e.date, ...windows(e, now, config) }));
@@ -92,11 +100,13 @@ function context(show, archive, now, report, config) {
     if (dates.some(d => !d.open)) report.issue("gap", id, "recovery", null,
       { from: restored[0].date, to: restored.at(-1).date, restored: restored.length });
   }
-  return { show, entries, matches: new Map() };
+  return { show, entries, archive, matches: new Map() };
 }
 
 function attach(ctx, items, now, report, config) {
+  const size = ctx.entries.length;
   const plans = matchItems(ctx.show, ctx.entries, items, now, report, config);
+  ctx.archive.push(...ctx.entries.slice(size)); // Off-slot extras discovered by this provider.
   for (const { entry, item } of plans) {
     if (!ctx.matches.has(entry)) ctx.matches.set(entry, []);
     ctx.matches.get(entry).push(item);
@@ -106,11 +116,10 @@ function attach(ctx, items, now, report, config) {
 export async function collect(snapshot, client, report, now, config = settings) {
   const { shows, episodes } = snapshot;
   const original = JSON.stringify(shows.shows);
-  const all = [...episodes, ...shows.shows.flatMap(s => s.occurrences ?? [])];
   for (const issue of report.issues.values()) {
-    if (issue.code === "range") applyVerification(issue, all.find(e => key(e) === issue.episode));
+    if (issue.code === "range") applyVerification(issue, episodes.find(e => key(e) === issue.episode));
   }
-  const before = new Map(all
+  const before = new Map(episodes
     .filter(e => e.id || +now - Date.parse(e.date) < (config.collectionDays + 2) * day)
     .map(e => [key(e), structuredClone(e)]));
   let contexts, videos;
@@ -138,7 +147,8 @@ export async function collect(snapshot, client, report, now, config = settings) 
   await report.step("streams", () => {
     for (const { show, entries } of contexts) {
       streams(show, entries, now);
-      for (const entry of show.occurrences) {
+      for (const entry of entries) {
+        if (!entry.id || entry.tracklist) continue;
         if (entry.status === "CANCELLED" || TranceSchedule.reference(entry) <= +now || !sources[show.id].streams.length) continue;
         report.event(show.id, "streams", entry, entry.streams ? "accepted" : "pending");
       }
@@ -167,13 +177,11 @@ export async function collect(snapshot, client, report, now, config = settings) 
           if (list) saveTracklist(e, list, report);
         }
         deadlines(e, report, now, config);
-        if (e.tracklist && show.occurrences.includes(e)) episodes.push(e);
       }
       const check = scheduleCheck(id, entries, now, config);
       report.event(id, "schedule", null, check.part ? "warning" : "accepted", check);
       if (check.part) report.issue("shift", id, "schedule", null, check);
       else report.resolve("shift/" + id + "/schedule");
-      show.occurrences = show.occurrences.filter(e => !e.tracklist);
       const added = prepare(show, episodes, now, config).added;
       entries.push(...added);
       streams(show, added, now);

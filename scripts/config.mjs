@@ -3,7 +3,7 @@ import "../schedule.js";
 
 export const day = 86400000;
 export const settings = {
-  version: 5, upcoming: 2, collectionDays: 15,
+  version: 6, upcoming: 2, collectionDays: 15,
   // Leave two days for expiry of the Actions artifact that carries the file.
   refreshBatch: 50, refreshDays: 21, refreshExpiryDays: 28,
   failures: 3, toleranceMinutes: 15, consecutive: 3, misses: 5, sample: 10,

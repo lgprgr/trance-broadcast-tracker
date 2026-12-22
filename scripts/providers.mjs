@@ -263,5 +263,5 @@ export async function primary(client, entry, matches, links, report, now = repor
     info.accepted = tracks.length;
     info.timed = tracks.filter(t => t.startSeconds != null).length;
     return { url, tracks };
-  }, true);
+  }, !entry.tracklistSource);
 }

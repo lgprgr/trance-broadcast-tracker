@@ -16,7 +16,7 @@ const previous = process.argv[3] && JSON.parse(readFileSync(process.argv[3], "ut
 validateSnapshot({ shows, episodes, stats }, { aggregateStats }, previous);
 console.log("Verified", episodes.length, "episodes and statistics for snapshot", shows.updatedAt);
 
-episodes = episodes.filter(e => e.status !== "CANCELLED");
+episodes = episodes.filter(e => e.tracklist && e.status !== "CANCELLED");
 // Exercise the same selection and title used by each button, including
 // merged single-version rows. Stats were independently rebuilt above.
 const { applyFilters, ranked, displayTitle, trackKey, isIdTrack, isAsotTheme } = TranceStats;

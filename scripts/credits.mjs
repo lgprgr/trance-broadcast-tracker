@@ -169,7 +169,7 @@ export function aggregateStats(episodes, updatedAt) {
   const tracksByKey = new Map();
 
   for (const episode of episodes) {
-    if (episode.status === "CANCELLED") continue;
+    if (!episode.tracklist || episode.status === "CANCELLED") continue;
     const year = episode.date.slice(0, 4);
     byYear[year] ??= { totalEpisodes: 0, totalTrackplays: 0, tracks: [] };
     const yearData = byYear[year];

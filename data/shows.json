@@ -1,175 +1,62 @@
 {
-  "updatedAt": "2026-12-22T19:39:20.106Z",
+  "updatedAt": "2026-12-22T20:14:43.934Z",
   "shows": [
     {
       "id": "asot",
       "name": "A State of Trance",
       "host": "Armin van Buuren",
       "cadence": "Weekly",
-      "latestEpisode": {
-        "number": 1308,
-        "title": "A State of Trance 1308",
-        "date": "2026-12-17"
-      },
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,{\"zone\":\"Europe/Amsterdam\",\"hour\":20}]",
-      "occurrences": [
-        {
-          "show": "asot",
-          "id": "asot-2026-12-24",
-          "originalDate": "2026-12-24",
-          "date": "2026-12-24",
-          "number": 1309,
-          "status": "CONFIRMED",
-          "expectedStart": "2026-12-24T19:00:00.000Z",
-          "special": true,
-          "videoId": "Phbnp1Z82No",
-          "startsAt": "2026-12-24T17:00:00.000Z",
-          "evidence": true,
-          "streams": {
-            "youtube": "Phbnp1Z82No"
-          }
-        },
-        {
-          "show": "asot",
-          "id": "asot-2026-12-31",
-          "originalDate": "2026-12-31",
-          "date": "2026-12-31",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-31T19:00:00.000Z"
-        }
-      ],
-      "category": "broadcast"
+      "category": "broadcast",
+      "coverage": {
+        "date": "2026-12-17",
+        "number": 1308
+      }
     },
     {
       "id": "abgt",
       "name": "Group Therapy",
       "host": "Above & Beyond",
       "cadence": "Weekly",
-      "latestEpisode": {
-        "number": 708,
-        "title": "Group Therapy 708",
-        "date": "2026-12-18"
-      },
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,{\"zone\":\"Europe/London\",\"hour\":19}]",
-      "occurrences": [
-        {
-          "show": "abgt",
-          "id": "abgt-2026-12-25",
-          "originalDate": "2026-12-25",
-          "date": "2026-12-25",
-          "number": null,
-          "status": "CONFIRMED",
-          "expectedStart": "2026-12-25T19:00:00.000Z",
-          "title": "Best of 2026 · Part 1",
-          "startsAt": "2026-12-25T19:00:00.000Z",
-          "videoId": "ZDuXF20o3Xw",
-          "special": true,
-          "streams": {
-            "youtube": "ZDuXF20o3Xw"
-          },
-          "evidence": true
-        },
-        {
-          "show": "abgt",
-          "id": "abgt-2027-01-01",
-          "originalDate": "2027-01-01",
-          "date": "2027-01-01",
-          "number": null,
-          "status": "CONFIRMED",
-          "expectedStart": "2027-01-01T19:00:00.000Z",
-          "title": "Best of 2026 · Part 2",
-          "startsAt": "2027-01-01T19:00:00.000Z",
-          "videoId": "Jef9bU3SgzY",
-          "special": true,
-          "streams": {
-            "youtube": "Jef9bU3SgzY"
-          },
-          "evidence": true
-        }
-      ],
-      "category": "broadcast"
+      "category": "broadcast",
+      "coverage": {
+        "date": "2026-12-18",
+        "number": 708
+      }
     },
     {
       "id": "gdjb",
       "name": "Global DJ Broadcast",
       "host": "Markus Schulz",
       "cadence": "Weekly",
-      "latestEpisode": {
-        "date": "2026-12-17",
-        "title": "Year in Review 2026 · Part 2",
-        "number": null
-      },
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,{\"zone\":\"America/New_York\",\"hour\":12}]",
-      "occurrences": [
-        {
-          "show": "gdjb",
-          "id": "gdjb-2026-12-24",
-          "originalDate": "2026-12-24",
-          "date": "2026-12-24",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-24T17:00:00.000Z",
-          "streams": {
-            "gdjb": "https://www.markusschulz.com/gdjb.html"
-          }
-        },
-        {
-          "show": "gdjb",
-          "id": "gdjb-2026-12-31",
-          "originalDate": "2026-12-31",
-          "date": "2026-12-31",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-31T17:00:00.000Z",
-          "streams": {
-            "gdjb": "https://www.markusschulz.com/gdjb.html"
-          }
-        }
-      ],
       "player": true,
-      "category": "broadcast"
+      "category": "broadcast",
+      "coverage": {
+        "date": "2026-12-17",
+        "number": null
+      }
     },
     {
       "id": "fsoe",
       "name": "Future Sound of Egypt",
       "host": "Aly & Fila",
       "cadence": "Weekly",
-      "latestEpisode": {
-        "number": 993,
-        "title": "Future Sound of Egypt 993",
-        "date": "2026-12-16"
-      },
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-23",
       "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":22,\"provisional\":true}]",
-      "occurrences": [
-        {
-          "show": "fsoe",
-          "id": "fsoe-2026-12-23",
-          "originalDate": "2026-12-23",
-          "date": "2026-12-23",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-23T21:00:00.000Z"
-        },
-        {
-          "show": "fsoe",
-          "id": "fsoe-2026-12-30",
-          "originalDate": "2026-12-30",
-          "date": "2026-12-30",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-30T21:00:00.000Z"
-        }
-      ],
-      "category": "broadcast"
+      "category": "broadcast",
+      "coverage": {
+        "date": "2026-12-16",
+        "number": 993
+      }
     },
     {
       "id": "vonyc",
@@ -179,26 +66,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-27",
       "rule": "[0,{\"zone\":\"Europe/Berlin\",\"hour\":20}]",
-      "occurrences": [
-        {
-          "show": "vonyc",
-          "id": "vonyc-2026-12-27",
-          "originalDate": "2026-12-27",
-          "date": "2026-12-27",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-27T19:00:00.000Z"
-        },
-        {
-          "show": "vonyc",
-          "id": "vonyc-2027-01-03",
-          "originalDate": "2027-01-03",
-          "date": "2027-01-03",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2027-01-03T19:00:00.000Z"
-        }
-      ],
       "category": "broadcast"
     },
     {
@@ -209,26 +76,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-23",
       "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":20,\"durationMinutes\":60}]",
-      "occurrences": [
-        {
-          "show": "resonation",
-          "id": "resonation-2026-12-23",
-          "originalDate": "2026-12-23",
-          "date": "2026-12-23",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-23T19:00:00.000Z"
-        },
-        {
-          "show": "resonation",
-          "id": "resonation-2026-12-30",
-          "originalDate": "2026-12-30",
-          "date": "2026-12-30",
-          "number": null,
-          "status": "EXPECTED",
-          "expectedStart": "2026-12-30T19:00:00.000Z"
-        }
-      ],
       "category": "broadcast"
     },
     {
@@ -239,24 +86,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
-      "occurrences": [
-        {
-          "show": "prismatic",
-          "id": "prismatic-2026-12-25",
-          "originalDate": "2026-12-25",
-          "date": "2026-12-25",
-          "number": null,
-          "status": "EXPECTED"
-        },
-        {
-          "show": "prismatic",
-          "id": "prismatic-2027-01-01",
-          "originalDate": "2027-01-01",
-          "date": "2027-01-01",
-          "number": null,
-          "status": "EXPECTED"
-        }
-      ],
       "category": "podcast"
     },
     {
@@ -267,24 +96,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
-      "occurrences": [
-        {
-          "show": "ptr",
-          "id": "ptr-2026-12-24",
-          "originalDate": "2026-12-24",
-          "date": "2026-12-24",
-          "number": null,
-          "status": "EXPECTED"
-        },
-        {
-          "show": "ptr",
-          "id": "ptr-2026-12-31",
-          "originalDate": "2026-12-31",
-          "date": "2026-12-31",
-          "number": null,
-          "status": "EXPECTED"
-        }
-      ],
       "category": "podcast"
     },
     {
@@ -295,24 +106,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
-      "occurrences": [
-        {
-          "show": "perfecto",
-          "id": "perfecto-2026-12-24",
-          "originalDate": "2026-12-24",
-          "date": "2026-12-24",
-          "number": null,
-          "status": "EXPECTED"
-        },
-        {
-          "show": "perfecto",
-          "id": "perfecto-2026-12-31",
-          "originalDate": "2026-12-31",
-          "date": "2026-12-31",
-          "number": null,
-          "status": "EXPECTED"
-        }
-      ],
       "category": "podcast"
     },
     {
@@ -323,24 +116,6 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
-      "occurrences": [
-        {
-          "show": "sunsets",
-          "id": "sunsets-2026-12-25",
-          "originalDate": "2026-12-25",
-          "date": "2026-12-25",
-          "number": null,
-          "status": "EXPECTED"
-        },
-        {
-          "show": "sunsets",
-          "id": "sunsets-2027-01-01",
-          "originalDate": "2027-01-01",
-          "date": "2027-01-01",
-          "number": null,
-          "status": "EXPECTED"
-        }
-      ],
       "category": "podcast"
     }
   ],

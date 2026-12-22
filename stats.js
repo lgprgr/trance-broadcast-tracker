@@ -42,7 +42,7 @@
   function rankingChapters(episodes, year, enabled) {
     const chapters = new Map();
     for (const episode of episodes) {
-      if (!enabled[episode.show] || !episode.date.startsWith(year) || !episode.broadcast) continue;
+      if (!episode.tracklist || episode.status === "CANCELLED" || !enabled[episode.show] || !episode.date.startsWith(year) || !episode.broadcast) continue;
       episode.tracklist.forEach((track, index) => {
         if (!hasChapter(episode, track)) return;
         const slot = isIdTrack(track) ? { ...episode, position: index + 1 } : null;
@@ -198,7 +198,7 @@
       trackKey({ artist: row.artist, title: variant.title })));
     const plays = [];
     for (const episode of episodes) {
-      if (!episode.date.startsWith(year) || !row.perShow[episode.show] ||
+      if (!episode.tracklist || episode.status === "CANCELLED" || !episode.date.startsWith(year) || !row.perShow[episode.show] ||
           (show && show !== episode.show)) continue;
       const slot = row.occurrence;
       if (slot && (episode.date !== slot.date || episode.number !== slot.number || episode.show !== slot.show || slot.id && episode.id !== slot.id)) continue;
@@ -214,7 +214,7 @@
     const badges = new WeakMap();
     const songs = new Set();
     const versions = new Map();
-    for (const episode of [...episodes].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const episode of episodes.filter(e => e.tracklist && e.status !== "CANCELLED").sort((a, b) => a.date.localeCompare(b.date))) {
       for (const track of episode.tracklist) {
         if (isIdTrack(track) || !normalize(track.artist) || !track.title.trim()) continue;
         if (isAsotTheme(track)) continue;

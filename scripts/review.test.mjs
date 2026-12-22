@@ -71,7 +71,8 @@ test("individual credits and times stay put while unprotected fields and tracks 
   next[2].title = "Updated";
   next[3].label = "Label";
   saveTracklist(entry, { url, tracks: next }, report);
-  assert.deepEqual([...report.issues.values()][0].positions, [2, 4]);
+  assert.deepEqual([...report.issues.values()][0].positions, [4]);
+  assert.deepEqual(report.run.checks.at(-1).positions, [2]);
   validateReport(report.finish("saved"));
   assert.equal(entry.tracklist[1].label, "Publisher");
   assert.equal(entry.tracklist[1].artist, "Correct artist");
@@ -113,17 +114,19 @@ test("verified credits still allow new times, verified times still allow new lab
 
 test("one corrected detail does not freeze the slot, verified fields are explicit", () => {
   const show = { id: "ptr" }, report = new Monitor({}, now);
-  prepare(show, [], now);
-  const entry = show.occurrences[0];
+  const entries = [];
+  prepare(show, entries, now);
+  const entry = entries[0];
   Object.assign(entry, { guest: "Corrected", manual: ["guest"] });
   const published = entry.date + "T15:00:00.000Z";
   const item = { provider: "rss", title: "Pure Trance Radio 500 Guest Mix by Typo", published, external: ref };
-  matchItems(show, show.occurrences, [item], now, report);
+  matchItems(show, entries, [item], now, report);
   assert.equal(entry.guest, "Corrected");
   assert.equal(entry.releasedAt, published);
   assert.equal(entry.number, 500);
   assert.ok(!entry.verified);
-  assert.deepEqual([...report.issues.values()][0].fields, ["guest"]);
+  assert.equal(report.issues.size, 0);
+  assert.deepEqual(report.run.checks.at(-1).fields, ["guest"]);
   for (const bad of [{ verified: ["review"] }, { manual: true }, { review: { episode: "new" } },
     { verified: ["title", "title"] }, { manual: ["youtube-short:" + ref] }])
     assert.throws(() => validateFlags(bad, "sample"));
@@ -138,7 +141,7 @@ test("one request can verify and undo distinct warnings, with no partial saves o
   const monitoring = report.finish("no-change");
   validateReport(monitoring);
   assert.equal(report.run.warnings, 1);
-  const snapshot = { episodes: [first], shows: { shows: [{ occurrences: [second] }] }, monitoring };
+  const snapshot = { episodes: [first, second], shows: { shows: [] }, monitoring };
   const [verify, undo] = monitoring.issues.map(i => [i.level === "verified" ? "undo" : "verify", i.episode, verification(i), i.first]);
   for (const bad of [[verify, verify], [verify, [...undo.slice(0, 3), "stale"]], [verify, ["edit", "title"]],
     [verify, ["verify", "fsoe-920", "episode", verify[3]]], []]) {

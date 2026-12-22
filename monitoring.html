@@ -8,47 +8,67 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Update monitor · Trance Broadcast Tracker</title>
 <style>
-  :root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#101416;color:#edf2f3;--panel:#191f22;--line:#343e42;--soft:#afbdc1;--mint:#78e1c0}
+  :root{color-scheme:dark;font:15px/1.48 system-ui,sans-serif;background:#0e1417;color:#edf3f4;--panel:#171f23;--line:#303c42;--muted:#adbdc4;--mint:#78e1c0;--amber:#ffce85;--red:#ff9d9b;--sky:#9dd9ff}
   *{box-sizing:border-box}
-  body{max-width:1120px;margin:auto;padding:36px clamp(16px,4vw,54px) 60px}
-  h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(1.9rem,4vw,2.5rem);letter-spacing:-.04em;line-height:1.2}
-  h2{font-size:1.18rem;letter-spacing:-.02em;margin:28px 0 12px}
-  small,dt,th,.muted{color:var(--soft);font-size:.86rem;font-weight:450}small{display:block}
-  a,button{color:#91d8ff;text-underline-offset:3px}a:hover{color:white}
-  button,select{font:inherit;font-size:.88rem;background:#151b1e;border:1px solid #475357;border-radius:7px;padding:7px 11px;max-width:100%}
-  button,select,summary{cursor:pointer}button:hover,summary:hover{background:#20292c}
+  [hidden]{display:none!important}
+  body{max-width:1240px;margin:auto;padding:30px clamp(14px,4vw,56px) 100px}
+  h1,h2,h3,p,dl,dd,ul{margin:0}h1{font-size:clamp(1.85rem,4vw,2.4rem);letter-spacing:-.045em;line-height:1.2}
+  h2{font-size:1.25rem;letter-spacing:-.02em}h3{font-size:1rem;margin-bottom:8px}small,dt,th,.muted{color:var(--muted);font-size:.85rem;font-weight:450}small{display:block}
+  a{color:var(--sky);text-underline-offset:3px}a:hover{color:white}
+  button,select,input,textarea{font:inherit;color:inherit;background:#11191d;border:1px solid #40525a;border-radius:8px;padding:8px 12px;max-width:100%}
+  button,select,summary{cursor:pointer;font-size:.9rem}button{font-weight:600;white-space:nowrap}button:hover,select:hover{border-color:#89a1ac}
+  button:disabled{opacity:.4;cursor:auto}button.main{background:var(--mint);color:#092019;border-color:transparent}
   :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-  header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header,footer,.row,#pager,nav,.links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   header a{font-weight:650;color:var(--mint);font-size:.88rem;text-decoration:none}
-  #overview{font-size:1.05rem;margin:24px 0 3px;font-weight:650}
-  #summary,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  #summary[hidden]{display:none}
-  #summary{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0}
-  #summary>div{padding:17px 18px}#summary>div+div{border-left:1px solid var(--line)}
-  dd{font-weight:650;margin:4px 0}dt{font-weight:550}
-  .healthy{color:var(--mint)}.warning{color:#ffd08a}.failed{color:#ff9997}
-  .pick{display:flex;align-items:center;gap:8px;font-size:.93rem;color:var(--mint);cursor:pointer}
-  .pick input{accent-color:var(--mint);width:17px;height:17px;margin:0}
-  .pick,.explanation .row{margin-top:12px}
-  #batch{margin:16px 0;padding:16px 18px;border-color:#467366}
-  #batch p{margin-top:10px}#batch summary{padding:10px 0}
-  textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px;color:inherit}
-  .panel+.panel{margin-top:10px}
-  summary{padding:14px 18px;overflow-wrap:anywhere}summary b{margin-right:8px}summary small{margin:3px 0 0 18px}
-  .explanation{border-top:1px solid var(--line);padding:15px 18px} .explanation p{margin-bottom:12px;max-width:78ch}
-  table{border-collapse:collapse;width:100%;text-align:left;font-size:.925rem}
-  th,td{padding:12px 16px;vertical-align:middle}th{background:#161b1e;text-align:left;font-weight:600}
+  #overview{font-size:1rem;font-weight:650}.healthy{color:var(--mint)}.warning{color:var(--amber)}.failed,.undo{color:var(--red)}.assisted{color:var(--sky)}
+  #overview:before{content:"";display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:9px;vertical-align:2px}
+  #status{margin-top:24px}
+  #summary,.panel,#batch{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  #summary{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 24px}
+  #summary>div{padding:15px 18px}#summary>div+div{border-left:1px solid var(--line)}
+  dd{font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums}
+  nav{justify-content:flex-start;border-bottom:1px solid var(--line);gap:3px 8px}
+  nav a{color:var(--muted);font-size:.92rem;font-weight:580;text-decoration:none;border-bottom:2px solid transparent;padding:10px 7px}
+  nav a[aria-current]{border-color:var(--mint);color:white}
+  nav span,.tag{font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#202b30;margin-left:6px;white-space:nowrap}
+  .tag{display:inline-block;margin:0 0 0 8px}#page{margin:22px 0 14px}
+  #intro{margin-top:5px;max-width:84ch}#pager{justify-content:flex-end;margin-top:14px;font-size:.86rem}
+  table{border-collapse:collapse;width:100%;text-align:left;font-size:.94rem}
+  th,td{padding:12px 15px;vertical-align:middle;overflow-wrap:anywhere}th{background:#141b1f;font-weight:570}
   td{border-top:1px solid var(--line)}td:first-child{font-weight:600}td time{font-variant-numeric:tabular-nums}
-  .panel+p,footer{margin-top:14px}#history>div{padding:13px 18px}#history>div+div{border-top:1px solid var(--line)}
-  #history a{font-size:.9rem}#history small{margin:3px 0}
-  @media(max-width:760px){
-    body{padding-top:20px}#summary{display:block}#summary>div{padding:12px 16px}
-    #summary>div+div{border:0;border-top:1px solid var(--line)}
+  td small{margin-top:3px}td a{display:inline-block}td.action{width:1%;white-space:nowrap}
+  tr.selected{background:#212e33}
+  .expanded td{background:#111a1e;padding:20px;border-left:3px solid #618a90}
+  .expanded p,.expanded ul,.help{max-width:84ch;font-weight:400}
+  .expanded p+p,.expanded li+li{margin-top:5px}
+  .expanded ul,ol{padding-left:20px}li+li{margin-top:5px}
+  .links{justify-content:flex-start;gap:6px 20px;margin:12px 0}
+  .facts,.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:12px 0}
+  .facts>div{border-left:2px solid #3a535e;padding-left:12px}
+  .facts dd{font-weight:540}code{color:#c0d3db;font-size:.86rem;overflow-wrap:anywhere}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:620}summary:hover{color:white}
+  details[open]>summary{margin-bottom:10px}summary small{display:inline;font-weight:450}
+  .pick{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:.92rem;font-weight:600}
+  .pick:has(:checked){border-color:currentColor}.pick input{width:17px;height:17px;accent-color:var(--mint);margin:2px 0;flex:none}.pick.undo input{accent-color:var(--red)}
+  .pick small{margin-top:5px}.pick span{min-width:0}.pick strong{color:var(--mint);font-size:.8rem}
+  .recovery input,textarea{display:block;width:100%;margin-top:4px}
+  #batch{position:sticky;bottom:12px;margin-top:15px;z-index:2;box-shadow:0 7px 25px #0007;border-color:#467366;padding:12px 16px;max-height:62vh;overflow:auto}
+  #batch .row{justify-content:flex-start}#selection{margin-right:auto}
+  #copy-status{color:var(--mint);font-size:.9rem}#batch ol{margin:10px 0}
+  #batch details[open] summary{margin:0}#batch details{padding-top:8px;margin-top:8px}
+  footer{margin-top:20px}footer a{font-size:.9rem}
+  .blank{padding:30px;text-align:center}
+  @media(max-width:850px){
+    body{padding-top:18px}#summary{display:block;margin:12px 0}#summary>div{padding:10px 14px}#summary>div+div{border:0;border-top:1px solid var(--line)}
+    #summary dd{margin:1px 0}nav{gap:2px 5px}nav a{padding:8px 4px;font-size:.88rem}nav span{margin-left:4px}
     table,tbody,td{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
-    tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px 16px}
-    tr+tr{border-top:1px solid var(--line)}td{padding:0;border:0;overflow-wrap:anywhere}
-    td:first-child{grid-column:1/-1;font-size:1.05rem}td:first-child small{display:inline-block;margin-left:8px}
-    td[data-label]:before{content:attr(data-label);display:block;font-size:.8rem;color:var(--soft)}
+    tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 16px}
+    tr+tr{border-top:1px solid var(--line)}td{padding:0;border:0}td:first-child,.wide,td.action{grid-column:1/-1;width:auto}
+    td[data-label]:before{content:attr(data-label);display:block;font-size:.8rem;color:var(--muted);font-weight:450}
+    td.action button{width:100%}.expanded{padding:0}.expanded td{padding:14px}.expanded .choices{grid-template-columns:1fr}
+    #batch{bottom:6px;padding:10px}#batch .row{gap:6px}#batch button{padding:8px}#selection{font-size:.9rem}
+    #page{margin-top:15px}
   }
 </style>
 <script defer src="./shows.js"></script>
@@ -60,30 +80,28 @@
   <label class="muted">Times in <select id="zone"><option value="local">Local time</option><option>UTC</option></select></label>
 </header>
 <main>
-  <p id="overview" role="status">Loading the latest report…</p>
-  <p id="remote" class="muted"></p>
+  <div id="status" class="row"><p id="overview" role="status">Loading the latest report…</p><p id="remote" class="muted"></p></div>
   <dl id="summary" hidden></dl>
-  <section id="attention" hidden><h2>Needs attention</h2><div id="issues"></div></section>
-  <section id="accepted" hidden><h2>Verified deviations</h2><div id="verified"></div></section>
-  <section id="batch" class="panel" hidden>
-    <div class="row"><strong id="selection"></strong><button id="copy">Copy changes</button></div>
-    <p id="copy-status" role="status"></p>
-    <p>Open <a href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>. Choose <b>Run workflow</b> on <b>main</b>, paste your changes into <b>Review batch</b> and confirm. Refresh this page after publication.</p>
-    <details id="inspect"><summary>View or copy the batch manually</summary><textarea aria-label="Review batch" id="payload" readonly rows="4"></textarea></details>
-    <small>Only a repository writer can save. Changes stay in this tab until submitted. A stale batch saves nothing.</small>
+  <nav id="tabs" aria-label="Monitor pages"></nav>
+  <section id="page" class="row" hidden>
+    <div><h2 id="heading"></h2><p id="intro" class="muted"></p></div>
+    <select id="filter" aria-label="Filter by show"></select>
   </section>
-  <section>
-    <h2>Active shows</h2>
-    <div class="panel"><table>
-      <thead><tr><th>Show</th><th>Next episode</th><th>Latest list</th><th>Tracklist source</th><th>Status</th></tr></thead>
-      <tbody id="shows"></tbody>
-    </table></div>
-    <p class="muted">Podcast dates follow the publisher’s feed in UTC. Broadcast times follow the clock selected above. An expected date comes from the weekly schedule. GDJB’s weekly player alone cannot confirm individual broadcast times.</p>
-  </section>
-  <section><h2>Recent updates</h2><div id="history" class="panel"></div></section>
+  <div id="results"></div>
+  <div id="pager"></div>
 </main>
-<footer><a href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml">All update runs ↗</a>
-  <span id="download"></span>
-</footer>
+<footer><a href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">All update runs ↗</a><span id="download"></span></footer>
+<aside id="batch" hidden aria-label="Pending review">
+  <div class="row"><strong id="selection" role="status"></strong><button id="clear">Clear</button><button class="main" id="copy">Copy changes</button></div>
+  <p id="copy-status" role="status"></p>
+  <details id="inspect"><summary>Review changes and save on GitHub</summary>
+    <ol id="chosen"></ol>
+    <ol><li>Copy the batch. Only a repository writer can save it.</li>
+    <li>Open <a id="workflow" href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>. Choose <b>Run workflow</b> on <b>main</b>.</li>
+    <li>Paste into <b>Review batch</b> and confirm once. Refresh after publication.</li></ol>
+    <textarea id="payload" readonly rows="2" aria-label="Review batch"></textarea>
+    <small>Selections stay in this tab. A stale batch saves nothing. Submitted details become public.</small>
+  </details>
+</aside>
 </body>
 </html>

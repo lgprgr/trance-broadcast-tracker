@@ -11,7 +11,7 @@ import { displayDigest } from "./video-display.mjs";
 function knownVideos(snapshot, previous, now) {
   const saved = new Map((previous.videoChecks ?? []).map(row => [row[0], row]));
   const jobs = new Map();
-  for (const entry of [...snapshot.episodes, ...snapshot.shows.shows.flatMap(s => s.occurrences ?? [])]) {
+  for (const entry of snapshot.episodes) {
     if (entry.status === "CANCELLED" || !sources[entry.show]?.channel) continue;
     for (const id of [entry.broadcast?.videoId, entry.videoId]) {
       if (!id || jobs.has(id)) continue;

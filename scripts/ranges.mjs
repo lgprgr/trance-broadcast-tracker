@@ -6,6 +6,8 @@ export function minutesFor(show) {
   return def.podcast ? def.durationMinutes : def.slot.durationMinutes ?? 120;
 }
 
+export const trackRange = show => minutesFor(show) === 60 ? [8, 30] : [15, 60];
+
 // Special editions may run long. A long file or list alone proves nothing.
 export function extended(entry, tolerance, edition) {
   const scheduled = Date.parse(entry.endsAt) - Date.parse(entry.startsAt);
@@ -19,7 +21,7 @@ export function checkRange(report, entry, operation, value, ref, edition) {
   const minutes = minutesFor(entry.show);
   const tolerance = report.config.toleranceMinutes;
   const list = operation === "tracks";
-  const [minimum, maximum] = list ? minutes === 60 ? [8, 30] : [15, 60] :
+  const [minimum, maximum] = list ? trackRange(entry.show) :
     [minutes - tolerance, minutes + tolerance];
   const amount = list ? value : value / 60;
   const reason = amount < minimum ? (list ? "few" : "short") :

@@ -7,7 +7,7 @@ import "../stats.js";
 import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const episodes = load("episodes").filter(e => e.status !== "CANCELLED");
+const episodes = load("episodes").filter(e => e.tracklist && e.status !== "CANCELLED");
 const { years, updatedAt } = load("stats");
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {

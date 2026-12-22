@@ -24,8 +24,8 @@ const titles = {
 };
 function setup(id, now = start) {
   const show = { id };
-  prepare(show, [], now);
-  const entries = [...show.occurrences];
+  const entries = [];
+  prepare(show, entries, now);
   const report = new Monitor({}, now);
   const accept = (...items) => matchItems(show, entries, items, now, report);
   return { show, entries, report, accept };
@@ -38,8 +38,8 @@ test("ten active series, empty activation, exact two regular slots and no invent
   for (const id of Object.keys(sources)) {
     const { show, entries } = setup(id);
     assert.equal(entries.length, 2);
-    assert.equal(prepare(show, [], start).added.length, 0);
-    assert.equal(prepare(show, [], new Date(TranceSchedule.reference(entries[0]))).added.length, 1);
+    assert.equal(prepare(show, entries, start).added.length, 0);
+    assert.equal(prepare(show, entries, new Date(TranceSchedule.reference(entries[0]))).added.length, 1);
     for (const e of entries) {
       assert.equal(e.number, null);
       assert.ok(!e.title && !e.streams && !e.broadcast);
@@ -61,7 +61,7 @@ test("start and end use local clocks, midnight rollover, confirmed overrides and
   assert.equal(first.date, second.date);
   assert.equal(first.originalDate, "2026-12-23");
   assert.equal(first.id, "fsoe-2026-12-23");
-  assert.equal(prepare(show, [], later(5)).added.length, 0);
+  assert.equal(prepare(show, entries, later(5)).added.length, 0);
   accept({ ...item, scheduledEnd: "2026-12-24T01:30:00Z" });
   assert.equal(iso(TranceSchedule.reference(first)), "2026-12-24T01:30:00.000Z");
   accept({ ...item, actualEnd: "2026-12-23T23:05:00Z" });
@@ -74,17 +74,17 @@ test("Friday podcasts have no visitor-dependent time, can arrive early, and do n
   const [entry] = entries;
   const boundary = Date.parse("2026-12-26T00:00Z");
   for (const zone of ["Asia/Tokyo", "America/New_York"]) {
-    const card = TranceSchedule.calendar(show, boundary - 1, zone).upcoming;
+    const card = TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], boundary - 1, zone).upcoming;
     assert.equal(card.date, "2026-12-25");
     assert.equal(card.live, false);
-    assert.equal(TranceSchedule.calendar(show, boundary, zone).pending[0].id, entry.id);
+    assert.equal(TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], boundary, zone).pending[0].id, entry.id);
   }
   const released = "2026-12-24T09:00:00.000Z";
   matchItems(show, entries, [{ provider: "rss", external: "guid", published: released,
     title: "Episode 051", number: 51 }], new Date(released), new Monitor({}, start));
   assert.equal(entry.releasedAt, released);
   assert.equal(entry.date, "2026-12-24");
-  assert.equal(prepare(show, [], later(4)).added.length, 1);
+  assert.equal(prepare(show, entries, later(4)).added.length, 1);
   assert.equal(entries[1].number, null);
   accept(event("PRISMATIC by Tiësto 051", undefined, "12345678901", { published: iso(start) }));
   assert.equal(entry.releasedAt, released);
@@ -125,14 +125,14 @@ test("replacement and two distinct extras remain chronological, an ambiguous ite
   assert.equal(entries[0].special, true);
   assert.equal(entries.filter(e => !e.extra).length, 2);
   assert.ok([...report.issues.values()].some(i => i.code === "ambiguous"));
-  assert.equal(TranceSchedule.calendar(show, +start, "UTC").upcoming.title, extra.title);
+  assert.equal(TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], +start, "UTC").upcoming.title, extra.title);
   const undated = event("Group Therapy Countdown Special", undefined, "12345678904", { upcoming: true });
   accept(undated);
   assert.equal(entries.at(-1).date, undefined);
   assert.ok(Number.isNaN(TranceSchedule.reference(entries.at(-1))));
   accept({ ...undated, scheduled: "2026-12-21T18:00:00Z" });
   assert.equal(entries.length, 5);
-  assert.equal(TranceSchedule.calendar(show, +start, "UTC").upcoming.title, undated.title);
+  assert.equal(TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], +start, "UTC").upcoming.title, undated.title);
 });
 
 test("a cancellation keeps its ID and another slot is prepared", () => {
@@ -141,8 +141,8 @@ test("a cancellation keeps its ID and another slot is prepared", () => {
   accept(cancelled);
   assert.equal(entries[0].status, "CANCELLED");
   assert.equal(windows(entries[0], later(7)).open, false);
-  assert.equal(prepare(show, [], start).added.length, 1);
-  assert.equal(prepare(show, [], start).added.length, 0);
+  assert.equal(prepare(show, entries, start).added.length, 1);
+  assert.equal(prepare(show, entries, start).added.length, 0);
 });
 
 test("there is one 15-day cutoff, including the exact start and excluding the exact end", () => {
@@ -200,10 +200,10 @@ test("missed checks recover regular slots and keep expired events out of collect
   const { snapshot, run } = fixture();
   const first = await run(start);
   assert.equal(first.report.run.created, 20);
-  const find = id => snapshot.shows.shows.find(s => s.id === id);
-  const entry = find("vonyc").occurrences[0], reference = TranceSchedule.reference(entry);
+  const find = id => snapshot.episodes.find(e => e.show === id);
+  const entry = find("vonyc"), reference = TranceSchedule.reference(entry);
   const at = n => new Date(reference + n * day);
-  const confirmed = find("abgt").occurrences[0];
+  const confirmed = find("abgt");
   Object.assign(confirmed, { title: "Group Therapy 709", status: "CONFIRMED",
     videoId: "12345678901", startsAt: confirmed.expectedStart });
   const before = await run(new Date(+at(15) - 1));
@@ -216,7 +216,7 @@ test("missed checks recover regular slots and keep expired events out of collect
   assert.equal(TranceSchedule.reference(entry), reference);
   const lost = await run(at(110));
   assert.ok(lost.report.run.recovery.some(r => r.expired > 0));
-  assert.equal(snapshot.episodes.length, 0);
+  assert.ok(snapshot.episodes.length > 20 && snapshot.episodes.every(e => !e.tracklist));
   assert.ok(!confirmed.hidden);
   assert.ok(lost.previous.issues.some(i => i.episode === confirmed.id && i.code === "missing-list"));
   assert.ok(!lost.report.run.checks.some(c => c.episode === entry.id));
@@ -280,7 +280,7 @@ test("RSS first, then YouTube and a replacement yield one play history, official
     return empty(url);
   };
   await run(later(4), request);
-  const [entry] = snapshot.episodes;
+  const entry = snapshot.episodes.find(e => e.tracklist);
   assert.equal(entry.number, number);
   assert.equal(entry.podcast.url, audio);
   assert.equal(entry.tracklistSource, sources.resonation.feed);
@@ -296,7 +296,7 @@ test("RSS first, then YouTube and a replacement yield one play history, official
   assert.equal(entry.broadcast.videoId, videoId);
   assert.equal(entry.podcast.url, audio);
   assert.equal(entry.tracklist[1].startSeconds, 60);
-  assert.equal(snapshot.episodes.length, 1);
+  assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 1);
   assert.equal(snapshot.stats.years["2026"].totalTrackplays, 12);
   assert.equal(TranceStats.playHistory(snapshot.episodes, "2026", snapshot.stats.years["2026"].tracks[0]).length, 1);
 });
@@ -441,12 +441,12 @@ test("a missing prepared slot is repairable at startup and mandatory before prom
   const { snapshot, run } = fixture();
   await run(start);
   const show = snapshot.shows.shows.find(s => s.id === "prismatic");
-  const missing = show.occurrences.pop();
+  const [missing] = snapshot.episodes.splice(snapshot.episodes.findLastIndex(e => e.show === show.id), 1);
   const checks = { aggregateStats };
   assert.throws(() => validateSnapshot(snapshot, checks), /Missing prepared slots/);
   validateSnapshot(snapshot, { ...checks, repairSchedule: true });
   await run(start);
-  assert.deepEqual(show.occurrences.at(-1), missing);
+  assert.deepEqual(snapshot.episodes.at(-1), missing);
   validateSnapshot(snapshot, checks);
   assert.equal((await run(start)).result.changed, false);
 });
@@ -505,9 +505,9 @@ test("a local feed reader stall gets one retry on the original bytes and a disti
 });
 
 test("broadcast drift counts episodes, prefers actual times and accepts a 15-minute margin", () => {
-  const { show } = setup("asot");
-  prepare(show, [], later(98));
-  const since = show.occurrences.slice(0, 10);
+  const { show, entries } = setup("asot");
+  prepare(show, entries, later(98));
+  const since = entries.slice(0, 10);
   const at = (e, minutes) => iso(Date.parse(e.expectedStart) + minutes * 60000);
   const observed = since.map(e => ({ ...e, startsAt: at(e, 60), actualStart: at(e, -15), actualEnd: at(e, 135) }));
   const check = (list = observed) => scheduleCheck("asot", list, later(98));
@@ -531,9 +531,9 @@ test("broadcast drift counts episodes, prefers actual times and accepts a 15-min
 });
 
 test("five separate podcast release date changes in ten slots raise a warning and age out", () => {
-  const { show } = setup("ptr");
-  prepare(show, [], later(100));
-  const releases = show.occurrences.slice(0, 11).map((e, i) => ({
+  const { show, entries } = setup("ptr");
+  prepare(show, entries, later(100));
+  const releases = entries.slice(0, 11).map((e, i) => ({
     ...e, releasedAt: iso(Date.parse(e.date) + (i < 10 && i % 2 === 0 ? day : 0) + 3600000),
   }));
   const check = list => scheduleCheck("ptr", list, later(100));
@@ -618,7 +618,7 @@ test("a missing confirmation appears after one day and resolves when an official
   const { snapshot, run } = fixture();
   await run(start);
   const show = snapshot.shows.shows.find(s => s.id === "vonyc");
-  const entry = show.occurrences[0], end = TranceSchedule.reference(entry);
+  const entry = snapshot.episodes.find(e => e.show === show.id), end = TranceSchedule.reference(entry);
   const check = async days => (await run(new Date(end + day * days))).previous.issues
     .filter(i => i.episode === entry.id && i.code === "unconfirmed");
   assert.deepEqual(await check(0.9), []);
@@ -642,7 +642,8 @@ test("all ten shows import only the configured official list, then repeat withou
   responses.set(sources.fsoe.index, '<a href="' + new URL(fsoe).pathname + '">');
   responses.set(fsoe, '<link rel="canonical" href="' + fsoe + '"><div class="article__content rte">' + credits("article", "<br>"));
   responses.set("https://www.markusschulz.com/gdjb.html", '<div id="gdjb-live-schedule">Global DJ Broadcast</div>');
-  for (const { id, category, occurrences: [e] } of snapshot.shows.shows) {
+  for (const { id, category } of snapshot.shows.shows) {
+    const e = snapshot.episodes.find(row => row.show === id);
     const source = sources[id], podcast = category === "podcast";
     const title = titles[id] + (id === "gdjb" ? " Weekly" : " 1309");
     const published = e.date + "T16:00:00Z";
@@ -687,9 +688,9 @@ test("all ten shows import only the configured official list, then repeat withou
   assert.deepEqual(issues.filter(i => i.operation === "rss").map(i => i.show).sort(), ["gdjb", "ptr"]);
   assert.deepEqual(issues.filter(i => i.operation === "youtube").map(i => i.show).sort(),
     ["perfecto", "prismatic", "resonation"]);
-  assert.equal(snapshot.episodes.length, 10);
+  assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 10);
   assert.equal(snapshot.episodes.find(e => e.show === "asot").title, "ASOT 1309");
-  for (const e of snapshot.episodes) {
+  for (const e of snapshot.episodes.filter(e => e.tracklist)) {
     const { primary } = sources[e.show];
     assert.equal(e.tracklist.length, 12, e.show);
     assert.equal(e.tracklist[0].artist, primary, e.show);
@@ -700,7 +701,7 @@ test("all ten shows import only the configured official list, then repeat withou
   validateSnapshot(snapshot, { aggregateStats });
   assert.equal(snapshot.stats.years[2026].totalTrackplays, 120);
   assert.equal((await run(later(6), request)).result.changed, false);
-  assert.equal(snapshot.episodes.length, 10);
+  assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 10);
   const wrong = structuredClone(snapshot);
   wrong.episodes[0].verified = ["typo"];
   assert.throws(() => validateSnapshot(wrong, { aggregateStats }), /Invalid verified/);

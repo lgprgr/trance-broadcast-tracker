@@ -53,7 +53,7 @@ export async function updateSnapshot(directory, checks, collect) {
         candidate[name] = JSON.parse(original[name]);
       }
     }
-    const validate = () => validateSnapshot(candidate, checks, JSON.parse(original.episodes), JSON.parse(original.shows));
+    const validate = () => validateSnapshot(candidate, checks, JSON.parse(original.episodes));
     await result.report.step("validate", validate);
     // The report is promoted last. A saved result is public only if the
     // complete commit actually reaches main. Push and Pages are tracked in CI.

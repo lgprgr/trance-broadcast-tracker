@@ -210,8 +210,8 @@ test("the main collector shares the current lookup and keeps API presentation ou
   }
   function itemTitle(n) { return "Group Therapy 709 with Guest ExclusiveTitle" + n; }
   assert.equal(count, 3);
-  assert.equal(snapshot.episodes[0].broadcast.videoId, videoId);
-  assert.equal(snapshot.episodes[0].tracklist.length, 12);
+  assert.equal(snapshot.episodes.find(e => e.tracklist).broadcast.videoId, videoId);
+  assert.equal(snapshot.episodes.find(e => e.tracklist).tracklist.length, 12);
   assert.equal(snapshot.stats.years[2026].totalTrackplays, 12);
 });
 

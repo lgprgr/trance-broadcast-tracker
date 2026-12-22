@@ -156,6 +156,16 @@
       .map(value => String(value).padStart(2, "0")).join(":");
   }
 
-  root.TranceSchedule = { reference, calendar, countdown, regularStart, slot, broadcastEnd,
+  // Build a small in-memory index once per episode version. Classification
+  // remains a live browser decision, including while the network is offline.
+  function calendarShows(shows, episodes) {
+    const pending = new Map(shows.map(s => [s.id, []]));
+    for (const entry of episodes) {
+      if (entry.id && !entry.tracklist) pending.get(entry.show)?.push(entry);
+    }
+    return shows.map(show => ({ ...show, occurrences: pending.get(show.id) }));
+  }
+
+  root.TranceSchedule = { calendarShows, reference, calendar, countdown, regularStart, slot, broadcastEnd,
     broadcastDate, broadcasts };
 })(globalThis);

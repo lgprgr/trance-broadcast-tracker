@@ -20,4 +20,4 @@ validateSnapshot({ shows, episodes, stats }, { aggregateStats });
 for (const [name, data] of Object.entries({ stats, shows })) {
   writeFileSync(file(name), JSON.stringify(data, null, 2) + "\n");
 }
-console.log("Rebuilt statistics for", episodes.length, "archive entries at", shows.updatedAt);
+console.log("Rebuilt statistics for", episodes.length, "episode records at", shows.updatedAt);

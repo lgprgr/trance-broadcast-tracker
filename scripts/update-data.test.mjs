@@ -278,11 +278,11 @@ test("activation, a late article, then a monitoring-only run preserve versions",
   assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
   assert.equal((await read("shows")).shows.length, 10);
-  assert.equal((await read("episodes")).length, snapshot.episodes.length);
+  assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length);
   assert.equal((await run("10T23:00", published)).changed, true);
   const stats = await read("stats");
   assert.equal(stats.updatedAt, "2025-01-10T23:00:00.000Z");
-  assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
+  assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length + 1);
   const quiet = await run("10T23:30", published);
   assert.equal(quiet.changed, false);
   assert.deepEqual(await read("stats"), stats);
@@ -297,13 +297,13 @@ test("an outage is reported while delayed lists stay pending and healthy changes
   const outage = await run("09T21:00", offline);
   assert.equal(outage.degraded, true);
   assert.ok(outage.run.checks.some(c => c.operation === "article-primary" && c.status === 503));
-  assert.equal((await read("episodes")).length, snapshot.episodes.length);
+  assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length);
   const late = await run("10T00:00", unpublished);
   assert.ok(late.run.checks.some(c => c.operation === "article-primary" && c.outcome === "pending"));
   const partial = await run("10T01:00", published);
   assert.equal(partial.changed, true);
-  assert.equal((await read("episodes")).length, snapshot.episodes.length + 1);
-  assert.equal((await read("episodes")).at(-1).number, 1207);
+  assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length + 1);
+  assert.equal((await read("episodes")).filter(e => e.tracklist).at(-1).number, 1207);
 });
 
 test("a stale schedule stops before requests, and failed promotion restores all three files for retry", async t => {
@@ -448,7 +448,9 @@ test("a failed final report replacement rolls the candidate back to the last com
   failure.mock.restore();
   assert.deepEqual(await Promise.all(files.map(read)), original);
   await run("10T23:00", published);
-  assert.equal((await read("episodes")).length, original[0].length + 1);
+  const updated = await read("episodes");
+  assert.equal(updated.filter(e => e.tracklist).length, original[0].filter(e => e.tracklist).length + 1);
+  for (const entry of original[0].filter(e => e.id)) assert.equal(updated.filter(e => e.id === entry.id).length, 1);
 });
 test("only the ASOT article list supplies credits, including genuine repeated plays and IDs", () => {
   const html = article(1309).replace("<ol", "<ul><li>Site – Help</li></ul><ol")

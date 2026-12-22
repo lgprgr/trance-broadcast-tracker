@@ -21,16 +21,20 @@ function firstDate(id, now) {
 }
 
 // The saved first slot and every occupied original date form the checkpoint.
-// An archive row with a list takes over its queue record's ID and timing.
+// Every slot is created in the episode array and updated there for its lifetime.
 export function prepare(show, archive, now, config = settings) {
   const { id } = show;
   show.category = definition(id).podcast ? "podcast" : "broadcast";
   const history = archive.filter(e => e.show === id);
-  if (!show.occurrences) {
+  if (!show.firstSlot) {
     show.activatedAt = iso(now);
     show.firstSlot = show.nextEpisode?.date ?? firstDate(id, now);
     show.rule = rule(id);
-    show.occurrences = [];
+    if (show.latestEpisode) {
+      const { date, number } = show.latestEpisode;
+      show.coverage = { date, number };
+      delete show.latestEpisode;
+    }
     // Import only already verified announcement evidence. Never use projected
     // sequence numbers as episode identities.
     for (const event of broadcasts(show)) {
@@ -38,7 +42,7 @@ export function prepare(show, archive, now, config = settings) {
         Math.round((Date.parse(event.startsAt) - regularStart(id, show.firstSlot)) / (7 * day)) * 7);
       if (history.some(e => e.broadcast?.videoId === event.videoId)) continue;
       const entry = episode(id, original);
-      if (show.occurrences.some(e => e.id === entry.id)) {
+      if (history.some(e => e.id === entry.id)) {
         delete entry.originalDate;
         delete entry.expectedStart;
         entry.id = id + "-extra-" + digest(event.videoId);
@@ -48,7 +52,8 @@ export function prepare(show, archive, now, config = settings) {
         date: broadcastDate(id, Date.parse(event.startsAt)), number: event.number ?? null,
         startsAt: event.startsAt, videoId: event.videoId, ...(event.specialTitle && { special: true }),
         ...(event.endsAt && { endsAt: event.endsAt }), streams: { youtube: event.videoId } });
-      show.occurrences.push(entry);
+      archive.push(entry);
+      history.push(entry);
     }
     delete show.announcement;
     delete show.laterAnnouncements;
@@ -56,8 +61,7 @@ export function prepare(show, archive, now, config = settings) {
     delete show.nextEpisode;
   }
   if (show.rule !== rule(id)) return { uncertain: true, added: [] };
-  const all = [...history, ...show.occurrences];
-  const occupied = new Map(all.filter(e => !e.extra).map(e => [e.originalDate ?? e.date, e]));
+  const occupied = new Map(history.filter(e => !e.extra).map(e => [e.originalDate ?? e.date, e]));
   const added = [];
   let upcoming = 0;
   for (let date = show.firstSlot; upcoming < config.upcoming; date = addDays(date, 7)) {
@@ -65,7 +69,7 @@ export function prepare(show, archive, now, config = settings) {
     if (!entry) {
       entry = episode(id, date);
       added.push(entry);
-      show.occurrences.push(entry);
+      archive.push(entry);
     }
     if (eligible(entry, now)) upcoming++;
   }
@@ -85,7 +89,7 @@ export function classify(id, item) {
   if (id === "gdjb" && (/afterdark2025/.test(item.reference) || /\bbonus compilation\b/i.test(title))) return;
   if (/^(?:journey to )/i.test(title) && id !== "abgt") return;
   const number = item.number ?? numberOf(id, title);
-  const edition = title.match(/\b(?:anniversary|milestone|special|year ?mix|year in review|best of|journey to|countdown|festival|extended|xxl|guest[- ]hosted|bonus|extra|christmas|top \d+)\b/i)?.[0];
+  const edition = title.match(/\b(?:anniversary|milestone|special|year ?mix|year in review|best of|journey to|countdown|festival|marathon|extended|xxl|guest[- ]hosted|bonus|extra|christmas|top\s*\d+)\b/i)?.[0];
   if (provider === "youtube" && !number && !edition &&
       /(?:live (?:at|from)|dj set|backstage|official (?:video|audio)|@\s*\w)/i.test(title)) return;
   const cancelled = /\b(?:cancelled|canceled|not airing)\b/i.test(title);
@@ -126,18 +130,19 @@ function plan(show, entries, item, now, config, display) {
   // A podcast video can appear days later. Only the publisher feed owns
   // the release. A video must match a known identity, never a guessed day.
   if (podcast && item.provider !== "rss" && !entry) return;
-  const ambiguous = candidates => ({ item, ambiguous: true, candidates });
+  const ambiguous = (candidates, reason = "conflict") => ({ item, ambiguous: true, candidates, reason });
   if (entry?.status === "CANCELLED") return;
   if (!entry && !date && item.published && Date.parse(item.published) < Date.parse(show.activatedAt)) return;
   if (!entry && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10) &&
       !entries.some(e => e.date === date && !e.id)) return;
   if (!entry && date && Date.parse(date) < +now - (config.collectionDays + 1) * day) return;
-  if (info.ambiguous && !direct || entry && numbered && entry !== numbered) return ambiguous([entry, numbered].filter(Boolean));
+  if (info.ambiguous && !direct) return ambiguous([entry, numbered].filter(Boolean), "no-identity");
+  if (entry && numbered && entry !== numbered) return ambiguous([entry, numbered], "number");
   if (!entry && date && !info.extra) {
     const near = entries.filter(e => !e.extra && Math.abs(Date.parse(e.originalDate ?? e.date) - Date.parse(date)) <= 3 * day);
     const exact = near.find(e => e.date === date || e.originalDate === date);
     if (exact || !info.special && near.length === 1) entry = exact ?? near[0];
-    else if (!info.special) return ambiguous(near);
+    else if (!info.special) return ambiguous(near, near.length ? "competing" : "no-slot");
     if (entry?.status === "CANCELLED") return;
     if (entry && (entry.number && info.number && entry.number !== info.number ||
         entry.special && info.special && !info.number && titleOf(entry) &&
@@ -145,7 +150,7 @@ function plan(show, entries, item, now, config, display) {
         entry.special && !info.special && !entry.number)) return ambiguous([entry]);
   }
   if (!entry) {
-    if (!info.special || !podcast && !live && item.provider !== "rss") return ambiguous([]);
+    if (!info.special || !podcast && !live && item.provider !== "rss") return ambiguous([], "no-slot");
     if (item.published && Date.parse(item.published) < Date.parse(show.activatedAt) && !item.scheduled &&
         (!date || date < show.firstSlot)) return;
     entry = { id: id + "-extra-" + digest(item.external), show: id, extra: true,
@@ -157,7 +162,7 @@ function plan(show, entries, item, now, config, display) {
   if (w.due && !w.open) return;
   if (item.provider === "rss" && !podcast && !w.due && !entry.extra) return;
   if (!direct && entry.date && date && Math.abs(Date.parse(date) - Date.parse(entry.date)) > 7 * day) {
-    return ambiguous([entry]);
+    return ambiguous([entry], "date");
   }
   if (!direct && !numbered && !named && entry.date && date && !podcast && item.provider === "youtube" &&
       !item.scheduled && !item.actualStart && entry.date !== date) return ambiguous([entry]);
@@ -176,7 +181,7 @@ function plan(show, entries, item, now, config, display) {
 export function matchItems(show, entries, items, now, report, config = settings) {
   const plans = [];
   const matches = [];
-  const flag = p => report.ambiguous(show.id, p.item, p.candidates ?? [p.entry]);
+  const flag = p => report.ambiguous(show.id, p.item, p.candidates ?? [p.entry], p.reason ?? "competing");
   for (const item of items) {
     const candidate = plan(show, entries, item, now, config, report.display);
     if (candidate?.ambiguous) flag(candidate);
@@ -201,10 +206,7 @@ export function matchItems(show, entries, items, now, report, config = settings)
       flag(choice);
       continue;
     }
-    if (!entries.includes(entry)) {
-      entries.push(entry);
-      show.occurrences.push(entry);
-    }
+    if (!entries.includes(entry)) entries.push(entry);
     report.matched(show.id, item, entry);
     const before = entry.verified || entry.manual ? structuredClone(entry) : null;
     if (info.cancelled) {
@@ -264,7 +266,10 @@ export function matchItems(show, entries, items, now, report, config = settings)
         if (field in before) entry[field] = before[field];
         else delete entry[field];
       }
-      if (changed.length) report.issue("protected", show.id, "episode", entry, { fields: changed });
+      const manual = changed.filter(f => before.manual?.includes(f) || before.manual?.includes("episode"));
+      if (manual.length) report.event(show.id, "episode", entry, "adapted", { fields: manual });
+      const fields = changed.filter(f => !manual.includes(f));
+      if (fields.length) report.issue("protected", show.id, "episode", entry, { fields });
       else if (item.provider === sources[show.id].details) report.resolve("protected/" + show.id + "/episode/" + key(entry));
       if (identityConflict) continue;
     }

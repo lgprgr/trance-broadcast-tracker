@@ -7,17 +7,19 @@ import { checkedList } from "./parsers.mjs";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 
-// A collection run can promote a slot to the archive. Its original date,
-// review state and protected content must survive that move.
-function checkPublished(episodes, shows, previous, previousShows) {
-  const queued = data => data?.shows.flatMap(s => s.occurrences ?? []) ?? [];
-  const current = new Map([...episodes, ...queued(shows)].map(e => [key(e), e]));
-  for (const before of [...previous, ...queued(previousShows)]) {
+// The same ID must survive schedule changes and the first tracklist.
+function checkPublished(episodes, previous) {
+  const current = new Map(episodes.map(e => [key(e), e]));
+  for (const before of previous) {
     const id = key(before);
     const after = current.get(id);
     assert.ok(after && after.show === before.show, "Removed " + id);
     assert.equal(after.originalDate, before.originalDate, "Moved original slot " + id);
     checkProtection(before, after, id);
+    for (const field of ["title", "guest", "edition", "date", "number", "broadcast", "podcast", "videoId"]) {
+      if (before[field] != null) assert.ok(after[field] != null, "Lost " + field + " on " + id);
+    }
+    for (const url of before.sources ?? []) assert.ok(after.sources?.includes(url), "Lost citation on " + id);
     if (!before.id) assert.equal(after.date, before.date, "Moved " + id);
     if (before.tracklist && !before.tracklistSource) {
       assert.ok(isDeepStrictEqual(after.tracklist, before.tracklist) &&
@@ -134,12 +136,12 @@ function official(entry) {
 }
 
 export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, stats },
-    { aggregateStats, repairSchedule = false }, previous, previousShows) {
+    { aggregateStats, repairSchedule = false }, previous) {
   assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
   assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
   const registry = TranceShows.shows;
   TranceShows.activate(shows);
-  const managed = shows.some(s => s.occurrences);
+  const managed = shows.some(s => s.firstSlot);
   const active = Object.keys(registry).filter(id => !registry[id].finale && (managed || !registry[id].onActivation));
   assert.deepEqual(shows.map(show => show.id).sort(), active.sort(), "Unexpected active show list");
 
@@ -149,12 +151,10 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     if (!managed) break;
     assert.equal(show.category, registry[show.id].podcast ? "podcast" : "broadcast", "Invalid show category");
     assert.ok(instant(show.activatedAt) && validDate(show.firstSlot) && text(show.rule) &&
-      Array.isArray(show.occurrences) && sources[show.id], "Invalid managed schedule");
-    for (const e of show.occurrences) {
-      assert.ok(e.show === show.id && !e.tracklist, "Unexpected schedule relationship");
-      checkMedia(e, show.id);
-    }
-    const entries = [...show.occurrences, ...episodes.filter(e => e.show === show.id)];
+      sources[show.id], "Invalid managed schedule");
+    assert.ok(!["occurrences", "latestEpisode", "nextEpisode", "announcement", "laterAnnouncements", "pendingBroadcasts"]
+      .some(field => field in show), "Episode stored in show configuration");
+    const entries = episodes.filter(e => e.show === show.id);
     for (const e of entries) {
       if (e.id) checkOccurrence(e, ids);
       if (e.status === "CANCELLED") continue;
@@ -168,7 +168,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
         owners.set(value, e);
       }
     }
-    const pending = show.occurrences.filter(e => !e.extra && e.status !== "CANCELLED" &&
+    const pending = entries.filter(e => e.id && !e.tracklist && !e.extra && e.status !== "CANCELLED" &&
       TranceSchedule.reference(e) > Date.parse(checkedAt));
     assert.ok(repairSchedule || pending.length >= settings.upcoming || show.rule !== JSON.stringify([
       registry[show.id].weekday(show.firstSlot), registry[show.id].slot ?? "date"]), "Missing prepared slots");
@@ -180,6 +180,14 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     const { show, date, number, tracklist, broadcast } = episode;
     const key = episode.id ?? show + " " + (number ?? date);
     assert.ok(Object.hasOwn(registry, show), "Unknown show in " + key);
+    if (episode.id) {
+      assert.ok(ids.has(episode.id) && sources[show], "Unregistered episode " + key);
+      if (!("tracklist" in episode)) {
+        assert.ok(!episode.tracklistSource, "Source without list " + key);
+        checkMedia(episode, key);
+        continue;
+      }
+    }
     const { debut, finale } = registry[show];
     assert.ok(date >= debut && (!finale || date <= finale), "Outside show dates for " + key);
     assert.ok(validDate(date), "Invalid date for " + key);
@@ -232,14 +240,15 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   }
 
   for (const show of shows) {
-    const { id, latestEpisode, nextEpisode } = show;
+    const { id, nextEpisode } = show;
+    const latestEpisode = managed ? show.coverage : show.latestEpisode;
     if (managed) {
       // The last legacy cursor remains an immutable coverage anchor.
       if (latestEpisode && !registry[id].dateBased) {
         assert.deepEqual(numbered.get(id)?.at(-1), { number: latestEpisode.number, date: latestEpisode.date },
           "Legacy coverage changed for " + id);
       } else if (id === "gdjb" && latestEpisode) {
-        const dates = new Set(episodes.filter(e => e.show === id).map(e => e.date));
+        const dates = new Set(episodes.filter(e => e.show === id && e.tracklist).map(e => e.date));
         for (let t = Date.parse(registry[id].firstWeeklyDate); t <= Date.parse(latestEpisode.date); t += 604800000) {
           assert.ok(dates.has(new Date(t).toISOString().slice(0, 10)), "Missing historical GDJB week");
         }
@@ -295,5 +304,5 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   }
 
   assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");
-  if (previous) checkPublished(episodes, { shows }, previous, previousShows);
+  if (previous) checkPublished(episodes, previous);
 }

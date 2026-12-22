@@ -1,4 +1,5 @@
 import { day, iso, settings, sources, gdjbPlayer } from "./config.mjs";
+import { canAcknowledge, evidence as signature } from "./decisions.mjs";
 import { applyVerification } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
@@ -19,6 +20,8 @@ export const directories = Object.fromEntries(Object.entries(sources).map(([id, 
   officialLink: s.primary === "youtube" ? "https://www.youtube.com/channel/" + s.channel : s.index ?? s.feed,
   detailsLink: s.details === "youtube" ? "https://www.youtube.com/channel/" + s.channel :
     s.details === "gdjb" ? gdjbPlayer : s.feed,
+  ...(s.channel && { videoLink: "https://www.youtube.com/channel/" + s.channel }),
+  ...(s.feed && { feedLink: s.feed }),
   primaryType: s.primary,
 }]));
 
@@ -74,16 +77,17 @@ export class Monitor {
     const issue = { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
       last: this.run.start, count, level: maintenance || code === "source" && count >= this.config.failures
         ? "maintenance" : "warning", ...evidence };
+    if (old?.level === "verified" && canAcknowledge(issue) && signature(issue) === signature(old)) issue.level = "verified";
     applyVerification(issue, entry);
     this.issues.set(id, issue);
   }
   resolve(id) {
     if (this.issues.delete(id)) this.run.resolved.push(id);
   }
-  ambiguous(show, item, candidates) {
+  ambiguous(show, item, candidates, reason = "conflict") {
     this.issue("ambiguous", show, item.provider, null, { ...(item.provider !== "youtube" && { title: publicTitle(item.title) }),
       ref: item.provider === "youtube" && /^[\w-]{11}$/.test(item.external) ? item.external : digest(item.external),
-      candidates: candidates.map(key).slice(0, 4) });
+      reason, candidates: candidates.map(key).slice(0, 4) });
   }
   matched(show, item, entry) {
     const ref = item.provider === "youtube" ? item.external : digest(item.external);
@@ -171,6 +175,8 @@ export class Monitor {
 // Provider-controlled titles are the only free text. All other strings are
 // public identifiers, enums or UTC calendar values.
 const fields = new Set((
+  "stamp record creditFields confirmed options missing original position checkedAt edits reviewed feedLink videoLink limits " +
+  "minutes minTracks maxTracks tolerance collectionDays scheduleStart scheduleEnd sampleSize failures consecutive misses latestCount latestTimed " +
   "positions minimum maximum flag checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
   "level reason status retries accepted examined skipped rejected timed ref candidates title " +
@@ -183,7 +189,7 @@ const fields = new Set((
 export function validateReport(report) {
   function valid(value, field) {
     if (field === "videoId" && value !== undefined && !/^[\w-]{11}$/.test(value)) throw Error("Invalid recording");
-    if (field === "officialLink" || field === "detailsLink") {
+    if (["officialLink", "detailsLink", "feedLink", "videoLink"].includes(field)) {
       if (!Object.values(directories).some(row => row[field] === value)) throw Error("Unknown public directory");
       return;
     }

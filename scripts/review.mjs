@@ -8,7 +8,10 @@ export const details = ["number", "title", "guest", "edition", "special", "date"
 const scopes = ["episode", "tracklist", "timestamps", ...details];
 const credits = ["artist", "title", "label", "feature", "guest", "section"];
 const trackFields = [...credits, "startSeconds"];
-export const locked = (item, field) => !!(item.verified?.includes(field) || item.manual?.includes(field));
+// An existing documented ID resolution is historical evidence of an edit.
+export const assisted = (item, field) => !!(item.manual?.includes(field) ||
+  item.resolution && ["artist", "title", "label"].includes(field));
+export const locked = (item, field) => !!(item.verified?.includes(field) || assisted(item, field));
 export const detailLocked = (entry, field) => locked(entry, "episode") || locked(entry, field);
 
 export function validateFlags(item, id, track = false) {
@@ -29,6 +32,16 @@ function aligned(old, next, index) {
   const a = old[index], b = next[index];
   if (!b) return false;
   if (a.artist === b.artist && a.title === b.title) return true;
+  const source = a.resolution?.original;
+  if (source && source.artist === b.artist && source.title === b.title) {
+    // A documented ID resolution may still be an ID in the official list.
+    // Require the same position and intact neighbours before carrying it over.
+    return old.length === next.length && [index - 1, index + 1].every(i => {
+      if (!old[i]) return true;
+      const prior = old[i].resolution?.original ?? old[i];
+      return prior.artist === next[i].artist && prior.title === next[i].title;
+    });
+  }
   return ["artist", "title"].some(field => {
     const other = field === "artist" ? "title" : "artist";
     if (!locked(a, other) || a[field] !== b[field] || a[field] === "ID") return false;

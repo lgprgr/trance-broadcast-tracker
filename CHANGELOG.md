@@ -4,6 +4,8 @@
 
 ## On main since 20261218.2
 
+- Unified upcoming, live, pending and archived records in `episodes.json` with browser-time transitions. Split monitoring into paginated views, separated assisted edits from verification, and added scoped batch decisions and missing-detail recovery.
+
 - Expanded to ten active series, added historical GDJB, FSOE and Magic Island coverage, and introduced twice-daily collection with one official list per show.
 - Restored the 21 affected tracklists, separated temporary video labels from the archive and simplified monitoring. See the [current rules](MAIN_UPDATE_WORKFLOW.md) and [verification record](docs/MAIN_UPDATE_VERIFICATION.md).
 - Consolidated maintenance instructions and the offline statistics rebuild. Retired the unused Mixcloud catalog fetch. Kept the reviewed archive and manual matching helper.

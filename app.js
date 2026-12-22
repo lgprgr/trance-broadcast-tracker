@@ -1140,15 +1140,15 @@ async function boot() {
     try {
       const latest = await fetchJson("./data/shows.json?t=" + Date.now());
       if (!latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && !SHOWS[show.id].finale &&
-          (show.occurrences || SHOWS[show.id].slot))) {
+          show.firstSlot && !show.occurrences)) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
       if (shows && latest.updatedAt === shows.updatedAt) {
         const refreshed = await syncVideoDisplay(latest.videoDigest);
-        const changed = JSON.stringify(latest) !== JSON.stringify(shows);
+        const changed = latest.checkedAt !== shows.checkedAt;
         const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(shows.unavailableVideos);
         unavailableVideos = new Set(latest.unavailableVideos);
-        shows = latest;
+        shows = { ...latest, shows: shows.shows };
         tick(changed || refreshed);
         if (refreshed || linksChanged) renderTracklists(shows, episodes);
         if (linksChanged) renderStats(stats, episodes);
@@ -1159,7 +1159,7 @@ async function boot() {
         fetchJson("./data/episodes.json?v=" + version),
         fetchJson("./data/stats.json?v=" + version),
       ]);
-      const rows = archive.filter(e => e.status !== "CANCELLED");
+      const rows = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
       if (latest.episodeDigest) {
         const bytes = new TextEncoder().encode(JSON.stringify(archive));
         const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
@@ -1173,6 +1173,7 @@ async function boot() {
       }
       await syncVideoDisplay(latest.videoDigest);
       unavailableVideos = new Set(latest.unavailableVideos);
+      latest.shows = TranceSchedule.calendarShows(latest.shows, archive);
       for (const show of latest.shows) upcomingEpisode(show);
       TranceShows.activate(latest.shows);
       shows = latest;

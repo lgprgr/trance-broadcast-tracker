@@ -60,7 +60,7 @@ Inspect proposed changes, provider failures and stable IDs. Repeat with the same
 | Schedule | [shows.js](../shows.js) defines shows and weekdays. [schedule.js](../schedule.js) handles local times, daylight saving, pending rows and end boundaries. [occurrences.mjs](../scripts/occurrences.mjs) owns slot creation, matching and drift checks. [Review](../scripts/review.mjs) protects specific fields and [ranges](../scripts/ranges.mjs) checks length and count. |
 | Sources | [config.mjs](../scripts/config.mjs) defines roles and thresholds. [providers.mjs](../scripts/providers.mjs) uses [bounded requests](../scripts/request.mjs), [parsers](../scripts/parsers.mjs) and [RSS XML](../scripts/rss.py). Treat all inputs as untrusted. |
 | Write | [update-data.mjs](../scripts/update-data.mjs) runs [main-update.mjs](../scripts/main-update.mjs). [snapshot-files.mjs](../scripts/snapshot-files.mjs) locks, stages, validates and promotes changes with backups. [snapshot.mjs](../scripts/snapshot.mjs) enforces the data contract. |
-| Read | [app.js](../app.js) checks the staged manifest every minute in a visible tab and on return. A new `updatedAt` loads the archive and statistics together. Episode digest, shared version and counts must agree. Display metadata refreshes independently. |
+| Read | [app.js](../app.js) checks the staged manifest every minute in a visible tab and on return. A new `updatedAt` loads all episodes and statistics together. `TranceSchedule.calendarShows` indexes unlisted slots in memory. Each browser tick checks their times. Pending rows never enter statistics. Pages publishes the records without choosing a live card. Episode digest, shared version and counts must agree. Display metadata refreshes independently. |
 
 ## Add a show
 
@@ -80,7 +80,9 @@ const data = JSON.parse(readFileSync(file, "utf8"));
 const def = TranceShows.shows[id];
 if (!def || def.finale || !sources[id] || data.shows.some(s => s.id === id)) throw Error("Check registration");
 const row = { id, name: def.name, host: def.host, cadence: "Weekly" };
-prepare(row, JSON.parse(readFileSync("data/episodes.json", "utf8")), new Date());
+const episodes = JSON.parse(readFileSync("data/episodes.json", "utf8"));
+prepare(row, episodes, new Date());
+writeFileSync("data/episodes.json", JSON.stringify(episodes, null, 2) + "\n");
 data.shows.push(row);
 writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
 JS
@@ -102,9 +104,9 @@ The [operator view](https://lgprgr.github.io/trance-broadcast-tracker/monitoring
 
 1. [monitor.mjs](../scripts/monitor.mjs) records steps, checks, changes, recoveries and 90 days of runs. Use a stable issue key, first/last times, once-per-run counts and explicit resolution on recovery. Limit evidence to allowed fields and reason codes. Test `validateReport` with old reports and invalid values.
 2. [stage-report.mjs](../scripts/stage-report.mjs) adds show coverage and known links, removes checkpoints and overlays the check time. Preserve the writer’s run ID and attempt. A later writer can confirm an earlier deployment. Keep historical reports readable when changing the config version.
-3. [monitoring.html](../monitoring.html) contains its own styles. [monitoring.js](../monitoring.js) uses text nodes, shows six recent runs and downloads the latest run and open issues. Explain what failed, since when, what stayed safe and how to check it. Test healthy, pending, repeated failure, recovery, overdue, local/UTC and JSON export. The extra public Actions lookup runs on GitHub Pages only.
-4. The browser prepares a [Verify or Undo batch](../MAINTENANCE.md#verify-or-undo-a-warning). Only a manual dispatch on main can run [apply-review.mjs](../scripts/apply-review.mjs) before normal collection. Pass the optional batch via the step environment, never interpolate it into shell code. Check current issue, first observation, flag and expected existing state. Reject duplicates and stale selections before writing. The approved snapshot becomes the comparison baseline. Only a successful writer publishes.
-5. Test a copied batch in the disposable checkout with `REVIEW_BATCH="$(cat /path/to/batch.json)" node scripts/apply-review.mjs`, stage and inspect the result, then test Undo. Check verified counts, retry, recovery and a changed recording. Keep submitted input, API keys and display files out of logs and commits.
+3. [monitoring.html](../monitoring.html) contains its own styles. [monitoring.js](../monitoring.js) uses text nodes and ten-row pages for findings, verified items, assisted edits, active shows, lists, runs and the checks guide. It loads saved values on demand, checks their version and exports current issues and the latest run. Old runs can lack check details. Explain what failed, since when, what stayed safe and how to check it. Test healthy, pending, repeated failure, recovery, overdue, local/UTC and JSON export. The extra public Actions lookup runs on GitHub Pages only.
+4. The browser prepares a [review batch](../MAINTENANCE.md#verify-or-undo-a-warning). Only a manual dispatch on main can run [apply-review.mjs](../scripts/apply-review.mjs) before normal collection. Pass the optional batch via the step environment, never interpolate it into shell code. Use [decisions.mjs](../scripts/decisions.mjs) for the offered scopes, evidence and record versions. Check current issue, first observation, flag and expected existing state. Allow independent text only for absent title, guest or edition on an unavailable recording. Reject duplicates and stale selections before writing. The approved snapshot becomes the comparison baseline. Only a successful writer publishes.
+5. Test a copied batch in the disposable checkout with `REVIEW_BATCH="$(cat /path/to/batch.json)" node scripts/apply-review.mjs`, stage and inspect the result, then test Undo. Check verified counts, retry, recovery, changed recordings and one rejected selection in a mixed batch. Keep raw batches, API keys and temporary display files out of logs and commits. Only the approved fields are public data.
 
 ## Troubleshooting
 

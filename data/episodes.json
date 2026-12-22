@@ -751542,5 +751542,206 @@
         "label": "Deep End / Fektive"
       }
     ]
+  },
+  {
+    "show": "asot",
+    "id": "asot-2026-12-24",
+    "originalDate": "2026-12-24",
+    "date": "2026-12-24",
+    "number": 1309,
+    "status": "CONFIRMED",
+    "expectedStart": "2026-12-24T19:00:00.000Z",
+    "special": true,
+    "videoId": "Phbnp1Z82No",
+    "startsAt": "2026-12-24T17:00:00.000Z",
+    "evidence": true,
+    "streams": {
+      "youtube": "Phbnp1Z82No"
+    }
+  },
+  {
+    "show": "asot",
+    "id": "asot-2026-12-31",
+    "originalDate": "2026-12-31",
+    "date": "2026-12-31",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-31T19:00:00.000Z"
+  },
+  {
+    "show": "abgt",
+    "id": "abgt-2026-12-25",
+    "originalDate": "2026-12-25",
+    "date": "2026-12-25",
+    "number": null,
+    "status": "CONFIRMED",
+    "expectedStart": "2026-12-25T19:00:00.000Z",
+    "title": "Best of 2026 · Part 1",
+    "startsAt": "2026-12-25T19:00:00.000Z",
+    "videoId": "ZDuXF20o3Xw",
+    "special": true,
+    "streams": {
+      "youtube": "ZDuXF20o3Xw"
+    },
+    "evidence": true
+  },
+  {
+    "show": "abgt",
+    "id": "abgt-2027-01-01",
+    "originalDate": "2027-01-01",
+    "date": "2027-01-01",
+    "number": null,
+    "status": "CONFIRMED",
+    "expectedStart": "2027-01-01T19:00:00.000Z",
+    "title": "Best of 2026 · Part 2",
+    "startsAt": "2027-01-01T19:00:00.000Z",
+    "videoId": "Jef9bU3SgzY",
+    "special": true,
+    "streams": {
+      "youtube": "Jef9bU3SgzY"
+    },
+    "evidence": true
+  },
+  {
+    "show": "gdjb",
+    "id": "gdjb-2026-12-24",
+    "originalDate": "2026-12-24",
+    "date": "2026-12-24",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-24T17:00:00.000Z",
+    "streams": {
+      "gdjb": "https://www.markusschulz.com/gdjb.html"
+    }
+  },
+  {
+    "show": "gdjb",
+    "id": "gdjb-2026-12-31",
+    "originalDate": "2026-12-31",
+    "date": "2026-12-31",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-31T17:00:00.000Z",
+    "streams": {
+      "gdjb": "https://www.markusschulz.com/gdjb.html"
+    }
+  },
+  {
+    "show": "fsoe",
+    "id": "fsoe-2026-12-23",
+    "originalDate": "2026-12-23",
+    "date": "2026-12-23",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-23T21:00:00.000Z"
+  },
+  {
+    "show": "fsoe",
+    "id": "fsoe-2026-12-30",
+    "originalDate": "2026-12-30",
+    "date": "2026-12-30",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-30T21:00:00.000Z"
+  },
+  {
+    "show": "vonyc",
+    "id": "vonyc-2026-12-27",
+    "originalDate": "2026-12-27",
+    "date": "2026-12-27",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-27T19:00:00.000Z"
+  },
+  {
+    "show": "vonyc",
+    "id": "vonyc-2027-01-03",
+    "originalDate": "2027-01-03",
+    "date": "2027-01-03",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-03T19:00:00.000Z"
+  },
+  {
+    "show": "resonation",
+    "id": "resonation-2026-12-23",
+    "originalDate": "2026-12-23",
+    "date": "2026-12-23",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-23T19:00:00.000Z"
+  },
+  {
+    "show": "resonation",
+    "id": "resonation-2026-12-30",
+    "originalDate": "2026-12-30",
+    "date": "2026-12-30",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-30T19:00:00.000Z"
+  },
+  {
+    "show": "prismatic",
+    "id": "prismatic-2026-12-25",
+    "originalDate": "2026-12-25",
+    "date": "2026-12-25",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "prismatic",
+    "id": "prismatic-2027-01-01",
+    "originalDate": "2027-01-01",
+    "date": "2027-01-01",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "ptr",
+    "id": "ptr-2026-12-24",
+    "originalDate": "2026-12-24",
+    "date": "2026-12-24",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "ptr",
+    "id": "ptr-2026-12-31",
+    "originalDate": "2026-12-31",
+    "date": "2026-12-31",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "perfecto",
+    "id": "perfecto-2026-12-24",
+    "originalDate": "2026-12-24",
+    "date": "2026-12-24",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "perfecto",
+    "id": "perfecto-2026-12-31",
+    "originalDate": "2026-12-31",
+    "date": "2026-12-31",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "sunsets",
+    "id": "sunsets-2026-12-25",
+    "originalDate": "2026-12-25",
+    "date": "2026-12-25",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "sunsets",
+    "id": "sunsets-2027-01-01",
+    "originalDate": "2027-01-01",
+    "date": "2027-01-01",
+    "number": null,
+    "status": "EXPECTED"
   }
 ]
