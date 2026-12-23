@@ -259,7 +259,13 @@ export async function primary(client, entry, matches, links, report, now = repor
     if (!tracks) return;
     const duration = matches.find(m => m.provider === "youtube" && m.playable)?.durationSeconds ??
       entry.broadcast?.durationSeconds;
-    if (duration && tracks.some(t => t.startSeconds >= duration)) throw new SourceError("conflict");
+    if (duration) {
+      const positions = tracks.flatMap((t, i) => t.startSeconds >= duration ? [i + 1] : []);
+      if (positions.length) {
+        info.positions = positions;
+        throw new SourceError("timestamp");
+      }
+    }
     info.accepted = tracks.length;
     info.timed = tracks.filter(t => t.startSeconds != null).length;
     return { url, tracks };

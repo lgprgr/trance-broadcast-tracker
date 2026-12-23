@@ -160,6 +160,7 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
     assert.equal(result.display.length, 1);
     assert.equal(result.progress.rejected, 9);
     const problems = result.saved.issues.filter(i => i.code === "video-refresh");
+    assert.deepEqual(problems.find(i => i.reason === "timestamp").positions, [1]);
     assert.deepEqual(problems.map(i => i.reason).sort(),
       ["missing", "visibility", "identity", "conflict", "timestamp", "title", "layout", "length", "publication"].sort());
     if (t === 1) assert.ok(result.saved.issues.every(i => i.level === "maintenance"));

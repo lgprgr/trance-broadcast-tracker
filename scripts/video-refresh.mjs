@@ -63,7 +63,8 @@ function verify(job, raw, now) {
   if (excerpt.test(item.title) || number && entry.number && number !== entry.number) return { reason: "conflict" };
   if (entry.broadcast?.videoId === id) {
     if (!item.playable) return { reason: "unavailable" };
-    if (entry.tracklist?.some(t => t.startSeconds >= item.durationSeconds)) return { reason: "timestamp" };
+    const positions = entry.tracklist?.flatMap((t, i) => t.startSeconds >= item.durationSeconds ? [i + 1] : []);
+    if (positions?.length) return { reason: "timestamp", positions };
   }
   return { item };
 }
@@ -95,7 +96,7 @@ export async function refreshVideos(snapshot, client, report, observed) {
     const raw = observed.get(id);
     let display = report.display?.get(id);
     if (raw !== undefined) {
-      const { item, reason } = verify(job, raw, now);
+      const { item, reason, positions } = verify(job, raw, now);
       job.attempted = +now;
       if (item) {
         job.verified = +now;
@@ -111,7 +112,7 @@ export async function refreshVideos(snapshot, client, report, observed) {
         summary.rejected++;
         if (report.issues.has(issue) && report.issues.get(issue).reason !== reason) report.resolve(issue);
         const count = (report.issues.get(issue)?.count ?? 0) + 1;
-        report.issue("video-refresh", entry.show, "youtube-refresh", entry, { ref, reason },
+        report.issue("video-refresh", entry.show, "youtube-refresh", entry, { ref, reason, ...(positions && { positions }) },
           count >= config.failures);
       }
     }

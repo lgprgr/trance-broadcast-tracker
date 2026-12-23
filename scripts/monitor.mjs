@@ -7,7 +7,7 @@ import { SourceError } from "./request.mjs";
 
 const reasons = new Set(["api-key", "http", "empty", "oversize", "timeout", "offline", "rate-limit",
   "fragment", "credit", "duplicate", "numbering", "layout", "publisher", "xml", "xml-timeout", "media", "conflict",
-  "unconfirmed", "manual", "identity", "parser"]);
+  "unconfirmed", "manual", "identity", "parser", "timestamp"]);
 export function publicTitle(value) {
   if (typeof value !== "string" || /https?:|www\.|[?=@<>\\]|token|cookie|secret|authorization|bearer|password|api[ _-]?key|[a-z0-9_-]{26}/i.test(value)) {
     return "(title withheld)";
@@ -16,14 +16,24 @@ export function publicTitle(value) {
 }
 const runNumber = value => /^\d{1,18}$/.test(value) ? String(value) : "0";
 
-export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, {
-  officialLink: s.primary === "youtube" ? "https://www.youtube.com/channel/" + s.channel : s.index ?? s.feed,
-  detailsLink: s.details === "youtube" ? "https://www.youtube.com/channel/" + s.channel :
-    s.details === "gdjb" ? gdjbPlayer : s.feed,
-  ...(s.channel && { videoLink: "https://www.youtube.com/channel/" + s.channel }),
-  ...(s.feed && { feedLink: s.feed }),
-  primaryType: s.primary,
-}]));
+// Browsable publisher pages for people. Collection still uses the configured feeds.
+const podcastPages = {
+  gdjb: "https://gdjb.podbean.com/",
+  resonation: "https://radiopush.co/show/resonation-radio/",
+  prismatic: "https://shows.acast.com/clublife-by-tiesto",
+  ptr: "https://richve.podbean.com/",
+  perfecto: "https://oakenfold.libsyn.com/",
+  sunsets: "https://podcasts.apple.com/us/podcast/chicane-presents-sun-sets/id745185047",
+};
+export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => {
+  const videoLink = s.channel && "https://www.youtube.com/channel/" + s.channel;
+  const feedLink = podcastPages[id];
+  return [id, {
+    officialLink: s.primary === "youtube" ? videoLink : s.index ?? feedLink,
+    detailsLink: s.details === "youtube" ? videoLink : s.details === "gdjb" ? gdjbPlayer : feedLink,
+    ...(videoLink && { videoLink }), ...(feedLink && { feedLink }), primaryType: s.primary,
+  }];
+}));
 
 export function nextRun(time, config = settings) {
   const base = Math.floor(+time / day) * day;
@@ -175,6 +185,7 @@ export class Monitor {
 // Provider-controlled titles are the only free text. All other strings are
 // public identifiers, enums or UTC calendar values.
 const fields = new Set((
+  "window firstDueBase oldest newest retrying batch refreshDays expiryDays historyDays scheduled savedCredits savedTimes savedTracklists " +
   "stamp record creditFields confirmed options missing original position checkedAt edits reviewed feedLink videoLink limits " +
   "minutes minTracks maxTracks tolerance collectionDays scheduleStart scheduleEnd sampleSize failures consecutive misses latestCount latestTimed " +
   "positions minimum maximum flag checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +

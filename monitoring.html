@@ -19,23 +19,63 @@
   button,select,summary{cursor:pointer;font-size:.9rem}button{font-weight:600;white-space:nowrap}button:hover,select:hover{border-color:#89a1ac}
   button:disabled{opacity:.4;cursor:auto}button.main{background:var(--mint);color:#092019;border-color:transparent}
   :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-  header,footer,.row,#pager,nav,.links{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header,.row,.pager,nav,.links,.tools,.section-heading,.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   header a{font-weight:650;color:var(--mint);font-size:.88rem;text-decoration:none}
-  #overview{font-size:1rem;font-weight:650}.healthy{color:var(--mint)}.warning{color:var(--amber)}.failed,.undo{color:var(--red)}.assisted{color:var(--sky)}
-  #overview:before{content:"";display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:9px;vertical-align:2px}
-  #status{margin-top:24px}
-  #summary,.panel,#batch{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
-  #summary{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 24px}
-  #summary>div{padding:15px 18px}#summary>div+div{border-left:1px solid var(--line)}
-  dd{font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums}
-  nav{justify-content:flex-start;border-bottom:1px solid var(--line);gap:3px 8px}
-  nav a{color:var(--muted);font-size:.92rem;font-weight:580;text-decoration:none;border-bottom:2px solid transparent;padding:10px 7px}
-  nav a[aria-current]{border-color:var(--mint);color:white}
-  nav span,.tag{font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#202b30;margin-left:6px;white-space:nowrap}
-  .tag{display:inline-block;margin:0 0 0 8px}#page{margin:22px 0 14px}
-  #intro{margin-top:5px;max-width:84ch}#pager{justify-content:flex-end;margin-top:14px;font-size:.86rem}
+  .tools{justify-content:flex-end}.tools a,.tools button{font-weight:620;font-size:.9rem}
+  .tools a{background:var(--mint);color:#092019;border-radius:8px;padding:9px 14px}
+  .tools a:hover,button.main:hover{background:#adf6e1}
+  .healthy{color:var(--mint)}.warning{color:var(--amber)}.failed,.undo{color:var(--red)}.assisted{color:var(--sky)}
+  .panel,.card,#batch{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .panel{overflow-x:auto}.card{padding:16px 18px;min-width:0}
+  #summary{display:grid;grid-template-columns:1.35fr .88fr 1.15fr;gap:12px;margin-top:15px}
+  .card h2,.section-note{font-size:.88rem;color:var(--muted);letter-spacing:0;font-weight:550}
+  .big{font-size:clamp(1.06rem,1.6vw,1.3rem);font-weight:660;margin:6px 0 3px;letter-spacing:-.025em}
+  .card small{margin:4px 0}.card p+p{margin-top:6px}.card .rule{border-top:1px solid var(--line);margin:13px 0 10px}
+  .card dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:7px}
+  .card dd{margin:0;font-size:.87rem;text-align:right;line-height:1.35}
+  .card table{margin:8px 0 4px;font-size:.85rem}
+  .card th,.card td{padding:4px 2px;background:none;white-space:nowrap}
+  .card td:first-child{font-weight:480}.card th:not(:first-child),.card td:not(:first-child){text-align:right}
+  .card progress{width:100%;height:8px;margin:6px 0;accent-color:var(--mint);border:0;border-radius:4px;overflow:hidden;background:var(--line)}
+  progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--mint)}
+  #overview{margin-top:15px}#remote{margin:8px 0;font-size:.88rem}
+  dd,time,td,.big{font-variant-numeric:tabular-nums}dd{font-weight:600;margin:4px 0}
+  nav{justify-content:flex-start;gap:2px 12px}
+  nav a{color:var(--muted);font-size:.92rem;font-weight:580;text-decoration:none;border-bottom:2px solid transparent;padding:9px 4px}
+  nav a[aria-current],nav a:hover{border-color:var(--mint);color:white}
+  #jump{margin-top:18px;border-bottom:1px solid var(--line);gap:5px 18px}
+  #jump small{margin-left:auto}#jump a{color:#dfebee}
+  .tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#202b30;white-space:nowrap;vertical-align:middle}
+  nav .tag,.pick .tag{margin-left:6px}
+  #summary section{margin-top:0}
+  .card .facts{display:block;margin:10px 0}.card .facts>div{margin-top:9px}
+  section{margin-top:32px;scroll-margin-top:15px}
+  .section-heading{margin:0 0 10px}.toolbar{margin-bottom:10px}.toolbar select{font-size:.86rem}
+  #intro,#reference-note{font-size:.88rem;color:var(--muted);margin-bottom:10px}
+  .pager{justify-content:flex-end;margin-top:12px;font-size:.85rem}.pager:empty{margin:0}
+  .compact td{padding:9px 12px}.compact .action button{padding:5px 10px}
+  .compact th{padding:10px 12px}
+  .run-groups summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .run-groups summary:before{content:"+";color:var(--mint)}
+  .run-groups details[open]>summary:before{content:"−"}
+  .run-groups summary small{margin-left:auto}.run-groups ul{margin:6px 0}
+  .run-groups li{font-weight:400}.run-groups h4{margin:10px 0 4px;color:var(--muted);font-weight:550}
+  .run-groups details{margin-top:9px;padding-top:9px}
+  .pair{display:flex;gap:5px 12px;flex-wrap:wrap}
+  .panel th{overflow-wrap:normal;word-break:normal}
+  .panel td{overflow-wrap:break-word;word-break:normal}
+  .panel td:first-child{min-width:8em}
+  .panel .expanded td{font-weight:400;overflow-wrap:anywhere}
+  .panel td small{overflow-wrap:anywhere}
+  .panel .action{text-align:right}
+  #results tr:not(.expanded) td:first-child{width:19%}
+  .panel .ticket-title{width:19%}
+  .compact th small{font-size:.79rem;font-weight:450}
+  .compact td .zero{color:#99a9af}
+  .panel td:first-child .tag{margin-bottom:4px}
+  #reference-table td:first-child{min-width:10.5rem}
   table{border-collapse:collapse;width:100%;text-align:left;font-size:.94rem}
-  th,td{padding:12px 15px;vertical-align:middle;overflow-wrap:anywhere}th{background:#141b1f;font-weight:570}
+  th,td{padding:12px 15px;vertical-align:middle;}th{background:#141b1f;font-weight:570}
   td{border-top:1px solid var(--line)}td:first-child{font-weight:600}td time{font-variant-numeric:tabular-nums}
   td small{margin-top:3px}td a{display:inline-block}td.action{width:1%;white-space:nowrap}
   tr.selected{background:#212e33}
@@ -45,6 +85,7 @@
   .expanded ul,ol{padding-left:20px}li+li{margin-top:5px}
   .links{justify-content:flex-start;gap:6px 20px;margin:12px 0}
   .facts,.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:12px 0}
+  .card .facts>div{padding-left:0;border:0}
   .facts>div{border-left:2px solid #3a535e;padding-left:12px}
   .facts dd{font-weight:540}code{color:#c0d3db;font-size:.86rem;overflow-wrap:anywhere}
   details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:620}summary:hover{color:white}
@@ -57,40 +98,81 @@
   #batch .row{justify-content:flex-start}#selection{margin-right:auto}
   #copy-status{color:var(--mint);font-size:.9rem}#batch ol{margin:10px 0}
   #batch details[open] summary{margin:0}#batch details{padding-top:8px;margin-top:8px}
-  footer{margin-top:20px}footer a{font-size:.9rem}
   .blank{padding:30px;text-align:center}
-  @media(max-width:850px){
-    body{padding-top:18px}#summary{display:block;margin:12px 0}#summary>div{padding:10px 14px}#summary>div+div{border:0;border-top:1px solid var(--line)}
-    #summary dd{margin:1px 0}nav{gap:2px 5px}nav a{padding:8px 4px;font-size:.88rem}nav span{margin-left:4px}
-    table,tbody,td{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
-    tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 16px}
-    tr+tr{border-top:1px solid var(--line)}td{padding:0;border:0}td:first-child,.wide,td.action{grid-column:1/-1;width:auto}
-    td[data-label]:before{content:attr(data-label);display:block;font-size:.8rem;color:var(--muted);font-weight:450}
-    td.action button{width:100%}.expanded{padding:0}.expanded td{padding:14px}.expanded .choices{grid-template-columns:1fr}
+  @media(max-width:1100px){
+    #summary{grid-template-columns:1fr 1fr}
+    #last{grid-column:1/-1}
+  }
+  @media(max-width:920px){
+    body{padding-top:18px}
+    .panel table,.panel tbody,.panel td{display:block}
+    .panel thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+    .panel tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;padding:14px 16px}
+    .panel tr+tr{border-top:1px solid var(--line)}.panel td{padding:0;border:0}
+    #results tr:not(.expanded) td:first-child,.panel td:first-child,.panel .ticket-title,.panel td.action{grid-column:1/-1;width:auto}
+    .panel td[data-label]:before{content:attr(data-label);display:block;font-size:.8rem;color:var(--muted);font-weight:450}
+    td.action button{width:100%}.panel .expanded{padding:0}.panel .expanded td{padding:14px}.expanded .choices{grid-template-columns:1fr}
     #batch{bottom:6px;padding:10px}#batch .row{gap:6px}#batch button{padding:8px}#selection{font-size:.9rem}
-    #page{margin-top:15px}
+    .run-groups summary small{width:100%}
+    .panel .compact tr:not(.expanded){grid-template-columns:repeat(3,minmax(0,1fr))}
+    .compact .action button{padding:9px}
+  }
+  @media(max-width:660px){
+    #summary{grid-template-columns:1fr}.card{padding:13px 14px}header{gap:16px}
+    #jump{gap:2px 10px}#jump small{margin:0;width:100%;padding:4px 0 8px}
+    nav{gap:3px 9px}nav a{font-size:.88rem;padding:7px 1px}
+    .toolbar{gap:6px}.toolbar nav{width:100%}
+    .card th,.card td{white-space:normal;font-size:.81rem}
+    .card th:first-child,.card td:first-child{padding-left:0}
+    .panel td{overflow-wrap:anywhere}.panel td:first-child{min-width:0}
+    #runs .compact tr:not(.expanded){grid-template-columns:repeat(2,minmax(0,1fr))}
+    #runs .panel .action{grid-column:1/-1}
   }
 </style>
-<script defer src="./shows.js"></script>
-<script defer src="./monitoring.js"></script>
+<script type="module" src="./monitoring.js"></script>
 </head>
 <body>
 <header>
   <div><a href="./">Trance Broadcast Tracker ↗</a><h1>Update monitor</h1></div>
-  <label class="muted">Times in <select id="zone"><option value="local">Local time</option><option>UTC</option></select></label>
+  <div class="tools"><span id="download"></span>
+    <a id="run-workflow" href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer" title="Open GitHub Actions to start an update or view all runs">Run workflow ↗</a>
+  </div>
 </header>
 <main>
-  <div id="status" class="row"><p id="overview" role="status">Loading the latest report…</p><p id="remote" class="muted"></p></div>
-  <dl id="summary" hidden></dl>
-  <nav id="tabs" aria-label="Monitor pages"></nav>
-  <section id="page" class="row" hidden>
-    <div><h2 id="heading"></h2><p id="intro" class="muted"></p></div>
-    <select id="filter" aria-label="Filter by show"></select>
-  </section>
-  <div id="results"></div>
-  <div id="pager"></div>
+  <nav id="jump" aria-label="Sections">
+    <a href="#summary">Overview</a><a href="#runs">Runs</a><a href="#findings">Findings<span id="count"></span></a><a href="#reference">Reference</a>
+    <small id="local-zone"></small>
+  </nav>
+  <p id="overview" role="status">Loading the latest report…</p>
+  <div id="summary" hidden>
+    <section class="card" id="last"><h2>Last check</h2></section>
+    <section class="card" id="next"><h2>Next scheduled check</h2></section>
+    <section class="card" id="youtube"><div class="row"><h2>YouTube metadata</h2></div></section>
+  </div>
+  <div id="content" hidden>
+    <section id="runs">
+      <div class="section-heading"><h2>Runs</h2><small id="retention"></small>
+        <label class="muted">Rows <select id="limit"><option>10</option><option>25</option><option>50</option><option>100</option></select></label>
+      </div>
+      <div class="panel" id="history"></div>
+      <div class="pager" id="run-pager"></div>
+    </section>
+    <section id="findings">
+      <div class="section-heading"><h2>Findings</h2></div>
+      <div class="toolbar">
+        <nav id="tabs" aria-label="Findings"></nav>
+        <div class="pair"><select id="filter" aria-label="Filter by show"></select><select id="kind" aria-label="Filter by category"></select></div>
+      </div>
+      <p id="intro"></p>
+      <div class="panel" id="results"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+    <section id="reference">
+      <div class="section-heading"><h2>Reference</h2><nav id="sections" aria-label="Reference"></nav></div>
+      <p id="reference-note"></p><div class="panel" id="reference-table"></div>
+    </section>
+  </div>
 </main>
-<footer><a href="https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">All update runs ↗</a><span id="download"></span></footer>
 <aside id="batch" hidden aria-label="Pending review">
   <div class="row"><strong id="selection" role="status"></strong><button id="clear">Clear</button><button class="main" id="copy">Copy changes</button></div>
   <p id="copy-status" role="status"></p>

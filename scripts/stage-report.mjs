@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { directories, validateReport } from "./monitor.mjs";
+import { refreshWindow } from "../monitor-model.js";
 import { settings } from "./config.mjs";
 import { choices, reviews, recording, creditFields } from "./decisions.mjs";
 import { applyVerification, minutesFor, trackRange } from "./ranges.mjs";
@@ -14,6 +15,7 @@ const manifest = JSON.parse(readFileSync(file, "utf8"));
 const report = existsSync("data/monitoring.json") ?
   JSON.parse(readFileSync("data/monitoring.json", "utf8")) : { runs: [], issues: [] };
 validateReport(report);
+report.window = refreshWindow(report.videoChecks);
 delete report.videoChecks;
 const asOf = Math.max(Date.now(), Date.parse(report.lastSave) || 0);
 const display = readDisplay("data", report.videoDigest, asOf) ?? [];
@@ -41,21 +43,24 @@ report.record = manifest.updatedAt;
 report.creditFields = creditFields;
 report.edits = edits;
 report.reviewed = verified;
-report.limits = { tolerance: settings.toleranceMinutes, collectionDays: settings.collectionDays,
+report.limits = { historyDays: settings.historyDays, batch: settings.refreshBatch, refreshDays: settings.refreshDays,
+  expiryDays: settings.refreshExpiryDays, tolerance: settings.toleranceMinutes, collectionDays: settings.collectionDays,
   failures: settings.failures, consecutive: settings.consecutive, misses: settings.misses, sampleSize: settings.sample };
 report.version = settings.version;
 report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id, category, occurrences = [] }) => {
   const open = occurrences.filter(e => e.status !== "CANCELLED" && !e.hidden);
-  const latest = archive.filter(e => e.show === id && e.tracklist && e.status !== "CANCELLED")
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const saved = archive.filter(e => e.show === id && e.tracklist && e.status !== "CANCELLED");
+  const credits = saved.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
   const future = open.filter(e => TranceSchedule.reference(e) > asOf).sort((a, b) =>
     TranceSchedule.reference(a) - TranceSchedule.reference(b));
   const first = future[0];
   const next = category === "podcast" ? first?.date : first?.startsAt ?? first?.expectedStart;
   const [minTracks, maxTracks] = trackRange(id);
   return { id, category, ...directories[id], minutes: minutesFor(id), minTracks, maxTracks,
-    latest: latest?.date, latestCount: latest?.tracklist.filter(t => !TranceStats.isAsotTheme(t)).length,
-    latestTimed: latest?.tracklist.filter(t => !TranceStats.isAsotTheme(t) && t.startSeconds != null).length,
+    scheduleStart: future.find(e => !e.extra)?.expectedStart,
+    scheduled: open.filter(e => TranceSchedule.reference(e) > Date.parse(report.lastSave)).length,
+    savedTracklists: saved.length, savedCredits: credits.length,
+    savedTimes: credits.filter(t => t.startSeconds != null).length,
     next, status: first?.releasedAt ? "CONFIRMED" : first?.status,
     waiting: open.filter(e => TranceSchedule.reference(e) <= asOf).length };
 });

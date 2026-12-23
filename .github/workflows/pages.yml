@@ -45,7 +45,7 @@ jobs:
         run: |
           bash scripts/stage-data.sh public/data
           cp -R marks public/
-          cp monitoring.html monitoring.js index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
+          cp monitoring.html monitoring.js monitor-model.js index.html app.js timeline.js shows.js styles.css schedule.js stats.js track-info.js logo.svg preview.png favicon.png apple-touch-icon.png public/
       - name: Link the latest stable version in the footer
         run: |
           version=$(git tag --merged HEAD --sort=-version:refname | sed -En '/^20[0-9]{6}(\.[0-9]+)?$/p' | sed -n '1p')
@@ -56,7 +56,7 @@ jobs:
         id: hashes
         working-directory: public
         run: |
-          echo "checksums=$(sha256sum data/{shows,episodes,stats,monitoring,video-display}.json monitoring.{html,js} app.js shows.js stats.js | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "checksums=$(sha256sum data/{shows,episodes,stats,monitoring,video-display}.json monitoring.{html,js} monitor-model.js app.js shows.js stats.js | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.ARTIFACT_NAME }}

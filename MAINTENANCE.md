@@ -9,7 +9,7 @@ The repository is the database. A fresh clone contains the archive, schedule, ra
 | File under `data/` | Authority |
 | --- | --- |
 | `shows.json` | Active shows, rules, category, `firstSlot`, `activatedAt` and legacy `coverage` boundaries. Contains no episode records. |
-| `episodes.json` | All episodes from the first scheduled slot to the historical archive. Add details, replays, credits, times and flags to the same record. Only uncancelled entries with lists count in rankings. |
+| `episodes.json` | All episodes from the first scheduled slot to the historical archive. Add details, replays, credits, times and flags to the same record. Only uncancelled entries with tracklists count in rankings. |
 | `stats.json` | Generated per-year totals and per-show counts for exact versions. Always rebuild from episodes. |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
 
@@ -27,18 +27,18 @@ Use the same two states for all episodes. **Unverified** is the default. **Verif
 | Track | `"manual": ["artist"], "verified": ["artist", "startSeconds"]` | Corrected and confirmed artist plus one confirmed timestamp. Other credits remain open. |
 | Episode | `"verified": ["youtube-short:…"]` | Only the specified short recording is accepted. Use the exact flag from Monitoring. |
 
-Use each field once. Omit empty arrays. [Allowed fields and protections](scripts/review.mjs) include individual track `artist`, `title`, `label`, `guest`, `feature`, `section` and `startSeconds`. Whole-list credit and timing approvals are independent. For an assisted ID match, keep the original credit, citations and check date under `resolution`. List the edited fields under `manual`. Add `verified` for fields explicitly accepted by the owner or authorized agent. Older documented ID resolutions retain their credit and appear in Assisted edits without gaining verification. When the official list changes, retain protected values only at their supported positions. Hold the list and warn if the match, order or timing is unsafe. Keep the 15-day collection limit and the historical source boundary. Neither implies verification.
+Use each field once. Omit empty arrays. [Allowed fields and protections](scripts/review.mjs) include individual track `artist`, `title`, `label`, `guest`, `feature`, `section` and `startSeconds`. Whole-list credit and timing approvals are independent. For an assisted ID match, keep the original credit, citations and check date under `resolution`. List the edited fields under `manual`. Add `verified` for fields explicitly accepted by the owner or authorized agent. Older documented ID resolutions retain their credit and appear in Edits without gaining verification. When the official list changes, retain protected values only at their supported positions. Hold the list and warn if the match, order or timing is unsafe. Keep the 15-day collection limit and the historical source boundary. Neither implies verification.
 
 ### Verify or undo a warning
 
-Open **Review** in [Monitoring](https://lgprgr.github.io/trance-broadcast-tracker/monitoring.html). Compare the evidence and publisher first. Select only what you checked.
+In [Findings](https://lgprgr.github.io/trance-broadcast-tracker/monitoring.html#findings), choose **Open**, **Verified** or **Edits**, then **Review**. Compare the evidence and publisher first. Select only what you checked.
 
 | Choice | Effect |
 | --- | --- |
 | Verify this deviation | Accepts only that recording and direction or list source and count in the episode’s `verified`. The same observation remains under Verified with dates and count. Checks continue. A normal result closes it. A different exception needs its own decision. |
 | Mark this finding checked | Records the decision on the current issue in `monitoring.json`. Changed evidence, a recurrence after recovery or escalation reopens it. Maintenance failures require recovery. |
 | Review saved fields | Protects the selected values on an episode or track in `episodes.json`. Expand a credit to verify one field. This leaves the warning itself open unless you accept it separately. |
-| Assisted edits | Shows corrections and original ID evidence. Select verified fields here too. Expected differences are logged quietly. Unsafe matches still warn. |
+| Edits | Shows corrections and original ID evidence. Select verified fields here too. Expected differences are logged quietly. Unsafe matches still warn. |
 | Undo | Removes the selected acceptance. A manual change and its evidence remain. |
 | Save missing episode details | Only for a missing, private or unplayable YouTube video. Fill blank title, guest or edition from independent evidence. These become public `manual` fields. Leave unknowns blank. This does not restore a recording or suppress an alert. |
 
@@ -106,6 +106,8 @@ These are historical sources and exceptions. They do not authorize scheduled fal
 | Later additions | Use the [publisher notes](docs/MAIN_UPDATE_VERIFICATION.md) for the six series activated without historical imports. Before adding earlier dates, set an evidenced historical `debut` in [shows.js](shows.js) so activation does not hide them. Preserve the original automation boundary. |
 
 ## YouTube video refresh
+
+**Last run** counts successful checks from discovery and dedicated requests together. Rechecking the same video does not advance first-pass coverage. Monitoring estimates the remaining scheduled runs from the archive budget after retry slots. It shows the oldest and newest successful check times and the earliest target across all videos. Delayed runs, retries and new arrivals can change the estimate. Once every recording has passed, the panel estimates a rolling cycle. There is no reset.
 
 [Video maintenance](scripts/video-refresh.mjs) reuses discovery results and rotates through known IDs independently of the 15-day list window. The normal budget starts at 50 more IDs per run and scales with inventory. Newest unchecked entries go first, then oldest successes. Overdue entries get priority and retries have separate capacity. A failed check preserves the archive and never advances the success time. A valid but unusual runtime counts as a successful API check with a separate range warning. Repeated missing or private results hide the public YouTube and timestamp links after three observations. Keep the ID for retries. Recovery restores the links. A network error alone never removes a link.
 

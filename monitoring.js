@@ -1,4 +1,6 @@
-"use strict";
+import "./shows.js";
+import { activity, category, forecast, groupRun, nextSlot } from "./monitor-model.js";
+
 const repo = "lgprgr/trance-broadcast-tracker";
 const actions = "https://github.com/" + repo + "/actions/runs/";
 const api = "https://api.github.com/repos/" + repo + "/actions/";
@@ -10,37 +12,35 @@ const node = (tag, text, style) => {
   return el;
 };
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-$("zone").options[0].textContent = localZone.replaceAll("_", " ");
-function formatted(value) {
-  return new Date(value).toLocaleString(undefined, {
-    timeZone: $("zone").value === "UTC" ? "UTC" : localZone,
-    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-    timeZoneName: "short",
-  });
-}
-function time(value) {
-  if (!value) return node("span", "Unknown");
-  const stamp = node("time", formatted(value));
-  stamp.dateTime = value;
-  stamp.title = new Date(value).toUTCString();
+$("local-zone").textContent = "Local time · " + localZone.replaceAll("_", " ");
+const fmt = (instant, options, zone = localZone) => new Date(instant).toLocaleString(undefined,
+  { timeZone: zone, ...options });
+function time(value, year = false) {
+  if (!value) return "—";
+  const stamp = node("time", fmt(value, {
+    ...((year || new Date(value).getFullYear() !== new Date().getFullYear()) && { year: "numeric" }), month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  }));
+  stamp.dateTime = new Date(value).toISOString();
+  stamp.title = fmt(value, {dateStyle:"full", timeStyle:"long"});
   return stamp;
 }
-$("zone").onchange = () => {
-  for (const stamp of document.querySelectorAll("time")) stamp.textContent = formatted(stamp.dateTime);
-};
 const duration = ms => (ms / 1000).toFixed(1) + "s";
 const get = async (url, timeout = 12000) => {
   const result = await fetch(url, { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(timeout) });
   if (!result.ok) throw Error();
   return result.json();
 };
-function link(id) {
-  const element = node("a", "GitHub run " + id);
+function link(id, label = "GitHub ↗") {
+  const element = node("a", label);
+  element.target = "_blank";
+  element.rel = "noopener noreferrer";
   if (/^\d+$/.test(id)) element.href = actions + id;
   return element;
 }
 function download(data) {
-  const exportButton = node("button", "Download diagnostics");
+  const exportButton = node("button", "Diagnostics ↓");
+  exportButton.title = "Download the latest run and findings as JSON for troubleshooting";
+  exportButton.setAttribute("aria-label", exportButton.title);
   exportButton.onclick = () => {
     const anchor = node("a");
     const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -52,14 +52,9 @@ function download(data) {
   return exportButton;
 }
 
-function metric(label, value, note, style) {
-  const row = node("div");
-  row.append(node("dt", label), node("dd", value, style), node("small", note));
-  $("summary").append(row);
-}
 function date(value) {
   if (!value) return "—";
-  return value.includes("T") ? time(value) : new Date(value).toLocaleDateString(undefined,
+  return value.includes("T") ? time(value, true) : new Date(value).toLocaleDateString(undefined,
     { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 function sourceLink(url, label) {
@@ -70,97 +65,14 @@ function sourceLink(url, label) {
   return a;
 }
 const showName = id => TranceShows.shows[id]?.name ?? "Update workflow";
-const providers = { article: "Official site", rss: "Podcast notes", youtube: "YouTube" };
-function explain(i) {
-  const source = i.operation.startsWith("youtube") ? "YouTube" : i.operation.startsWith("rss") ? "Podcast feed" :
-    i.operation === "gdjb-player" ? "GDJB player" : "Official episode page";
-  const reasons = {
-    "api-key": "The updater cannot access the YouTube API key. Check the Actions secret.",
-    "rate-limit": "The provider limited requests. Check the next run before changing anything.",
-    conflict: "The published details disagree with the episode number or recording. Check the number in the notes and the length of the replay.",
-    unconfirmed: "The show notes do not confirm the episode number. Check whether the publisher has added it.",
-    fragment: "The tracklist appears incomplete. Check for a cut-off description or missing section.",
-    duplicate: "The list repeats a section or has timestamps out of order. Check the original sequence.",
-    numbering: "Track numbers skip or repeat. Check where the publisher starts a new section.",
-    media: "The audio file could not be verified. Check the official episode and try its play button.",
-    identity: "The channel or episode identifier differs from the saved one. Confirm the publisher and date.",
-    publisher: "The feed does not match the expected show and host. Verify the feed address.",
-    "xml-timeout": "The feed reader timed out twice. Check the next run and the feed size.",
-  };
-  if (i.code === "source" && i.operation === "gdjb-player" && i.reason === "layout")
-    return ["Live schedule could not be read", "The page opened, but the updater could not confirm the show branding and live schedule or read the embedded event. Check the player page. The podcast feed is checked separately."];
-  const retry = "Open the source and check whether it loads. If it looks correct and the warning repeats, check the reader against the publisher’s current format.";
-  switch (i.code) {
-    case "range": {
-      const list = i.operation === "tracks";
-      const what = list ? "Official list" : i.operation === "youtube" ? "YouTube recording" : "Podcast audio";
-      const low = ["short", "few"].includes(i.reason);
-      const observed = list ? i.tracks : i.observed;
-      const unit = list ? " tracks" : " min";
-      const length = data.videos?.get(i.videoId)?.durationSeconds;
-      const headline = what + (observed ? " · " + (length ? runtime(length) : observed + unit) :
-        low ? " is shorter than usual" : " is longer than usual");
-      const action = list ? "Check for a missing section or a special edition." : "Check the episode number, beginning and ending of the recording.";
-      const state = i.level === "verified" ? "This exception is accepted. Checks continue." :
-        "Verify only if you accept this exception. All other checks continue.";
-      return [headline, "Usually " + i.minimum + "–" + i.maximum + unit + ". " + action + " " + state];
-    }
-    case "source":
-      if (i.notesNumber) return ["The playlist says #" + i.notesNumber,
-        "The episode title and the playlist give different numbers. Check the publisher’s notes before accepting the list."];
-      return [source + " check failed" + (i.status >= 400 ? " (HTTP " + i.status + ")" : ""), reasons[i.reason] ?? retry];
-    case "ambiguous": {
-      const why = { "no-identity": "No reliable number or named special was found.", "no-slot": "No suitable scheduled slot was found.",
-        date: "The date conflicts with the saved episode.", number: "The number and recording point to different episodes.",
-        competing: "More than one listing could occupy the same slot.", conflict: "The publisher identifiers do not agree." };
-      return [i.candidates?.length ? "Episode match uncertain" : "No matching episode",
-        (why[i.reason] ?? "No single episode could be confirmed.") + " Compare the title, number and date at the source. No new link was assigned."];
-    }
-    case "shift": return ["The weekly schedule may have changed", i.missed + " of the last " + i.sample +
-      " regular episodes were off schedule. Check the publisher’s weekly schedule before changing the fixed rule."];
-    case "unconfirmed": return ["Official details still missing", "A day has passed without confirmation. Check for a delay, a skipped week or a changed feed. Collection continues for up to 15 days."];
-    case "missing-evidence": return ["No release confirmed in 15 days", "Check whether the show aired. An unconfirmed calendar slot is hidden until someone checks the archive."];
-    case "missing-list": return ["No official list after 15 days", "Automatic collection has ended for this episode. Check the publisher’s notes during the next backfill."];
-    case "protected": {
-      if (i.reason === "fragment") return ["The new list looks incomplete",
-        "The publisher supplied fewer tracks or timestamps. The previous list was kept."];
-      return ["Protected " + (i.fields?.join(", ") || i.operation) + " kept", i.positions ?
-        "Reviewed values differ from the official list at positions " + i.positions.join(", ") + ". Other entries can still update. Check the credits and times against the source." :
-        "The source differs from a protected value or the track order is uncertain. Compare the saved entry with the publisher before editing."];
-    }
-    case "rule": return ["Weekly rule changed", "Check the first slot and the saved schedule before restarting collection for this show."];
-    case "video-refresh": {
-      const problem = {
-        unconfirmed: "The API returned a video, but its visibility, length, title or publication date failed a check.",
-        missing: "YouTube did not return this recording.",
-        unavailable: "The video could not be played.",
-        identity: "The channel or video ID has changed.",
-        visibility: "YouTube did not mark the recording as public.",
-        title: "The title was missing or could not be safely displayed.",
-        length: "The recording had no usable runtime.",
-        publication: "YouTube did not supply a valid publication date.",
-        timestamp: "A saved track starts beyond the end of this video.",
-        conflict: "The title suggests an excerpt or a different episode number.",
-      };
-      return ["Recording could not be verified", (problem[i.reason] ?? "The response was incomplete.") +
-        " Check the recording and episode. Saved episode details and credits are kept while the updater retries."];
-    }
-    case "refresh-delay": return ["YouTube checks are behind", i.overdue + " checks are overdue. Check the API quota and recent update runs."];
-    case "display": return ["Temporary YouTube data unavailable", "Check the last run’s video file. Display details return as the videos are checked."];
-    case "deployment": return ["Pages deployment failed", "Check the deploy job and published checksums. The last working version may still be live."];
-    case "missing-report": return ["Update has no published report", "Open the Actions log for the missing run and check checkout, collection, validation and push."];
-    case "unsafe": return ["Snapshot failed validation", "The candidate was held. Compare the failing validation with the previous snapshot."];
-    case "gap": return ["Scheduled checks were missed", "Check the update runs. Missing dates are recovered automatically, but older tracklists may need a backfill."];
-    default: return ["Publication needs checking", "Open the latest GitHub run and check validation, saving and publication. The last published copy remains available."];
-  }
-}
-
 const amount = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
 const changes = new Map();
 const names = { episode: "All episode details", date: "Episode date", number: "Episode number", title: "Title", edition: "Edition", special: "Special",
   guest: "Guest", startsAt: "Announced start", endsAt: "Announced end", actualStart: "Actual start", actualEnd: "Actual end",
-  releasedAt: "Release", broadcast: "YouTube replay", podcast: "Audio replay", tracklist: "All ordered credits",
+  releasedAt: "Release", broadcast: "YouTube replay", podcast: "Audio replay", tracklist: "Tracklist credits",
   timestamps: "All timestamps", artist: "Artist", label: "Label", startSeconds: "Timestamp", section: "Section", feature: "Feature" };
+Object.assign(names, { streams: "Live links", videoId: "Video ID", hidden: "Visibility", status: "Confirmation",
+  evidence: "Source confirmed", guid: "Podcast ID", tracklistSource: "Tracklist source", originalDate: "Original date" });
 const human = key => names[key] ?? key;
 const part = (name, ...children) => {
   const el = node(name);
@@ -169,12 +81,14 @@ const part = (name, ...children) => {
 };
 const muted = text => node("small", text);
 const stack = (label, note) => part("div", label, note != null ? muted(note) : null);
-const actor = i => [showName(i.show), i.number ? "#" + i.number : i.date, i.position && "Track " + i.position].filter(Boolean).join(" · ");
+const actor = i => [showName(i.show), i.number ? "#" + i.number : i.date ?? i.episode,
+  i.position && "Track " + i.position].filter(Boolean).join(" · ");
 const runtime = n => Math.floor(n / 3600) + "h " + String(Math.floor(n % 3600 / 60)).padStart(2, "0") + "m";
-const panels = { attention: "Needs attention", verified: "Verified", edits: "Assisted edits",
-  shows: "Active shows", tracklists: "Tracklists", runs: "Runs", guide: "Checks & fields" };
-let data, run, open, accepted, page = 0, archive;
-const current = () => Object.hasOwn(panels, location.hash.slice(1)) ? location.hash.slice(1) : "attention";
+const tag = (label, style = "") => node("span", label, "tag " + style);
+const number = n => n == null ? "—" : n.toLocaleString();
+const rule = () => node("div", null, "rule");
+const published = id => data.series.find(s => s.id === id);
+let data, run, archive;
 const decisionKey = row => JSON.stringify(row.slice(1, 3));
 function select(row, label, on) {
   const id = decisionKey(row);
@@ -255,7 +169,8 @@ function fieldChoices(i, record) {
     const flag = i.position ? "track." + i.position + "." + field : field;
     const label = (undo ? "Undo · " : "Verify · ") + human(field);
     grid.append(pick(i, [undo ? "undo" : "verify", i.episode, flag, i.record],
-      label, part("span", fieldValue(record, field), " · ", node("code", field))));
+      label, part("span", fieldValue(record, field), " · ", node("code", field)),
+      !undo && !i.position && !!i.fields?.includes(field) && i.code === "protected"));
   }
   return grid;
 }
@@ -276,22 +191,19 @@ async function savedFields(target, i) {
       for (const url of r.sources) sources.append(sourceLink(url, new URL(url).hostname + " ↗"));
       content.append(sources);
     }
-    if (i.positions?.length) {
-      const list = node("ul");
-      for (const p of i.positions) {
-        const t = entry.tracklist?.[p - 1];
-        if (t) list.append(node("li", "Track " + p + " · " + t.artist + " – " + t.title));
-      }
-      content.append(list);
-    }
     if (i.options?.length) {
-      content.append(node("p", "Verify only the saved values you checked. Each selection protects that field from automatic changes. Undo keeps any assisted correction.", "muted"));
+      content.append(node("p", "Verify protects the selected value. Undo keeps any correction.", "muted"));
       content.append(fieldChoices(i, record));
     }
     if (entry.tracklist && !i.position) {
-      const list = detail("Inspect " + amount(entry.tracklist.length, "credit") + " and timestamps");
-      const order = node("ol");
-      if (entry.tracklistSource) list.append(sourceLink(entry.tracklistSource, "Open saved source ↗"));
+      const affected = new Set(i.code === "source" ? [] : i.positions);
+      const focus = detail("Affected tracks · " + affected.size);
+      const selected = node("ol"), order = node("ol");
+      const list = detail(affected.size ? "Other credits and timestamps" :
+        "Inspect " + amount(entry.tracklist.length, "credit") + " and timestamps");
+      if (entry.tracklistSource) list.append(sourceLink(
+        entry.tracklistSource.endsWith(".xml") ? published(entry.show)?.officialLink : entry.tracklistSource,
+        "Open tracklist source ↗"));
       for (const [index, track] of entry.tracklist.entries()) {
         const title = track.artist + " – " + track.title +
           (track.startSeconds != null ? " · " + track.startSeconds + "s" : "");
@@ -301,10 +213,19 @@ async function savedFields(target, i) {
           if (row.open && row.childElementCount === 1)
             row.append(fieldChoices({ ...i, position: index + 1, options, confirmed: track.verified ?? [] }, track));
         };
-        order.append(part("li", row));
+        const li = part("li", row);
+        li.value = index + 1;
+        (affected.has(li.value) ? selected : order).append(li);
       }
-      list.append(order);
-      content.append(list);
+      if (selected.childElementCount) {
+        focus.append(selected);
+        focus.open = affected.size <= 3;
+        content.append(focus);
+      }
+      if (order.childElementCount) {
+        list.append(order);
+        content.append(list);
+      }
     }
     target.replaceChildren(content);
   } catch {
@@ -317,14 +238,14 @@ function controls(box, i) {
   if (i.flag || i.stamp && i.level !== "maintenance") {
     const row = [undo ? "undo" : "verify", i.flag ? i.episode : i.key, i.flag || "finding", i.flag ? i.first : i.stamp];
     const label = undo ? "Undo verification" : i.flag ? "Verify this deviation" : "Mark this finding checked";
-    const note = i.flag ? "Only this exception. The saved data and all checks stay unchanged." :
-      "Only this finding. Changed evidence or escalation brings it back. No episode data changes.";
-    box.append(pick(i, row, label, note, !!i.flag && !undo));
+    const note = i.flag ? "Accept only this exception. Checks continue." :
+      "Reopens on changed evidence or escalation.";
+    box.append(pick(i, row, label, undo ? "Return this finding to Open." : note, !!i.flag && !undo));
   }
   if (i.level === "maintenance") box.append(node("p", "This check must succeed before the alert can close.", "failed"));
   if (i.missing?.length) {
     const recovery = detail("Save missing episode details");
-    recovery.append(node("p", "Enter only independently confirmed details for this unavailable recording. Leave unknown values blank. Saved fields count as assisted edits.", "muted"));
+    recovery.append(node("p", "Enter independently confirmed details only. Leave unknowns blank. Saved values appear in Edits.", "muted"));
     const grid = node("div", null, "choices");
     for (const field of i.missing) {
       const row = ["save", i.episode, field, i.stamp];
@@ -349,199 +270,37 @@ function controls(box, i) {
     fields.ontoggle = () => {
       if (fields.open && !target.childElementCount) savedFields(target, i);
     };
-    if (!i.code) fields.open = true;
+    if (!i.code || i.code === "protected" || i.reason === "timestamp") fields.open = true;
     box.append(fields);
   }
 }
 
-function issueInfo(i) {
-  const [headline, explanation] = explain(i);
-  const s = data.series.find(s => s.id === i.show);
-  const box = node("div");
-  box.append(node("h3", headline), node("p", explanation));
-  const lastGood = i.code === "source" && data.runs.findLast(r => r.checks?.some(c => c.operation === i.operation && c.show === i.show &&
-    (!i.episode || c.episode === i.episode) && ["accepted", "matched"].includes(c.outcome)));
-  const video = data.videos?.get(i.videoId);
-  const feed = i.operation === "gdjb-player" && run.checks?.find(c => c.show === i.show && c.operation === "rss-feed");
-  const observed = i.operation === "tracks" ? amount(i.tracks, "track") : i.observed && i.code === "range" ?
-    video?.durationSeconds ? runtime(video.durationSeconds) : i.observed + " min" : null;
-  const fields = [
-    ["First seen", time(i.first)], ["Last seen", time(i.last)], ["Occurrences", i.count],
-    ["Episode date", date(i.date)], ["Expected", i.code === "range" ?
-      i.minimum + "–" + i.maximum + (i.operation === "tracks" ? " tracks" : " min") : i.expected && date(i.expected)],
-    ["Observed", observed ?? (i.code === "shift" ? date(i.observed) : null)],
-    ["HTTP response", i.code === "source" && i.status ? i.status + (i.status === 200 ? " · Page returned" : "") : null],
-    ["Separate podcast feed", feed ? feed.outcome + (feed.accepted ? " · " + amount(feed.accepted, "item") : "") : null],
-    ["Previous successful check", i.code === "source" && lastGood ? time(lastGood.start) : null],
-    ["Check", i.operation.replaceAll("-", " ")], ["Schedule comparison", i.part], ["Affected fields", i.fields?.map(human).join(", ")], ["Recording", i.videoId], ["Candidate episodes", i.candidates?.join(", ") || (i.code === "ambiguous" ? "None identified" : null)],
-    ["Saved / proposed tracks", i.proposed != null ? i.tracks + " / " + i.proposed : null],
-    ["Affected positions", i.positions?.join(", ")],
-    ["Decision stored in", node("code", i.flag ? "episodes.json · verified" : "monitoring.json · issues")],
-    ["Episode record", i.episode ? node("code", "episodes.json · " + i.episode) : null],
-  ];
-  box.append(facts(...fields.filter(([name]) => name !== "Episode date" || i.date)));
-  if (video?.title || i.title) box.append(node("p", video?.title ?? i.title, "muted"));
-  if (i.reason === "long" && /\b(?:marathon|top\s*\d+)\b/i.test(video?.title))
-    box.append(node("p", "The title indicates a special edition. The next successful check will apply the extended runtime rule.", "assisted"));
-  const links = node("div", null, "links");
-  if (i.videoId) links.append(sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Open recording ↗"));
-  if (s) {
-    const link = i.operation.startsWith("rss") ? s.feedLink : i.operation.startsWith("youtube") ? s.videoLink :
-      i.operation === "tracks" || i.operation.includes("article") ? s.officialLink : s.detailsLink;
-    links.append(sourceLink(link ?? s.detailsLink, "Check publisher ↗"));
-    if (s.officialLink !== link) links.append(sourceLink(s.officialLink, "Tracklist source ↗"));
-  }
-  if (i.code === "missing-report") links.append(link(i.ref.split("-")[0]));
-  box.append(links);
-  controls(box, i);
-  return box;
-}
-
-function weekly(s) {
-  const def = TranceShows.shows[s.id], slot = def.slot;
-  const day = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][def.weekday(s.next?.slice(0, 10) ?? data.lastSave.slice(0, 10))];
-  if (!slot) return stack(day, "Release day · UTC");
-  const start = slot.hour * 60 + (slot.minute ?? 0);
-  const format = n => [Math.floor(n / 60) % 24, n % 60].map(v => String(v).padStart(2, "0")).join(":");
-  return stack(day + " " + format(start) + "–" + format(start + s.minutes), slot.zone.replaceAll("_", " "));
-}
-function showCells(s) {
-  const check = run.checks?.find(c => c.show === s.id && c.operation === "schedule");
-  const links = node("div");
-  if (s.videoLink) links.append(sourceLink(s.videoLink, "YouTube ↗"));
-  if (s.feedLink) links.append(node("div", sourceLink(s.feedLink, "Audio feed ↗")));
-  links.append(node("div", sourceLink(s.officialLink, providers[s.primaryType] + " list ↗")));
-  const count = open.filter(i => i.show === s.id).length;
-  const margin = data.limits.tolerance;
-  const source = s.id === "gdjb" ? "Live player" : s.category === "broadcast" ? "YouTube live" : "Release feed";
-  return [stack(showName(s.id), s.category === "broadcast" ? "Broadcast" : "Podcast"), weekly(s),
-    stack(date(s.next), s.status === "CONFIRMED" ? "Confirmed" : "Expected"),
-    stack(s.minutes + " min", (s.minutes - margin) + "–" + (s.minutes + margin) + " min"),
-    stack(sourceLink(s.detailsLink, source + " ↗"), check?.checked ? check.missed + " off schedule in " + check.checked + " checked · " + check.streak + " in a row" : "No clock sample yet"),
-    links, node("span", count ? amount(count, "issue") : "OK", count ? "warning" : "healthy")];
-}
-function trackCells(s) {
-  const last = (run.checks ?? []).filter(c => c.show === s.id && c.operation === s.primaryType + "-primary");
-  const failures = last.filter(c => c.outcome === "rejected").length;
-  return [showName(s.id), sourceLink(s.officialLink, providers[s.primaryType] + " ↗"), s.minTracks + "–" + s.maxTracks,
-    s.latest ? date(s.latest) : "None yet", s.latest ? s.latestTimed + " / " + s.latestCount : "—", s.waiting,
-    failures ? node("span", amount(failures, "failure"), "warning") : last.length ? amount(last.length, "check") : "No list due"];
-}
-function runCells(r) {
-  return [time(r.start), stack(r.status, r.trigger === "schedule" ? "Scheduled" : r.trigger === "local" ? "Local" : "Manual"),
-    r.shows, r.tracks, r.replays, r.warnings + r.errors, r.id !== "0" ? link(r.id) : "Local"];
-}
-function runDetails(r) {
-  const box = node("div");
-  box.append(facts(["Requests", r.requests], ["Retries", r.retries], ["Elapsed", duration(r.ms)],
-    ["Data", r.save], ["Deployment", r.deployment], ["Recordings checked", r.refresh?.verified]));
-  for (const [label, list] of [["Findings",r.findings],["Changes",r.changes],["Checks",r.checks]]) {
-    if (!list?.length) continue;
-    const section = detail(label + " · " + list.length);
-    const ul = node("ul");
-    for (const c of list) ul.append(node("li", [c.episode ?? c.show, c.operation, c.outcome ?? c.action ?? c.code, c.reason, c.fields?.join(", "), c.positions?.join(", ")].filter(Boolean).join(" · ")));
-    section.append(ul);
-    box.append(section);
-  }
-  return box;
-}
-function findingCells(i) {
-  if (!i.code) return [actor(i), stack("Saved fields", i.confirmed.map(human).join(", ")), stack(date(i.date), "Episode date"), "Verified"];
-  const [headline] = explain(i);
-  const hint = i.code === "range" ? "Expected " + i.minimum + "–" + i.maximum + (i.operation === "tracks" ? " tracks" : " min") :
-    i.code === "source" ? i.reason === "layout" ? "Page format or identity" : i.reason :
-    i.code === "ambiguous" ? i.videoId ?? i.title ?? i.operation : i.operation;
-  const who = stack(actor(i), i.number ? date(i.date) : i.show === "workflow" ? "Workflow" : null);
-  return [who, stack(node("span", headline, i.level === "maintenance" ? "failed" : i.level === "verified" ? "healthy" : "warning"), hint),
-    time(i.first), stack(time(i.last), amount(i.count, "observation"))];
-}
-function editCells(i) {
-  const state = i.fields.length ? i.fields.map(human).join(", ") : "Resolved ID";
-  return [actor(i), date(i.date), node("span", state, "assisted"), i.checkedAt ? time(i.checkedAt) : "No date recorded",
-    i.confirmed.length ? i.confirmed.map(human).join(", ") : "Unverified"];
-}
-function editDetails(i) {
-  const box = node("div");
-  const label = i.original ? "Documented identification" : i.fields ? "Assisted edit" : "Verified fields";
-  box.append(node("p", label + " · " + i.episode, i.fields ? "assisted" : "healthy"));
-  const check = run.checks?.find(c => c.episode === i.episode && c.outcome === "adapted" &&
-    (!i.position || c.positions?.includes(i.position)));
-  if (i.fields && check) box.append(node("p", "The latest publisher check differed. The assisted value was kept."));
-  controls(box, i);
-  return box;
-}
-function guide() {
-  const l = data.limits;
-  return [
-    ["Schedule", l.consecutive + " consecutive or " + l.misses + " of " + l.sampleSize + " regular episodes outside ±" + l.tolerance + " min at the start or end. Podcasts use the UTC release day.", "originalDate · startsAt · endsAt · actualStart · actualEnd · releasedAt"],
-    ["Discovery", "Check the official publisher, number, date and identity. Hold competing matches. An unconfirmed regular slot is flagged after a day.", "id · number · date · videoId · guid · status"],
-    ["Replays", "Validate channel, availability, publication, episode number, recording length and timestamps. Retry failures. Repeated missing or private videos lose only their public link.", "broadcast.videoId · podcast · verified"],
-    ["Credits", "One official list for " + l.collectionDays + " days. Flag missing, conflicting, shorter or unusual lists. Preserve explicit seconds, even zero. No estimated times.", "tracklistSource · tracklist · startSeconds"],
-    ["Specials", "Publisher-marked specials and longer announced slots waive upper limits for runtime and track count. Short recordings still receive a check.", "special · edition · endsAt"],
-    ["Verification", "Accept a deviation to change its status. Verify a saved field to protect that value. Mark a warning checked until its evidence changes or it escalates. Workflow failures require recovery.", "verified on the episode or track · issues in monitoring.json"],
-    ["Assisted edits", "A correction by the owner or AI stays protected. Expected differences are recorded separately. An unsafe match or missing section still needs attention.", "manual · resolution.original · resolution.sources"],
-    ["Source failure", "Check the link and the HTTP result. A source failing " + l.failures + " times escalates. A working page may still be missing a recognizable schedule or feed.", "monitoring.json · issues · runs[].checks"],
-    ["Publication", "Track missed runs, stale video checks, invalid snapshots and failed deployments. These require recovery. A missing report can only be detected by a later update.", "monitoring.json · runs · GitHub Actions"],
-  ].map(([name, text, fields]) => [name, text, node("code", fields)]);
-}
-function view(id) {
-  const { tolerance, collectionDays } = data.limits;
-  const findings = ["Show / episode","Finding","First seen","Last seen"];
-  switch (id) {
-    case "shows": return ["Weekly times use the publisher’s clock. Next episodes follow your selected zone. Start and end allow ±" + tolerance + " min. Podcasts use the UTC release day.",
-      ["Show","Weekly slot","Next episode","Runtime","Details / live","Replays & list","Status"], data.series, showCells];
-    case "tracklists": return ["One official list per episode for " + collectionDays + " days. Only supplied timestamps are saved. Unusual counts prompt a review.",
-      ["Show","List & timestamps","Usual tracks","Latest list","Timed / tracks","Pending","Last run"], data.series, trackCells];
-    case "runs": return ["Published updates, newest first. Open a run for checks and changes.",
-      ["Started","Result","Shows","Lists saved","Replays added","Open issues","Actions"], [...data.runs].reverse(), runCells, runDetails];
-    case "guide": return ["Where checks apply and what each decision changes. Episode data lives in episodes.json.",
-      ["Check","What happens","Relevant fields"], guide(), row => row];
-    case "edits": return ["Owner and AI corrections, including historical identifications. A saved correction and a completed review are recorded separately.",
-      ["Show / episode","Air date","Change","Checked","Verified fields"], data.edits, editCells, editDetails];
-    case "verified": return ["Accepted findings are still checked. Verified fields stay protected until you undo them.",
-      ["Show / episode","Accepted item","First seen / date","Latest status"], accepted, findingCells, i => i.code ? issueInfo(i) : editDetails(i)];
-    default: return ["Open a finding to compare the evidence and choose what to verify.",
-      findings, open, findingCells, issueInfo];
-  }
-}
-function draw() {
-  const id = current();
-  const [intro, headers, items, cells, expand] = view(id);
-  for (const a of $("tabs").children) {
-    if (a.hash === "#" + id) a.setAttribute("aria-current","page");
-    else a.removeAttribute("aria-current");
-  }
-  $("page").hidden = false;
-  $("heading").textContent = panels[id];
-  $("intro").textContent = intro;
-  const filterable = ["attention","edits","verified"].includes(id);
-  $("filter").hidden = !filterable;
-  const filtered = filterable && $("filter").value ? items.filter(i => i.show === $("filter").value) : items;
-  const table = node("table");
-  table.setAttribute("aria-label", panels[id]);
+// All three tables share the same responsive rows and inline expansion.
+function table(id, headers, rows, cells, expand, compact = false) {
+  const el = node("table", null, compact ? "compact" : "");
+  el.setAttribute("aria-label", id);
   const columns = expand ? [...headers, "Details"] : headers;
-  const head = node("tr");
-  for (const title of columns) head.append(node("th", title));
   const body = node("tbody");
-  table.append(part("thead", head), body);
-  const size = 10;
-  filtered.slice(page * size, (page + 1) * size).forEach((item, index) => {
+  const headings = columns.map(h => typeof h === "string" ? node("th", h) : part("th", h[0],muted(h[1])));
+  el.append(part("thead", part("tr", ...headings)), body);
+  rows.forEach((item, index) => {
     const tr = node("tr");
-    cells(item).forEach((value, n) => {
-      const td = node("td", value, n === 1 && filterable ? "wide" : "");
-      if (n) td.dataset.label = headers[n];
+    cells(item).forEach((value, col) => {
+      const td = node("td", value ?? "—", id === "Findings" && col === 1 ? "ticket-title" : "");
+      if (col) td.dataset.label = Array.isArray(headers[col]) ? headers[col].join(" ") : headers[col];
       tr.append(td);
     });
     body.append(tr);
     if (!expand) return;
     const more = node("tr", null, "expanded");
     more.hidden = true;
-    more.id = "detail-" + index;
-    const button = node("button", id === "runs" ? "Details" : "Review");
+    more.id = id + "-detail-" + index;
+    const label = id === "Runs" ? "Details" : "Review";
+    const button = node("button", label);
+    const target = item.show ? actor(item) : fmt(item.start, {dateStyle:"short",timeStyle:"short"});
     button.setAttribute("aria-expanded","false");
     button.setAttribute("aria-controls",more.id);
-    button.setAttribute("aria-label",button.textContent + " " + (item.show ? actor(item) : item.start));
-    const closed = button.textContent;
+    button.setAttribute("aria-label",label + " " + target);
     button.onclick = () => {
       if (!more.childElementCount) {
         const td = node("td", expand(item));
@@ -550,92 +309,499 @@ function draw() {
       }
       more.hidden = !more.hidden;
       tr.classList.toggle("selected", !more.hidden);
-      button.textContent = more.hidden ? closed : "Close";
+      button.textContent = more.hidden ? label : "Close";
+      button.setAttribute("aria-label",button.textContent + " " + target);
       button.setAttribute("aria-expanded",String(!more.hidden));
-      if (!more.hidden && button.getBoundingClientRect().bottom > innerHeight * .67)
-        tr.scrollIntoView({ block: "start" });
+      if (!more.hidden && (button.getBoundingClientRect().bottom > innerHeight * .6 ||
+          tr.getBoundingClientRect().top < 0)) tr.scrollIntoView({ block: "start" });
     };
     tr.append(node("td", button, "action"));
     body.append(more);
   });
-  $("results").className = "panel";
-  $("results").replaceChildren(filtered.length ? table : node("p", "No matching items.", "blank muted"));
-  $("pager").replaceChildren();
-  if (filtered.length > size) {
-    const step = (label, n) => {
-      const button = node("button", label);
-      button.disabled = page + n < 0 || (page + n) * size >= filtered.length;
-      button.onclick = () => { page += n; draw(); $("tabs").scrollIntoView(); };
-      return button;
+  return el;
+}
+function pager(id, count, size, page, change) {
+  const container = $(id);
+  container.replaceChildren();
+  if (count <= size) return;
+  function step(label, n) {
+    const button = node("button", label);
+    button.disabled = page+n < 0 || (page+n)*size >= count;
+    button.onclick = () => {
+      change(page + n);
+      container.closest("section").scrollIntoView();
     };
-    $("pager").append(step("Previous",-1), "Page " + (page + 1) + " of " + Math.ceil(filtered.length / size), step("Next",1));
+    return button;
+  }
+  container.append(step("Previous",-1), "Page " + (page + 1) + " of " + Math.ceil(count/size), step("Next",1));
+}
+
+const trigger = r => r.trigger === "schedule" ? "Scheduled" : r.trigger === "local" ? "Local" : "Manual";
+const health = r => part("span", node("span", amount(r.warnings,"warning"), r.warnings ? "warning" : "muted"),
+  " · ", node("span", amount(r.errors,"error"), r.errors ? "failed" : "muted"));
+const validation = r => r.steps?.find(s => s.name === "validate")?.status === "ok" ? "Passed" : "Unknown";
+const asCount = (n, unit) => n == null ? "—" : n + " " + unit;
+const clock = (value, zone = localZone) => fmt(value, { hour:"numeric", minute:"2-digit" }, zone);
+function overview() {
+  const a = activity(run);
+  const upcoming = data.series.reduce((n, s) => n + s.scheduled, 0);
+  const title = value => node("div", value, "big");
+  const fresh = run.findings?.filter(f => f.first === run.start && f.level !== "verified").length;
+  $("last").append(title(time(run.start,true)), part("div", trigger(run), " · ", health(run), fresh ? " · " + fresh + " new" : null),
+    table("Last check", ["Area","Checked","Result"], [
+      ["Schedule", asCount(a.schedules,"shows"), asCount(a.shifts,"alerts")],
+      ["Upcoming", asCount(upcoming,"slots"), asCount(run.created,"new slots")],
+      ["Episode details", asCount(a.matches,"matched"), asCount(a.details,"changed")],
+      ["Live streams", asCount(a.streams,"slots"), asCount(a.streamChanges,"changed")],
+      ["Replays", asCount(a.replays,"links"), asCount(run.replays,"added")],
+      ["Tracklists", asCount(a.tracklists,"episodes"), asCount(run.tracks,"changed")],
+      ["Timestamps", asCount(a.timestamps,"found"), amount(run.times,"tracklist") + " changed"],
+    ], row => row),
+    muted("Statistics " + (run.save === "saved" ? "rebuilt" : "unchanged") + " · Validation " + validation(run).toLowerCase()));
+  const now = Date.now(), next = nextSlot(data.schedule, now);
+  const schedule = data.schedule.utcHours.map(h => String(h).padStart(2,"0") + ":" +
+    String(data.schedule.minute).padStart(2,"0")).join(" & ");
+  const remote = node("div",null,"muted");
+  remote.id = "remote";
+  const late = now - Date.parse(data.next) > 3600000;
+  $("next").append(title(time(next,true)), muted("Daily · " + schedule + " UTC"),
+    rule(), node("p", "Following check", "muted"), time(nextSlot(data.schedule, next)),
+    rule(), node("p", "Latest update", "muted"), remote);
+  if (late) {
+    const notice = node("p", "Awaiting the report due ", "warning");
+    notice.append(time(data.next), ".");
+    $("next").append(notice);
+  }
+  $("next").append(muted("GitHub can delay scheduled runs."));
+  remote.append(link(run.id,"View on GitHub ↗"));
+  const r = run.refresh, box = $("youtube");
+  const plan = forecast(data, now);
+  if (!plan) {
+    box.append(muted("No refresh history available."));
+    return;
+  }
+  const { window: w, limits } = data;
+  const done = r.total - r.remaining;
+  const bar = node("progress");
+  bar.max = r.total;
+  bar.value = done;
+  bar.setAttribute("aria-label","Videos checked successfully at least once");
+  box.firstChild.append(tag(plan.state, plan.state === "On track" ? "healthy" :
+    plan.state === "Expired" ? "failed" : "warning"));
+  box.append(title(number(done) + " / " + number(r.total) + " checked"), bar,
+    muted("Last run · " + r.reused + " reused + " + r.requested + " requested"),
+    muted(r.verified + " passed · " + r.rejected + " failed · " + number(r.remaining) + " unchecked"),
+    rule(), facts(["Archive pace", plan.pace + " / run"],
+      [r.remaining ? "First pass estimate" : "Rolling cycle", r.remaining ? time(plan.finish) : "~" + plan.days + " days"],
+      ["Earliest refresh due", time(plan.target)], ["Oldest check", time(w.oldest)], ["Latest check", time(w.newest)]),
+    muted("~" + amount(plan.runs, "run") + " if on schedule · " + limits.refreshDays + "-day target · " +
+      limits.expiryDays + "-day expiry"),
+    muted("Reuses discovery checks, then refreshes the oldest videos."));
+  if (plan.unanswered) box.append(node("small",amount(plan.unanswered,"video") + " without results","warning"));
+  if (w.retrying || r.overdue || r.expired) box.append(node("small",
+    w.retrying + " retrying · " + r.overdue + " overdue · " + r.expired + " expired", "warning"));
+}
+
+const feeds = { gdjb: "Podbean", resonation: "RadioPush", prismatic: "Acast",
+  ptr: "Podbean", perfecto: "Libsyn", sunsets: "This Is Distorted" };
+const operations = { schedule: "Schedule", streams: "Live stream", youtube: "YouTube", rss: "Podcast",
+  "youtube-recent": "Channel uploads", "youtube-upcoming": "Upcoming broadcasts", "youtube-metadata": "Video details",
+  "youtube-refresh": "YouTube refresh", "rss-feed": "Podcast feed", "gdjb-player": "Live schedule",
+  "article-index": "Episode directory", "rss-replay": "Podcast replay", "youtube-replay": "YouTube replay",
+  "article-primary": "Website tracklist", "rss-primary": "Podcast tracklist", "youtube-primary": "YouTube tracklist",
+  "episode": "Episode", "tracklist": "Tracklist", "missing-report": "Missing report", actions: "GitHub Actions" };
+const operation = id => operations[id] ?? id?.replaceAll("-", " ") ?? "Check";
+const outcome = { accepted: "OK", rejected: "Failed", matched: "Matched", pending: "Pending",
+  skipped: "Skipped", adapted: "Kept edit", warning: "Warning", unverified: "Unconfirmed" };
+function trackPositions({ positions, code }) {
+  if (!positions?.length) return "";
+  const spans = [];
+  for (let j = 0; j < positions.length; j++) {
+    const first = positions[j];
+    while (positions[j+1] === positions[j]+1) j++;
+    spans.push(positions[j] === first ? first : first + "–" + positions[j]);
+  }
+  return (code === "source" ? "Publisher " : "") + (positions.length === 1 ? "Track " : "Tracks ") + spans.join(", ");
+}
+const episodeName = row => row.episode?.replace(row.show + "-", "") ?? "";
+function checkText(c) {
+  const parts = [operation(c.operation), episodeName(c), outcome[c.outcome] ?? c.outcome];
+  if (c.operation === "schedule") parts.push(c.checked ? c.missed + " off schedule in " + c.checked : "No timing sample");
+  if (c.operation.endsWith("-primary") && c.accepted) parts.push(amount(c.accepted,"track"),amount(c.timed ?? 0,"timestamp"));
+  if (c.operation === "rss-feed" && c.accepted) parts.push(amount(c.accepted,"episode"));
+  if (c.outcome === "rejected") {
+    if (reasons[c.reason]) parts.push(reasons[c.reason]);
+    if (c.status) parts.push("HTTP " + c.status);
+  }
+  if (c.fields) parts.push(c.fields.map(human).join(", "));
+  parts.push(trackPositions(c));
+  return parts.filter(Boolean).join(" · ");
+}
+function runDetails(r) {
+  const box = node("div");
+  box.append(part("div", health(r), " · ", link(r.id,"Open GitHub run ↗")),
+    facts(["Elapsed",duration(r.ms)], ["Requests / retries", r.requests + " / " + r.retries],
+      ["Data", r.save === "no-change" ? "Unchanged" : r.save], ["Validation",validation(r)],
+      ["Publication",r.deployment === "verified" ? "Confirmed" : r.deployment === "failed" ? "Failed" : "Check GitHub"],
+      ["YouTube",r.refresh && r.refresh.reused + " reused · " + r.refresh.requested + " requested · " + r.refresh.rejected + " failed"]));
+  if (r.checks) {
+    const a = activity(r);
+    box.append(muted([amount(a.matches,"matched episode"), amount(a.streams,"live slot"),
+      amount(a.replays,"replay check"), amount(a.tracklists,"tracklist check"),
+      amount(a.timestamps,"timestamp")].join(" · ")));
+  }
+  const groups = groupRun(r);
+  if (!groups.length) box.append(muted("This earlier run has totals only."));
+  const content = node("div", null, "run-groups");
+  for (const group of groups) {
+    const { findings, changes, checks } = group;
+    const section = detail(showName(group.show));
+    const flags = findings.filter(i => i.level !== "verified");
+    const held = checks.filter(c => c.outcome === "pending").length;
+    if (flags.length) section.firstChild.append(tag(amount(flags.length,"finding"),"warning"));
+    section.firstChild.append(muted([amount(changes.length,"change"), held && held + " pending"].filter(Boolean).join(" · ")));
+    const lines = (heading, items) => {
+      if (items.length) section.append(node("h4", heading), part("ul", ...items.map(t => node("li",t))));
+    };
+    lines("Findings", findings.map(i => {
+      const { title, actual, expected } = describe(i);
+      const text = value => value instanceof Node ? value.textContent : value;
+      return [episodeName(i), title, trackPositions(i), text(actual), "Expected " + text(expected),
+        i.level === "verified" && "Verified"].filter(Boolean).join(" · ");
+    }));
+    lines("Saved changes", changes.map(c => (c.action === "created" ? "Created " : "Updated ") +
+      episodeName(c) + " · " + c.fields.map(human).join(", ")));
+    const grouped = new Map();
+    for (const c of checks) {
+      const text = checkText(c);
+      grouped.set(text, (grouped.get(text) ?? 0) + 1);
+    }
+    lines("Checks", [...grouped].map(([text,n]) => text + (n > 1 ? " × " + n : "")));
+    content.append(section);
+  }
+  box.append(content);
+  return box;
+}
+function historyTable(page = 0) {
+  const rows = [...data.runs].reverse(), size = +$("limit").value;
+  $("retention").textContent = rows.length + " reports · " + data.limits.historyDays + " days retained";
+  $("history").replaceChildren(table("Runs",
+    ["Started","Shows","Episodes",["Live links","changed"],["Replays","added"],["Tracklists","changed"],
+      ["Timestamps","episodes changed"],["YouTube","passed"],"Findings"],
+    rows.slice(page*size,(page+1)*size), r => {
+      const a = activity(r);
+      return [stack(time(r.start),trigger(r)),r.shows,stack(r.created + " new",r.updated + " updated"),
+        ...[a.streamChanges, r.replays, r.tracks, r.times, r.refresh?.verified].map(n => node("span", number(n), n ? "" : "zero")),
+        stack(node("span",amount(r.warnings,"warning"),r.warnings ? "warning" : ""),node("span",amount(r.errors,"error"),r.errors ? "failed" : ""))];
+    }, runDetails, true));
+  pager("run-pager",rows.length,size,page,historyTable);
+}
+// One ticket format for current issues, accepted findings and saved corrections.
+const reasons = {
+  "api-key": "API access missing", "rate-limit": "Request limit reached", "xml-timeout": "Feed timed out",
+  timeout: "Request timed out", offline: "No connection", layout: "Format not recognized", xml: "Unreadable feed",
+  empty: "No usable entries", parser: "Could not read response", oversize: "Response too large",
+  conflict: "Conflicting episode details", identity: "Different publisher or ID", publisher: "Unexpected publisher",
+  numbering: "Track numbering changed", fragment: "Incomplete tracklist", credit: "Unreadable credit",
+  duplicate: "Repeated section or invalid times", media: "Audio unavailable", unconfirmed: "Identity unconfirmed",
+  "no-identity": "No number or named special", "no-slot": "No matching slot", competing: "Competing matches",
+  date: "Dates disagree", number: "Number conflicts with recording", missing: "Video missing",
+  visibility: "Video is private or hidden", unavailable: "Video cannot play", title: "Title unavailable",
+  length: "Runtime unavailable", publication: "No publication date", timestamp: "Timestamp beyond recording",
+};
+function describe(i) {
+  const issue = (title, actual, expected, action) => ({ title, actual, expected, action });
+  const why = reasons[i.reason];
+  const days = data.limits.collectionDays;
+  switch (i.code) {
+    case "range": {
+      const tracks = i.operation === "tracks";
+      const length = data.videos.get(i.videoId)?.durationSeconds;
+      const actual = tracks ? amount(i.tracks,"track") : length ? runtime(length) :
+        i.observed ? i.observed + " min" : i.reason === "long" ? "Above range" : "Below range";
+      return issue(tracks ? "Track count" : i.operation === "youtube" ? "YouTube runtime" : "Podcast runtime",
+        actual, i.minimum + "–" + i.maximum + (tracks ? " tracks" : " min"),
+        tracks ? "Check for missing sections or a special edition." : "Check the episode number and both ends of the recording.");
+    }
+    case "shift": return issue("Schedule · " + i.part, date(i.observed), date(i.expected),
+      i.missed + " of " + i.sample + " regular episodes differed. Confirm the weekly slot.");
+    case "source": {
+      if (i.operation === "gdjb-player" && i.reason === "layout")
+        return issue("Live schedule unreadable", i.status ? "Page opened · HTTP " + i.status : "Format not recognized", "Recognizable live schedule", "Check the player layout. The podcast is checked separately.");
+      if (i.reason === "timestamp") return issue("Publisher timestamps", why, "Before the recording ends", "Check the indicated publisher positions against the replay.");
+      if (i.notesNumber) return issue("Episode numbers differ", "Tracklist #" + i.notesNumber,
+        i.number ? "Episode #" + i.number : "Matching number", "Compare the published episode and its notes.");
+      return issue(operation(i.operation), [why, i.status && "HTTP " + i.status].filter(Boolean).join(" · ") || "Unavailable",
+        "Valid publisher response", "Open the source. If it works and the failure repeats, check the reader.");
+    }
+    case "ambiguous": return issue("Episode match", why || (i.candidates?.length ? "Multiple candidates" : "No confirmed match"),
+      "One matching episode", "Compare the number and date. No new link was assigned.");
+    case "video-refresh": return issue("YouTube replay", why || "Check failed",
+      "Matching, playable video", "Check the recording. Saved data stays intact while checks retry.");
+    case "protected": return issue(i.reason === "fragment" ? "Incomplete tracklist" : "Protected data kept",
+      i.fields?.map(human).join(", ") || (i.proposed != null ? amount(i.proposed,"track") + " proposed" : "Publisher differs"),
+      i.tracks != null ? amount(i.tracks,"track") + " saved" : "Match saved values",
+      "Compare saved fields with the publisher. Correct any mismatch with the owner or AI.");
+    case "unconfirmed": return issue("Episode unconfirmed", "No confirmation", "Within 24 hours", "Check for a delay or a skipped week.");
+    case "missing-evidence": return issue("Episode hidden", "No release evidence", "Within " + days + " days", "Confirm whether it aired before backfilling.");
+    case "missing-list": return issue("Tracklist missing", "Collection ended", "Within " + days + " days", "Check the publisher during backfill.");
+    case "refresh-delay": return issue("Late video checks", i.overdue + " overdue · " + i.expired + " expired",
+      "Within " + data.limits.refreshDays + " days", "Check the API quota and recent runs.");
+    case "display": return issue("Video labels missing", "Temporary file unavailable", "Matching display file", "Check the previous run’s artifact.");
+    case "rule": return issue("Schedule changed", "Weekly rule differs", "Registered slot", "Verify the weekday and time zone.");
+    case "gap": return issue("Missed checks", i.restored != null ? i.restored + " slots restored" : "Gap between runs", "Twice daily", "Check older slots for missing tracklists.");
+    case "missing-report": return issue("Report missing", i.reason === "cancelled" ? "Cancelled" : "No published result", "Saved report", "Check the run log on GitHub.");
+    case "deployment": return issue("Publication failed", "Deployment error", "Published site", "Inspect the Pages job.");
+    default: return issue("Update failed", "Snapshot held", "Validated data", "Check the validation and save steps on GitHub.");
   }
 }
 
-async function load() {
-  const display = get("./data/video-display.json", 3000).catch(() => []);
-  data = await get("./data/monitoring.json");
-  run = data.runs.at(-1);
-  if (!run || !data.series || !data.limits) {
-    $("overview").textContent = "Waiting for the latest published report. Refresh shortly.";
-    return;
+function sourceLinks(i) {
+  const links = node("div", null, "links"), s = published(i.show);
+  if (i.videoId) links.append(sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Recording ↗"));
+  if (s) {
+    const url = i.operation?.startsWith("rss") ? s.feedLink : i.operation?.startsWith("youtube") ? s.videoLink :
+      i.operation?.includes("article") || i.operation === "tracks" ? s.officialLink : s.detailsLink;
+    if (url) links.append(sourceLink(url,"Publisher ↗"));
+    if (url !== s.officialLink) links.append(sourceLink(s.officialLink,"Tracklist source ↗"));
   }
-  open = data.issues.filter(i => i.level !== "verified");
-  accepted = [...data.issues.filter(i => i.level === "verified"), ...data.reviewed];
-  for (const [id, name] of Object.entries(panels)) {
-    const a = node("a", name);
-    a.href = "#" + id;
-    const count = { attention: open.length, verified: accepted.length, edits: data.edits.length }[id];
-    if (count != null) a.append(node("span", count, id === "attention" && count ? "warning" : id === "verified" ? "healthy" : "assisted"));
-    $("tabs").append(a);
+  if (i.code === "missing-report") links.append(link(i.ref.split("-")[0]));
+  else if (i.show === "workflow") links.append(link(run.id));
+  return links;
+}
+function ticketDetails(i) {
+  const box = node("div");
+  box.append(node("h3", actor(i)));
+  if (i.code) {
+    const info = describe(i), video = data.videos.get(i.videoId);
+    const prior = i.code === "source" && data.runs.findLast(r => r.start < i.last &&
+      r.checks?.some(c => c.operation === i.operation && c.show === i.show &&
+        (!i.episode || c.episode === i.episode) && c.outcome === "accepted"));
+    const feed = i.operation === "gdjb-player" && run.checks?.find(c => c.show === i.show && c.operation === "rss-feed");
+    const special = i.reason === "long" && /\b(?:marathon|top\s*\d+)\b/i.test(video?.title);
+    box.append(node("p",special ? "Special edition detected. The next recording check will apply the extended limit." : info.action));
+    if (video?.title || i.title) box.append(node("p",video?.title ?? i.title,"muted"));
+    box.append(facts(["Observed",info.actual],["Expected",info.expected],
+      ["First seen",time(i.first,true)],["Last seen", time(i.last,true)],["Observations",i.count],
+      ["Last success",prior ? time(prior.start,true) : null],["Podcast feed",feed ? outcome[feed.outcome] : null],
+      ["Candidates", i.candidates?.join(", ")],["Recording ID",i.videoId],
+      ["Track positions",trackPositions(i)],["From",i.from ? date(i.from) : null],["Until",i.to ? date(i.to) : null],
+      ["Episode", i.episode || null],["Decision",i.flag ? "episodes.json · verified" : i.stamp && i.level !== "maintenance" ? "monitoring.json · finding" : null]));
+  } else {
+    const kept = run.checks?.some(c => c.episode === i.episode && c.outcome === "adapted" &&
+      (!i.position || c.positions?.includes(i.position)));
+    box.append(node("p", "episodes.json · " + i.episode,"muted"));
+    if (i.fields && kept) box.append(node("p","Publisher differs. Saved edit kept.","assisted"));
   }
-  $("filter").append(new Option("All shows",""));
-  for (const s of data.series) $("filter").append(new Option(showName(s.id),s.id));
-  $("filter").onchange = () => { page = 0; draw(); };
-  window.onhashchange = () => { page = 0; $("filter").value = ""; draw(); };
-  const overdue = Date.now() - Date.parse(data.next) > 3600000;
-  const count = open.length;
-  const status = $("overview");
-  status.textContent = count ? count + (count === 1 ? " issue needs attention" : " issues need attention") :
-    overdue ? "The scheduled report is overdue" :
-    "All " + run.shows + " shows checked · No open issues";
-  status.className = count || overdue ? "warning" : "healthy";
-  $("summary").hidden = false;
-  metric("Last published check", time(run.start),
-    amount(run.tracks, "list") + " saved · " + amount(run.replays, "replay") + " added");
-  metric("Next scheduled check", time(data.next), overdue ? "Check GitHub for a delayed or missed run." :
-    "Daily at 00:00 and 12:00 UTC", overdue ? "warning" : "");
-  if (run.refresh) {
-    const { total, verified, remaining, rejected } = run.refresh;
-    metric("YouTube videos checked at least once", (total - remaining).toLocaleString() + " of " + total.toLocaleString(),
-      "Last API check · " + verified + " passed · " + rejected + " failed", rejected ? "warning" : "");
+  box.append(sourceLinks(i));
+  controls(box,i);
+  return box;
+}
+
+function ticketCells(i) {
+  const subject = part("div",node("strong",showName(i.show)),
+    muted([i.number && "#" + i.number, i.date ? date(i.date) : i.episode,
+      i.position ? "Track " + i.position : trackPositions(i)].filter(Boolean).join(" · ")));
+  if (i.code) {
+    const info = describe(i);
+    const style = i.level === "verified" ? "healthy" : i.level === "maintenance" ? "failed" : "warning";
+    const video = data.videos.get(i.videoId);
+    const hint = i.videoId && i.code === "ambiguous" ?
+      sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Video " + i.videoId + " ↗") : i.reason === "long" ?
+      video?.edition ?? video?.title?.match(/\b(?:marathon|top\s*\d+)\b/i)?.[0] : null;
+    return [subject, stack(node("span",info.title,style), category(i) + (i.level === "maintenance" ? " · Error" : "")),
+      stack(info.actual,hint), info.expected, time(i.first,true), stack(time(i.last,true),amount(i.count,"observation"))];
   }
-  $("download").append(download({ issues: data.issues, run }));
-  const videos = await display;
-  data.videos = new Map((Array.isArray(videos) ? videos : []).filter(r => r.expires > Date.now()).map(r => [r.id,r]));
-  for (const issue of data.issues) {
-    const sample = data.videos.get(issue.videoId);
-    if (issue.code === "range" && sample?.durationSeconds) issue.observed = Math.round(sample.durationSeconds / 60);
+  const fields = i.fields?.length ? i.fields : i.original ? ["artist","title"] : i.confirmed;
+  const value = node("span","Loading…"), prior = node("span",i.fields ? "Not recorded" : "—");
+  // Resolve visible rows only. Full credits and source text stay out of the diagnostics file.
+  episodeIndex().then(entries => {
+    const entry = entries.get(i.episode);
+    const row = i.position ? entry.tracklist[i.position-1] : entry;
+    value.replaceChildren(...fields.map(f => node("div",fieldValue(row,f))));
+    const original = row.resolution?.original;
+    if (original) prior.textContent = original.artist + " – " + original.title;
+  }).catch(() => { archive = null; value.textContent = "Refresh to load"; });
+  return [subject,stack(node("span",i.original ? "ID resolved" : i.fields ? "Edited" : "Verified",i.fields ? "assisted" : "healthy"),
+    fields.map(human).join(", ")),value,prior,i.checkedAt ? time(i.checkedAt,true) : "—",
+    i.confirmed.length ? node("span",i.confirmed.map(human).join(", "),"healthy") : "Unverified"];
+}
+
+let tickets, findingTab = "open", referenceTab = "shows";
+function findings(page = 0) {
+  const open = findingTab === "open", edits = findingTab === "edits";
+  const filter = $("filter").value, kind = $("kind").value;
+  const rows = tickets[findingTab].filter(i => (!filter || filter === i.show) &&
+    (!kind || edits || (i.code ? category(i) : "Fields") === kind));
+  $("kind").hidden = edits;
+  $("intro").textContent = open ? "Review a finding or verify individual saved fields." :
+    edits ? "Owner and AI corrections. Verification is separate." : "Checks continue. Undo removes the selected approval.";
+  const columns = edits ? ["Show / episode","Edit","Saved","Original","Checked","Verified fields"] :
+    ["Show / episode","Finding","Observed" + (open ? "" : " / saved"),"Expected", open ? "First seen" : "First seen / checked",open ? "Last seen" : "Last seen / fields"];
+  $("results").replaceChildren(rows.length ? table("Findings",columns,rows.slice(page*10,page*10+10),ticketCells,ticketDetails) :
+    node("p", filter || kind ? "No matching findings." : open ? "No open findings." : "No entries yet.", "blank muted"));
+  pager("pager",rows.length,10,page,findings);
+}
+const weekly = s => {
+  const def = TranceShows.shows[s.id];
+  const provisional = def.provisional || def.slot?.provisional ? " · provisional" : "";
+  if (s.category === "podcast") {
+    const day = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][def.weekday(s.next ?? data.lastSave.slice(0,10))];
+    return stack(day,"Release day · UTC" + provisional);
   }
-  draw();
+  if (!s.scheduleStart) return "—";
+  const start = Date.parse(s.scheduleStart), end = start + s.minutes * 60000;
+  const slot = zone => {
+    const day = t => fmt(t, {weekday:"short"},zone);
+    return day(start) + " " + clock(start,zone) + " – " + (day(end) !== day(start) ? day(end) + " " : "") + clock(end,zone);
+  };
+  return stack(slot(localZone), slot(def.slot.zone) + " · " + def.slot.zone.split("/").at(-1).replaceAll("_"," ") + provisional);
+};
+const podcast = s => s.category === "podcast";
+const source = (url,label) => url ? sourceLink(url,label + " ↗") : "—";
+const trackSource = s => source(s.officialLink, s.primaryType === "rss" ? feeds[s.id] + " notes" :
+  s.primaryType === "article" ? "Episode page" : "YouTube description");
+function reference() {
+  const l = data.limits;
+  const titles = { shows:"Shows", sources:"Sources", tracklists:"Tracklists", guide:"Rules" };
+  const title = titles[referenceTab];
+  const rows = data.series;
+  const render = (note, headers, cells, items = rows) => {
+    $("reference-note").textContent = note;
+    $("reference-table").replaceChildren(table(title,headers,items,cells));
+  };
+  if (referenceTab === "shows") {
+    render("Local broadcast times for the next regular week. Podcast dates stay on the publisher’s release day.",
+      ["Show","Weekly slot","Next episode","Runtime","Schedule checks"], s => {
+        const check = run.checks?.find(c => c.operation === "schedule" && c.show === s.id);
+        return [stack(showName(s.id), podcast(s) ? "Podcast" : "Broadcast"), weekly(s),
+          stack(date(s.next), s.next ? s.status === "CONFIRMED" ? "Confirmed" : "Expected" : "No slot"),
+          stack(s.minutes + " min",(s.minutes-l.tolerance) + "–" + (s.minutes+l.tolerance) + " min"),
+          stack(podcast(s) ? "Release day" : "Start & end ±" + l.tolerance + " min",
+            check?.checked ? check.missed + " off schedule in " + check.checked + " checked" : "No timing sample yet")];
+      });
+  } else if (referenceTab === "sources") {
+    render("Open a publisher’s page to compare details. Podcast links show the feed publisher. Sun:Sets opens in Apple Podcasts.",
+      ["Show","Episode details","Live stream","Video replay","Audio replay","Tracklist & timestamps"], s => {
+        const name = s.id === "gdjb" ? "GDJB player" : podcast(s) ? feeds[s.id] : "YouTube";
+        return [showName(s.id),source(s.detailsLink,name), podcast(s) ? "—" : source(s.detailsLink,name),
+          source(s.videoLink,"YouTube"),source(s.feedLink,feeds[s.id]),trackSource(s)];
+      });
+  } else if (referenceTab === "tracklists") {
+    render("All saved tracklists, including backfills. Only explicit timestamps are used. Pending includes aired episodes awaiting credits.",
+      ["Show","Official source","Usual tracks","Saved tracklists","Timed / total tracks","Pending"], s =>
+        [showName(s.id),trackSource(s),s.minTracks + "–" + s.maxTracks,number(s.savedTracklists),
+          number(s.savedTimes) + " / " + number(s.savedCredits), s.waiting]);
+  } else {
+    render("Verify a deviation to accept the alert. Verify a field to protect its value.",
+      ["Category","What triggers it","What to check","Stored in"], row => row, [
+        ["Limits","Runtime or track count outside the show’s range. Specials may run longer.",
+          "Compare the recording or tracklist. Acceptance is saved under verified.",
+          stack("YouTube runtime · temporary","Podcast · podcast.durationSeconds")],
+        ["Limits","Schedule drift in " + l.consecutive + " consecutive shows or " + l.misses + " of " + l.sampleSize + ".",
+          "Check the fixed slot against announced and actual times.","Episode · startsAt, endsAt, actualStart, actualEnd, releasedAt"],
+        ["Sources","Publisher unreadable or replay unavailable. Repeated failures escalate after " + l.failures + " checks.",
+          "Try the publisher link. Keep saved data.","Monitoring · issues"],
+        ["Matching","Conflicting identity, order, timestamps or protected fields.",
+          "Compare the episode or credit. Check the track’s startSeconds.","Episode or track · verified"],
+        ["Missing","Unconfirmed after a day or missing credits after " + l.collectionDays + " days.",
+          "Check for a delay, then backfill if needed.","Episode · date, tracklist, tracklistSource"],
+        ["System","Missed runs, overdue API checks, validation or deployment failures.",
+          "Inspect the GitHub job and restore service.","Monitoring · runs and issues"],
+        ["Edits","Owner or AI corrected a field or resolved an ID.",
+          "Review original credits and citations. Undo keeps the edit.","Episode or track · manual, resolution"],
+      ]);
+  }
+}
+function tabs(id, labels, selected, counts) {
+  const nav = $(id);
+  for (const [key,label] of Object.entries(labels)) {
+    const a = node("a",label);
+    a.href = "#" + key;
+    if (key === selected) a.setAttribute("aria-current","page");
+    if (counts) a.append(tag(counts[key].length, key === "open" && counts[key].length ? "warning" :
+      key === "verified" ? "healthy" : "assisted"));
+    nav.append(a);
+  }
+}
+function navigate() {
+  const key = location.hash.slice(1);
+  const tab = key === "attention" ? "open" : key;
+  const section = Object.hasOwn(tickets,tab) ? "findings" :
+    ["shows","sources","tracklists","guide"].includes(tab) ? "reference" : null;
+  if (!section) return;
+  const target = section === "findings" ? $("tabs") : $("sections");
+  for (const a of target.children) {
+    if (a.hash === "#" + tab) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  }
+  if (section === "findings") {
+    findingTab = tab;
+    $("kind").value = $("filter").value = "";
+    findings();
+  } else {
+    referenceTab = tab;
+    reference();
+  }
+  $(section).scrollIntoView({block:"start"});
+}
+async function status() {
   if (!location.hostname.endsWith("github.io")) return;
   try {
     const list = await get(api + "workflows/update-data.yml/runs?branch=main&per_page=1");
-    const last = list.workflow_runs[0];
-    if (!Number.isSafeInteger(last?.id)) throw Error();
-    const same = String(last.id) === run.id && String(last.run_attempt) === run.attempt;
-    const state = (last.conclusion ?? last.status).replaceAll("_", " ");
-    $("remote").append(link(last.id), " · " + state + (same ? "" : " · Newer than this report"));
+    const latest = list.workflow_runs[0];
+    if (!Number.isSafeInteger(latest?.id)) throw Error();
+    const same = String(latest.id) === run.id && String(latest.run_attempt) === run.attempt;
+    const state = latest.conclusion ?? latest.status;
+    $("remote").replaceChildren(link(latest.id,"GitHub ↗")," · ",state.replaceAll("_"," "));
     if (!same || state !== "success") {
       $("remote").className = "warning";
-      status.className = "warning";
-      if (!count) status.textContent = "Latest update · " + state;
+      if (!same) $("remote").append(muted("Newer run than this report."));
     }
   } catch {
-    $("remote").textContent = "GitHub status unavailable. Showing the last published report.";
+    $("remote").append(muted("GitHub status unavailable."));
   }
 }
+async function load() {
+  const display = get("./data/video-display.json",3000).catch(() => []);
+  data = await get("./data/monitoring.json");
+  run = data.runs.at(-1);
+  if (!run || !data.series || !data.limits?.historyDays) {
+    $("overview").textContent = "Waiting for the latest report. Refresh shortly.";
+    return;
+  }
+  tickets = {
+    open: data.issues.filter(i => i.level !== "verified"),
+    verified: [...data.issues.filter(i => i.level === "verified"), ...data.reviewed],
+    edits: data.edits,
+  };
+  overview();
+  $("overview").hidden = true;
+  $("summary").hidden = false;
+  $("count").append(tag(tickets.open.length,tickets.open.length ? "warning" : "healthy"));
+  $("download").append(download({issues:data.issues,run}));
+  status();
+  const videos = await display;
+  data.videos = new Map((Array.isArray(videos) ? videos : []).filter(r => r.expires > Date.now()).map(r => [r.id,r]));
+  tabs("tabs",{open:"Open",verified:"Verified",edits:"Edits"},findingTab,tickets);
+  tabs("sections",{shows:"Shows",sources:"Sources",tracklists:"Tracklists",guide:"Rules"},referenceTab);
+  $("filter").append(new Option("All shows",""));
+  const ids = new Set([...data.series.map(s=>s.id),...Object.values(tickets).flat().map(i=>i.show)]);
+  for (const id of ids) $("filter").append(new Option(showName(id),id));
+  $("kind").append(new Option("All categories",""));
+  for (const label of ["Limits","Sources","Matching","Missing","System","Fields"]) $("kind").append(new Option(label,label));
+  $("limit").onchange = () => historyTable();
+  $("filter").onchange = $("kind").onchange = () => findings();
+  historyTable();
+  findings();
+  reference();
+  $("content").hidden = false;
+  window.addEventListener("hashchange",navigate);
+  if (["summary","runs","findings","reference"].includes(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+  else navigate();
+}
 load().catch(() => {
+  $("overview").hidden = false;
   $("overview").className = "failed";
   $("overview").textContent = "Monitoring data unavailable. Check the update and deployment jobs.";
 });
