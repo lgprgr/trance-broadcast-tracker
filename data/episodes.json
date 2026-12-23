@@ -751667,9 +751667,16 @@
     "id": "resonation-2026-12-23",
     "originalDate": "2026-12-23",
     "date": "2026-12-23",
-    "number": null,
-    "status": "EXPECTED",
-    "expectedStart": "2026-12-23T19:00:00.000Z"
+    "number": 317,
+    "status": "CONFIRMED",
+    "expectedStart": "2026-12-23T19:00:00.000Z",
+    "special": true,
+    "videoId": "KBhIG2q7mV0",
+    "startsAt": "2026-12-23T19:00:00.000Z",
+    "evidence": true,
+    "streams": {
+      "youtube": "KBhIG2q7mV0"
+    }
   },
   {
     "show": "resonation",
