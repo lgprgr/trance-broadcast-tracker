@@ -751557,7 +751557,8 @@
     "evidence": true,
     "streams": {
       "youtube": "Phbnp1Z82No"
-    }
+    },
+    "actualStart": "2026-12-24T16:59:54.000Z"
   },
   {
     "show": "asot",
@@ -751639,7 +751640,10 @@
     "startsAt": "2026-12-23T21:00:13.000Z",
     "actualStart": "2026-12-23T21:00:36.000Z",
     "actualEnd": "2026-12-23T22:59:40.000Z",
-    "evidence": true
+    "evidence": true,
+    "broadcast": {
+      "videoId": "de1E3Q_-B7E"
+    }
   },
   {
     "show": "fsoe",
@@ -751835,8 +751839,60 @@
     "id": "perfecto-2026-12-24",
     "originalDate": "2026-12-24",
     "date": "2026-12-24",
-    "number": null,
-    "status": "EXPECTED"
+    "number": 843,
+    "status": "EXPECTED",
+    "title": "Planet Perfecto Podcast 843 ft. Paul Oakenfold",
+    "guid": "358babd799c6bec1f8cb8051",
+    "releasedAt": "2026-12-24T08:00:00.000Z",
+    "evidence": true,
+    "podcast": {
+      "url": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_843.mp3?dest-id=13439",
+      "guid": "358babd799c6bec1f8cb8051",
+      "durationSeconds": 3480
+    },
+    "tracklist": [
+      {
+        "artist": "Paul Oakenfold",
+        "title": "Radio 1 Essential Mix, Live from Gatecrasher, Lotherton Hall - Jun 19, 1999"
+      },
+      {
+        "artist": "Planet Perfecto feat Grace",
+        "title": "Not Over Yet '99 (Breeder's It Is Now Remix)"
+      },
+      {
+        "artist": "Space Manoeuvres",
+        "title": "Stage One (Tilt 'Apollo 11' Remix)"
+      },
+      {
+        "artist": "Ambassador",
+        "title": "The Fade (Fade Mix)"
+      },
+      {
+        "artist": "Mara",
+        "title": "One (Hamel Implant Remix)"
+      },
+      {
+        "artist": "The Space Brothers",
+        "title": "Forgiven (I Feel Your Love) (Origin Mix)"
+      },
+      {
+        "artist": "Mauro Picotto",
+        "title": "Lizard (Gonna Get You) (Megavoices Mix - Tall Paul Edit)"
+      },
+      {
+        "artist": "Jon Vesta",
+        "title": "Gull"
+      },
+      {
+        "artist": "Tekknova",
+        "title": "Last Trip To Paradise"
+      },
+      {
+        "artist": "Art of Trance",
+        "title": "Madagascar (Ferry Corsten Remix)"
+      }
+    ],
+    "tracklistSource": "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
   },
   {
     "show": "perfecto",
@@ -751879,5 +751935,13 @@
     "number": null,
     "status": "EXPECTED",
     "expectedStart": "2027-01-06T19:00:00.000Z"
+  },
+  {
+    "show": "perfecto",
+    "id": "perfecto-2027-01-07",
+    "originalDate": "2027-01-07",
+    "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED"
   }
 ]

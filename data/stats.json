@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T03:53:32.163Z",
+  "updatedAt": "2026-12-24T17:59:15.730Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -956349,8 +956349,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 204,
-      "totalTrackplays": 6059,
+      "totalEpisodes": 205,
+      "totalTrackplays": 6069,
       "tracks": [
         {
           "artist": "Markus Schulz",
@@ -978328,6 +978328,17 @@
           }
         },
         {
+          "artist": "The Space Brothers",
+          "title": "Forgiven (I Feel Your Love) (Origin Mix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
+          }
+        },
+        {
           "artist": "Markus Schulz",
           "title": "Forgotten Element",
           "plays": 1,
@@ -979277,6 +979288,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Jon Vesta",
+          "title": "Gull",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
@@ -987048,6 +987070,17 @@
           }
         },
         {
+          "artist": "Tekknova",
+          "title": "Last Trip To Paradise",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
+          }
+        },
+        {
           "artist": "Monika Kruse",
           "title": "Latex (Mark Reeve Remix)",
           "plays": 1,
@@ -987562,6 +987595,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Mauro Picotto",
+          "title": "Lizard (Gonna Get You) (Megavoices Mix - Tall Paul Edit)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
@@ -988222,6 +988266,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Art of Trance",
+          "title": "Madagascar (Ferry Corsten Remix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
@@ -990392,6 +990447,17 @@
           }
         },
         {
+          "artist": "Planet Perfecto feat Grace",
+          "title": "Not Over Yet '99 (Breeder's It Is Now Remix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
+          }
+        },
+        {
           "artist": "Holden & Thompson",
           "title": "Nothing (93 Returning Mix)",
           "plays": 1,
@@ -990961,6 +991027,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Mara",
+          "title": "One (Hamel Implant Remix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
@@ -992619,6 +992696,17 @@
           ],
           "perShow": {
             "abgt": 1
+          }
+        },
+        {
+          "artist": "Paul Oakenfold",
+          "title": "Radio 1 Essential Mix, Live from Gatecrasher, Lotherton Hall - Jun 19, 1999",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
@@ -996272,6 +996360,17 @@
           }
         },
         {
+          "artist": "Space Manoeuvres",
+          "title": "Stage One (Tilt 'Apollo 11' Remix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
+          }
+        },
+        {
           "artist": "Kollektiv &Turmstrasse",
           "title": "Stalker: Cold Love",
           "plays": 1,
@@ -998118,6 +998217,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Ambassador",
+          "title": "The Fade (Fade Mix)",
+          "plays": 1,
+          "shows": [
+            "perfecto"
+          ],
+          "perShow": {
+            "perfecto": 1
           }
         },
         {
