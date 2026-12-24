@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T18:19:45.752Z",
+  "updatedAt": "2026-12-24T03:53:32.163Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -956349,8 +956349,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 203,
-      "totalTrackplays": 6044,
+      "totalEpisodes": 204,
+      "totalTrackplays": 6059,
       "tracks": [
         {
           "artist": "Markus Schulz",
@@ -957527,6 +957527,21 @@
             "asot": 1,
             "abgt": 3,
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Ferry Corsten",
+          "title": "Persiste",
+          "plays": 5,
+          "shows": [
+            "asot",
+            "gdjb",
+            "resonation"
+          ],
+          "perShow": {
+            "asot": 2,
+            "gdjb": 2,
+            "resonation": 1
           }
         },
         {
@@ -958789,19 +958804,6 @@
           }
         },
         {
-          "artist": "Ferry Corsten",
-          "title": "Persiste",
-          "plays": 4,
-          "shows": [
-            "asot",
-            "gdjb"
-          ],
-          "perShow": {
-            "asot": 2,
-            "gdjb": 2
-          }
-        },
-        {
           "artist": "Guy J",
           "title": "Piece of Cake",
           "plays": 4,
@@ -959740,6 +959742,21 @@
           ],
           "perShow": {
             "asot": 3
+          }
+        },
+        {
+          "artist": "William Orbit",
+          "title": "Barber’s Adagio for Strings [Ferry Corsten Remix]",
+          "plays": 3,
+          "shows": [
+            "abgt",
+            "gdjb",
+            "resonation"
+          ],
+          "perShow": {
+            "abgt": 1,
+            "gdjb": 1,
+            "resonation": 1
           }
         },
         {
@@ -963182,19 +963199,6 @@
           ],
           "perShow": {
             "asot": 2
-          }
-        },
-        {
-          "artist": "William Orbit",
-          "title": "Barber’s Adagio for Strings [Ferry Corsten Remix]",
-          "plays": 2,
-          "shows": [
-            "abgt",
-            "gdjb"
-          ],
-          "perShow": {
-            "abgt": 1,
-            "gdjb": 1
           }
         },
         {
@@ -970108,6 +970112,17 @@
           }
         },
         {
+          "artist": "Aven",
+          "title": "All I Wanna Do (Ferry Corsten Remix)",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
           "artist": "Zuccasam",
           "title": "All I Want",
           "plays": 1,
@@ -970501,6 +970516,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Gouryella",
+          "title": "Anahera",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -971475,6 +971501,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Ferry Corsten",
+          "title": "Beautiful",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -973074,6 +973111,17 @@
         },
         {
           "artist": "Veracocha",
+          "title": "Carte Blanche",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
+          "artist": "Veracocha",
           "title": "Carte Blanche (French Edit)",
           "plays": 1,
           "shows": [
@@ -974066,6 +974114,17 @@
           ],
           "perShow": {
             "abgt": 1
+          }
+        },
+        {
+          "artist": "Ferry Corsten",
+          "title": "Connect (Intro Edit)",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -977625,6 +977684,17 @@
           }
         },
         {
+          "artist": "Ferry Corsten ft. Simon LeBon",
+          "title": "Fire (Ferry’s Flashover Mix)",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
           "artist": "Gleave",
           "title": "Fire Devil (Markus Schulz Big Room Reconstruction)",
           "plays": 1,
@@ -978599,6 +978669,17 @@
           }
         },
         {
+          "artist": "Ferry Corsten",
+          "title": "Galaxia",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
           "artist": "Exmininds & Olga Murphy",
           "title": "Galo",
           "plays": 1,
@@ -979020,6 +979101,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Gouryella",
+          "title": "Gouryella",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -987166,6 +987258,17 @@
         },
         {
           "artist": "Gouryella",
+          "title": "Ligaya",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
+          "artist": "Gouryella",
           "title": "Ligaya (Richard Durand Remix)",
           "plays": 1,
           "shows": [
@@ -988122,6 +988225,17 @@
           }
         },
         {
+          "artist": "Ferry Corsten ft. Betsie Larkin",
+          "title": "Made Of Love",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
+          }
+        },
+        {
           "artist": "Miss Monique",
           "title": "Magnet",
           "plays": 1,
@@ -988284,6 +988398,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Gouryella ft. Saskia Lie Atjam",
+          "title": "Marama (Moon & Stars)",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -991233,6 +991358,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "System F",
+          "title": "Out Of The Blue",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
@@ -996639,6 +996775,17 @@
           ],
           "perShow": {
             "abgt": 1
+          }
+        },
+        {
+          "artist": "Ferry Corsten",
+          "title": "Sublime ft. The Thrillseekers",
+          "plays": 1,
+          "shows": [
+            "resonation"
+          ],
+          "perShow": {
+            "resonation": 1
           }
         },
         {
