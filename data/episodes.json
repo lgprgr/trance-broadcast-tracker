@@ -751558,7 +751558,11 @@
     "streams": {
       "youtube": "Phbnp1Z82No"
     },
-    "actualStart": "2026-12-24T16:59:54.000Z"
+    "actualStart": "2026-12-24T16:59:54.000Z",
+    "actualEnd": "2026-12-24T21:03:08.000Z",
+    "broadcast": {
+      "videoId": "Phbnp1Z82No"
+    }
   },
   {
     "show": "asot",
@@ -751613,6 +751617,16 @@
     "expectedStart": "2026-12-24T17:00:00.000Z",
     "streams": {
       "gdjb": "https://www.markusschulz.com/gdjb.html"
+    },
+    "title": "Markus Schulz - Global DJ Broadcast Classics Showcase 2027   Trance Classics for Christmas",
+    "special": true,
+    "edition": "Christmas",
+    "guid": "bfae65d5b43beabf321cda72",
+    "evidence": true,
+    "podcast": {
+      "url": "https://mcdn.podbean.com/mf/web/lyazjt9tjhkhjcfl/GDJB_Dec_24_2026_Markus_Schulz_Classics_Showcase.mp3",
+      "guid": "bfae65d5b43beabf321cda72",
+      "durationSeconds": 7249
     }
   },
   {
@@ -751939,6 +751953,35 @@
   {
     "show": "perfecto",
     "id": "perfecto-2027-01-07",
+    "originalDate": "2027-01-07",
+    "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "asot",
+    "id": "asot-2027-01-07",
+    "originalDate": "2027-01-07",
+    "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-07T19:00:00.000Z"
+  },
+  {
+    "show": "gdjb",
+    "id": "gdjb-2027-01-07",
+    "originalDate": "2027-01-07",
+    "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-07T17:00:00.000Z",
+    "streams": {
+      "gdjb": "https://www.markusschulz.com/gdjb.html"
+    }
+  },
+  {
+    "show": "ptr",
+    "id": "ptr-2027-01-07",
     "originalDate": "2027-01-07",
     "date": "2027-01-07",
     "number": null,
