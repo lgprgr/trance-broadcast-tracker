@@ -751821,8 +751821,129 @@
     "id": "prismatic-2026-12-25",
     "originalDate": "2026-12-25",
     "date": "2026-12-25",
-    "number": null,
-    "status": "EXPECTED"
+    "number": 51,
+    "status": "EXPECTED",
+    "title": "Episode 051",
+    "guid": "950c240f5878fe5b81fe1cfa",
+    "releasedAt": "2026-12-25T15:00:00.000Z",
+    "evidence": true,
+    "videoId": "S0V7ee-1cLw",
+    "broadcast": {
+      "videoId": "S0V7ee-1cLw"
+    },
+    "podcast": {
+      "url": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b2bc05d5b3ff3bf92a19426/media.mp3",
+      "guid": "950c240f5878fe5b81fe1cfa",
+      "durationSeconds": 3621
+    },
+    "tracklist": [
+      {
+        "artist": "Pagan & Kumi",
+        "title": "Weightless",
+        "startSeconds": 32
+      },
+      {
+        "artist": "EMMRSN",
+        "title": "Love Takes Me Higher",
+        "startSeconds": 264
+      },
+      {
+        "artist": "Modeā",
+        "title": "Sunshine (Sunrise Edits 01)",
+        "startSeconds": 414
+      },
+      {
+        "artist": "X CLUB. & KETTAMA",
+        "title": "Heaven Knows",
+        "startSeconds": 550
+      },
+      {
+        "artist": "Lynsey Moore, Kalou",
+        "title": "Capture Me",
+        "startSeconds": 702
+      },
+      {
+        "artist": "Andain vs. Rank 1",
+        "title": "Beautiful Airwave (Virtual Vault Mashup)",
+        "startSeconds": 951
+      },
+      {
+        "artist": "S3PPA",
+        "title": "THE MOMENT",
+        "startSeconds": 1174
+      },
+      {
+        "artist": "Grace x Paul Oakenfold",
+        "title": "Not Over Yet (Joe Hunt Remix)",
+        "startSeconds": 1425
+      },
+      {
+        "artist": "Tiësto, The Chainsmokers",
+        "title": "Split (Tomas Grey & Trenom Remix)",
+        "startSeconds": 1554
+      },
+      {
+        "artist": "Dominica",
+        "title": "Let You Go (Luch Rework)",
+        "startSeconds": 1657
+      },
+      {
+        "artist": "Magnus, Yuma, JEWELS, SOMMA, LE YORA",
+        "title": "EVERYTHING IN ITS RIGHT PLACE",
+        "startSeconds": 1832
+      },
+      {
+        "artist": "Einmusik & RA:PHA",
+        "title": "Losing My Mind",
+        "startSeconds": 1987
+      },
+      {
+        "artist": "Rayan Woods",
+        "title": "I Hope You Never",
+        "startSeconds": 2171
+      },
+      {
+        "artist": "BLOND:ISH, HAYLA",
+        "title": "Be Free",
+        "startSeconds": 2321
+      },
+      {
+        "artist": "The Killers",
+        "title": "Somebody Told Me (Solomun Remix)",
+        "startSeconds": 2443
+      },
+      {
+        "artist": "Entasia",
+        "title": "Believe In Love",
+        "startSeconds": 2623
+      },
+      {
+        "artist": "Duke Dumont",
+        "title": "Back 2 Basics (feat. EV)",
+        "startSeconds": 2759
+      },
+      {
+        "artist": "Plastic Boy",
+        "title": "Silver Bath (Daxson Remix)",
+        "startSeconds": 2907
+      },
+      {
+        "artist": "Ghost Jr",
+        "title": "All Night Long",
+        "startSeconds": 3095
+      },
+      {
+        "artist": "Deveraux",
+        "title": "One Time",
+        "startSeconds": 3285
+      },
+      {
+        "artist": "Don",
+        "title": "Falling Back",
+        "startSeconds": 3471
+      }
+    ],
+    "tracklistSource": "https://www.youtube.com/watch?v=S0V7ee-1cLw"
   },
   {
     "show": "prismatic",
@@ -751921,8 +752042,82 @@
     "id": "sunsets-2026-12-25",
     "originalDate": "2026-12-25",
     "date": "2026-12-25",
-    "number": null,
-    "status": "EXPECTED"
+    "number": 622,
+    "status": "EXPECTED",
+    "title": "Chicane Presents Sun:Sets Vol 622 (Soundtrack Selection Special)",
+    "special": true,
+    "edition": "Special",
+    "guid": "7d24c1c713306344d4ec06d2",
+    "releasedAt": "2026-12-25T10:00:00.000Z",
+    "evidence": true,
+    "podcast": {
+      "url": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
+      "guid": "7d24c1c713306344d4ec06d2",
+      "durationSeconds": 3634
+    },
+    "tracklist": [
+      {
+        "artist": "Ludwig Gorgansson",
+        "title": "Ithaca (Taken from The 2026 fin The Odyssey)"
+      },
+      {
+        "artist": "Tom Holkenborg",
+        "title": "Live Life (Taken from the Netflix Series White Lines)"
+      },
+      {
+        "artist": "Hans Zimmer",
+        "title": "Final Ascent (Taken from the film No Time To Die)"
+      },
+      {
+        "artist": "Slow Motion Memory Fade",
+        "title": "Variation I  (Taken from the Amazon series Carrie)"
+      },
+      {
+        "artist": "Haute & Freddy",
+        "title": "Do You Remember the Lilacs (Taken from the Amazon series Carrie)"
+      },
+      {
+        "artist": "Billy Boyd",
+        "title": "The Last Goodbye (Taken from The Hobbit: The Battle of the Five Armies)"
+      },
+      {
+        "artist": "Thomas Newman",
+        "title": "Curdle Cave (Taken From Lemony Snickets A Series of Unfortunate Events)"
+      },
+      {
+        "artist": "Lena Raine",
+        "title": "In Love With a Ghost - Golden Ridge (Golden Feather Remix) (Taken from the game Celeste)"
+      },
+      {
+        "artist": "Craig Armstrong",
+        "title": "Glasgow Love Theme (From Love Actually)"
+      },
+      {
+        "artist": "George FitzGerald & Lil Silva",
+        "title": "Roll Back (From the TV series Homecoming)"
+      },
+      {
+        "artist": "Kite String Tangle",
+        "title": "Given the Chance  (From the TV Series Teen Wolf)"
+      },
+      {
+        "artist": "Hilde Skaar",
+        "title": "Omen (From the film Nr. 24)"
+      },
+      {
+        "artist": "Jon Hopkins",
+        "title": "Feel First Life  (From the TV series the New Pope)"
+      },
+      {
+        "artist": "Daniel Pemberton",
+        "title": "Life is Reason (From the film Project Hail Mary)"
+      },
+      {
+        "artist": "John Williams",
+        "title": "Carol Of The Bells (From Home Alone)"
+      }
+    ],
+    "tracklistSource": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
   },
   {
     "show": "sunsets",
@@ -751984,6 +752179,22 @@
     "id": "ptr-2027-01-07",
     "originalDate": "2027-01-07",
     "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "prismatic",
+    "id": "prismatic-2027-01-08",
+    "originalDate": "2027-01-08",
+    "date": "2027-01-08",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "sunsets",
+    "id": "sunsets-2027-01-08",
+    "originalDate": "2027-01-08",
+    "date": "2027-01-08",
     "number": null,
     "status": "EXPECTED"
   }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T03:39:21.958Z",
+  "updatedAt": "2026-12-25T18:00:15.050Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -956349,8 +956349,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 205,
-      "totalTrackplays": 6069,
+      "totalEpisodes": 207,
+      "totalTrackplays": 6105,
       "tracks": [
         {
           "artist": "Markus Schulz",
@@ -970189,6 +970189,17 @@
           }
         },
         {
+          "artist": "Ghost Jr",
+          "title": "All Night Long",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Kasbo",
           "title": "All This Time",
           "plays": 1,
@@ -971372,6 +971383,17 @@
           }
         },
         {
+          "artist": "Duke Dumont",
+          "title": "Back 2 Basics (feat. EV)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "CRi & Jesse MacCormack",
           "title": "Back of My Mind",
           "plays": 1,
@@ -971504,6 +971526,17 @@
           }
         },
         {
+          "artist": "BLOND:ISH, HAYLA",
+          "title": "Be Free",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Ferry Corsten",
           "title": "Beautiful",
           "plays": 1,
@@ -971534,6 +971567,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Andain vs. Rank 1",
+          "title": "Beautiful Airwave (Virtual Vault Mashup)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -971732,6 +971776,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Entasia",
+          "title": "Believe In Love",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -973022,6 +973077,17 @@
           }
         },
         {
+          "artist": "Lynsey Moore, Kalou",
+          "title": "Capture Me",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Dusky",
           "title": "Careless",
           "plays": 1,
@@ -973052,6 +973118,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "John Williams",
+          "title": "Carol Of The Bells (From Home Alone)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
           }
         },
         {
@@ -974469,6 +974546,17 @@
           }
         },
         {
+          "artist": "Thomas Newman",
+          "title": "Curdle Cave (Taken From Lemony Snickets A Series of Unfortunate Events)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "DT8 Project",
           "title": "Cycles",
           "plays": 1,
@@ -975270,6 +975358,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Haute & Freddy",
+          "title": "Do You Remember the Lilacs (Taken from the Amazon series Carrie)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
           }
         },
         {
@@ -976863,6 +976962,17 @@
           }
         },
         {
+          "artist": "Magnus, Yuma, JEWELS, SOMMA, LE YORA",
+          "title": "EVERYTHING IN ITS RIGHT PLACE",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "KhoMha vs. Radiohead",
           "title": "Everything in its Right Place (KhoMha Edit)",
           "plays": 1,
@@ -977226,6 +977336,17 @@
           }
         },
         {
+          "artist": "Don",
+          "title": "Falling Back",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Because of Art",
           "title": "Falling For",
           "plays": 1,
@@ -977497,6 +977618,17 @@
           }
         },
         {
+          "artist": "Jon Hopkins",
+          "title": "Feel First Life  (From the TV series the New Pope)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "OTTAGON feat. TW3LVE",
           "title": "Feel It Coming",
           "plays": 1,
@@ -977626,6 +977758,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Hans Zimmer",
+          "title": "Final Ascent (Taken from the film No Time To Die)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
           }
         },
         {
@@ -978895,6 +979038,28 @@
           }
         },
         {
+          "artist": "Kite String Tangle",
+          "title": "Given the Chance  (From the TV Series Teen Wolf)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
+          "artist": "Craig Armstrong",
+          "title": "Glasgow Love Theme (From Love Actually)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Maarten De Jong pres. Black & Blue",
           "title": "Glow",
           "plays": 1,
@@ -979629,6 +979794,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "X CLUB. & KETTAMA",
+          "title": "Heaven Knows",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -980593,6 +980769,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Rayan Woods",
+          "title": "I Hope You Never",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -985651,6 +985838,17 @@
           }
         },
         {
+          "artist": "Lena Raine",
+          "title": "In Love With a Ghost - Golden Ridge (Golden Feather Remix) (Taken from the game Celeste)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Glowal & TH;EN",
           "title": "In My Blood",
           "plays": 1,
@@ -986352,6 +986550,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Ludwig Gorgansson",
+          "title": "Ithaca (Taken from The 2026 fin The Odyssey)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
           }
         },
         {
@@ -987191,6 +987400,17 @@
           }
         },
         {
+          "artist": "Dominica",
+          "title": "Let You Go (Luch Rework)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Meduza & GENESI & Aya Anne vs. Haroun Hickman & Rashid Ajami",
           "title": "Let's Be Freaks (Markus Schulz Mashup)",
           "plays": 1,
@@ -987254,6 +987474,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Daniel Pemberton",
+          "title": "Life is Reason (From the film Project Hail Mary)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
           }
         },
         {
@@ -987576,6 +987807,17 @@
           }
         },
         {
+          "artist": "Tom Holkenborg",
+          "title": "Live Life (Taken from the Netflix Series White Lines)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Tato Seco & Ignacio Hernández",
           "title": "Living Dead",
           "plays": 1,
@@ -987738,6 +987980,17 @@
           ],
           "perShow": {
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "Einmusik & RA:PHA",
+          "title": "Losing My Mind",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -988068,6 +988321,17 @@
           ],
           "perShow": {
             "abgt": 1
+          }
+        },
+        {
+          "artist": "EMMRSN",
+          "title": "Love Takes Me Higher",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -990458,6 +990722,17 @@
           }
         },
         {
+          "artist": "Grace x Paul Oakenfold",
+          "title": "Not Over Yet (Joe Hunt Remix)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "Holden & Thompson",
           "title": "Nothing (93 Returning Mix)",
           "plays": 1,
@@ -990854,6 +991129,17 @@
           }
         },
         {
+          "artist": "Hilde Skaar",
+          "title": "Omen (From the film Nr. 24)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Above & Beyond pres. OceanLab",
           "title": "On A Good Day [Above & Beyond Club Mix]",
           "plays": 1,
@@ -991082,6 +991368,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Deveraux",
+          "title": "One Time",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -993889,6 +994186,17 @@
           }
         },
         {
+          "artist": "George FitzGerald & Lil Silva",
+          "title": "Roll Back (From the TV series Homecoming)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Miss Monique & Glowal",
           "title": "Rollin'",
           "plays": 1,
@@ -995403,6 +995711,17 @@
         },
         {
           "artist": "Plastic Boy",
+          "title": "Silver Bath (Daxson Remix)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
+          "artist": "Plastic Boy",
           "title": "Silver Bath (Fish56Octagon Remix)",
           "plays": 1,
           "shows": [
@@ -995931,6 +996250,17 @@
           }
         },
         {
+          "artist": "The Killers",
+          "title": "Somebody Told Me (Solomun Remix)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
+          }
+        },
+        {
           "artist": "LASGO",
           "title": "Something (Funk Tribu Edit)",
           "plays": 1,
@@ -996357,6 +996687,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Tiësto, The Chainsmokers",
+          "title": "Split (Tomas Grey & Trenom Remix)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -997281,6 +997622,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "Modeā",
+          "title": "Sunshine (Sunrise Edits 01)",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -998341,6 +998693,17 @@
           }
         },
         {
+          "artist": "Billy Boyd",
+          "title": "The Last Goodbye (Taken from The Hobbit: The Battle of the Five Armies)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Orjan Nilsen",
           "title": "The Late Anthem (Way Too Late mix)",
           "plays": 1,
@@ -998470,6 +998833,17 @@
           ],
           "perShow": {
             "asot": 1
+          }
+        },
+        {
+          "artist": "S3PPA",
+          "title": "THE MOMENT",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
@@ -1000410,6 +1000784,17 @@
           }
         },
         {
+          "artist": "Slow Motion Memory Fade",
+          "title": "Variation I  (Taken from the Amazon series Carrie)",
+          "plays": 1,
+          "shows": [
+            "sunsets"
+          ],
+          "perShow": {
+            "sunsets": 1
+          }
+        },
+        {
           "artist": "Laucco",
           "title": "Velora Prime [One Forty Music]]",
           "plays": 1,
@@ -1001056,6 +1001441,17 @@
           ],
           "perShow": {
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Pagan & Kumi",
+          "title": "Weightless",
+          "plays": 1,
+          "shows": [
+            "prismatic"
+          ],
+          "perShow": {
+            "prismatic": 1
           }
         },
         {
