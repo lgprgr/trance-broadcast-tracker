@@ -206,3 +206,15 @@ test("January completes a December streak without changing December standings", 
   assert.match(read.highlights(song, false, eps[0]).markers[0][1], /148–150/);
   assert.match(read(song, false, eps[1]).facts[0][1], /148–150/);
 });
+
+test("without annual rankings, episode details retain labels, history and streaks without trophies", () => {
+  const episodes = [1, 2, 3].map(n => episode("one", n, [song], "2026-01-0" + n));
+  const describe = TranceInfo.create(episodes, null, "2026", { one: true });
+  const panel = describe(song, false, episodes[2]);
+  assert.equal(panel.label, song.label);
+  assert.equal(panel.firstPlay.date, episodes[0].date);
+  assert.equal(panel.summary, undefined);
+  assert.deepEqual(panel.rankings, []);
+  assert.deepEqual(describe.highlights(song, false, episodes[2]).markers.map(([kind]) => kind), ["hot"]);
+  assert.equal(describe(song, false), null);
+});

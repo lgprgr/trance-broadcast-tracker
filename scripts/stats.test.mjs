@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readEpisodes } from "./episode-files.mjs";
+import { aggregateStats } from "./credits.mjs";
 import "../shows.js";
 import "../stats.js";
 
 const stats = globalThis.TranceStats;
+const archive = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
 
 test("single-show rankings use the selected counts even with merging off", () => {
   const rows = stats.applyFilters([
@@ -107,8 +109,8 @@ test("a single visible remix retains the full version credit after show filterin
   assert.equal(stats.displayTitle(tracks[0]), tracks[0].title);
 });
 
-test("In And Out Of Love shows the sole remix in the 2020 combined standings", async () => {
-  const { years } = JSON.parse(await readFile(new URL("../data/stats.json", import.meta.url)));
+test("In And Out Of Love shows the sole remix in the 2020 combined standings", () => {
+  const { years } = aggregateStats(archive.filter(e => e.date.startsWith("2020")), "");
   const rows = stats.applyFilters(years[2020].tracks, { mergeRemixes: true });
   const song = rows.find(row => row.title === "In And Out Of Love" && row.artist.includes("Sharon"));
   assert.equal(stats.displayTitle(song), "In And Out Of Love (ilan Bluestone & Maor Levi Remix)");
@@ -166,10 +168,9 @@ test("show selection is projected before remix merging", () => {
   assert.deepEqual(filtered[0].shows, ["asot"]);
 });
 
-test("episode histories reconcile to annual Fiji counts in both remix modes", async () => {
-  const load = async name => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url)));
-  const episodes = await load("episodes");
-  const { years } = await load("stats");
+test("episode histories reconcile to annual Fiji counts in both remix modes", () => {
+  const episodes = archive.filter(e => e.tracklist.some(t => /fiji/i.test(t.title)));
+  const { years } = aggregateStats(episodes, "");
   for (const mergeRemixes of [true, false]) {
     let checked = 0;
     for (const [year, data] of Object.entries(years)) {

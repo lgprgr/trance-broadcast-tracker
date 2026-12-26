@@ -56,7 +56,7 @@ jobs:
         id: hashes
         working-directory: public
         run: |
-          echo "checksums=$(sha256sum data/{shows,episodes,stats,monitoring,video-display}.json monitoring.{html,js} monitor-model.js app.js shows.js stats.js | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "checksums=$(sha256sum data/{shows,monitoring,video-display}.json data/episodes_*.json monitoring.{html,js} monitor-model.js index.html app.js shows.js stats.js track-info.js | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.ARTIFACT_NAME }}

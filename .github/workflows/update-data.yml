@@ -43,7 +43,9 @@ jobs:
           REVIEW_BATCH: ${{ inputs.review_batch }}
         run: node scripts/apply-review.mjs
       - name: Preserve the approved archive for the unattended comparison
-        run: cp data/episodes.json "$RUNNER_TEMP/previous.json"
+        run: |
+          mkdir "$RUNNER_TEMP/previous"
+          cp data/episodes_*.json "$RUNNER_TEMP/previous/"
       - id: collect
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -53,7 +55,7 @@ jobs:
       - name: Test the proposed commit and verify the Pages data
         run: |
           npm test
-          bash scripts/stage-data.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/previous.json"
+          bash scripts/stage-data.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/previous"
       - name: Pass temporary video metadata to Pages and the next run
         uses: actions/upload-artifact@v7
         with:
@@ -64,7 +66,7 @@ jobs:
       - name: Commit refreshed data
         id: commit
         run: |
-          git add data/shows.json data/episodes.json data/stats.json data/monitoring.json
+          git add data/shows.json data/episodes_*.json data/monitoring.json
           if git diff --cached --quiet; then
             echo "No snapshot changes to publish."
             exit 0

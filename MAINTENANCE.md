@@ -2,16 +2,18 @@
 
 [Current publishers](MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Development and troubleshooting](docs/HANDOFF.md) · [Release history](CHANGELOG.md)
 
-The repository is the database. A fresh clone contains the archive, schedule, rankings and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
+The repository is the database. A fresh clone contains the archive, schedule, frozen rankings and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
 
 ## Where the data lives
 
 | File under `data/` | Authority |
 | --- | --- |
 | `shows.json` | Active shows, rules, category, `firstSlot`, `activatedAt` and legacy `coverage` boundaries. Contains no episode records. |
-| `episodes.json` | All episodes from the first scheduled slot to the historical archive. Add details, replays, credits, times and flags to the same record. Only uncancelled entries with tracklists count in rankings. |
-| `stats.json` | Generated per-year totals and per-show counts for exact versions. Always rebuild from episodes. |
+| `episodes_<id>.json` | One array per [registered show](shows.js), including `episodes_tatw.json` and `episodes_mi.json`. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
+| `stats.json` | Frozen snapshot. Keep it in Git only. [Generation is paused](#rebuild-statistics). |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
+
+Use the stable lowercase show ID in each filename. For example, all ASOT records belong in [episodes_asot.json](data/episodes_asot.json). The [file helpers](scripts/episode-files.mjs) combine the arrays in registry order for cross-show checks. A missing or unregistered file, a combined archive or a row belonging to another show blocks publication.
 
 ## Review status
 
@@ -37,23 +39,23 @@ In [Findings](https://lgprgr.github.io/trance-broadcast-tracker/monitoring.html#
 | --- | --- |
 | Verify this deviation | Accepts only that recording and direction or list source and count in the episode’s `verified`. The same observation remains under Verified with dates and count. Checks continue. A normal result closes it. A different exception needs its own decision. |
 | Mark this finding checked | Records the decision on the current issue in `monitoring.json`. Changed evidence, a recurrence after recovery or escalation reopens it. Maintenance failures require recovery. |
-| Review saved fields | Protects the selected values on an episode or track in `episodes.json`. Expand a credit to verify one field. This leaves the warning itself open unless you accept it separately. |
+| Review saved fields | Protects the selected values on an episode or track in its show file. Expand a credit to verify one field. This leaves the warning itself open unless you accept it separately. |
 | Edits | Shows corrections and original ID evidence. Select verified fields here too. Expected differences are logged quietly. Unsafe matches still warn. |
 | Undo | Removes the selected acceptance. A manual change and its evidence remain. |
 | Save missing episode details | Only for a missing, private or unplayable YouTube video. Fill blank title, guest or edition from independent evidence. These become public `manual` fields. Leave unknowns blank. This does not restore a recording or suppress an alert. |
 
 Select across pages, choose **Copy changes**, then open [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). Choose **Run workflow** on `main`, paste into **Review batch** and confirm once. The page cannot write. Selections survive tab changes within Monitoring until you clear or reload. Only repository writers can submit. A stale or invalid selection rejects the entire batch. Refresh after deployment.
 
-An authorized agent can apply the batch in a disposable copy or use the exact deviation flag from the staged report for the matching episode and follow the offline rebuild. Keep every unrelated flag. Never rewrite run history. Use the assisted backfill procedure for corrections.
+An authorized agent can apply the batch in a disposable copy or use the exact deviation flag from the staged report for the matching episode and [validate the edit](#validate-an-archive-edit). Keep every unrelated flag. Never rewrite run history. Use the assisted backfill procedure for corrections.
 
 ## Backfill or correct data
 
 1. Agree the show, dates, missing fields and allowed evidence. Start from current `main` in a [disposable copy](docs/HANDOFF.md#check-and-preview). Record the baseline commit. Work in small show/year batches. Keep research downloads and scratch files outside Git.
-2. Compare the publisher’s index with all entries in `episodes.json`. Include hidden slots, alternate parts, cancellations and skipped weeks. The query below lists existing work. A missing episode requires an independent coverage check. Review [known exceptions](#archive-notes) before assuming a gap.
+2. Compare the publisher’s index with all entries in the show’s file. Include hidden slots, alternate parts, cancellations and skipped weeks. The query below lists existing work. A missing episode requires an independent coverage check. Review [known exceptions](#archive-notes) before assuming a gap.
 3. Match by `id` for managed entries and by `show` plus `number ?? date` for legacy entries. Check the provider identity as well. Preserve the original local air date or podcast release day, even when uploaded later. A moved broadcast keeps its `originalDate` and ID. Use `number: null` for dated specials and GDJB. Keep `specialNumber` for display only.
 4. Fill gaps first. Compare sources manually when authorized. Check title, edition, guest boundaries, artist, version and label. Preserve order, genuine repeats, partial IDs, features and previous citations. Document conflicts separately. Keep unresolved credits as `ID`. A resolved ID retains `resolution.original` with artist and title, `resolution.sources` and ISO `resolution.checkedAt`.
 5. Save historical evidence in `sources`. Reserve `tracklistSource` for the designated official list. Preserve existing evidence. For an approved manual list on a managed slot without an official list, retain citations and protect the reviewed tracklist. Update that same record in place, remove any pending-only `hidden` flag and check the two future slots. Never duplicate it.
-6. Rebuild and check the candidate. Compare changed keys, credited positions, replay IDs, unresolved counts and annual totals against the baseline. Repeat the import in the copy and require no duplicate or unrelated changes. Update [coverage tests](scripts/archive.test.mjs) from verified evidence. Keep accepted changes and their tests together. Report reviewed ranges, exceptions and the next unreviewed item so work can resume.
+6. [Validate the edit](#validate-an-archive-edit). Compare changed keys, credited positions, replay IDs and unresolved counts against the baseline. Repeat the import in the copy and require no duplicate or unrelated changes. Update [coverage tests](scripts/archive.test.mjs) from verified evidence. Keep accepted changes and their tests together. Report reviewed ranges, exceptions and the next unreviewed item so work can resume.
 
 For example, find work for ASOT in 2026. Each result lists only the unverified scopes. Within each scope, skip individual verified fields and preserve manual edits.
 
@@ -65,7 +67,7 @@ jq -c --arg show asot --arg year 2026 '
   | map(. as $scope | select((($e.verified // []) | index($scope)) == null))
   | select(length > 0)
   | {key: ($e.id // $e.number // $e.date), date: $e.date, archived: ($e.tracklist != null), check: .}
-' data/episodes.json
+' data/episodes_asot.json
 ```
 
 ### Listening links and credits
@@ -75,22 +77,34 @@ jq -c --arg show asot --arg year 2026 '
 - Store supplied `startSeconds` as increasing, nonnegative whole seconds. Zero is valid. Preserve gaps. Check the matching recording and duration. Never transfer offsets across editions or estimate missing times. Historical credits can be useful without a replay.
 - Reuse [credit parsers](scripts/credits.mjs), [GDJB sections](scripts/gdjb.mjs) and [feed parsers](scripts/parsers.mjs) for candidate extraction. [matchMixcloud](scripts/recordings.mjs) mutates a working array of ASOT/ABGT candidates. Inspect every match. Unnumbered Group Therapy specials require independent evidence.
 
-## Rebuild statistics
+## Validate an archive edit
 
-After any approved archive or schedule edit, including a replay-only correction, run this **inside the disposable project copy**. Never hand-edit annual rows.
+After an approved archive or schedule edit, including a replay-only correction, update `shows.json` in the disposable copy. Keep `checkedAt` unchanged because a manual edit does not check publishers. Run the checks there and again after transferring just the reviewed files.
 
 ```sh
-node scripts/rebuild-stats.mjs data
+node --input-type=module <<'JS'
+import { readFileSync, writeFileSync } from "node:fs";
+const file = "data/shows.json";
+const manifest = JSON.parse(readFileSync(file, "utf8"));
+manifest.updatedAt = new Date().toISOString();
+writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n");
+JS
 npm test
 node scripts/check-data.mjs
 bash scripts/stage-data.sh "$(mktemp -d)"
 ```
 
-The [offline command](scripts/rebuild-stats.mjs) validates the proposed snapshot and writes only `stats.json` and `shows.json` with a shared new `updatedAt`. It preserves `checkedAt` and makes no requests. If interrupted, discard the incomplete copy and rerun from the reviewed edits. Review and transfer only intended files, then repeat the checks. The writer’s optional previous-archive argument enforces unattended protections and will reject intentional manual changes to protected fields.
+For unattended collection only, pass the directory of previous show files as the second staging argument. This enforces historical and field protections. Use the approved state after any review batch as the baseline.
+
+## Rebuild statistics
+
+**Paused.** Leave `data/stats.json` unchanged during backfills, review, collection and deployment. It can be older than the archive. Pages omits it. The tracker hides annual rankings and trophies. Episode labels, first plays and streaks still come from tracklists. Tests exercise ranking rules in memory and the offline command on disposable fixtures.
+
+Keep the [offline generator](scripts/rebuild-stats.mjs) for a future approved rebuild. In a disposable copy, `node scripts/rebuild-stats.mjs data` reads every show file, validates the archive and writes only `stats.json` and `shows.json` with a shared new `updatedAt`. It preserves `checkedAt`. Rebuilding alone does not resume publication. Before resuming, agree the design, restore validation against current episodes, connect the writer, Pages and browser, and retest the following rules.
 
 - [aggregateStats](scripts/credits.mjs) counts non-cancelled episodes by stored year, plus empty rows for the snapshot year and following year if needed. Count repeats and IDs. Preserve standard ASOT themes in place but exclude them from play counts. FSOE station intros/outros are removed during parsing. Named Year Mix pieces count.
 - [stats.js](stats.js) shares exact artist/title identity, including the symbol-only title fallback. An ID belongs to its original episode and one-based position. Verify that per-show counts sum to each row, that annual plays equal counted positions and that other years stay unchanged. An older debut can change later badges.
-- The browser applies show filters, optional remix grouping, minimum plays and search. Test exact and grouped histories, ties, labels and [badge rules](README.md#what-the-badges-mean). A change to presentation alone needs no archive rewrite.
+- The retained ranking code applies show filters, optional remix grouping, minimum plays and search. Test exact and grouped histories, ties, labels and [badge rules](README.md#what-the-badges-mean). Trophies need a top-three rank and at least three plays. A change to presentation alone needs no archive rewrite.
 
 ## Archive notes
 

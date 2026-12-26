@@ -11,7 +11,6 @@ import { refreshVideos } from "./video-refresh.mjs";
 import { readDisplay } from "./video-display.mjs";
 import { youtube, gdjb, podcast, replay, articles, primary } from "./providers.mjs";
 import { updateSnapshot } from "./snapshot-files.mjs";
-import { aggregateStats } from "./credits.mjs";
 
 // Keep the publisher order. A reviewed credit may survive at its own position.
 const publishedFields = ({ manual, verified, resolution, ...fields }) => fields;
@@ -200,12 +199,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
   await report.step("youtube-refresh", () => refreshVideos(snapshot, client, report, observed));
   report.changes(before, contexts.flatMap(c => c.entries));
   const changed = original !== JSON.stringify(shows.shows) || report.run.changes.length > 0;
-  await report.step("statistics", () => {
-    if (changed) {
-      shows.updatedAt = shows.checkedAt = iso(now);
-      snapshot.stats = aggregateStats(episodes, shows.updatedAt);
-    }
-  });
+  if (changed) shows.updatedAt = shows.checkedAt = iso(now);
   return { changed };
 }
 
@@ -214,7 +208,7 @@ export async function mainUpdate({ directory = "./data", now = new Date(), fetch
   const client = requests(fetchImpl, apiKey, pause);
   let report = new Monitor({}, now, config, env);
   try {
-    const result = await updateSnapshot(directory, { aggregateStats }, async snapshot => {
+    const result = await updateSnapshot(directory, async snapshot => {
       report = new Monitor(snapshot.monitoring ?? {}, now, config, env);
       const display = readDisplay(directory, snapshot.monitoring?.videoDigest, now);
       if (!display) report.issue("display", "workflow", "youtube-refresh");

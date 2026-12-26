@@ -8,7 +8,6 @@ import { requests, SourceError } from "./request.mjs";
 import { parseFeed, rssTracks, parseNotes, articleTracks } from "./parsers.mjs";
 import { youtube, videoItem, gdjb } from "./providers.mjs";
 import { collect, saveTracklist } from "./main-update.mjs";
-import { aggregateStats } from "./update-data.mjs";
 
 const start = new Date("2026-12-20T15:00:00Z");
 const later = days => new Date(+start + days * day);
@@ -184,7 +183,7 @@ test("official descriptions and articles retain only their supplied times, inclu
 
 
 function fixture() {
-  const snapshot = { shows: { shows: [], updatedAt: iso(start) }, episodes: [], stats: aggregateStats([], iso(start)) };
+  const snapshot = { shows: { shows: [], updatedAt: iso(start) }, episodes: [] };
   let previous = {};
   return { snapshot, async run(now, fetchImpl = empty) {
     const report = new Monitor(previous, now);
@@ -297,8 +296,9 @@ test("RSS first, then YouTube and a replacement yield one play history, official
   assert.equal(entry.podcast.url, audio);
   assert.equal(entry.tracklist[1].startSeconds, 60);
   assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 1);
-  assert.equal(snapshot.stats.years["2026"].totalTrackplays, 12);
-  assert.equal(TranceStats.playHistory(snapshot.episodes, "2026", snapshot.stats.years["2026"].tracks[0]).length, 1);
+  assert.ok(!("stats" in snapshot));
+  const row = { ...entry.tracklist[0], perShow: { resonation: 1 } };
+  assert.equal(TranceStats.playHistory(snapshot.episodes, "2026", row).length, 1);
 });
 
 test("monitor counts distinct executions, isolates failures, records recovery and prunes only old details", async () => {
@@ -442,12 +442,11 @@ test("a missing prepared slot is repairable at startup and mandatory before prom
   await run(start);
   const show = snapshot.shows.shows.find(s => s.id === "prismatic");
   const [missing] = snapshot.episodes.splice(snapshot.episodes.findLastIndex(e => e.show === show.id), 1);
-  const checks = { aggregateStats };
-  assert.throws(() => validateSnapshot(snapshot, checks), /Missing prepared slots/);
-  validateSnapshot(snapshot, { ...checks, repairSchedule: true });
+  assert.throws(() => validateSnapshot(snapshot), /Missing prepared slots/);
+  validateSnapshot(snapshot, { repairSchedule: true });
   await run(start);
   assert.deepEqual(snapshot.episodes.at(-1), missing);
-  validateSnapshot(snapshot, checks);
+  validateSnapshot(snapshot);
   assert.equal((await run(start)).result.changed, false);
 });
 
@@ -698,15 +697,15 @@ test("all ten shows import only the configured official list, then repeat withou
     assert.equal(!!e.broadcast, !!sources[e.show].channel);
     assert.equal(!!e.podcast, !!sources[e.show].feed);
   }
-  validateSnapshot(snapshot, { aggregateStats });
-  assert.equal(snapshot.stats.years[2026].totalTrackplays, 120);
+  validateSnapshot(snapshot);
+  assert.ok(!("stats" in snapshot));
   assert.equal((await run(later(6), request)).result.changed, false);
   assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 10);
   const wrong = structuredClone(snapshot);
   wrong.episodes[0].verified = ["typo"];
-  assert.throws(() => validateSnapshot(wrong, { aggregateStats }), /Invalid verified/);
+  assert.throws(() => validateSnapshot(wrong), /Invalid verified/);
   wrong.episodes[0].verified = ["tracklist"];
-  assert.throws(() => validateSnapshot(wrong, { aggregateStats }, snapshot.episodes), /Changed verified/);
+  assert.throws(() => validateSnapshot(wrong, { previous: snapshot.episodes }), /Changed verified/);
 });
 
 test("one missing YouTube credential yields a single alert and recovers on the next successful read", async () => {

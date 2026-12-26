@@ -139,6 +139,7 @@
     // Keep earlier plays for cross-year streaks and debuts. Later broadcasts
     // must not change a closed year's final streaks or supply future labels.
     function standings(merged) {
+      if (!tracks) return new Map();
       const rows = applyFilters(tracks, { selectedShows, hideIds: true, mergeRemixes: merged });
       return new Map(ranked(rows).map(row => [trackKey(row, merged), row]));
     }
@@ -187,12 +188,16 @@
       }
       const key = trackKey(track);
       const row = grouped ? groups.get(trackKey(track, true)) : versions.get(key);
-      if (!row) return null;
+      // During the rankings pause, episode facts come directly from plays.
+      if (!row && (tracks || !episode || grouped)) return null;
       const rankings = rankingsFor(track, grouped);
-      const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
-      const total = year + " · " + row.plays + (row.plays === 1 ? " play" : " plays");
-      const summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
-        : total + " · " + counts.join(" · ");
+      let summary;
+      if (row) {
+        const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
+        const total = year + " · " + row.plays + (row.plays === 1 ? " play" : " plays");
+        summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
+          : total + " · " + counts.join(" · ");
+      }
       if (grouped) return { summary, rankings, facts: [["versions", row.variants.length +
         " versions · Select a version for its details."]] };
 

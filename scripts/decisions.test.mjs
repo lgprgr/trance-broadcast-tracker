@@ -15,7 +15,7 @@ const videoId = "video123456";
 const ref = digest(videoId);
 const reviewed = (snapshot, ...rows) => applyBatch(snapshot, JSON.stringify(rows));
 
-test("one episode store drives upcoming, live, pending and listed views without a second write", () => {
+test("one episode record drives upcoming, live, pending and listed views without a second write", () => {
   const shows = [{ id: "asot" }, { id: "prismatic" }];
   const episodes = [];
   for (const show of shows) prepare(show, episodes, now);

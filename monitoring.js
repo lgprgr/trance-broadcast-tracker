@@ -1,4 +1,4 @@
-import "./shows.js";
+import "./shows.js?v=2";
 import { activity, category, forecast, groupRun, nextSlot } from "./monitor-model.js";
 
 const repo = "lgprgr/trance-broadcast-tracker";
@@ -88,7 +88,8 @@ const tag = (label, style = "") => node("span", label, "tag " + style);
 const number = n => n == null ? "—" : n.toLocaleString();
 const rule = () => node("div", null, "rule");
 const published = id => data.series.find(s => s.id === id);
-let data, run, archive;
+let data, run;
+const archives = new Map();
 const decisionKey = row => JSON.stringify(row.slice(1, 3));
 function select(row, label, on) {
   const id = decisionKey(row);
@@ -157,10 +158,13 @@ function fieldValue(row, name) {
   if (["releasedAt","startsAt","endsAt","actualStart","actualEnd"].includes(name)) return time(row[name]);
   return String(row[name]);
 }
-async function episodeIndex() {
-  if (!archive) archive = get("./data/episodes.json?v=" + encodeURIComponent(data.record)).then(rows =>
-    new Map(rows.map(e => [e.id ?? e.show + "-" + (e.number ?? e.date), e])));
-  return archive;
+async function episodeIndex(id) {
+  if (!archives.has(id)) {
+    const url = "./data/" + TranceShows.episodeFile(id) + "?v=" + encodeURIComponent(data.record);
+    archives.set(id, get(url).then(rows => new Map(TranceShows.checkedEpisodes(id, rows)
+      .map(e => [e.id ?? e.show + "-" + (e.number ?? e.date), e]))));
+  }
+  return archives.get(id);
 }
 function fieldChoices(i, record) {
   const grid = node("div", null, "choices");
@@ -177,7 +181,7 @@ function fieldChoices(i, record) {
 async function savedFields(target, i) {
   target.textContent = "Loading the saved entry…";
   try {
-    const entry = (await episodeIndex()).get(i.episode);
+    const entry = (await episodeIndex(i.show)).get(i.episode);
     const record = i.position ? entry.tracklist[i.position - 1] : entry;
     const content = node("div");
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(record)));
@@ -229,7 +233,7 @@ async function savedFields(target, i) {
     }
     target.replaceChildren(content);
   } catch {
-    archive = null;
+    archives.delete(i.show);
     target.textContent = "The saved entry could not be loaded. Refresh before reviewing it.";
   }
 }
@@ -586,11 +590,11 @@ function ticketDetails(i) {
       ["Last success",prior ? time(prior.start,true) : null],["Podcast feed",feed ? outcome[feed.outcome] : null],
       ["Candidates", i.candidates?.join(", ")],["Recording ID",i.videoId],
       ["Track positions",trackPositions(i)],["From",i.from ? date(i.from) : null],["Until",i.to ? date(i.to) : null],
-      ["Episode", i.episode || null],["Decision",i.flag ? "episodes.json · verified" : i.stamp && i.level !== "maintenance" ? "monitoring.json · finding" : null]));
+      ["Episode", i.episode || null],["Decision",i.flag ? TranceShows.episodeFile(i.show) + " · verified" : i.stamp && i.level !== "maintenance" ? "monitoring.json · finding" : null]));
   } else {
     const kept = run.checks?.some(c => c.episode === i.episode && c.outcome === "adapted" &&
       (!i.position || c.positions?.includes(i.position)));
-    box.append(node("p", "episodes.json · " + i.episode,"muted"));
+    box.append(node("p", TranceShows.episodeFile(i.show) + " · " + i.episode,"muted"));
     if (i.fields && kept) box.append(node("p","Publisher differs. Saved edit kept.","assisted"));
   }
   box.append(sourceLinks(i));
@@ -615,13 +619,13 @@ function ticketCells(i) {
   const fields = i.fields?.length ? i.fields : i.original ? ["artist","title"] : i.confirmed;
   const value = node("span","Loading…"), prior = node("span",i.fields ? "Not recorded" : "—");
   // Resolve visible rows only. Full credits and source text stay out of the diagnostics file.
-  episodeIndex().then(entries => {
+  episodeIndex(i.show).then(entries => {
     const entry = entries.get(i.episode);
     const row = i.position ? entry.tracklist[i.position-1] : entry;
     value.replaceChildren(...fields.map(f => node("div",fieldValue(row,f))));
     const original = row.resolution?.original;
     if (original) prior.textContent = original.artist + " – " + original.title;
-  }).catch(() => { archive = null; value.textContent = "Refresh to load"; });
+  }).catch(() => { archives.delete(i.show); value.textContent = "Refresh to load"; });
   return [subject,stack(node("span",i.original ? "ID resolved" : i.fields ? "Edited" : "Verified",i.fields ? "assisted" : "healthy"),
     fields.map(human).join(", ")),value,prior,i.checkedAt ? time(i.checkedAt,true) : "—",
     i.confirmed.length ? node("span",i.confirmed.map(human).join(", "),"healthy") : "Unverified"];

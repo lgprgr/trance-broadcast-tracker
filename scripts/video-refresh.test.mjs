@@ -9,7 +9,6 @@ import { refreshVideos } from "./video-refresh.mjs";
 import { readDisplay, displayFile, displayDigest } from "./video-display.mjs";
 import { requests } from "./request.mjs";
 import { collect } from "./main-update.mjs";
-import { aggregateStats } from "./update-data.mjs";
 
 const start = new Date("2026-12-20T17:17:00Z");
 const at = days => new Date(+start + day * days);
@@ -173,8 +172,8 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
   assert.deepEqual(snapshot.episodes[1], before.episodes[1]);
 });
 
-test("the main collector shares the current lookup and keeps API presentation out of all four saved files", async () => {
-  const snapshot = { episodes: [], shows: { shows: [], updatedAt: iso(start) }, stats: aggregateStats([], iso(start)) };
+test("the main collector shares the current lookup and keeps API presentation out of the stored snapshot", async () => {
+  const snapshot = { episodes: [], shows: { shows: [], updatedAt: iso(start) } };
   const videoId = video(709);
   const time = iso(new Date("2026-12-25T19:00Z"));
   let prior = {}, current = [], count = 0;
@@ -213,7 +212,7 @@ test("the main collector shares the current lookup and keeps API presentation ou
   assert.equal(count, 3);
   assert.equal(snapshot.episodes.find(e => e.tracklist).broadcast.videoId, videoId);
   assert.equal(snapshot.episodes.find(e => e.tracklist).tracklist.length, 12);
-  assert.equal(snapshot.stats.years[2026].totalTrackplays, 12);
+  assert.ok(!("stats" in snapshot));
 });
 
 test("display files are optional, integrity checked, allowlisted and time limited", async t => {

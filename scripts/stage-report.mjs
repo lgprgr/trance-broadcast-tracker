@@ -8,10 +8,20 @@ import { choices, reviews, recording, creditFields } from "./decisions.mjs";
 import { applyVerification, minutesFor, trackRange } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { readDisplay, displayDigest, displayFile } from "./video-display.mjs";
+import { readEpisodes, splitEpisodes } from "./episode-files.mjs";
 
 const directory = process.argv[2];
 const file = join(directory, "shows.json");
-const manifest = JSON.parse(readFileSync(file, "utf8"));
+const manifest = JSON.parse(readFileSync("data/shows.json", "utf8"));
+const archive = readEpisodes("data");
+const files = splitEpisodes(archive);
+manifest.episodeDigests = {};
+for (const id of Object.keys(TranceShows.shows)) {
+  const name = TranceShows.episodeFile(id);
+  const json = JSON.stringify(files[name]);
+  manifest.episodeDigests[id] = createHash("sha256").update(json).digest("hex");
+  writeFileSync(join(directory, name), json + "\n");
+}
 const report = existsSync("data/monitoring.json") ?
   JSON.parse(readFileSync("data/monitoring.json", "utf8")) : { runs: [], issues: [] };
 validateReport(report);
@@ -23,7 +33,6 @@ delete report.videoDigest;
 writeFileSync(displayFile(directory), JSON.stringify(display));
 if (display.length) manifest.videoDigest = displayDigest(display);
 if (report.lastSave && Date.parse(report.lastSave) > Date.parse(manifest.checkedAt)) manifest.checkedAt = report.lastSave;
-const archive = JSON.parse(readFileSync(join(directory, "episodes.json"), "utf8"));
 const entries = new Map(archive.map(e => [key(e), e]));
 for (const issue of report.issues) {
   const entry = entries.get(issue.episode);
@@ -65,6 +74,5 @@ report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id,
     waiting: open.filter(e => TranceSchedule.reference(e) <= asOf).length };
 });
 validateReport(report);
-manifest.episodeDigest = createHash("sha256").update(JSON.stringify(archive)).digest("hex");
 writeFileSync(file, JSON.stringify(manifest) + "\n");
 writeFileSync(join(directory, "monitoring.json"), JSON.stringify(report) + "\n");

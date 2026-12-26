@@ -7,7 +7,7 @@ import { verification } from "./ranges.mjs";
 import { canAcknowledge, evidence, missingFields, recordFields, recording, recordStamp } from "./decisions.mjs";
 import { validateReport } from "./monitor.mjs";
 import { validateSnapshot } from "./snapshot.mjs";
-import { aggregateStats } from "./credits.mjs";
+import { changedFiles, parseEpisodes, readEpisodeFiles } from "./episode-files.mjs";
 
 export function applyBatch(snapshot, text) {
   if (!text || text.length > 60000) throw Error("Invalid size");
@@ -72,18 +72,17 @@ export function applyBatch(snapshot, text) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const files = ["episodes", "shows", "stats", "monitoring"];
-    const snapshot = Object.fromEntries(files.map(name =>
-      [name, JSON.parse(readFileSync("data/" + name + ".json", "utf8"))]));
-    validateSnapshot(snapshot, { aggregateStats });
+    const original = readEpisodeFiles("data");
+    original["shows.json"] = readFileSync("data/shows.json", "utf8");
+    const snapshot = { shows: JSON.parse(original["shows.json"]), episodes: parseEpisodes(original),
+      monitoring: JSON.parse(readFileSync("data/monitoring.json", "utf8")) };
+    validateSnapshot(snapshot);
     validateReport(snapshot.monitoring);
     const count = applyBatch(snapshot, process.env.REVIEW_BATCH);
     validateReport(snapshot.monitoring);
     snapshot.shows.updatedAt = new Date().toISOString();
-    snapshot.stats = aggregateStats(snapshot.episodes, snapshot.shows.updatedAt);
-    validateSnapshot(snapshot, { aggregateStats });
-    for (const name of ["episodes", "stats", "shows"])
-      writeFileSync("data/" + name + ".json", JSON.stringify(snapshot[name], null, 2) + "\n");
+    validateSnapshot(snapshot);
+    for (const [file, text] of changedFiles(snapshot, original)) writeFileSync("data/" + file, text);
     writeFileSync("data/monitoring.json", JSON.stringify(snapshot.monitoring) + "\n");
     console.log("Validated", count, "review decisions. Publication follows normal collection checks.");
   } catch {

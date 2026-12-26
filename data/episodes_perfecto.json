@@ -1,0 +1,78 @@
+[
+  {
+    "show": "perfecto",
+    "id": "perfecto-2026-12-24",
+    "originalDate": "2026-12-24",
+    "date": "2026-12-24",
+    "number": 843,
+    "status": "EXPECTED",
+    "title": "Planet Perfecto Podcast 843 ft. Paul Oakenfold",
+    "guid": "358babd799c6bec1f8cb8051",
+    "releasedAt": "2026-12-24T08:00:00.000Z",
+    "evidence": true,
+    "podcast": {
+      "url": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_843.mp3?dest-id=13439",
+      "guid": "358babd799c6bec1f8cb8051",
+      "durationSeconds": 3480
+    },
+    "tracklist": [
+      {
+        "artist": "Paul Oakenfold",
+        "title": "Radio 1 Essential Mix, Live from Gatecrasher, Lotherton Hall - Jun 19, 1999"
+      },
+      {
+        "artist": "Planet Perfecto feat Grace",
+        "title": "Not Over Yet '99 (Breeder's It Is Now Remix)"
+      },
+      {
+        "artist": "Space Manoeuvres",
+        "title": "Stage One (Tilt 'Apollo 11' Remix)"
+      },
+      {
+        "artist": "Ambassador",
+        "title": "The Fade (Fade Mix)"
+      },
+      {
+        "artist": "Mara",
+        "title": "One (Hamel Implant Remix)"
+      },
+      {
+        "artist": "The Space Brothers",
+        "title": "Forgiven (I Feel Your Love) (Origin Mix)"
+      },
+      {
+        "artist": "Mauro Picotto",
+        "title": "Lizard (Gonna Get You) (Megavoices Mix - Tall Paul Edit)"
+      },
+      {
+        "artist": "Jon Vesta",
+        "title": "Gull"
+      },
+      {
+        "artist": "Tekknova",
+        "title": "Last Trip To Paradise"
+      },
+      {
+        "artist": "Art of Trance",
+        "title": "Madagascar (Ferry Corsten Remix)"
+      }
+    ],
+    "tracklistSource": "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
+  },
+  {
+    "show": "perfecto",
+    "id": "perfecto-2026-12-31",
+    "originalDate": "2026-12-31",
+    "date": "2026-12-31",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "perfecto",
+    "id": "perfecto-2027-01-07",
+    "originalDate": "2027-01-07",
+    "date": "2027-01-07",
+    "number": null,
+    "status": "EXPECTED"
+  }
+]

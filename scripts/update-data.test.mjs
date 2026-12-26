@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { episodeFiles, readEpisodes, splitEpisodes } from "./episode-files.mjs";
 import { validateSnapshot } from "./snapshot.mjs";
 import { article, chapters } from "./fixtures.mjs";
 import { aggregateStats, fetchASOTEpisode, parseABGTTracklist, parseTracklist, updateData } from "./update-data.mjs";
@@ -195,7 +196,12 @@ test("identical IDs retain individual play histories across positions and dated 
 async function snapshotFixture(t) {
   const directory = await mkdtemp(join(tmpdir(), "tracker-candidate-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const save = (file, value) => writeFile(join(directory, file + ".json"), JSON.stringify(value));
+  const save = async (name, value) => {
+    if (name !== "episodes") return writeFile(join(directory, name + ".json"), JSON.stringify(value));
+    for (const [file, rows] of Object.entries(splitEpisodes(value))) {
+      await writeFile(join(directory, file), JSON.stringify(rows));
+    }
+  };
   const updatedAt = "2025-01-09T20:00:00Z";
   const shows = [
     ["asot", 1206, "2025-01-02", "2025-01-09"],
@@ -211,9 +217,9 @@ async function snapshotFixture(t) {
   const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
     tracklist: [{ artist: "DJ", title: "First" }] }));
   episodes.push({ ...episodes[3], date: "2025-01-02" });
-  const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes, stats: aggregateStats(episodes, updatedAt) };
+  const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes };
   for (const [name, data] of Object.entries(snapshot)) await save(name, data);
-  const read = async name => JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
+  const read = async name => name === "episodes" ? readEpisodes(directory) : JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
   const run = (time, fetchImpl) => updateData({ directory, fetchImpl, env: {}, apiKey: "fixture", pause: async () => {}, now: new Date("2025-01-" + time + "Z") });
   return { directory, save, read, run, snapshot };
 }
@@ -238,7 +244,7 @@ test("offline rebuild validates edits before writing and preserves the last sour
   assert.deepEqual(shows, { ...snapshot.shows, updatedAt: stats.updatedAt });
   assert.deepEqual(stats, aggregateStats(episodes, shows.updatedAt));
   assert.deepEqual(await read("episodes"), episodes);
-  assert.deepEqual((await fs.readdir(directory)).sort(), ["episodes.json", "shows.json", "stats.json"]);
+  assert.deepEqual((await fs.readdir(directory)).sort(), [...episodeFiles, "shows.json", "stats.json"].sort());
 
   episodes[0].verified = ["invalid"];
   await save("episodes", episodes);
@@ -250,7 +256,7 @@ test("offline rebuild validates edits before writing and preserves the last sour
 test("the command-line entry point completes a disposable Actions run", async t => {
   const { directory } = await snapshotFixture(t);
   await fs.mkdir(join(directory, "data"));
-  for (const file of ["episodes.json", "stats.json", "shows.json"]) {
+  for (const file of [...episodeFiles, "shows.json"]) {
     await fs.rename(join(directory, file), join(directory, "data", file));
   }
   const preload = join(directory, "offline.mjs");
@@ -273,20 +279,24 @@ test("the command-line entry point completes a disposable Actions run", async t 
 });
 
 test("activation, a late article, then a monitoring-only run preserve versions", async t => {
-  const { read, run, snapshot } = await snapshotFixture(t);
+  const { read, save, run, snapshot } = await snapshotFixture(t);
+  const frozen = { updatedAt: "old", years: {} };
+  await save("stats", frozen);
   const late = await run("09T23:00", unpublished);
   assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
   assert.equal((await read("shows")).shows.length, 10);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length);
   assert.equal((await run("10T23:00", published)).changed, true);
-  const stats = await read("stats");
-  assert.equal(stats.updatedAt, "2025-01-10T23:00:00.000Z");
+  const version = (await read("shows")).updatedAt;
+  assert.equal(version, "2025-01-10T23:00:00.000Z");
+  assert.deepEqual(await read("stats"), frozen);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length + 1);
   const quiet = await run("10T23:30", published);
   assert.equal(quiet.changed, false);
-  assert.deepEqual(await read("stats"), stats);
-  assert.equal((await read("shows")).updatedAt, stats.updatedAt);
+  assert.deepEqual(await read("stats"), frozen);
+  assert.equal((await read("shows")).updatedAt, version);
+  assert.ok(!quiet.run.steps.some(step => step.name === "statistics"));
   assert.equal((await read("monitoring")).lastSave, "2025-01-10T23:30:00.000Z");
 });
 
@@ -303,10 +313,10 @@ test("an outage is reported while delayed lists stay pending and healthy changes
   const partial = await run("10T01:00", published);
   assert.equal(partial.changed, true);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length + 1);
-  assert.equal((await read("episodes")).filter(e => e.tracklist).at(-1).number, 1207);
+  assert.equal((await read("episodes")).filter(e => e.show === "asot" && e.tracklist).at(-1).number, 1207);
 });
 
-test("a stale schedule stops before requests, and failed promotion restores all three files for retry", async t => {
+test("a stale schedule stops before requests, and failed promotion restores all show files for retry", async t => {
   t.mock.method(console, "warn", () => {});
   const { save, read, run, snapshot } = await snapshotFixture(t);
   const { episodes, shows } = snapshot;
@@ -317,12 +327,12 @@ test("a stale schedule stops before requests, and failed promotion restores all 
   const request = t.mock.fn(published);
   await assert.rejects(run("10T23:00", request), /Schedule disagrees.*asot/);
   assert.equal(request.mock.callCount(), 0);
-  assert.deepEqual((await read("episodes")).at(-1), enriched);
+  assert.deepEqual((await read("episodes")).find(e => e.number === 1207), enriched);
   await save("episodes", episodes);
 
   const { rename } = fs;
   const failure = t.mock.method(fs, "rename", (from, to) => {
-    if (to.endsWith("/stats.json")) throw Error("Simulated write failure");
+    if (to.endsWith("/shows.json")) throw Error("Simulated write failure");
     return rename(from, to);
   });
   await assert.rejects(run("10T23:00", published), /Simulated write failure/);
@@ -339,11 +349,7 @@ test("the snapshot gate accepts breaks, parts and moved broadcasts but rejects g
   const { episodes } = snapshot;
   episodes.push({ ...episodes[0], number: null, date: "2024-12-26", title: "ASOT 1205 · Part 2" },
     { ...episodes[0], number: 1205, date: "2024-12-19" }, { ...episodes[0], number: 1204, date: "2024-12-12" });
-  function check(data) {
-    data.stats = aggregateStats(data.episodes, data.shows.updatedAt);
-    validateSnapshot(data, { aggregateStats });
-  }
-  check(snapshot);
+  validateSnapshot(snapshot);
   for (const [mutate, error] of [
     [(_, rows) => rows.splice(-2, 1), /Missing asot 1205/],
     [(_, rows) => rows.at(-2).date = rows[0].date, /Duplicate air date.*asot 1205/],
@@ -360,17 +366,18 @@ test("the snapshot gate accepts breaks, parts and moved broadcasts but rejects g
   ]) {
     const copy = structuredClone(snapshot);
     mutate(copy.shows.shows[0], copy.episodes);
-    assert.throws(() => check(copy), error);
+    assert.throws(() => validateSnapshot(copy), error);
   }
 });
 
 test("the pre-push check rejects rewriting a historical list", async t => {
-  const { directory, save, snapshot: { episodes, shows: { updatedAt } } } = await snapshotFixture(t);
-  await save("previous", episodes);
+  const { directory, save, snapshot: { episodes } } = await snapshotFixture(t);
+  const previous = join(directory, "previous");
+  await fs.mkdir(previous);
+  for (const file of episodeFiles) await fs.copyFile(join(directory, file), join(previous, file));
   async function check() {
     await save("episodes", episodes);
-    await save("stats", aggregateStats(episodes, updatedAt));
-    return spawnSync(process.execPath, ["scripts/check-data.mjs", directory, join(directory, "previous.json")],
+    return spawnSync(process.execPath, ["scripts/check-data.mjs", directory, previous],
       { encoding: "utf8" });
   }
   const tracks = episodes[2].tracklist;
@@ -428,7 +435,7 @@ test("overlapping collection and a concurrent human edit cannot overwrite the wo
   await assert.rejects(writer, /Changed during collection/);
   assert.equal((await read("shows")).shows[0].name, "Edited during collection");
   assert.deepEqual(await read("episodes"), snapshot.episodes);
-  assert.deepEqual(await read("stats"), snapshot.stats);
+  await assert.rejects(read("stats"), { code: "ENOENT" });
   await assert.rejects(read("monitoring"), { code: "ENOENT" });
   assert.equal((await run("10T23:00", published)).changed, true);
   assert.equal((await read("shows")).shows[0].name, "Edited during collection");
@@ -437,7 +444,7 @@ test("overlapping collection and a concurrent human edit cannot overwrite the wo
 test("a failed final report replacement rolls the candidate back to the last complete save", async t => {
   const { run, read } = await snapshotFixture(t);
   await run("09T23:00", unpublished);
-  const files = ["episodes", "stats", "shows", "monitoring", "video-display"];
+  const files = ["episodes", "shows", "monitoring", "video-display"];
   const original = await Promise.all(files.map(read));
   const { rename } = fs;
   const failure = t.mock.method(fs, "rename", (from, to) => {

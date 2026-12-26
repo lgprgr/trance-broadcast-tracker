@@ -313,7 +313,7 @@ function renderShows(shows, episodes) {
   }
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
-  $("#tracklist").hidden = $("#statistics").hidden = !ids.length;
+  $("#tracklist").hidden = !ids.length;
   const empty = $("#empty-selection");
   empty.hidden = !!ids.length;
   empty.textContent = ids.length ? "" :
@@ -461,15 +461,15 @@ function setupTrackInfo(snapshot) {
   let anchor;
 
   function context() {
-    const { episodes, stats } = snapshot();
+    const episodes = snapshot();
     const selectionForStats = selectedShows();
     const ids = Object.keys(selectionForStats).filter(id => selectionForStats[id]);
     const scope = state.year + " · " + ids.join(" + ").toUpperCase();
-    if (cached?.scope !== scope || cached.version !== stats.updatedAt) {
+    if (cached?.scope !== scope || cached.episodes !== episodes) {
       const selection = Object.fromEntries(ids.map(id => [id, true]));
-      const describe = TranceInfo.create(episodes, stats.years[state.year]?.tracks ?? [], state.year, selection);
+      const describe = TranceInfo.create(episodes, null, state.year, selection);
       // Each selection indexes the archive. Keep only the active selection.
-      cached = { describe, scope, ids, version: stats.updatedAt };
+      cached = { describe, scope, ids, episodes };
     }
 
     return cached;
@@ -518,7 +518,7 @@ function setupTrackInfo(snapshot) {
     $("#info-details").replaceChildren();
     if (info) renderTrackInfo(info, anchor.dataset, episode && TranceStats.isIdTrack(anchor.dataset)
       ? episode.show.toUpperCase() + (SHOWS[episode.show].dateBased ? "" : " " + (episode.number ?? episode.specialNumber ?? "special")) + " · " + episode.date
-      : "Based on TBT statistics");
+      : "Based on saved tracklists");
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".info-button");
@@ -890,7 +890,7 @@ function renderTracklists(shows, episodes) {
   });
   const grid = $("#tracklist-content");
   // A fresh snapshot may insert a new week. Keep the same episodes open
-  // and rebuild their badges against the new annual standings.
+  // and rebuild their badges against the updated archive.
   const expanded = [...grid.querySelectorAll(".episode-tracklist:not([hidden])")].map(list => list.id);
   grid.style.setProperty("--columns", top.length);
   const headings = $("#tracklist-headings");
@@ -979,6 +979,7 @@ function remixFrame(artist, variant, chapterFor) {
   </span>`;
 }
 
+// Dormant while annual statistics are paused.
 function renderStats(stats, episodes) {
   const enabled = selectedShows();
   const active = Object.keys(enabled).filter(id => enabled[id]);
@@ -1060,16 +1061,17 @@ function renderStats(stats, episodes) {
   trackInfo.decorate($("#stats-body"));
 }
 
-function renderYear(shows, episodes, stats) {
+function renderYear(shows, episodes) {
   renderShows(shows, episodes);
   renderTracklists(shows, episodes);
-  renderStats(stats, episodes);
   timeline.select(state.year, state.shows);
 }
 
 let timeline;
 async function boot() {
-  let shows, episodes, stats;
+  let shows, episodes;
+  const loadArchive = TranceShows.archiveLoader((file, version) =>
+    fetchJson("./data/" + file + "?v=" + encodeURIComponent(version)));
   let loading = false;
   let pendingKey, eventKey;
   const pendingSignature = () => JSON.stringify(pendingEpisodes(shows, episodes));
@@ -1107,7 +1109,7 @@ async function boot() {
     if (year === state.year || !TranceTimeline.selectable(year, state.shows)) return;
     state.offset = null;
     state.year = year;
-    renderYear(shows, episodes, stats);
+    renderYear(shows, episodes);
   });
 
   // Follow local New Year even without a new data release. Keep manual
@@ -1121,7 +1123,7 @@ async function boot() {
       state.year = year;
     }
     timeline.load(episodes, calendarYear);
-    renderYear(shows, episodes, stats);
+    renderYear(shows, episodes);
   }
 
   function scheduleMidnight() {
@@ -1143,7 +1145,8 @@ async function boot() {
           show.firstSlot && !show.occurrences)) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
-      if (shows && latest.updatedAt === shows.updatedAt) {
+      if (shows && latest.updatedAt === shows.updatedAt &&
+          JSON.stringify(latest.episodeDigests) === JSON.stringify(shows.episodeDigests)) {
         const refreshed = await syncVideoDisplay(latest.videoDigest);
         const changed = latest.checkedAt !== shows.checkedAt;
         const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(shows.unavailableVideos);
@@ -1151,26 +1154,10 @@ async function boot() {
         shows = { ...latest, shows: shows.shows };
         tick(changed || refreshed);
         if (refreshed || linksChanged) renderTracklists(shows, episodes);
-        if (linksChanged) renderStats(stats, episodes);
         return;
       }
-      const version = encodeURIComponent(latest.updatedAt);
-      const [archive, totals] = await Promise.all([
-        fetchJson("./data/episodes.json?v=" + version),
-        fetchJson("./data/stats.json?v=" + version),
-      ]);
+      const archive = await loadArchive(latest);
       const rows = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
-      if (latest.episodeDigest) {
-        const bytes = new TextEncoder().encode(JSON.stringify(archive));
-        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-        if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== latest.episodeDigest) {
-          throw new Error("Episode data is still updating.");
-        }
-      }
-      if (latest.updatedAt !== totals.updatedAt ||
-          Object.values(totals.years).reduce((sum, year) => sum + year.totalEpisodes, 0) !== rows.length) {
-        throw new Error("A data update is in progress. Reload the calendar in a moment.");
-      }
       await syncVideoDisplay(latest.videoDigest);
       unavailableVideos = new Set(latest.unavailableVideos);
       latest.shows = TranceSchedule.calendarShows(latest.shows, archive);
@@ -1178,27 +1165,20 @@ async function boot() {
       TranceShows.activate(latest.shows);
       shows = latest;
       episodes = rows;
-      stats = totals;
       pendingKey = pendingSignature();
       eventKey = eventSignature();
       timeline.load(episodes, calendarYear);
-      renderYear(shows, episodes, stats);
+      renderYear(shows, episodes);
     } finally {
       loading = false;
     }
   }
 
   try {
-    // Keep the search frame as wide as the naturally sized filters.
-    const toolbar = $(".stats-toolbar");
-    new ResizeObserver(() => {
-      const width = $(".filter-switches")?.getBoundingClientRect().width;
-      if (width) toolbar.style.setProperty("--filter-width", width + "px");
-    }).observe($(".filter-switches"));
     setupTooltips();
     setupStreams();
     setupSpotify();
-    trackInfo = setupTrackInfo(() => ({ episodes, stats }));
+    trackInfo = setupTrackInfo(() => episodes);
     for (;;) {
       try { await sync(); break; }
       catch {
@@ -1221,7 +1201,7 @@ async function boot() {
     $("#timeline-labels").addEventListener("change", (event) => {
       state.shows[event.target.value] = event.target.checked;
       state.offset = null;
-      renderYear(shows, episodes, stats);
+      renderYear(shows, episodes);
     });
 
     function slide(delta) {
@@ -1245,27 +1225,6 @@ async function boot() {
         slide(delta);
       };
     }
-
-    $("#track-search").addEventListener("input", (event) => {
-      state.query = event.target.value;
-      renderStats(stats, episodes);
-    });
-
-    $("#hide-ids").addEventListener("change", (event) => {
-      state.hideIds = event.target.checked;
-      renderStats(stats, episodes);
-    });
-
-    $("#merge-remixes").addEventListener("change", (event) => {
-      state.mergeRemixes = event.target.checked;
-      renderStats(stats, episodes);
-    });
-
-    $("#min-plays").addEventListener("change", (event) => {
-      state.minPlays = Number(event.target.value);
-      renderStats(stats, episodes);
-    });
-
   } catch (error) {
     document.querySelector("main").innerHTML =
       `<section class="calendar-panel"><h1>Calendar unavailable</h1><p>${escapeHtml(error.message)}</p></section>`;

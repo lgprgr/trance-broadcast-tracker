@@ -1,0 +1,147 @@
+[
+  {
+    "show": "prismatic",
+    "id": "prismatic-2026-12-25",
+    "originalDate": "2026-12-25",
+    "date": "2026-12-25",
+    "number": 51,
+    "status": "EXPECTED",
+    "title": "Episode 051",
+    "guid": "950c240f5878fe5b81fe1cfa",
+    "releasedAt": "2026-12-25T15:00:00.000Z",
+    "evidence": true,
+    "videoId": "S0V7ee-1cLw",
+    "broadcast": {
+      "videoId": "S0V7ee-1cLw"
+    },
+    "podcast": {
+      "url": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b2bc05d5b3ff3bf92a19426/media.mp3",
+      "guid": "950c240f5878fe5b81fe1cfa",
+      "durationSeconds": 3621
+    },
+    "tracklist": [
+      {
+        "artist": "Pagan & Kumi",
+        "title": "Weightless",
+        "startSeconds": 32
+      },
+      {
+        "artist": "EMMRSN",
+        "title": "Love Takes Me Higher",
+        "startSeconds": 264
+      },
+      {
+        "artist": "Modeā",
+        "title": "Sunshine (Sunrise Edits 01)",
+        "startSeconds": 414
+      },
+      {
+        "artist": "X CLUB. & KETTAMA",
+        "title": "Heaven Knows",
+        "startSeconds": 550
+      },
+      {
+        "artist": "Lynsey Moore, Kalou",
+        "title": "Capture Me",
+        "startSeconds": 702
+      },
+      {
+        "artist": "Andain vs. Rank 1",
+        "title": "Beautiful Airwave (Virtual Vault Mashup)",
+        "startSeconds": 951
+      },
+      {
+        "artist": "S3PPA",
+        "title": "THE MOMENT",
+        "startSeconds": 1174
+      },
+      {
+        "artist": "Grace x Paul Oakenfold",
+        "title": "Not Over Yet (Joe Hunt Remix)",
+        "startSeconds": 1425
+      },
+      {
+        "artist": "Tiësto, The Chainsmokers",
+        "title": "Split (Tomas Grey & Trenom Remix)",
+        "startSeconds": 1554
+      },
+      {
+        "artist": "Dominica",
+        "title": "Let You Go (Luch Rework)",
+        "startSeconds": 1657
+      },
+      {
+        "artist": "Magnus, Yuma, JEWELS, SOMMA, LE YORA",
+        "title": "EVERYTHING IN ITS RIGHT PLACE",
+        "startSeconds": 1832
+      },
+      {
+        "artist": "Einmusik & RA:PHA",
+        "title": "Losing My Mind",
+        "startSeconds": 1987
+      },
+      {
+        "artist": "Rayan Woods",
+        "title": "I Hope You Never",
+        "startSeconds": 2171
+      },
+      {
+        "artist": "BLOND:ISH, HAYLA",
+        "title": "Be Free",
+        "startSeconds": 2321
+      },
+      {
+        "artist": "The Killers",
+        "title": "Somebody Told Me (Solomun Remix)",
+        "startSeconds": 2443
+      },
+      {
+        "artist": "Entasia",
+        "title": "Believe In Love",
+        "startSeconds": 2623
+      },
+      {
+        "artist": "Duke Dumont",
+        "title": "Back 2 Basics (feat. EV)",
+        "startSeconds": 2759
+      },
+      {
+        "artist": "Plastic Boy",
+        "title": "Silver Bath (Daxson Remix)",
+        "startSeconds": 2907
+      },
+      {
+        "artist": "Ghost Jr",
+        "title": "All Night Long",
+        "startSeconds": 3095
+      },
+      {
+        "artist": "Deveraux",
+        "title": "One Time",
+        "startSeconds": 3285
+      },
+      {
+        "artist": "Don",
+        "title": "Falling Back",
+        "startSeconds": 3471
+      }
+    ],
+    "tracklistSource": "https://www.youtube.com/watch?v=S0V7ee-1cLw"
+  },
+  {
+    "show": "prismatic",
+    "id": "prismatic-2027-01-01",
+    "originalDate": "2027-01-01",
+    "date": "2027-01-01",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "prismatic",
+    "id": "prismatic-2027-01-08",
+    "originalDate": "2027-01-08",
+    "date": "2027-01-08",
+    "number": null,
+    "status": "EXPECTED"
+  }
+]

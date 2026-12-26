@@ -135,10 +135,9 @@ function official(entry) {
     /^https:\/\/[\w./-]+$/.test(url);
 }
 
-export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, stats },
-    { aggregateStats, repairSchedule = false }, previous) {
+export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes },
+    { repairSchedule = false, previous } = {}) {
   assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
-  assert.equal(stats.updatedAt, updatedAt, "Statistics and schedule versions differ");
   const registry = TranceShows.shows;
   TranceShows.activate(shows);
   const managed = shows.some(s => s.firstSlot);
@@ -221,7 +220,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
       assert.ok(Number.isInteger(startSeconds) && startSeconds >= 0 &&
         (broadcast?.durationSeconds == null ? !!(episode.tracklistSource || locked(episode, "timestamps") || locked(track, "startSeconds")) : startSeconds < broadcast.durationSeconds), "Timestamp outside recording in " + position);
     }
-    if (number === null || episode.id) continue; // Unnumbered specials count towards statistics only.
+    if (number === null || episode.id) continue; // Specials and managed slots do not advance legacy numbering.
     assert.ok(positive(number) && !registry[show].dateBased, "Invalid episode number for " + key);
     assert.ok(!numberedDates.has(show + date), "Duplicate air date for " + key + " on " + date);
     numberedDates.add(show + date);
@@ -303,6 +302,5 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     assert.equal(nextEpisode.number, number + 1, "Invalid next episode for " + id);
   }
 
-  assert.ok(isDeepStrictEqual(stats, aggregateStats(episodes, updatedAt)), "Statistics disagree with archive");
   if (previous) checkPublished(episodes, previous);
 }

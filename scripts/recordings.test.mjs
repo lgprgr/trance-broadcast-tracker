@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readEpisodes } from "./episode-files.mjs";
 import { matchMixcloud } from "./recordings.mjs";
 
 function upload(name, slug, account = "ArminvanBuuren") {
@@ -60,7 +60,7 @@ test("offline backfills skip protected episodes and never infer a special from a
 });
 
 test("recordings stay attached to their actual series, episode and part", () => {
-  const rows = JSON.parse(readFileSync("data/episodes.json", "utf8"));
+  const rows = readEpisodes("data");
   const seen = new Set();
   for (const e of rows) {
     for (const url of Object.values(e.mixcloud ?? {})) {

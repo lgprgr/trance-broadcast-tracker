@@ -1,0 +1,141 @@
+[
+  {
+    "show": "resonation",
+    "id": "resonation-2026-12-23",
+    "originalDate": "2026-12-23",
+    "date": "2026-12-23",
+    "number": 317,
+    "status": "CONFIRMED",
+    "expectedStart": "2026-12-23T19:00:00.000Z",
+    "special": true,
+    "videoId": "KBhIG2q7mV0",
+    "startsAt": "2026-12-23T19:00:00.000Z",
+    "evidence": true,
+    "streams": {
+      "youtube": "KBhIG2q7mV0"
+    },
+    "title": "Resonation Radio 317",
+    "actualStart": "2026-12-23T19:00:28.000Z",
+    "actualEnd": "2026-12-23T19:59:30.000Z",
+    "guid": "9c954d0130c75d014a3e698a",
+    "broadcast": {
+      "videoId": "KBhIG2q7mV0"
+    },
+    "podcast": {
+      "url": "https://corstenscountdown.radiopush.net/resonation-radio-317.m4a",
+      "guid": "9c954d0130c75d014a3e698a",
+      "durationSeconds": 3547
+    },
+    "tracklist": [
+      {
+        "artist": "Ferry Corsten",
+        "title": "Connect (Intro Edit)",
+        "label": "Flashover",
+        "startSeconds": 0
+      },
+      {
+        "artist": "Gouryella",
+        "title": "Anahera",
+        "label": "Flashover",
+        "startSeconds": 38
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Beautiful",
+        "label": "Flashover",
+        "startSeconds": 284
+      },
+      {
+        "artist": "Aven",
+        "title": "All I Wanna Do (Ferry Corsten Remix)",
+        "label": "Tatsumaki",
+        "startSeconds": 476
+      },
+      {
+        "artist": "Ferry Corsten ft. Betsie Larkin",
+        "title": "Made Of Love",
+        "label": "Flashover",
+        "startSeconds": 744
+      },
+      {
+        "artist": "Ferry Corsten ft. Simon LeBon",
+        "title": "Fire (Ferry’s Flashover Mix)",
+        "label": "Flashover",
+        "startSeconds": 1029
+      },
+      {
+        "artist": "Gouryella",
+        "title": "Ligaya",
+        "label": "Flashover",
+        "startSeconds": 1242
+      },
+      {
+        "artist": "Gouryella",
+        "title": "Gouryella",
+        "label": "Flashover",
+        "startSeconds": 1512
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Galaxia",
+        "label": "Flashover",
+        "startSeconds": 1739
+      },
+      {
+        "artist": "System F",
+        "title": "Out Of The Blue",
+        "label": "Flashover",
+        "startSeconds": 1991
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Sublime ft. The Thrillseekers",
+        "label": "Flashover",
+        "startSeconds": 2265
+      },
+      {
+        "artist": "Gouryella ft. Saskia Lie Atjam",
+        "title": "Marama (Moon & Stars)",
+        "label": "Flashover",
+        "startSeconds": 2654
+      },
+      {
+        "artist": "Veracocha",
+        "title": "Carte Blanche",
+        "label": "Armada",
+        "startSeconds": 2911
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Persiste",
+        "label": "Flashover",
+        "startSeconds": 3148
+      },
+      {
+        "artist": "William Orbit",
+        "title": "Barber’s Adagio For Strings (Ferry Corsten Remix)",
+        "label": "WEA Records",
+        "startSeconds": 3355
+      }
+    ],
+    "tracklistSource": "https://corstenscountdown.radiopush.net/podcast.xml"
+  },
+  {
+    "show": "resonation",
+    "id": "resonation-2026-12-30",
+    "originalDate": "2026-12-30",
+    "date": "2026-12-30",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2026-12-30T19:00:00.000Z"
+  },
+  {
+    "show": "resonation",
+    "id": "resonation-2027-01-06",
+    "originalDate": "2027-01-06",
+    "date": "2027-01-06",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-06T19:00:00.000Z"
+  }
+]

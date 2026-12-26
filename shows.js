@@ -62,6 +62,44 @@
     },
   };
 
+  // Include closed series in the archive, even though they have no schedule.
+  function episodeFile(id) {
+    if (!Object.hasOwn(shows, id)) throw Error("Unknown episode series");
+    return "episodes_" + id + ".json";
+  }
+
+  function checkedEpisodes(id, rows) {
+    if (!Array.isArray(rows) || !rows.every(row => row?.show === id))
+      throw Error("Invalid records in " + episodeFile(id));
+    return rows;
+  }
+
+  // Keep the previous complete calendar until every changed file is verified.
+  function archiveLoader(read) {
+    let saved = {};
+    return async ({ episodeDigests, updatedAt }) => {
+      const ids = Object.keys(shows);
+      if (episodeDigests && Object.keys(episodeDigests).length !== ids.length)
+        throw Error("Unexpected episode file list");
+      const parts = await Promise.all(ids.map(async id => {
+        const digest = episodeDigests?.[id];
+        if (episodeDigests && !/^[a-f0-9]{64}$/.test(digest)) throw Error("Missing episode digest");
+        if (digest && saved[id]?.digest === digest) return saved[id];
+        // A raw checkout has no Pages digests. Always reread it on version changes.
+        const rows = checkedEpisodes(id, await read(episodeFile(id), digest || updatedAt));
+        if (digest) {
+          const bytes = new TextEncoder().encode(JSON.stringify(rows));
+          const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+          if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== digest)
+            throw Error("Episode data is still updating.");
+        }
+        return { digest, rows };
+      }));
+      saved = Object.fromEntries(ids.map((id, i) => [id, parts[i]]));
+      return parts.flatMap(part => part.rows);
+    };
+  }
+
   // New registrations have no historical debut in this archive. Until activation
   // the old four-show snapshot remains valid, including in a rolling deployment.
   for (const show of Object.values(shows)) show.onActivation = !show.debut;
@@ -96,7 +134,7 @@
     };
   }
 
-  // Dated follow-ups must keep their own tracklist IDs and statistics.
+  // Dated follow-ups keep their own tracklist IDs.
   function multipartLabels(episodes) {
     const parts = new Map();
     const series = new Set();
@@ -140,5 +178,5 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, activate, available, calendar, windowFor, multipartLabels };
+  root.TranceShows = { shows, episodeFile, checkedEpisodes, archiveLoader, activate, available, calendar, windowFor, multipartLabels };
 })(globalThis);

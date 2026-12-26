@@ -4,9 +4,11 @@
 
 ## On main since 20261218.2
 
+- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review. Paused annual rankings and trophy badges while retaining the last statistics file and offline generator.
+
 - Organized monitoring into Overview, Runs, Findings and Reference with local times, per-show checks, recording refresh estimates and readable publisher links.
 
-- Unified upcoming, live, pending and archived records in `episodes.json` with browser-time transitions. Split monitoring into paginated views, separated assisted edits from verification, and added scoped batch decisions and missing-detail recovery.
+- Unified upcoming, live, pending and archived states on the same episode record with browser-time transitions. Split monitoring into paginated views, separated assisted edits from verification, and added scoped batch decisions and missing-detail recovery.
 
 - Expanded to ten active series, added historical GDJB, FSOE and Magic Island coverage, and introduced twice-daily collection with one official list per show.
 - Restored the 21 affected tracklists, separated temporary video labels from the archive and simplified monitoring. See the [current rules](MAIN_UPDATE_WORKFLOW.md) and [verification record](docs/MAIN_UPDATE_VERIFICATION.md).

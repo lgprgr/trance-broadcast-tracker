@@ -1,0 +1,100 @@
+[
+  {
+    "show": "sunsets",
+    "id": "sunsets-2026-12-25",
+    "originalDate": "2026-12-25",
+    "date": "2026-12-25",
+    "number": 622,
+    "status": "EXPECTED",
+    "title": "Chicane Presents Sun:Sets Vol 622 (Soundtrack Selection Special)",
+    "special": true,
+    "edition": "Special",
+    "guid": "7d24c1c713306344d4ec06d2",
+    "releasedAt": "2026-12-25T10:00:00.000Z",
+    "evidence": true,
+    "podcast": {
+      "url": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
+      "guid": "7d24c1c713306344d4ec06d2",
+      "durationSeconds": 3634
+    },
+    "tracklist": [
+      {
+        "artist": "Ludwig Gorgansson",
+        "title": "Ithaca (Taken from The 2026 fin The Odyssey)"
+      },
+      {
+        "artist": "Tom Holkenborg",
+        "title": "Live Life (Taken from the Netflix Series White Lines)"
+      },
+      {
+        "artist": "Hans Zimmer",
+        "title": "Final Ascent (Taken from the film No Time To Die)"
+      },
+      {
+        "artist": "Slow Motion Memory Fade",
+        "title": "Variation I  (Taken from the Amazon series Carrie)"
+      },
+      {
+        "artist": "Haute & Freddy",
+        "title": "Do You Remember the Lilacs (Taken from the Amazon series Carrie)"
+      },
+      {
+        "artist": "Billy Boyd",
+        "title": "The Last Goodbye (Taken from The Hobbit: The Battle of the Five Armies)"
+      },
+      {
+        "artist": "Thomas Newman",
+        "title": "Curdle Cave (Taken From Lemony Snickets A Series of Unfortunate Events)"
+      },
+      {
+        "artist": "Lena Raine",
+        "title": "In Love With a Ghost - Golden Ridge (Golden Feather Remix) (Taken from the game Celeste)"
+      },
+      {
+        "artist": "Craig Armstrong",
+        "title": "Glasgow Love Theme (From Love Actually)"
+      },
+      {
+        "artist": "George FitzGerald & Lil Silva",
+        "title": "Roll Back (From the TV series Homecoming)"
+      },
+      {
+        "artist": "Kite String Tangle",
+        "title": "Given the Chance  (From the TV Series Teen Wolf)"
+      },
+      {
+        "artist": "Hilde Skaar",
+        "title": "Omen (From the film Nr. 24)"
+      },
+      {
+        "artist": "Jon Hopkins",
+        "title": "Feel First Life  (From the TV series the New Pope)"
+      },
+      {
+        "artist": "Daniel Pemberton",
+        "title": "Life is Reason (From the film Project Hail Mary)"
+      },
+      {
+        "artist": "John Williams",
+        "title": "Carol Of The Bells (From Home Alone)"
+      }
+    ],
+    "tracklistSource": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+  },
+  {
+    "show": "sunsets",
+    "id": "sunsets-2027-01-01",
+    "originalDate": "2027-01-01",
+    "date": "2027-01-01",
+    "number": null,
+    "status": "EXPECTED"
+  },
+  {
+    "show": "sunsets",
+    "id": "sunsets-2027-01-08",
+    "originalDate": "2027-01-08",
+    "date": "2027-01-08",
+    "number": null,
+    "status": "EXPECTED"
+  }
+]

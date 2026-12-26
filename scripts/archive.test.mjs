@@ -4,11 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../stats.js";
-import { earlyAsotDate } from "./update-data.mjs";
+import { readEpisodes } from "./episode-files.mjs";
+import { aggregateStats, earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const episodes = load("episodes").filter(e => e.tracklist && e.status !== "CANCELLED");
-const { years, updatedAt } = load("stats");
+const episodes = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
+const { updatedAt } = load("shows");
+// Exercise the retained ranking rules in memory only. The frozen file can lag the archive.
+const { years } = aggregateStats(episodes, updatedAt);
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));

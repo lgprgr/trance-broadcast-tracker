@@ -1,18 +1,18 @@
 # Trance Broadcast Tracker · Main update workflow
 
-Version 2.2 · December 22, 2026 · [Previous v2.1](https://github.com/lgprgr/trance-broadcast-tracker/blob/bf766b3/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
+Version 2.3 · December 26, 2026 · [Previous v2.2](https://github.com/lgprgr/trance-broadcast-tracker/blob/72f714c/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
 
 [Update episode data](.github/workflows/update-data.yml) runs at **00:00 and 12:00 UTC** for all ten active shows. Manual dispatch may first apply a confirmed [monitoring batch](MAINTENANCE.md#verify-or-undo-a-warning), then runs the same writer. [Pages](.github/workflows/pages.yml) publishes the validated snapshot. TATW and Magic Island remain archive-only.
 
 ## How an episode reaches the site
 
-1. Keep two upcoming regular slots per show in `data/episodes.json`. Store show rules and coverage anchors in `data/shows.json`. The browser uses its own clock to move a card from upcoming to live to pending, even between updates. Use local broadcast clocks with daylight saving or a date-only podcast release. Preserve each original slot ID even after a move. Never infer numbers by counting weeks.
+1. Keep two upcoming regular slots per active show in its own file, for example `data/episodes_asot.json`. TATW and MI have separate historical files. Store show rules and coverage anchors in `data/shows.json`. The browser uses its own clock to move a card from upcoming to live to pending, even between updates. Use local broadcast clocks with daylight saving or a date-only podcast release. Preserve each original slot ID even after a move. Never infer numbers by counting weeks.
 2. Confirm the publisher, date, episode identity, title and number when available. A generic player provides a link. An individual event can confirm its clock. For podcasts use the feed’s UTC release day. Hold uncertain matches.
 3. Check replays and the one official list from the end of the broadcast or release until **just before 15 elapsed days**. Use actual end, announced end or scheduled duration in that order. Until podcast publication, use midnight UTC following the expected day.
-4. Add a valid official list to that same episode. Only listed, uncancelled episodes count in statistics. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, lost timestamps and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
+4. Add a valid official list to that same episode. Show tracklists for listed, uncancelled episodes. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, lost timestamps and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
 5. Link timed plays only to the corresponding YouTube replay. Podcast audio opens the full recording. Continue [video maintenance](MAINTENANCE.md#youtube-video-refresh) beyond 15 days, keeping refreshed titles and durations outside Git.
-6. Rebuild [annual statistics](MAINTENANCE.md#rebuild-statistics) on snapshot changes. The browser filters and groups versions. Test before and after collection. Validate the complete candidate before committing. A failed source can leave one episode pending. A failed snapshot check blocks publication.
-7. Verify published files and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
+6. Save changed show files and update the schedule version. Compare the entire archive against the approved pre-collection files. [Annual statistics](MAINTENANCE.md#rebuild-statistics) stay frozen. Test before and after collection. Validate the complete candidate before committing. A failed source can leave one episode pending. A failed snapshot check blocks publication.
+7. Verify each published file and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
 
 ## Sources and weekly schedule
 
@@ -50,6 +50,6 @@ Keep proposals here, separate from approved rules. Discuss them with the owner b
 - Whether to link CueNation, keep it manual or use a separate human or AI comparison.
 - Missing VONYC credits, the provisional FSOE clock and irregular Pure Trance Radio releases.
 - Whether late releases justify changing the 15-day limit.
-- Statistics calculation, then public layout and episode presentation.
+- Decide how to generate and maintain statistics before resuming annual rankings and trophies. Public layout and episode presentation are separate decisions.
 - Dynamic rankings, badges and browser remix grouping.
 - Discuss any further changes to the review batch before extending it.
