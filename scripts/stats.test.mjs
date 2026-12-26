@@ -171,6 +171,14 @@ test("minimum plays follows the maximum up to five unless manually selected", ()
   assert.equal(stats.playRange(rows.slice(3), 5).minimum, 2);
 });
 
+test("the 10+ threshold includes every higher count and clamps old settings", () => {
+  const rows = [17, 11, 10, 9, 5].map(plays => ({ plays }));
+  assert.equal(stats.playRange(rows).minimum, 5);
+  assert.deepEqual(stats.playRange(rows, 10), { maximum: 10, minimum: 10, tracks: rows.slice(0, 3) });
+  assert.equal(TranceShows.preferences({ minPlays: 17 }).minPlays, 10);
+  assert.equal(stats.playRange(rows.slice(3), 10).minimum, 9);
+});
+
 test("minimum plays follows show selection and remix grouping", () => {
   const songs = ["A", "B"].map(mix => ({ artist: "Artist", title: `Song (${mix} Remix)`,
     plays: 3, perShow: { asot: 2, abgt: 1 }, shows: ["asot", "abgt"] }));

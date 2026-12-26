@@ -94,6 +94,14 @@ test("monitoring links are human-readable, with feed URLs reserved for collectio
   }
 });
 
+test("monitoring accepts archive coverage with a safe show colour", () => {
+  const report = { issues: [], runs: [], series: [{ id: "efl", category: "archive", color: "#dc83ee",
+    scheduled: 0, waiting: 0, savedTracklists: 0, savedCredits: 0, savedTimes: 0 }] };
+  validateReport(report);
+  report.series[0].color = "url(example)";
+  assert.throws(() => validateReport(report), /Invalid show color/);
+});
+
 test("categories distinguish missing data, identity conflicts and actual system failures", () => {
   assert.equal(category({code:"range"}),"Limits");
   assert.equal(category({code:"source",reason:"layout"}),"Sources");

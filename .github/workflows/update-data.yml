@@ -33,7 +33,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm test
+      - name: Check active schedules and archive registrations
+        run: npm test
       - uses: ./.github/actions/restore-video-display
         with:
           token: ${{ github.token }}

@@ -216,7 +216,9 @@ test("activation, a late article, then a monitoring-only run preserve versions",
   const late = await run("09T23:00", unpublished);
   assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
-  assert.equal((await read("shows")).shows.length, 10);
+  const roster = (await read("shows")).shows;
+  assert.equal(roster.filter(s => s.firstSlot).length, 10);
+  assert.equal(roster.filter(s => s.category === "archive").length, 7);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length);
   assert.equal((await run("10T23:00", published)).changed, true);
   const version = (await read("shows")).updatedAt;

@@ -1,4 +1,4 @@
-import "./shows.js?v=2";
+import "./shows.js?v=5";
 import { activity, category, forecast, groupRun, nextSlot } from "./monitor-model.js";
 
 const repo = "lgprgr/trance-broadcast-tracker";
@@ -65,6 +65,11 @@ function sourceLink(url, label) {
   return a;
 }
 const showName = id => TranceShows.shows[id]?.name ?? "Update workflow";
+function showLabel(series) {
+  const label = node("strong", showName(series.id));
+  if (TranceShows.validColor(series.color)) label.style.color = series.color;
+  return label;
+}
 const amount = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
 const changes = new Map();
 const names = { episode: "All episode details", date: "Episode date", number: "Episode number", title: "Title", edition: "Edition", special: "Special",
@@ -675,10 +680,14 @@ function reference() {
     $("reference-table").replaceChildren(table(title,headers,items,cells));
   };
   if (referenceTab === "shows") {
-    render("Local broadcast times for the next regular week. Podcast dates stay on the publisher’s release day.",
-      ["Show","Weekly slot","Next episode","Runtime","Schedule checks"], s => {
+    render("Broadcasts use local time. Podcasts use the publisher’s release date. Archives have no collection schedule.",
+      ["Show","Weekly slot or archive dates","Next episode","Runtime","Schedule checks"], s => {
+        if (s.category === "archive") {
+          const { debut, finale } = TranceShows.shows[s.id];
+          return [stack(showLabel(s), "Archive"), date(debut) + " – " + date(finale), "Ended", "—", "Not scheduled"];
+        }
         const check = run.checks?.find(c => c.operation === "schedule" && c.show === s.id);
-        return [stack(showName(s.id), podcast(s) ? "Podcast" : "Broadcast"), weekly(s),
+        return [stack(showLabel(s), podcast(s) ? "Podcast" : "Broadcast"), weekly(s),
           stack(date(s.next), s.next ? s.status === "CONFIRMED" ? "Confirmed" : "Expected" : "No slot"),
           stack(s.minutes + " min",(s.minutes-l.tolerance) + "–" + (s.minutes+l.tolerance) + " min"),
           stack(podcast(s) ? "Release day" : "Start & end ±" + l.tolerance + " min",
@@ -688,13 +697,13 @@ function reference() {
     render("Open a publisher’s page to compare details. Podcast links show the feed publisher. Sun:Sets opens in Apple Podcasts.",
       ["Show","Episode details","Live stream","Video replay","Audio replay","Tracklist & timestamps"], s => {
         const name = s.id === "gdjb" ? "GDJB player" : podcast(s) ? feeds[s.id] : "YouTube";
-        return [showName(s.id),source(s.detailsLink,name), podcast(s) ? "—" : source(s.detailsLink,name),
+        return [showLabel(s),source(s.detailsLink,name), podcast(s) ? "—" : source(s.detailsLink,name),
           source(s.videoLink,"YouTube"),source(s.feedLink,feeds[s.id]),trackSource(s)];
-      });
+      }, rows.filter(s => s.category !== "archive"));
   } else if (referenceTab === "tracklists") {
     render("All saved tracklists, including backfills. Only explicit timestamps are used. Pending includes aired episodes awaiting credits.",
       ["Show","Official source","Usual tracks","Saved tracklists","Timed / total tracks","Pending"], s =>
-        [showName(s.id),trackSource(s),s.minTracks + "–" + s.maxTracks,number(s.savedTracklists),
+        [showLabel(s),trackSource(s),s.category === "archive" ? "Archive" : s.minTracks + "–" + s.maxTracks,number(s.savedTracklists),
           number(s.savedTimes) + " / " + number(s.savedCredits), s.waiting]);
   } else {
     render("Verify a deviation to accept the alert. Verify a field to protect its value.",

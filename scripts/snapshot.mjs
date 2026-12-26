@@ -141,14 +141,28 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   const registry = TranceShows.shows;
   TranceShows.activate(shows);
   const managed = shows.some(s => s.firstSlot);
-  const active = Object.keys(registry).filter(id => !registry[id].finale && (managed || !registry[id].onActivation));
-  assert.deepEqual(shows.map(show => show.id).sort(), active.sort(), "Unexpected active show list");
+  const expected = managed ? Object.keys(registry) : ["asot", "abgt", "fsoe", "gdjb"];
+  assert.deepEqual(shows.map(show => show.id).sort(), expected.sort(), "Unexpected show roster");
 
   const ids = new Set(), numbers = new Set(), owners = new Map();
   const numbered = new Map();
   for (const show of shows) {
     if (!managed) break;
-    assert.equal(show.category, registry[show.id].podcast ? "podcast" : "broadcast", "Invalid show category");
+    const def = registry[show.id];
+    assert.ok(TranceShows.validColor(show.color), "Invalid show color for " + show.id);
+    if (def.finale) {
+      assert.ok(show.category === "archive" && !sources[show.id] &&
+        show.debut === def.debut && show.finale === def.finale &&
+        show.name === def.name && show.host === def.host &&
+        Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut", "finale",
+          "finalNumber", "years"].includes(field)), "Invalid archive registration for " + show.id);
+      if (show.finalNumber != null) {
+        assert.ok(positive(show.finalNumber) && episodes.every(e =>
+          e.show !== show.id || e.number == null || e.number <= show.finalNumber), "Beyond finale of " + show.id);
+      }
+      continue;
+    }
+    assert.equal(show.category, def.podcast ? "podcast" : "broadcast", "Invalid show category");
     assert.ok(instant(show.activatedAt) && validDate(show.firstSlot) && text(show.rule) &&
       sources[show.id], "Invalid managed schedule");
     assert.ok(!["occurrences", "latestEpisode", "nextEpisode", "announcement", "laterAnnouncements", "pendingBroadcasts"]
@@ -240,6 +254,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
 
   for (const show of shows) {
     const { id, nextEpisode } = show;
+    if (registry[id].finale) continue;
     const latestEpisode = managed ? show.coverage : show.latestEpisode;
     if (managed) {
       // The last legacy cursor remains an immutable coverage anchor.

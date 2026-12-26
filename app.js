@@ -28,23 +28,20 @@ function selectedShows() {
 }
 
 function mark(id) {
-  const { logo, badge } = SHOWS[id];
-  return badge ? '<b class="radio-logo initials">' + badge + '</b>' :
-    '<img class="radio-logo" src="./marks/' + logo + '" alt="">';
+  return '<img class="radio-logo" src="./marks/' + SHOWS[id].logo + '" alt="">';
 }
 
 function showLogos(id) {
   const { artistLogo, host } = SHOWS[id];
   return `<span class="show-logos" data-tip="${escapeHtml(SHOWS[id].name)} · ${escapeHtml(host)}">
     ${mark(id)}
-    ${artistLogo ? '<img class="artist-logo" src="./marks/' + artistLogo + '" alt="' + escapeHtml(host) + '">' :
-      '<span class="artist-logo artist-name">' + escapeHtml(host) + '</span>'}
+    <img class="artist-logo" src="./marks/${artistLogo}" alt="${escapeHtml(host)}">
   </span>`;
 }
 
 // Highlight show names in generated facts without interpreting track text as HTML.
 function showText(value) {
-  return escapeHtml(value).replace(/\b[A-Z]{3,}\b/g, name => {
+  return escapeHtml(value).replace(/\b[A-Z]{2,}\b/g, name => {
     const id = name.toLowerCase();
     return Object.hasOwn(SHOWS, id) ? `<b data-show="${id}">${name}</b>` : name;
   });
@@ -65,7 +62,7 @@ function escapeHtml(value) {
 
 function formatDate(value, show) {
   const date = new Date(`${value}T12:00:00Z`);
-  const usualDay = SHOWS[show].weekday(value);
+  const usualDay = SHOWS[show].weekday?.(value);
   return new Intl.DateTimeFormat("en", {
     weekday: date.getUTCDay() === usualDay ? undefined : "short",
     month: "short",
@@ -325,7 +322,7 @@ function renderShows(shows, episodes) {
   empty.hidden = !!ids.length;
   empty.textContent = ids.length ? "" :
     `No enabled shows in ${state.year}. Turn on ${availableShows().map(id => id.toUpperCase()).join(" or ")} above, or choose another year.`;
-  document.body.dataset.lineup = pair.ids.join(" ");
+  document.body.style.setProperty("--companion", SHOWS[pair.ids.at(-1)]?.color ?? "var(--accent)");
   const cards = pair.ids;
   $("#show-grid").style.setProperty("--columns", pair.ids.length);
 
@@ -615,7 +612,8 @@ function setupTooltips() {
     if (control.matches(".episode-expand, [data-history]")) {
       const expanded = control.closest("button").getAttribute("aria-expanded") === "true";
       const detail = control.matches(".episode-expand") ? "tracklist" : "episode history";
-      return (expanded ? "Hide " : "Show ") + detail;
+      const id = control.dataset.history;
+      return (expanded ? "Hide " : "Show ") + detail + (id ? " · " + SHOWS[id].name : "");
     }
     const text = control.dataset.tip || control.getAttribute("aria-label");
     return text?.replace(/ \(opens in a new tab\)$/, "");
@@ -664,10 +662,8 @@ function setupTooltips() {
 function setupStreams() {
   const list = $("#service-list");
   const captions = { podbean: "Podcast", live: "Radio", archive: "TATW" };
-  const names = { live: "Live radio", archive: "Trance Around the World archive" };
   function service(key) {
-    const [label, icon] = services[key];
-    const name = names[key] ?? label;
+    const [name, icon] = services[key];
     const settings = key === "spotify" ? `
       <button type="button" class="spotify-settings" popovertarget="spotify-options"
         aria-label="Choose Spotify app or web player" data-tip="Spotify · App or Web">
@@ -923,10 +919,12 @@ function renderTracklists(shows, episodes) {
   };
 }
 
+const playCodes = { resonation: "RR", prismatic: "PR", perfecto: "PP", sunsets: "S:S" };
 function playButton(track, show = "") {
   const count = show ? track.perShow[show] : track.plays;
-  const text = show ? `<span>${show.toUpperCase()}</span> <b>${count}</b>` : count;
-  const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
+  const code = playCodes[show] ?? show.toUpperCase();
+  const text = show ? `<span>${code}</span> <b>${count}</b>` : count;
+  const label = `${count} ${show ? SHOWS[show].name + " " : ""}plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
   return `<button type="button" data-show="${show}" data-history="${show}" aria-expanded="false"
     aria-label="${escapeHtml(label)}">${text}</button>`;
 }
@@ -983,6 +981,7 @@ function renderStats(annualTracks, episodes) {
   const active = Object.keys(enabled).filter(id => enabled[id]);
   const scope = active.length > 3 ? active.length + " shows" : active.join(" + ").toUpperCase();
   $("#ranking-scope").textContent = state.year + " · " + scope;
+  body.classList.toggle("merged", state.mergeRemixes);
   body.dataset.show = active.length === 1 ? active[0] : "";
   const filtered = TranceStats.applyFilters(annualTracks, {
     selectedShows: enabled,
@@ -994,7 +993,7 @@ function renderStats(annualTracks, episodes) {
   const select = $("#min-plays");
   if (select.options.length !== range.maximum) {
     select.replaceChildren(...Array.from({ length: range.maximum }, (_, i) =>
-      new Option(i ? `${i + 1}+` : "All", String(i + 1))));
+      new Option(i === 9 ? "10+" : String(i + 1), String(i + 1))));
   }
   select.disabled = range.maximum === 1;
   select.value = String(range.minimum);
@@ -1091,22 +1090,35 @@ function showLinks(archive) {
   for (const group of document.querySelectorAll(".footer-links nav")) {
     group.hidden = !group.querySelector("a:not([hidden])");
   }
-  const available = {
-    spotify: true,
-    youtube: archive.some(e => e.broadcast || e.streams?.youtube),
-    mixcloud: archive.some(e => e.mixcloud),
-    soundcloud: archive.some(e => e.soundcloud),
-    podbean: archive.some(e => e.podcast || e.show === "gdjb" && e.sources?.length),
-    live: archive.some(e => e.streams?.gdjb),
-    archive: archive.some(e => e.archiveAudio),
+  const links = {
+    spotify: ["Spotify · Search for tracks and artists"],
+    youtube: ["YouTube · Broadcasts, replays and track timestamps", e => e.broadcast || e.streams?.youtube],
+    mixcloud: ["Mixcloud · Episode replays", e => e.mixcloud],
+    soundcloud: ["SoundCloud · Episode replays", e => e.soundcloud],
+    podbean: ["Podcast · Full episode audio", e => e.podcast || e.show === "gdjb" && e.sources?.length],
+    live: ["Live radio · Global DJ Broadcast with Markus Schulz", e => e.streams?.gdjb],
+    archive: ["Trance Around the World · Archived episode audio", e => e.archiveAudio],
   };
   for (const service of document.querySelectorAll("[data-service]")) {
-    service.querySelector("input").disabled = !available[service.dataset.service];
+    const key = service.dataset.service;
+    if (key === "archive") service.dataset.show = "tatw";
+    if (key === "live") service.dataset.show = "gdjb";
+    const [description, matches] = links[key];
+    const input = service.querySelector("input");
+    const ids = matches && new Set(archive.filter(matches).map(e => e.show));
+    input.disabled = ids?.size === 0;
+    const scope = input.disabled ? " · Unavailable for selected shows" :
+      ids && key !== "live" && key !== "archive" ? " · " + [...ids].join(", ").toUpperCase() : "";
+    const tip = description + scope;
+    input.setAttribute("aria-label", "Show links for " + tip);
+    service.querySelector("label").dataset.tip = tip;
   }
 }
 
 async function boot() {
   let manifest, shows, episodes, annualTracks;
+  const palette = document.createElement("style");
+  document.head.append(palette);
   const loadArchive = TranceShows.archiveLoader((file, version) =>
     fetchJson("./data/" + file + "?v=" + encodeURIComponent(version), AbortSignal.timeout(30000)));
   let loading = false;
@@ -1126,7 +1138,13 @@ async function boot() {
 
   function applyArchive(latest, archive, enabled) {
     TranceShows.activate(latest.shows);
-    const schedule = latest.shows.filter(show => enabled[show.id]);
+    if (latest !== manifest) {
+      timeline.load(latest.shows, calendarYear);
+      for (const { id, color } of latest.shows) SHOWS[id].color = color;
+      palette.textContent = latest.shows.map(({ id, color }) =>
+        `[data-show="${id}"] { --accent: ${color}; }`).join("\n");
+    }
+    const schedule = latest.shows.filter(show => enabled[show.id] && show.category !== "archive");
     manifest = latest;
     shows = { ...latest, shows: TranceSchedule.calendarShows(schedule, archive) };
     episodes = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
@@ -1136,7 +1154,6 @@ async function boot() {
     }
     pendingKey = pendingSignature();
     eventKey = eventSignature();
-    timeline.load(episodes, calendarYear);
     showLinks(archive);
     renderYear();
   }
@@ -1213,7 +1230,7 @@ async function boot() {
       state.offset = null;
       state.year = year;
     }
-    timeline.load(episodes, calendarYear);
+    timeline.load(manifest.shows, calendarYear);
     renderYear();
   }
 
@@ -1233,13 +1250,24 @@ async function boot() {
     const selection = state.shows;
     try {
       const latest = await fetchJson("./data/shows.json?t=" + Date.now());
-      if (!latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && !SHOWS[show.id].finale &&
-          show.firstSlot && !show.occurrences)) {
+      if (latest.shows.length !== Object.keys(SHOWS).length ||
+          new Set(latest.shows.map(s => s.id)).size !== latest.shows.length ||
+          !latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && TranceShows.validColor(show.color) &&
+            (!latest.episodeDigests || Array.isArray(show.years) && show.years.every(y => /^\d{4}$/.test(y))) &&
+            (SHOWS[show.id].finale ? show.category === "archive" : show.firstSlot && !show.occurrences))) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
       if (selection !== requested) return;
       const changed = !manifest || latest.updatedAt !== manifest.updatedAt ||
         JSON.stringify(latest.episodeDigests) !== JSON.stringify(manifest.episodeDigests);
+      // In an unstaged checkout the small year index has not been built yet.
+      if (!changed) latest.shows = manifest.shows;
+      else if (!latest.episodeDigests) {
+        const all = await loadArchive(latest);
+        for (const show of latest.shows) {
+          show.years = TranceShows.recordedYears(all.filter(e => e.show === show.id));
+        }
+      }
       const archive = changed && await loadArchive(latest, selection);
       if (selection !== requested) return;
       const refreshed = await syncVideoDisplay(latest.videoDigest);

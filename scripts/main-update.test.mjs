@@ -46,7 +46,7 @@ test("ten active series, empty activation, exact two regular slots and no invent
     }
     assert.equal(sources[id].streams.length, TranceShows.shows[id].podcast ? 0 : 1);
   }
-  assert.ok(!sources.tatw && !sources.mi);
+  for (const id of ["tatw", "mi", "cc", "cl", "si", "gep", "efl"]) assert.ok(!sources[id]);
 });
 
 test("start and end use local clocks, midnight rollover, confirmed overrides and actual end", () => {
@@ -435,6 +435,30 @@ test("an ended schedule alone cannot establish replay availability", () => {
   assert.equal(videoItem("resonation", raw, later(1)).playable, true);
 });
 
+test("collection leaves all seven archive registrations alone and rejects invalid rosters", async () => {
+  const { validateSnapshot } = await import("./snapshot.mjs");
+  const { snapshot, run } = fixture();
+  await run(start);
+  const closed = snapshot.shows.shows.filter(s => s.category === "archive");
+  assert.equal(closed.length, 7);
+  const before = structuredClone(closed);
+  await run(later(2));
+  assert.deepEqual(snapshot.shows.shows.filter(s => s.category === "archive"), before);
+  assert.ok(!snapshot.episodes.some(e => closed.some(s => s.id === e.show)));
+  validateSnapshot(snapshot);
+  const efl = closed.find(s => s.id === "efl");
+  assert.equal(efl.finalNumber, 120);
+  assert.throws(() => validateSnapshot({ ...snapshot,
+    episodes: [...snapshot.episodes, { show: "efl", number: 121 }] }), /Beyond finale/);
+  efl.firstSlot = "2027-01-01";
+  assert.throws(() => validateSnapshot(snapshot), /Invalid archive registration/);
+  delete efl.firstSlot;
+  efl.color = "red";
+  assert.throws(() => validateSnapshot(snapshot), /Invalid show color/);
+  snapshot.shows.shows = snapshot.shows.shows.filter(s => s !== efl);
+  assert.throws(() => validateSnapshot(snapshot), /Unexpected show roster/);
+});
+
 test("a missing prepared slot is repairable at startup and mandatory before promotion", async () => {
   const { validateSnapshot } = await import("./snapshot.mjs");
   const { snapshot, run } = fixture();
@@ -641,6 +665,7 @@ test("all ten shows import only the configured official list, then repeat withou
   responses.set(fsoe, '<link rel="canonical" href="' + fsoe + '"><div class="article__content rte">' + credits("article", "<br>"));
   responses.set("https://www.markusschulz.com/gdjb.html", '<div id="gdjb-live-schedule">Global DJ Broadcast</div>');
   for (const { id, category } of snapshot.shows.shows) {
+    if (category === "archive") continue;
     const e = snapshot.episodes.find(row => row.show === id);
     const source = sources[id], podcast = category === "podcast";
     const title = titles[id] + (id === "gdjb" ? " Weekly" : " 1309");

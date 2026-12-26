@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Test the tracker and historical coverage
+      - name: Test the show roster, artwork and historical coverage
         run: npm test
       - uses: ./.github/actions/restore-video-display
         with:
@@ -56,7 +56,7 @@ jobs:
         id: hashes
         working-directory: public
         run: |
-          echo "checksums=$(sha256sum data/{shows,monitoring,video-display}.json data/episodes_*.json monitoring.{html,js} monitor-model.js index.html app.js shows.js stats.js track-info.js timeline.js styles.css | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "checksums=$(sha256sum data/{shows,monitoring,video-display}.json data/episodes_*.json monitoring.{html,js} monitor-model.js index.html app.js shows.js stats.js track-info.js timeline.js styles.css marks/* | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.ARTIFACT_NAME }}
@@ -84,7 +84,7 @@ jobs:
           BASE: ${{ steps.deployment.outputs.page_url }}
           CHECKSUMS: ${{ needs.build.outputs.checksums }}
         run: |
-          mkdir -p data
+          mkdir -p data marks
           echo "$CHECKSUMS" | base64 -d > checksums
           for delay in 0 10 30; do
             sleep "$delay"
@@ -92,7 +92,7 @@ jobs:
               curl --fail --silent --max-time 30 --compressed "${BASE%/}/$file?v=$hash" -o "$file" || break
             done < checksums
             if sha256sum -c checksums; then
-              echo "Verified published tracker, episode data and monitoring files." >> "$GITHUB_STEP_SUMMARY"
+              echo "Verified published tracker, episode data, artwork and monitoring files." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
           done

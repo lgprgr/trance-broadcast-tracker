@@ -123,14 +123,21 @@ export async function collect(snapshot, client, report, now, config = settings) 
     .map(e => [key(e), structuredClone(e)]));
   let contexts, videos;
   const observed = new Map();
-  await report.step("schedule", () => {
-    for (const id of Object.keys(sources)) {
-      if (!shows.shows.some(s => s.id === id)) {
-        const { name, host } = TranceShows.shows[id];
-        shows.shows.push({ id, name, host, cadence: "Weekly" });
+  await report.step("schedule", async () => {
+    // Only initial activation may create rows. Managed snapshots already have
+    // the full roster and closed shows never enter provider or schedule work.
+    if (!shows.shows.some(s => s.firstSlot)) {
+      const roster = JSON.parse(await fs.readFile(new URL("../data/shows.json", import.meta.url), "utf8"));
+      for (const registration of roster.shows) {
+        const { id, name, host, category, color } = registration;
+        const row = shows.shows.find(s => s.id === id);
+        if (row) row.color = color;
+        else if (category === "archive") shows.shows.push(registration);
+        else shows.shows.push({ id, name, host, color, cadence: "Weekly" });
       }
     }
-    contexts = shows.shows.map(show => context(show, episodes, now, report, config)).filter(Boolean);
+    contexts = shows.shows.filter(show => sources[show.id])
+      .map(show => context(show, episodes, now, report, config)).filter(Boolean);
     report.run.shows = contexts.length;
   });
   await report.step("details", async () => {

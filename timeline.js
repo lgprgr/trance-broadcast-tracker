@@ -4,14 +4,15 @@
   const { shows } = root.TranceShows;
   const yearOf = date => date.slice(0, 4);
 
-  function archive(episodes, current) {
+  function archive(series, current) {
     // Keep every switch reachable even when its show file hasn't been loaded.
     const ids = Object.keys(shows).filter(id => shows[id].debut);
     const byYear = new Map();
-    for (const entry of episodes) {
-      const year = yearOf(entry.date);
-      if (!byYear.has(year)) byYear.set(year, new Set());
-      byYear.get(year).add(entry.show);
+    for (const { id, years } of series) {
+      for (const year of years) {
+        if (!byYear.has(year)) byYear.set(year, new Set());
+        byYear.get(year).add(id);
+      }
     }
     const start = Math.min(+current, ...ids.map(id => +yearOf(shows[id].debut)));
     const end = Math.max(+current + 1, ...byYear.keys());
@@ -31,8 +32,8 @@
     let selected, restoreFocus;
     let visible = 1;
 
-    function load(episodes, current) {
-      const data = archive(episodes, current);
+    function load(series, current) {
+      const data = archive(series, current);
       selected = null;
       restoreFocus = years.contains(document.activeElement);
       renderLabels(data.ids);
@@ -48,9 +49,15 @@
           const last = show.finale && yearOf(show.finale);
           const active = year >= first && (!last || year <= last);
           const successor = shows[data.ids[index + 1]];
-          const handover = year === last && successor?.column === show.column && successor.debut === show.finale;
+          const previous = shows[data.ids[index - 1]];
+          const transition = year === last && successor?.column === show.column;
+          const handover = transition && yearOf(successor.debut) === last;
+          const outgoing = transition && +yearOf(successor.debut) === +last + 1;
+          const incoming = year === first && previous?.column === show.column &&
+            previous.finale && +yearOf(previous.finale) === +first - 1;
           const classes = ["rail", active && "active", year === first && "start", year === last && "end",
-            aired?.has(id) && "aired", year > current && "future", handover && "handover"].filter(Boolean);
+            aired?.has(id) && "aired", year > current && "future", handover && "handover",
+            outgoing && "outgoing", incoming && "incoming"].filter(Boolean);
           return `<span aria-hidden="true" class="${classes.join(" ")}" data-show="${id}"></span>`;
         });
         button.innerHTML = `<span class="axis">${year}</span>` + paths.join("");
@@ -69,11 +76,10 @@
         const label = document.createElement("label");
         label.className = "logo-toggle";
         label.dataset.show = id;
-        label.dataset.tip = show.name;
+        label.dataset.tip = show.name + " · " + show.host;
         label.innerHTML = `<input id="show-${id}" type="checkbox" value="${id}">
-          <span class="toggle-face">${show.badge ? '<b class="radio-logo initials">' + show.badge + '</b>' :
-            '<img class="radio-logo" src="./marks/' + show.logo + '" alt="">'}</span>`;
-        label.querySelector("input").setAttribute("aria-label", show.name);
+          <span class="toggle-face"><img class="radio-logo" src="./marks/${show.logo}" alt=""></span>`;
+        label.querySelector("input").setAttribute("aria-label", "Include " + show.name);
         return label;
       }));
     }

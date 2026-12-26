@@ -14,7 +14,10 @@ const tracksFor = year => TranceStats.annual(episodes, String(year));
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));
-  const { ids, years: axis, byYear } = TranceTimeline.archive(episodes, String(Math.max(lastAired, new Date(updatedAt).getUTCFullYear())));
+  const series = load("shows").shows.map(({ id }) => ({
+    id, years: TranceShows.recordedYears(episodes.filter(e => e.show === id)),
+  }));
+  const { ids, years: axis, byYear } = TranceTimeline.archive(series, String(Math.max(lastAired, new Date(updatedAt).getUTCFullYear())));
   assert.equal(axis[0], "2001");
   assert.deepEqual(ids.slice(0, 3), ["asot", "tatw", "abgt"]);
   for (const year of new Set(episodes.map(e => e.date.slice(0, 4)))) {
@@ -25,10 +28,18 @@ test("timeline marks each show once per broadcast year, including both shows at 
   assert.deepEqual(byYear.get("2012"), new Set(["asot", "tatw", "abgt", "gdjb", "fsoe", "mi"]));
 });
 
-test("timeline keeps every switch, marks only loaded shows and rolls forward each January", t => {
+test("timeline retains disabled shows’ recorded years and rolls forward each January", t => {
   TranceShows.activate(load("shows").shows);
   t.after(() => TranceShows.activate([]));
-  const rows = [{ show: "abgt", date: "2026-12-31" }];
+  const years = TranceShows.recordedYears([
+    { date: "2027-01-01", status: "EXPECTED" },
+    { date: "2025-01-03", status: "CANCELLED", tracklist: [{}] },
+    { date: "2026-12-31", tracklist: [{}] },
+    { date: "2026-12-24", tracklist: [{}] },
+  ]);
+  assert.deepEqual(years, ["2026"]);
+  const rows = [{ id: "abgt", years }, { id: "efl", years: [] }];
+  assert.equal(TranceTimeline.selectable("2026", { efl: true }), false);
   const { ids, years: axis, byYear } = TranceTimeline.archive(rows, "2026");
   assert.deepEqual(ids, Object.keys(TranceShows.shows));
   assert.deepEqual(byYear.get("2026"), new Set(["abgt"]));
@@ -38,6 +49,34 @@ test("timeline keeps every switch, marks only loaded shows and rolls forward eac
   assert.equal(byYear.has("2027"), false);
   assert.equal(TranceTimeline.archive(rows, "2027").years.at(-1), "2028");
   assert.deepEqual(TranceTimeline.archive([], "2026").years, axis);
+});
+
+test("the full roster has local artwork, distinct colours and adjacent host handovers", () => {
+  const roster = load("shows").shows;
+  const ids = Object.keys(TranceShows.shows);
+  assert.equal(ids.length, 17);
+  assert.deepEqual(roster.map(s => s.id), ids);
+  assert.equal(new Set(roster.map(s => s.color.toLowerCase())).size, ids.length);
+  for (const { id, name, host, color } of roster) {
+    const show = TranceShows.shows[id];
+    assert.equal(name, show.name);
+    assert.equal(host, show.host);
+    assert.ok(TranceShows.validColor(color));
+    for (const logo of [show.logo, show.artistLogo]) {
+      assert.ok(readFileSync(new URL("../marks/" + logo, import.meta.url)).length);
+    }
+  }
+  for (const [a, b] of [["tatw", "abgt"], ["cc", "resonation"], ["cl", "prismatic"], ["si", "ptr"], ["gep", "efl"]]) {
+    const previous = TranceShows.shows[a], next = TranceShows.shows[b];
+    assert.equal(ids.indexOf(a) + 1, ids.indexOf(b));
+    assert.equal(previous.column, next.column);
+    assert.ok(previous.finale <= next.debut);
+    assert.ok(TranceShows.available(previous.finale.slice(0, 4)).includes(a));
+    assert.ok(TranceShows.available(next.debut.slice(0, 4)).includes(b));
+  }
+  assert.equal(TranceShows.openingYear("2026", { gep: true, efl: true }), "2017");
+  assert.equal(TranceShows.shows.efl.finale, "2017-03-14");
+  assert.equal(TranceTimeline.selectable("2018", { efl: true }), false);
 });
 
 function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [], recordings, skipped = [] } = {}) {
@@ -308,8 +347,8 @@ test("TATW totals survive both exact and merged annual statistics", () => {
 test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns without repeating sets", () => {
   assert.deepEqual(TranceShows.available("2003"), ["asot", "gdjb"]);
   assert.deepEqual(TranceShows.available("2004"), ["asot", "tatw", "gdjb"]);
-  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "fsoe", "gdjb", "mi"]);
-  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "fsoe", "gdjb", "mi"]);
+  assert.deepEqual(TranceShows.available("2012"), ["asot", "tatw", "abgt", "fsoe", "gdjb", "mi", "cc", "cl", "si", "gep"]);
+  assert.deepEqual(TranceShows.available("2013"), ["asot", "abgt", "fsoe", "gdjb", "mi", "cc", "cl", "si", "gep"]);
   const { top, counts, lines } = TranceShows.calendar("2012", episodes, ["asot", "tatw", "abgt"]);
   assert.deepEqual(top, ["asot", "tatw", "abgt"]);
   assert.deepEqual(counts, { asot: 52, tatw: 45, abgt: 8 });
@@ -555,7 +594,7 @@ test("Magic Island is closed with complete numbering and separate plays for both
   assert.equal(rows.at(-1).date, "2020-12-25");
   assert.deepEqual(rows.slice(199, 201).map(e => [e.date, e.number]), [["2012-03-09", 200], ["2012-03-16", null]]);
   assert.equal(new Set(rows.map(e => e.date)).size, rows.length);
-  assert.ok(!load("shows").shows.some(s => s.id === "mi"));
+  assert.equal(load("shows").shows.find(s => s.id === "mi").category, "archive");
   assert.ok(!TranceShows.available("2021").includes("mi"));
   for (const row of rows) {
     assert.ok(row.sources.length && row.tracklist.every(t => !/^Magic Island$/i.test(t.artist)));

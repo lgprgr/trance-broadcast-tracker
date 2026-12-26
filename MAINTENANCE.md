@@ -8,11 +8,13 @@ The repository is the database. A fresh clone contains the archive, schedule and
 
 | File under `data/` | Authority |
 | --- | --- |
-| `shows.json` | Active shows, rules, category, `firstSlot`, `activatedAt` and legacy `coverage` boundaries. Contains no episode records. |
-| `episodes_<id>.json` | One array per [registered show](shows.js), including `episodes_tatw.json` and `episodes_mi.json`. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
+| `shows.json` | All 17 shows with ID, name, host, category and hex `color`. Active shows keep their rules, `firstSlot`, `activatedAt` and legacy `coverage`. Closed shows carry `debut` and `finale` without scheduled slots. Electric for Life also has `finalNumber: 120`. |
+| `episodes_<id>.json` | One array per [registered show](shows.js), including a plain `[]` for archives awaiting a backfill. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
 
 Use the stable lowercase show ID in each filename. For example, all ASOT records belong in [episodes_asot.json](data/episodes_asot.json). The [file helpers](scripts/episode-files.mjs) combine the arrays in registry order for cross-show checks. A missing or unregistered file, a combined archive or a row belonging to another show blocks publication.
+
+Pages derives `episodeDigests` and each show’s `years` from the episode files. Leave both out of the editable roster. A year enters the index once, with the first uncancelled saved tracklist. Upcoming slots, pending lists and empty files contribute no circles. The index keeps disabled shows visible without loading their episodes.
 
 ## Review status
 
@@ -114,6 +116,7 @@ These are historical sources and exceptions. They do not authorize scheduled fal
 | GDJB | Early coverage is partial. Historical weeks start Mondays before March 2005, then Thursdays. Missing lists on 2005-10-27, 2008-12-25 and 2017-12-21 are unconfirmed gaps. Preserve the weekly coverage anchor 2025-01-02. Check guest numbering and exclude duplicate compilations. |
 | FSOE | Monthly, then weekly in 2008, Wednesdays from 500. Keep anniversary sets for 300, 350 and 400 separately dated. Check custom article slugs and guest tracks. Preserve earlier CueNation citations. |
 | Magic Island | Closed. Keep the breaks on 2009-09-25 and 2010-01-01, both parts of 200 on separate dates and the second part unnumbered. Check both hours and show names for Roger Shah uploads. |
+| New archives | `cc`, `cl`, `si`, `gep` and `efl` start empty. Preserve the [documented transitions, dates and artwork credits](docs/MAIN_UPDATE_VERIFICATION.md#timeline-and-artwork). Electric for Life ends at 120. Exclude the later festival uploads. |
 | Later additions | Use the [publisher notes](docs/MAIN_UPDATE_VERIFICATION.md) for the six series activated without historical imports. Before adding earlier dates, set an evidenced historical `debut` in [shows.js](shows.js) so activation does not hide them. Preserve the original automation boundary. |
 
 ## YouTube video refresh

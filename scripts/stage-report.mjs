@@ -16,8 +16,10 @@ const manifest = JSON.parse(readFileSync("data/shows.json", "utf8"));
 const archive = readEpisodes("data");
 const files = splitEpisodes(archive);
 manifest.episodeDigests = {};
-for (const id of Object.keys(TranceShows.shows)) {
+for (const show of manifest.shows) {
+  const { id } = show;
   const name = TranceShows.episodeFile(id);
+  show.years = TranceShows.recordedYears(files[name]);
   const json = JSON.stringify(files[name]);
   manifest.episodeDigests[id] = createHash("sha256").update(json).digest("hex");
   writeFileSync(join(directory, name), json + "\n");
@@ -56,20 +58,21 @@ report.limits = { historyDays: settings.historyDays, batch: settings.refreshBatc
   expiryDays: settings.refreshExpiryDays, tolerance: settings.toleranceMinutes, collectionDays: settings.collectionDays,
   failures: settings.failures, consecutive: settings.consecutive, misses: settings.misses, sampleSize: settings.sample };
 report.version = settings.version;
-report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id, category, occurrences = [] }) => {
+report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id, category, color, occurrences = [] }) => {
   const open = occurrences.filter(e => e.status !== "CANCELLED" && !e.hidden);
-  const saved = archive.filter(e => e.show === id && e.tracklist && e.status !== "CANCELLED");
+  const saved = files[TranceShows.episodeFile(id)].filter(e => e.tracklist && e.status !== "CANCELLED");
   const credits = saved.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
+  const summary = { id, category, color, savedTracklists: saved.length, savedCredits: credits.length,
+    savedTimes: credits.filter(t => t.startSeconds != null).length };
+  if (category === "archive") return { ...summary, scheduled: 0, waiting: 0 };
   const future = open.filter(e => TranceSchedule.reference(e) > asOf).sort((a, b) =>
     TranceSchedule.reference(a) - TranceSchedule.reference(b));
   const first = future[0];
   const next = category === "podcast" ? first?.date : first?.startsAt ?? first?.expectedStart;
   const [minTracks, maxTracks] = trackRange(id);
-  return { id, category, ...directories[id], minutes: minutesFor(id), minTracks, maxTracks,
+  return { ...summary, ...directories[id], minutes: minutesFor(id), minTracks, maxTracks,
     scheduleStart: future.find(e => !e.extra)?.expectedStart,
     scheduled: open.filter(e => TranceSchedule.reference(e) > Date.parse(report.lastSave)).length,
-    savedTracklists: saved.length, savedCredits: credits.length,
-    savedTimes: credits.filter(t => t.startSeconds != null).length,
     next, status: first?.releasedAt ? "CONFIRMED" : first?.status,
     waiting: open.filter(e => TranceSchedule.reference(e) <= asOf).length };
 });

@@ -1,4 +1,5 @@
 import "../shows.js";
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateSnapshot } from "./snapshot.mjs";
@@ -12,4 +13,10 @@ const load = TranceShows.archiveLoader(file => JSON.parse(readFileSync(join(dire
 const archive = await load(shows);
 const previous = process.argv[3] && readEpisodes(process.argv[3]);
 validateSnapshot({ shows, episodes: archive }, { previous });
+if (shows.episodeDigests) {
+  for (const show of shows.shows) {
+    assert.deepEqual(show.years, TranceShows.recordedYears(archive.filter(e => e.show === show.id)),
+      "Incorrect timeline coverage for " + show.id);
+  }
+}
 console.log("Verified", archive.length, "episode records for snapshot", shows.updatedAt);

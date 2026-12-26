@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T17:02:23.741Z",
+  "updatedAt": "2026-12-26T21:20:07.476Z",
   "shows": [
     {
       "id": "asot",
@@ -13,7 +13,17 @@
       "coverage": {
         "date": "2026-12-17",
         "number": 1308
-      }
+      },
+      "color": "#63d9ff"
+    },
+    {
+      "id": "tatw",
+      "name": "Trance Around the World",
+      "host": "Above & Beyond",
+      "category": "archive",
+      "debut": "2004-01-13",
+      "finale": "2012-11-10",
+      "color": "#c6adff"
     },
     {
       "id": "abgt",
@@ -27,7 +37,23 @@
       "coverage": {
         "date": "2026-12-18",
         "number": 708
-      }
+      },
+      "color": "#ac92ff"
+    },
+    {
+      "id": "fsoe",
+      "name": "Future Sound of Egypt",
+      "host": "Aly & Fila",
+      "cadence": "Weekly",
+      "activatedAt": "2026-12-21T00:55:00.318Z",
+      "firstSlot": "2026-12-23",
+      "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":22,\"provisional\":true}]",
+      "category": "broadcast",
+      "coverage": {
+        "date": "2026-12-16",
+        "number": 993
+      },
+      "color": "#ff8ebf"
     },
     {
       "id": "gdjb",
@@ -42,21 +68,17 @@
       "coverage": {
         "date": "2026-12-17",
         "number": null
-      }
+      },
+      "color": "#ffae67"
     },
     {
-      "id": "fsoe",
-      "name": "Future Sound of Egypt",
-      "host": "Aly & Fila",
-      "cadence": "Weekly",
-      "activatedAt": "2026-12-21T00:55:00.318Z",
-      "firstSlot": "2026-12-23",
-      "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":22,\"provisional\":true}]",
-      "category": "broadcast",
-      "coverage": {
-        "date": "2026-12-16",
-        "number": 993
-      }
+      "id": "mi",
+      "name": "Magic Island · Music for Balearic People",
+      "host": "Roger Shah",
+      "category": "archive",
+      "debut": "2008-05-02",
+      "finale": "2020-12-25",
+      "color": "#ffe372"
     },
     {
       "id": "vonyc",
@@ -66,7 +88,17 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-27",
       "rule": "[0,{\"zone\":\"Europe/Berlin\",\"hour\":20}]",
-      "category": "broadcast"
+      "category": "broadcast",
+      "color": "#ff8383"
+    },
+    {
+      "id": "cc",
+      "name": "Corsten’s Countdown",
+      "host": "Ferry Corsten",
+      "category": "archive",
+      "debut": "2007-07-04",
+      "finale": "2020-11-25",
+      "color": "#96c5ff"
     },
     {
       "id": "resonation",
@@ -76,7 +108,17 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-23",
       "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":20,\"durationMinutes\":60}]",
-      "category": "broadcast"
+      "category": "broadcast",
+      "color": "#70aaff"
+    },
+    {
+      "id": "cl",
+      "name": "Club Life",
+      "host": "Tiësto",
+      "category": "archive",
+      "debut": "2007-04-06",
+      "finale": "2025-12-31",
+      "color": "#b0e887"
     },
     {
       "id": "prismatic",
@@ -86,7 +128,17 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
-      "category": "podcast"
+      "category": "podcast",
+      "color": "#82dc64"
+    },
+    {
+      "id": "si",
+      "name": "Solaris International",
+      "host": "Solarstone",
+      "category": "archive",
+      "debut": "2008-07-17",
+      "finale": "2015-08-28",
+      "color": "#86e9cc"
     },
     {
       "id": "ptr",
@@ -96,7 +148,27 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
-      "category": "podcast"
+      "category": "podcast",
+      "color": "#40dbc1"
+    },
+    {
+      "id": "gep",
+      "name": "The Gareth Emery Podcast",
+      "host": "Gareth Emery",
+      "category": "archive",
+      "debut": "2006-03-16",
+      "finale": "2014-11-10",
+      "color": "#f9a1fa"
+    },
+    {
+      "id": "efl",
+      "name": "Electric for Life",
+      "host": "Gareth Emery",
+      "category": "archive",
+      "debut": "2014-11-22",
+      "finale": "2017-03-14",
+      "finalNumber": 120,
+      "color": "#dc83ee"
     },
     {
       "id": "perfecto",
@@ -106,7 +178,8 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
-      "category": "podcast"
+      "category": "podcast",
+      "color": "#d0d967"
     },
     {
       "id": "sunsets",
@@ -116,7 +189,8 @@
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
-      "category": "podcast"
+      "category": "podcast",
+      "color": "#ff9473"
     }
   ],
   "checkedAt": "2026-12-26T17:02:23.741Z"

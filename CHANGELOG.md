@@ -4,7 +4,9 @@
 
 ## On main since 20261218.2
 
-- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review.
+- Registered all 17 shows in one roster with shared colours and local artwork. Added five closed series without importing episodes. Monitoring shows coverage for all series and checks publishers for the ten active shows.
+- Kept grey circles on disabled lines, connected related shows, labelled the show and listening switches and clarified each service. Merged rankings show compact two-column play counts and a minimum-plays menu ending at 10+.
+- Split the archive into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review.
 
 - The browser calculates annual rankings, play histories and trophies directly from the enabled episode files. Timeline switches now control the whole tracker. This browser remembers show, ranking and listening preferences. Archive-only selections reopen on their latest year. Disabled shows keep their grey timeline lines and unavailable streaming services stay visible in grey.
 

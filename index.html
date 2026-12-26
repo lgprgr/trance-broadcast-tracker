@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Trance Broadcast Tracker (TBT) shows local broadcast times, episode tracklists, replays and annual track rankings for ten active shows and the Trance Around the World and Magic Island archives."
+      content="Trance Broadcast Tracker (TBT) shows local broadcast times, episode tracklists, replays and annual track rankings for ten active shows and seven archive series."
     />
     <meta name="theme-color" content="#10131b" />
     <meta property="og:title" content="Trance Broadcast Tracker" />
@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png?v=3" />
     <link rel="icon" href="./logo.svg?v=3" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=4" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body id="page-top">
     <div class="page-shell">
@@ -33,12 +33,18 @@
 
       <main id="top">
         <nav class="timeline" aria-label="Broadcast timeline" hidden>
-          <div id="timeline-labels" role="group" aria-label="Shows included in the calendar, tracklists and rankings"></div>
+          <div class="show-settings">
+            <span class="switch-key" data-tip="Turn shows on or off across the tracker">Shows</span>
+            <div id="timeline-labels" role="group" aria-label="Shows included in the calendar, tracklists and rankings"></div>
+          </div>
           <div id="timeline-scroll">
             <div id="year-options" role="group" aria-label="Choose a year"></div>
           </div>
         </nav>
-        <div id="service-list" role="group" aria-label="Streams"></div>
+        <div class="stream-settings">
+          <span class="switch-key" data-tip="Turn listening links on or off">Links</span>
+          <div id="service-list" role="group" aria-label="Listening links"></div>
+        </div>
 
         <p id="empty-selection" role="status" hidden></p>
         <section class="calendar-panel" id="shows" aria-label="Broadcast calendar">
@@ -100,7 +106,7 @@
                   </label>
                   <label class="minimum-plays">
                     Minimum plays
-                    <select id="min-plays" disabled><option value="1">All</option></select>
+                    <select id="min-plays" disabled><option value="1">1</option></select>
                   </label>
                 </div>
               </div>
@@ -203,11 +209,11 @@
     </div>
 
     <div id="hover-tip" popover="manual" aria-hidden="true"></div>
-    <script defer src="./shows.js?v=3"></script>
+    <script defer src="./shows.js?v=5"></script>
     <script defer src="./schedule.js"></script>
-    <script defer src="./stats.js?v=4"></script>
+    <script defer src="./stats.js?v=5"></script>
     <script defer src="./track-info.js?v=3"></script>
-    <script defer src="./timeline.js?v=4"></script>
-    <script defer src="./app.js?v=4"></script>
+    <script defer src="./timeline.js?v=5"></script>
+    <script defer src="./app.js?v=5"></script>
   </body>
 </html>

@@ -37,27 +37,50 @@
       logo: "mi.svg", artistLogo: "roger-shah.svg",
     },
     vonyc: {
-      name: "VONYC Sessions", host: "Paul van Dyk", column: "pvd", badge: "VS",
+      name: "VONYC Sessions", host: "Paul van Dyk", column: "pvd", logo: "vonyc.jpg", artistLogo: "pvd.png",
       slot: { zone: "Europe/Berlin", hour: 20 }, weekday: () => 0,
     },
+    cc: {
+      name: "Corsten’s Countdown", host: "Ferry Corsten", column: "ferry", logo: "cc.jpg", artistLogo: "ferry.svg",
+      debut: "2007-07-04", finale: "2020-11-25",
+    },
     resonation: {
-      name: "Resonation Radio", host: "Ferry Corsten", column: "ferry", badge: "RR",
+      debut: "2020-12-02",
+      name: "Resonation Radio", host: "Ferry Corsten", column: "ferry", logo: "resonation.jpg", artistLogo: "ferry.svg",
       slot: { zone: "Europe/Amsterdam", hour: 20, durationMinutes: 60 }, weekday: () => 3,
     },
+    cl: {
+      name: "Club Life", host: "Tiësto", column: "tiesto", logo: "cl.jpg", artistLogo: "tiesto.png",
+      debut: "2007-04-06", finale: "2025-12-31",
+    },
     prismatic: {
-      name: "PRISMATIC", host: "Tiësto", column: "tiesto", badge: "PR",
+      debut: "2026-01-09",
+      name: "PRISMATIC", host: "Tiësto", column: "tiesto", logo: "prismatic.jpg", artistLogo: "tiesto.png",
       podcast: true, durationMinutes: 60, weekday: () => 5,
     },
+    si: {
+      name: "Solaris International", host: "Solarstone", column: "solarstone", logo: "si.jpg", artistLogo: "solarstone.png",
+      debut: "2008-07-17", finale: "2015-08-28",
+    },
     ptr: {
-      name: "Pure Trance Radio", host: "Solarstone", column: "solarstone", badge: "PTR",
+      debut: "2015-09-04",
+      name: "Pure Trance Radio", host: "Solarstone", column: "solarstone", logo: "ptr.jpg", artistLogo: "solarstone.png",
       podcast: true, durationMinutes: 120, weekday: () => 4, provisional: true,
     },
+    gep: {
+      name: "The Gareth Emery Podcast", host: "Gareth Emery", column: "emery", logo: "gep.jpg", artistLogo: "emery.png",
+      debut: "2006-03-16", finale: "2014-11-10",
+    },
+    efl: {
+      name: "Electric for Life", host: "Gareth Emery", column: "emery", logo: "efl.jpg", artistLogo: "emery.png",
+      debut: "2014-11-22", finale: "2017-03-14",
+    },
     perfecto: {
-      name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", badge: "PP",
+      name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", logo: "perfecto.jpg", artistLogo: "oakenfold.png",
       podcast: true, durationMinutes: 60, weekday: () => 4,
     },
     sunsets: {
-      name: "Sun:Sets", host: "Chicane", column: "chicane", badge: "S:S",
+      name: "Sun:Sets", host: "Chicane", column: "chicane", logo: "sunsets.jpg", artistLogo: "chicane.png",
       podcast: true, durationMinutes: 60, weekday: () => 5,
     },
   };
@@ -72,6 +95,16 @@
     if (!Array.isArray(rows) || !rows.every(row => row?.show === id))
       throw Error("Invalid records in " + episodeFile(id));
     return rows;
+  }
+
+  // Staged alongside the file digests so disabled shows need no download.
+  function recordedYears(rows) {
+    return [...new Set(rows.filter(e => e.tracklist?.length && e.status !== "CANCELLED")
+      .map(e => e.date.slice(0, 4)))].sort();
+  }
+
+  function validColor(color) {
+    return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color);
   }
 
   // Keep the previous complete calendar until every changed file is verified.
@@ -100,8 +133,7 @@
     };
   }
 
-  // New registrations have no historical debut in this archive. Until activation
-  // the old four-show snapshot remains valid, including in a rolling deployment.
+  // A documented premiere can predate the first slot managed by the collector.
   for (const show of Object.values(shows)) show.onActivation = !show.debut;
   function activate(schedule) {
     for (const [id, show] of Object.entries(shows)) {
@@ -126,7 +158,7 @@
       shows: enabled,
       hideIds: saved?.hideIds !== false,
       mergeRemixes: saved?.mergeRemixes !== false,
-      minPlays: Number.isSafeInteger(saved?.minPlays) && saved.minPlays > 0 ? saved.minPlays : 5,
+      minPlays: Number.isSafeInteger(saved?.minPlays) && saved.minPlays > 0 ? Math.min(saved.minPlays, 10) : 5,
     };
   }
 
@@ -199,6 +231,6 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, episodeFile, checkedEpisodes, archiveLoader, activate, available,
+  root.TranceShows = { shows, episodeFile, checkedEpisodes, recordedYears, validColor, archiveLoader, activate, available,
     preferences, openingYear, calendar, windowFor, multipartLabels };
 })(globalThis);

@@ -188,7 +188,7 @@ const fields = new Set((
   "window firstDueBase oldest newest retrying batch refreshDays expiryDays historyDays scheduled savedCredits savedTimes savedTracklists " +
   "stamp record creditFields confirmed options missing original position checkedAt edits reviewed feedLink videoLink limits " +
   "minutes minTracks maxTracks tolerance collectionDays scheduleStart scheduleEnd sampleSize failures consecutive misses latestCount latestTimed " +
-  "positions minimum maximum flag checked streak missed sample part proposed open category series waiting latest primaryType officialLink detailsLink version " +
+  "positions minimum maximum flag checked streak missed sample part proposed open category color series waiting latest primaryType officialLink detailsLink version " +
   "generated lastSave schedule next issues findings runs utcHours minute key code show operation episode first last count " +
   "level reason status retries accepted examined skipped rejected timed ref candidates title " +
   "number notesNumber videoId " +
@@ -199,6 +199,10 @@ const fields = new Set((
 ).split(" "));
 export function validateReport(report) {
   function valid(value, field) {
+    if (field === "color") {
+      if (!TranceShows.validColor(value)) throw Error("Invalid show color");
+      return;
+    }
     if (field === "videoId" && value !== undefined && !/^[\w-]{11}$/.test(value)) throw Error("Invalid recording");
     if (["officialLink", "detailsLink", "feedLink", "videoLink"].includes(field)) {
       if (!Object.values(directories).some(row => row[field] === value)) throw Error("Unknown public directory");
