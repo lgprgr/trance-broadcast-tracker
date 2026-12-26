@@ -36,7 +36,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Test show selection, rankings and historical coverage
+      - name: Test the tracker and historical coverage
         run: npm test
       - uses: ./.github/actions/restore-video-display
         with:

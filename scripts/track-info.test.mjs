@@ -2,13 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../stats.js";
 import "../track-info.js";
-import { aggregateStats } from "./update-data.mjs";
 
 const song = { artist: "Artist", title: "Song", label: "Anjunabeats" };
 const remix = { ...song, title: "Song (DJ Remix)" };
 const episode = (show, number, tracklist, date = "2026-01-02") => ({ show, number, tracklist, date });
 function make(episodes, shows = { one: true }) {
-  const tracks = aggregateStats(episodes, "").years["2026"].tracks;
+  const tracks = TranceStats.annual(episodes, "2026");
   return TranceInfo.create(episodes, tracks, "2026", shows);
 }
 
@@ -20,8 +19,8 @@ test("ASOT themes keep their chapter positions without counting as plays or stre
   const episodes = [1, 2, 3].map(n => episode("asot", n, [
     intro, { artist: "ID", title: "ID" }, mix, track("Intro"), track("Outro"), outro,
   ], "2026-01-0" + n));
-  const { tracks, totalTrackplays } = aggregateStats(episodes, "").years[2026];
-  assert.equal(totalTrackplays, 12);
+  const tracks = TranceStats.annual(episodes, "2026");
+  assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), 12);
   assert.deepEqual(tracks.filter(t => !t.occurrence).map(t => t.title).sort(),
     ["Intro", "Outro", mix.title]);
   assert.equal(tracks.find(t => t.occurrence).occurrence.position, 2);
@@ -119,7 +118,7 @@ test("an archived year keeps its closing streak and cannot inherit a later label
     episode("one", 12, [track], "2025-12-26"),
     episode("one", 13, [song], "2026-01-02"),
   ];
-  const tracks = aggregateStats(episodes, "").years["2025"].tracks;
+  const tracks = TranceStats.annual(episodes, "2025");
   const describe = TranceInfo.create(episodes, tracks, "2025", { one: true });
   assert.equal(describe(track, false).label, undefined);
   assert.match(describe.highlights(track, false).markers[0][1], /3 straight ONE episodes \(10–12\)/);
@@ -204,7 +203,7 @@ test("Classic uses the first exact version across enabled shows and the fifth an
 test("January completes a December streak without changing December standings", () => {
   const eps = [episode("one", 148, [song], "2025-12-19"), episode("one", 149, [song], "2025-12-26"),
     episode("one", 150, [song], "2026-01-02")];
-  const rows = aggregateStats(eps, "").years[2025].tracks;
+  const rows = TranceStats.annual(eps, "2025");
   const read = TranceInfo.create(eps, rows, "2025", { one: true });
   assert.deepEqual(read.highlights(song, false).markers, []);
   assert.match(read.highlights(song, false, eps[0]).markers[0][1], /148–150/);

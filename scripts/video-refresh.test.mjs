@@ -212,7 +212,6 @@ test("the main collector shares the current lookup and keeps API presentation ou
   assert.equal(count, 3);
   assert.equal(snapshot.episodes.find(e => e.tracklist).broadcast.videoId, videoId);
   assert.equal(snapshot.episodes.find(e => e.tracklist).tracklist.length, 12);
-  assert.ok(!("stats" in snapshot));
 });
 
 test("display files are optional, integrity checked, allowlisted and time limited", async t => {

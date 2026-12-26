@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { episodeFiles, readEpisodes, splitEpisodes } from "./episode-files.mjs";
 import { validateSnapshot } from "./snapshot.mjs";
 import { article, chapters } from "./fixtures.mjs";
-import { aggregateStats, fetchASOTEpisode, parseABGTTracklist, parseTracklist, updateData } from "./update-data.mjs";
+import { fetchASOTEpisode, parseABGTTracklist, parseTracklist, updateData } from "./update-data.mjs";
 
 test("the first ASOT article uses a padded slug, a Friday date and feature-first credits", async () => {
   const article = `<title>Episode 001 — A State of Trance</title>
@@ -149,50 +149,6 @@ test("parseTracklist handles WordPress list items without visible numbering", ()
   ]);
 });
 
-test("aggregateStats normalizes credits, counts repeats and keeps versions and years separate", () => {
-  const song = { artist: "Café", title: "Open Sky" };
-  const episodes = [
-    { show: "asot", number: 1, date: "2026-12-31", tracklist: [song] },
-    { show: "abgt", number: 1, date: "2027-01-01", tracklist: [
-      song, { artist: "CAFE", title: "Open-Sky" }, { ...song, title: "Open Sky (Club Mix)" },
-    ] },
-    { show: "asot", number: 2, date: "2027-01-07", tracklist: [{ artist: "café", title: "open  sky" }] },
-  ];
-  const { years } = aggregateStats(episodes, "2027-01-08T00:00:00Z");
-  assert.equal(years[2026].totalTrackplays, 1);
-  assert.equal(years[2027].totalEpisodes, 2);
-  assert.equal(years[2027].totalTrackplays, 4);
-  assert.deepEqual(years[2027].tracks, [
-    { ...song, plays: 3, shows: ["abgt", "asot"], perShow: { abgt: 2, asot: 1 } },
-    { ...song, title: "Open Sky (Club Mix)", plays: 1, shows: ["abgt"], perShow: { abgt: 1 } },
-  ]);
-});
-
-test("identical IDs retain individual play histories across positions and dated specials", () => {
-  const id = { artist: "ID", title: "ID" };
-  const episodes = [
-    { show: "abgt", number: null, date: "2026-12-25", tracklist: [id, { ...id }] },
-    { show: "abgt", number: 708, date: "2026-12-18", tracklist: [{ ...id }] },
-    { show: "abgt", number: null, date: "2026-01-02", tracklist: [{ ...id }] },
-  ];
-  const { tracks } = aggregateStats(episodes, "2026-12-26").years[2026];
-  for (const mergeRemixes of [false, true]) {
-    assert.deepEqual(TranceStats.applyFilters(tracks, { mergeRemixes, hideIds: true }), []);
-    const rows = TranceStats.applyFilters(tracks, { mergeRemixes, hideIds: false });
-    assert.equal(rows.length, 4);
-    const histories = rows.map(row => {
-      assert.equal(row.plays, 1);
-      const plays = TranceStats.playHistory(episodes, "2026", row);
-      assert.equal(plays.length, 1);
-      const { episode, position } = plays[0];
-      return [episode.date, position];
-    });
-    assert.deepEqual(histories.sort(), [
-      ["2026-01-02", 1], ["2026-12-18", 1], ["2026-12-25", 1], ["2026-12-25", 2],
-    ]);
-  }
-});
-
 async function snapshotFixture(t) {
   const directory = await mkdtemp(join(tmpdir(), "tracker-candidate-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -228,31 +184,6 @@ const unpublished = url => url.includes("youtube.googleapis.com") ? Response.jso
   new Response(null, { status: 404 });
 const published = url => url.endsWith("asot-1207/") ? new Response(article(1207)) : unpublished(url);
 
-test("offline rebuild validates edits before writing and preserves the last source check", async t => {
-  const { directory, save, read, snapshot } = await snapshotFixture(t);
-  const script = fileURLToPath(new URL("./rebuild-stats.mjs", import.meta.url));
-  const rebuild = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: directory, encoding: "utf8" });
-  assert.notEqual(rebuild().status, 0);
-  const episodes = snapshot.episodes;
-  episodes[0].tracklist.push({ artist: "DJ", title: "Second" });
-  episodes[0].verified = ["tracklist"];
-  await save("episodes", episodes);
-  const result = rebuild(directory);
-  assert.equal(result.status, 0, result.stderr);
-  const shows = await read("shows"), stats = await read("stats");
-  assert.notEqual(shows.updatedAt, snapshot.shows.updatedAt);
-  assert.deepEqual(shows, { ...snapshot.shows, updatedAt: stats.updatedAt });
-  assert.deepEqual(stats, aggregateStats(episodes, shows.updatedAt));
-  assert.deepEqual(await read("episodes"), episodes);
-  assert.deepEqual((await fs.readdir(directory)).sort(), [...episodeFiles, "shows.json", "stats.json"].sort());
-
-  episodes[0].verified = ["invalid"];
-  await save("episodes", episodes);
-  assert.notEqual(rebuild(directory).status, 0);
-  assert.deepEqual(await read("shows"), shows);
-  assert.deepEqual(await read("stats"), stats);
-});
-
 test("the command-line entry point completes a disposable Actions run", async t => {
   const { directory } = await snapshotFixture(t);
   await fs.mkdir(join(directory, "data"));
@@ -273,15 +204,15 @@ test("the command-line entry point completes a disposable Actions run", async t 
   });
   assert.equal(result.status, 0, result.stderr);
   assert.match(await readFile(join(directory, "output"), "utf8"), /degraded=false/);
+  assert.deepEqual((await fs.readdir(join(directory, "data"))).sort(),
+    [...episodeFiles, "shows.json", "monitoring.json", "video-display.json"].sort());
   const report = JSON.parse(await readFile(join(directory, "data", "monitoring.json"), "utf8"));
   assert.equal(report.runs.at(-1).shows, 10);
   assert.equal(report.runs.at(-1).save, "saved");
 });
 
 test("activation, a late article, then a monitoring-only run preserve versions", async t => {
-  const { read, save, run, snapshot } = await snapshotFixture(t);
-  const frozen = { updatedAt: "old", years: {} };
-  await save("stats", frozen);
+  const { read, run, snapshot } = await snapshotFixture(t);
   const late = await run("09T23:00", unpublished);
   assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
@@ -290,13 +221,10 @@ test("activation, a late article, then a monitoring-only run preserve versions",
   assert.equal((await run("10T23:00", published)).changed, true);
   const version = (await read("shows")).updatedAt;
   assert.equal(version, "2025-01-10T23:00:00.000Z");
-  assert.deepEqual(await read("stats"), frozen);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length + 1);
   const quiet = await run("10T23:30", published);
   assert.equal(quiet.changed, false);
-  assert.deepEqual(await read("stats"), frozen);
   assert.equal((await read("shows")).updatedAt, version);
-  assert.ok(!quiet.run.steps.some(step => step.name === "statistics"));
   assert.equal((await read("monitoring")).lastSave, "2025-01-10T23:30:00.000Z");
 });
 
@@ -435,7 +363,6 @@ test("overlapping collection and a concurrent human edit cannot overwrite the wo
   await assert.rejects(writer, /Changed during collection/);
   assert.equal((await read("shows")).shows[0].name, "Edited during collection");
   assert.deepEqual(await read("episodes"), snapshot.episodes);
-  await assert.rejects(read("stats"), { code: "ENOENT" });
   await assert.rejects(read("monitoring"), { code: "ENOENT" });
   assert.equal((await run("10T23:00", published)).changed, true);
   assert.equal((await read("shows")).shows[0].name, "Edited during collection");

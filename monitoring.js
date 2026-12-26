@@ -361,7 +361,7 @@ function overview() {
       ["Tracklists", asCount(a.tracklists,"episodes"), asCount(run.tracks,"changed")],
       ["Timestamps", asCount(a.timestamps,"found"), amount(run.times,"tracklist") + " changed"],
     ], row => row),
-    muted("Statistics " + (run.save === "saved" ? "rebuilt" : "unchanged") + " · Validation " + validation(run).toLowerCase()));
+    muted("Validation " + validation(run).toLowerCase()));
   const now = Date.now(), next = nextSlot(data.schedule, now);
   const schedule = data.schedule.utcHours.map(h => String(h).padStart(2,"0") + ":" +
     String(data.schedule.minute).padStart(2,"0")).join(" & ");

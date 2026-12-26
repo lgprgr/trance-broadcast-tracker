@@ -1101,7 +1101,7 @@ function showLinks(archive) {
     archive: archive.some(e => e.archiveAudio),
   };
   for (const service of document.querySelectorAll("[data-service]")) {
-    service.hidden = !available[service.dataset.service];
+    service.querySelector("input").disabled = !available[service.dataset.service];
   }
 }
 
@@ -1116,7 +1116,7 @@ async function boot() {
   const eventSignature = () => JSON.stringify(shows.shows.map(show => upcomingEpisode(show)));
 
   function renderYear() {
-    annualTracks = TranceStats.annual(episodes, state.year).tracks;
+    annualTracks = TranceStats.annual(episodes, state.year);
     trackInfo.update(episodes, annualTracks);
     renderShows(shows, episodes);
     renderTracklists(shows, episodes);
@@ -1136,7 +1136,7 @@ async function boot() {
     }
     pendingKey = pendingSignature();
     eventKey = eventSignature();
-    timeline.load(episodes, calendarYear, enabled);
+    timeline.load(episodes, calendarYear);
     showLinks(archive);
     renderYear();
   }
@@ -1213,7 +1213,7 @@ async function boot() {
       state.offset = null;
       state.year = year;
     }
-    timeline.load(episodes, calendarYear, state.shows);
+    timeline.load(episodes, calendarYear);
     renderYear();
   }
 

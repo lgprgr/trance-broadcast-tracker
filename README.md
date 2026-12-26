@@ -7,9 +7,9 @@ Find the next trance radio show, revisit an episode and discover where a song wa
 ## Find an episode
 
 1. **Choose a year.** The timeline opens on your current year. If you only follow completed shows, it opens on their latest year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. Dots mark years with saved episodes.
-2. **Choose shows.** All shows start on. Use the logos beside the timeline to choose which shows count everywhere, including first plays and badges. Keep at least one on. The side arrows move between pairs of shows without changing what counts.
+2. **Choose shows.** All shows start on. Use the logos beside the timeline to choose which shows count everywhere, including first plays and badges. Disabled shows keep a grey line on the timeline. Keep at least one on. The side arrows move between pairs of shows without changing what counts.
 3. **Listen.** Current-year cards show the next live broadcast or expected podcast date. Live status follows the schedule and can differ from actual airtime. Podcast dates follow the publisher’s UTC release day. Older years show the lineup.
-4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web.
+4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web. Streaming services unavailable for your selected shows stay visible in grey and remember your choice.
 
 This browser remembers your shows, ranking filters, stream switches and Spotify choice in local storage. There’s no account or settings cookie. If storage is blocked, changes last for the open page. Search text and the year you browse are temporary.
 

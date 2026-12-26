@@ -5,20 +5,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../stats.js";
 import { readEpisodes } from "./episode-files.mjs";
-import { aggregateStats, earlyAsotDate } from "./update-data.mjs";
+import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const episodes = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
 const { updatedAt } = load("shows");
-// Current standings always come from the episode records.
-const { years } = aggregateStats(episodes, updatedAt);
+const tracksFor = year => TranceStats.annual(episodes, String(year));
 
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));
   const { ids, years: axis, byYear } = TranceTimeline.archive(episodes, String(Math.max(lastAired, new Date(updatedAt).getUTCFullYear())));
   assert.equal(axis[0], "2001");
   assert.deepEqual(ids.slice(0, 3), ["asot", "tatw", "abgt"]);
-  for (const year of Object.keys(years)) {
+  for (const year of new Set(episodes.map(e => e.date.slice(0, 4)))) {
     assert.ok(axis.includes(year));
     const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
     assert.deepEqual(byYear.get(year) ?? new Set(), new Set(shows), year);
@@ -43,7 +42,7 @@ test("timeline keeps every switch, marks only loaded shows and rolls forward eac
 
 function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unlinked = [], recordings, skipped = [] } = {}) {
   const archive = episodes.filter(e => e.date.startsWith(year + "-"));
-  const stats = years[year];
+  const tracks = tracksFor(year);
   const videos = new Set();
   for (const show of ["asot", "abgt"]) {
     const rows = archive.filter(e => e.show === show).sort((a, b) => a.date.localeCompare(b.date));
@@ -84,11 +83,9 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
     }
   }
   if (recordings != null) assert.equal(videos.size, recordings);
-  assert.equal(stats.totalEpisodes, archive.length);
   const songs = archive.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
-  assert.equal(stats.totalTrackplays, songs.length);
-  assert.equal(stats.tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
-  assert.ok(!stats.tracks.some(TranceStats.isAsotTheme));
+  assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), songs.length);
+  assert.ok(!tracks.some(TranceStats.isAsotTheme));
 }
 
 const asotEpisode = number => episodes.find(e => e.show === "asot" && e.number === number);
@@ -153,7 +150,7 @@ test("2010 and 2011 retain the ASOT countdowns and Year Mixes", () => {
 test("2012 starts Group Therapy on November 10 and has no literal unknown-credit placeholders", () => {
   checkArchive(2012, 542, 1, [], { moved: { "2012-11-09": "2012-11-10" }, recordings: 2 });
   assert.equal(episodes.filter(e => e.show === "abgt" && e.date < "2013").length, 8);
-  assert.ok(!years[2012].tracks.some(t => t.artist === "Unknown Artist" || t.title === "Unknown Title"));
+  assert.ok(!tracksFor(2012).some(t => t.artist === "Unknown Artist" || t.title === "Unknown Title"));
 });
 
 test("2013 includes the guest special and ABGT 050 at Alexandra Palace", () => {
@@ -254,7 +251,7 @@ test("2025 has both weekly broadcasts and the three dated Group Therapy specials
 });
 
 test("different symbol-only titles have separate rankings and histories", () => {
-  const rows = years[2025].tracks.filter(t => t.artist === "Kasablanca" && ["||", "<<"].includes(t.title));
+  const rows = tracksFor(2025).filter(t => t.artist === "Kasablanca" && ["||", "<<"].includes(t.title));
   assert.equal(rows.length, 2);
   assert.equal(TranceStats.mergeRemixes(rows).length, 2);
   for (const row of rows) {
@@ -301,7 +298,7 @@ test("TATW totals survive both exact and merged annual statistics", () => {
     assert.equal(annual.length, count);
     assert.equal(annual.flatMap(e => e.tracklist).length, plays);
     for (const mergeRemixes of [false, true]) {
-      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { tatw: true }, mergeRemixes });
+      const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { tatw: true }, mergeRemixes });
       assert.equal(tracks.reduce((n, t) => n + t.plays, 0), plays);
       assert.equal(TranceStats.playHistory(annual, String(year), tracks[0]).length, tracks[0].plays);
     }
@@ -329,7 +326,7 @@ test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns 
   assert.equal(debut.tracklist[0].title, "Wayfarer");
   assert.equal(lines.flatMap(row => row.entries.filter(Boolean)).length, 105);
   const selectedShows = { asot: true, tatw: true, abgt: true };
-  const rows = TranceStats.applyFilters(years[2012].tracks, { selectedShows, mergeRemixes: true });
+  const rows = TranceStats.applyFilters(tracksFor(2012), { selectedShows, mergeRemixes: true });
   const song = rows.find(t => t.title === "Alchemy");
   assert.deepEqual(song.perShow, { asot: 3, tatw: 5, abgt: 7 });
   assert.equal(TranceStats.playHistory(episodes, "2012", song).length, 15);
@@ -402,7 +399,7 @@ test("GDJB covers every Thursday through the 2026 Year in Review", () => {
     assert.ok(TranceShows.available(year).includes("gdjb"));
     // Late credits may extend the two weeks still open at the December import.
     assert.equal(entry.tracklist[39].title, finale);
-    const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true } });
+    const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { gdjb: true } });
     const rows = sample.filter(e => e.date.startsWith(year));
     const total = entries => entries.reduce((n, e) => n + e.tracklist.length, 0);
     if (year === "2025") {
@@ -479,7 +476,7 @@ test("historical GDJB retains unique sources and annual play counts in both remi
     assert.equal(entries.length, count, year);
     assert.equal(entries.reduce((sum, e) => sum + e.tracklist.length, 0), plays, year);
     for (const mergeRemixes of [false, true]) {
-      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { gdjb: true }, mergeRemixes });
+      const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { gdjb: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
   }
@@ -502,7 +499,7 @@ test("FSOE continues in 2026 with a complete Wednesday run and consistent annual
   assert.equal(initial[49].tracklist[25].title, "Lumora");
   assert.ok(initial.filter(e => e.broadcast?.videoId).length >= 49);
   for (const mergeRemixes of [true, false]) {
-    const tracks = TranceStats.applyFilters(years["2026"].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
+    const tracks = TranceStats.applyFilters(tracksFor("2026"), { selectedShows: { fsoe: true }, mergeRemixes });
     assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), entries.flatMap(e => e.tracklist).length);
   }
 });
@@ -544,7 +541,7 @@ test("FSOE has one numbered broadcast per episode through 943 and reconciles eve
     assert.equal(entries.length, count, year);
     assert.equal(entries.flatMap(e => e.tracklist).length, plays, year);
     for (const mergeRemixes of [false, true]) {
-      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { fsoe: true }, mergeRemixes });
+      const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { fsoe: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
   }
@@ -583,7 +580,7 @@ test("Magic Island is closed with complete numbering and separate plays for both
     assert.equal(group.length, count, year);
     assert.equal(group.flatMap(e => e.tracklist).length, plays, year);
     for (const mergeRemixes of [false, true]) {
-      const tracks = TranceStats.applyFilters(years[year].tracks, { selectedShows: { mi: true }, mergeRemixes });
+      const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { mi: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
   }
@@ -593,7 +590,7 @@ test("2012 Alchemy totals and episode histories follow every enabled show, inclu
   const selectedShows = {};
   for (const [id, total] of [["asot", 3], ["abgt", 10], ["tatw", 15], ["gdjb", 17]]) {
     selectedShows[id] = true;
-    const { tracks } = TranceStats.annual(episodes, "2012", selectedShows);
+    const tracks = TranceStats.annual(episodes, "2012", selectedShows);
     const rows = TranceStats.applyFilters(tracks, { selectedShows, mergeRemixes: true });
     const row = rows.find(t => t.title === "Alchemy" && t.artist.includes("Above"));
     assert.equal(row.plays, total, id);

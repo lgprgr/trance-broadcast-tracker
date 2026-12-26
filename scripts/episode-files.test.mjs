@@ -66,14 +66,14 @@ test("a browser refresh reuses verified shows and never accepts a partially upda
   await assert.rejects(load({ updatedAt: "local" }), /Invalid records/);
 });
 
-test("the writer preserves and commits all series and Pages verifies every show without frozen stats", () => {
+test("the writer preserves and commits all series and Pages verifies every show", () => {
   const workflow = name => readFileSync(".github/workflows/" + name + ".yml", "utf8");
   const writer = workflow("update-data"), pages = workflow("pages");
   assert.match(writer, /cp data\/episodes_\*\.json/);
   assert.match(writer, /git add .*data\/episodes_\*\.json/);
   assert.match(pages, /sha256sum .*data\/episodes_\*\.json/);
-  assert.doesNotMatch(writer + pages, /(?:episodes|stats)\.json|rebuild-stats/);
-  assert.doesNotMatch(readFileSync("app.js", "utf8"), /(?:episodes|stats)\.json/);
+  assert.doesNotMatch(writer + pages, /episodes\.json/);
+  assert.doesNotMatch(readFileSync("app.js", "utf8"), /episodes\.json/);
 });
 
 test("disabled shows are fetched only when enabled and only if their file changed", async () => {

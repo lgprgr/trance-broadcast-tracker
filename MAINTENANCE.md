@@ -2,7 +2,7 @@
 
 [Current publishers](MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Development and troubleshooting](docs/HANDOFF.md) · [Release history](CHANGELOG.md)
 
-The repository is the database. A fresh clone contains the archive, schedule, legacy statistics export and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
+The repository is the database. A fresh clone contains the archive, schedule and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
 
 ## Where the data lives
 
@@ -10,7 +10,6 @@ The repository is the database. A fresh clone contains the archive, schedule, le
 | --- | --- |
 | `shows.json` | Active shows, rules, category, `firstSlot`, `activatedAt` and legacy `coverage` boundaries. Contains no episode records. |
 | `episodes_<id>.json` | One array per [registered show](shows.js), including `episodes_tatw.json` and `episodes_mi.json`. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
-| `stats.json` | Legacy export retained in Git only. [Live rankings](#rebuild-statistics) come from episodes. |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
 
 Use the stable lowercase show ID in each filename. For example, all ASOT records belong in [episodes_asot.json](data/episodes_asot.json). The [file helpers](scripts/episode-files.mjs) combine the arrays in registry order for cross-show checks. A missing or unregistered file, a combined archive or a row belonging to another show blocks publication.
@@ -96,15 +95,13 @@ bash scripts/stage-data.sh "$(mktemp -d)"
 
 For unattended collection only, pass the directory of previous show files as the second staging argument. This enforces historical and field protections. Use the approved state after any review batch as the baseline.
 
-## Rebuild statistics
+## Browser statistics
 
-The browser rebuilds [annual rankings](README.md#find-a-track) in memory when the year, enabled shows or archive changes. **No statistics file needs updating.** Correct the relevant episode file and [validate the edit](#validate-an-archive-edit). Pages publishes the episode files with checksums. Both workflows run [the same checks](scripts/check-data.mjs) on the staged archive, including episode panels, annual totals, remix groups and trophies.
+The browser calculates [annual rankings](README.md#find-a-track) for the selected year from the enabled episode files. Correct the relevant episode file and [validate the edit](#validate-an-archive-edit). Both workflows test the browser rules and validate the archive before publication. Pages includes per-show checksums.
 
 - [TranceStats.annual](stats.js) counts tracklists by stored year for enabled shows. Exclude cancellations, pending slots and standard ASOT themes. Count repeats, IDs and named Year Mix pieces. Keep theme positions intact for timestamps. FSOE station intros and outros are removed during parsing.
 - Match the exact normalized artist and title, preserving symbol-only titles. An ID belongs to its original episode and one-based position. Check that per-show counts sum to each row and histories reconcile in both remix modes. Search and minimum plays only limit the displayed rows.
 - Use the full enabled history for first appearances, labels, streaks and [badges](README.md#what-the-badges-mean), even for series that ended before the selected year. A correction to an earlier year can change later debuts. Moving the two visible cards leaves the selection unchanged.
-
-Keep the old `data/stats.json` in Git for reference. The tracker, collector and Pages never read or refresh it. For an optional offline export in a **disposable copy**, `node scripts/rebuild-stats.mjs data` validates all shows and uses [aggregateStats](scripts/credits.mjs) with the same annual counter. It rewrites only `stats.json` and `shows.json` with a shared new `updatedAt` and preserves `checkedAt`.
 
 ## Archive notes
 

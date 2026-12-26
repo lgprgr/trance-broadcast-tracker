@@ -7,7 +7,7 @@ import { checkRange } from "./ranges.mjs";
 import { choices, evidence, recordStamp, reviews } from "./decisions.mjs";
 import { applyBatch } from "./apply-review.mjs";
 import { saveTracklist } from "./main-update.mjs";
-import { aggregateStats } from "./credits.mjs";
+import "../stats.js";
 import { digest } from "./parsers.mjs";
 
 const now = new Date("2026-12-22T12:00Z");
@@ -33,15 +33,12 @@ test("one episode record drives upcoming, live, pending and listed views without
   const west = TranceSchedule.calendar(podcast, Date.parse(release), "America/Los_Angeles");
   assert.equal(west.upcoming.date, release);
   assert.equal(west.upcoming.live, false);
-  for (const year of Object.values(aggregateStats(episodes, now.toISOString()).years)) {
-    assert.equal(year.totalEpisodes, 0);
-    assert.equal(year.totalTrackplays, 0);
-  }
+  assert.deepEqual(TranceStats.annual(episodes, "2026"), []);
   entry.tracklist = [{ artist: "Artist", title: "Title" }];
   prepare(shows[0], episodes, new Date(end));
   assert.equal(episodes.filter(e => e.id === entry.id).length, 1);
   assert.equal(TranceSchedule.calendarShows(shows, episodes)[0].occurrences.includes(entry), false);
-  assert.equal(aggregateStats(episodes, now.toISOString()).years["2026"].totalEpisodes, 1);
+  assert.equal(TranceStats.annual(episodes, "2026")[0].plays, 1);
 });
 
 test("a checked finding reopens on changed evidence, escalation or recurrence after recovery", () => {

@@ -216,7 +216,7 @@ a {
   display: grid;
   place-items: center;
 }
-.rail.muted { visibility: hidden; }
+.rail.muted { --accent: #70757d; }
 .rail.active::before {
   position: absolute;
   left: 0;
@@ -1026,7 +1026,7 @@ button.episode-summary:hover,
     rgba(255, 255, 255, 0.035);
 }
 
-#service-list, .service-group, .service:not([hidden]) {
+#service-list, .service-group, .service {
   display: flex;
   align-items: center;
 }
@@ -1062,7 +1062,8 @@ button.episode-summary:hover,
   font-weight: 600;
   transition: filter .15s, color .15s;
 }
-.logo-toggle input:not(:checked) + .toggle-face {
+.logo-toggle input:not(:checked) + .toggle-face,
+.service input:disabled + .toggle-face {
   color: #b5b9bf;
   filter: grayscale(1) brightness(.86);
 }
@@ -1070,7 +1071,7 @@ button.episode-summary:hover,
 .logo-toggle:has(:disabled) { cursor: default; }
 .logo-toggle:not(:has(:disabled)):hover, .spotify-settings:hover { background: #ffffff0b; }
 .logo-toggle:has(:focus-visible), .spotify-settings:focus-visible { outline: 2px solid var(--accent); }
-.service:not([hidden]) ~ .service::before, .service-group + .service-group .service::before {
+.service + .service::before, .service-group + .service-group .service:first-child::before {
   position: absolute;
   left: 0;
   content: "";
@@ -1312,7 +1313,7 @@ td:nth-child(2) {
 @media (max-width: 720px) {
   #service-list { flex-direction: column; }
   .service .logo-toggle { width: min(88px, 25cqi); }
-  .service-group + .service-group .service:nth-child(1 of :not([hidden]))::before { display: none; }
+  .service-group + .service-group .service:first-child::before { display: none; }
   .service .toggle-face { font-size: 10px; gap: 3px; }
 }
 @media (max-width: 410px) {

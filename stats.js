@@ -75,14 +75,11 @@
   // unknown credit so repeats and dated extras have independent histories.
   function annual(episodes, year, enabled) {
     const versions = new Map(), tracks = [];
-    let totalEpisodes = 0, totalTrackplays = 0;
     for (const episode of episodes) {
       const { show, tracklist, date, number, id } = episode;
       if (!tracklist || episode.status === "CANCELLED" || enabled && !enabled[show] || !date.startsWith(year)) continue;
-      totalEpisodes++;
       for (const [index, track] of tracklist.entries()) {
         if (isAsotTheme(track)) continue;
-        totalTrackplays++;
         const key = isIdTrack(track) ? null : trackKey(track);
         let row = versions.get(key);
         if (!row) {
@@ -97,7 +94,7 @@
       }
     }
     tracks.sort((a, b) => b.plays - a.plays || a.title.localeCompare(b.title));
-    return { totalEpisodes, totalTrackplays, tracks };
+    return tracks;
   }
 
   function mergeRemixes(tracks) {

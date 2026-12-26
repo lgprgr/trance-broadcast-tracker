@@ -1,12 +1,53 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readEpisodes } from "./episode-files.mjs";
-import { aggregateStats } from "./credits.mjs";
 import "../shows.js";
 import "../stats.js";
 
 const stats = globalThis.TranceStats;
 const archive = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
+
+test("annual rankings normalize credits, count repeats and keep versions and years separate", () => {
+  const song = { artist: "Café", title: "Open Sky" };
+  const episodes = [
+    { show: "asot", number: 1, date: "2026-12-31", tracklist: [song] },
+    { show: "abgt", number: 1, date: "2027-01-01", tracklist: [
+      song, { artist: "CAFE", title: "Open-Sky" }, { ...song, title: "Open Sky (Club Mix)" },
+    ] },
+    { show: "asot", number: 2, date: "2027-01-07", tracklist: [{ artist: "café", title: "open  sky" }] },
+  ];
+  assert.equal(stats.annual(episodes, "2026")[0].plays, 1);
+  assert.deepEqual(stats.annual(episodes, "2028"), []);
+  assert.deepEqual(stats.annual(episodes, "2027"), [
+    { ...song, plays: 3, shows: ["abgt", "asot"], perShow: { abgt: 2, asot: 1 } },
+    { ...song, title: "Open Sky (Club Mix)", plays: 1, shows: ["abgt"], perShow: { abgt: 1 } },
+  ]);
+});
+
+test("identical IDs retain individual play histories across positions and dated specials", () => {
+  const id = { artist: "ID", title: "ID" };
+  const episodes = [
+    { show: "abgt", number: null, date: "2026-12-25", tracklist: [id, { ...id }] },
+    { show: "abgt", number: 708, date: "2026-12-18", tracklist: [{ ...id }] },
+    { show: "abgt", number: null, date: "2026-01-02", tracklist: [{ ...id }] },
+  ];
+  const tracks = stats.annual(episodes, "2026");
+  for (const mergeRemixes of [false, true]) {
+    assert.deepEqual(stats.applyFilters(tracks, { mergeRemixes, hideIds: true }), []);
+    const rows = stats.applyFilters(tracks, { mergeRemixes, hideIds: false });
+    assert.equal(rows.length, 4);
+    const histories = rows.map(row => {
+      assert.equal(row.plays, 1);
+      const plays = stats.playHistory(episodes, "2026", row);
+      assert.equal(plays.length, 1);
+      const { episode, position } = plays[0];
+      return [episode.date, position];
+    });
+    assert.deepEqual(histories.sort(), [
+      ["2026-01-02", 1], ["2026-12-18", 1], ["2026-12-25", 1], ["2026-12-25", 2],
+    ]);
+  }
+});
 
 test("single-show rankings use the selected counts even with merging off", () => {
   const rows = stats.applyFilters([
@@ -110,8 +151,7 @@ test("a single visible remix retains the full version credit after show filterin
 });
 
 test("In And Out Of Love shows the sole remix in the 2020 combined standings", () => {
-  const { years } = aggregateStats(archive.filter(e => e.date.startsWith("2020")), "");
-  const rows = stats.applyFilters(years[2020].tracks, { mergeRemixes: true });
+  const rows = stats.applyFilters(stats.annual(archive, "2020"), { mergeRemixes: true });
   const song = rows.find(row => row.title === "In And Out Of Love" && row.artist.includes("Sharon"));
   assert.equal(stats.displayTitle(song), "In And Out Of Love (ilan Bluestone & Maor Levi Remix)");
   assert.equal(song.plays, 8);
@@ -170,11 +210,11 @@ test("show selection is projected before remix merging", () => {
 
 test("episode histories reconcile to annual Fiji counts in both remix modes", () => {
   const episodes = archive.filter(e => e.tracklist.some(t => /fiji/i.test(t.title)));
-  const { years } = aggregateStats(episodes, "");
+  const years = new Set(episodes.map(e => e.date.slice(0, 4)));
   for (const mergeRemixes of [true, false]) {
     let checked = 0;
-    for (const [year, data] of Object.entries(years)) {
-      const rows = stats.applyFilters(data.tracks, { mergeRemixes });
+    for (const year of years) {
+      const rows = stats.applyFilters(stats.annual(episodes, year), { mergeRemixes });
       for (const row of rows.filter(row => row.title.toLowerCase().includes("fiji"))) {
         const plays = stats.playHistory(episodes, year, row);
         assert.equal(plays.length, row.plays);
@@ -241,6 +281,6 @@ test("a disabled series cannot supply a first play, remix debut, or annual count
   assert.equal(both.get(song), "New to ONE");
   assert.equal(single.get(song), "New track");
   assert.equal(single.get(remix), "New remix");
-  assert.equal(TranceStats.annual(episodes, "2025", enabled).totalTrackplays, 2);
-  assert.equal(TranceStats.annual(episodes, "2025").totalTrackplays, 3);
+  assert.deepEqual(stats.annual(episodes, "2025", enabled).map(row => row.plays), [1, 1]);
+  assert.deepEqual(stats.annual(episodes, "2025").map(row => row.plays), [2, 1]);
 });

@@ -164,20 +164,6 @@ export function parseABGTTracklist(description, timed = false) {
   return tracks;
 }
 
-// The optional offline export uses the same counter as the live browser.
-export function aggregateStats(episodes, updatedAt) {
-  const years = {};
-  const grouped = Object.groupBy(episodes.filter(e => e.tracklist && e.status !== "CANCELLED"),
-    e => e.date.slice(0, 4));
-  const current = new Date(updatedAt).getUTCFullYear();
-  if (Number.isInteger(current)) {
-    grouped[current] ??= [];
-    grouped[current + 1] ??= [];
-  }
-  for (const [year, rows] of Object.entries(grouped)) years[year] = TranceStats.annual(rows, year);
-  return { updatedAt, years };
-}
-
 function previousThursday(date) {
   const result = new Date(`${date.slice(0, 10)}T12:00:00Z`);
   result.setUTCDate(result.getUTCDate() - ((result.getUTCDay() + 3) % 7));

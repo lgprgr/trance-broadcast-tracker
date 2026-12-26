@@ -4,9 +4,9 @@
 
 ## On main since 20261218.2
 
-- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review. The last statistics file and offline generator remain available for reference.
+- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review.
 
-- Restored annual rankings, play histories and trophies from the enabled episode files. Timeline switches now control the whole tracker. This browser remembers show, ranking and listening preferences. Archive-only selections reopen on their latest year.
+- The browser calculates annual rankings, play histories and trophies directly from the enabled episode files. Timeline switches now control the whole tracker. This browser remembers show, ranking and listening preferences. Archive-only selections reopen on their latest year. Disabled shows keep their grey timeline lines and unavailable streaming services stay visible in grey.
 
 - Organized monitoring into Overview, Runs, Findings and Reference with local times, per-show checks, recording refresh estimates and readable publisher links.
 
@@ -14,7 +14,7 @@
 
 - Expanded to ten active series, added historical GDJB, FSOE and Magic Island coverage, and introduced twice-daily collection with one official list per show.
 - Restored the 21 affected tracklists, separated temporary video labels from the archive and simplified monitoring. See the [current rules](MAIN_UPDATE_WORKFLOW.md) and [verification record](docs/MAIN_UPDATE_VERIFICATION.md).
-- Consolidated maintenance instructions and the offline statistics rebuild. Retired the unused Mixcloud catalog fetch. Kept the reviewed archive and manual matching helper.
+- Consolidated maintenance instructions. Retired the unused Mixcloud catalog fetch. Kept the reviewed archive and manual matching helper.
 - Added 15-minute clock and recording tolerances, track-count warnings, item-level verification and manual protection. Monitoring can prepare several Verify and Undo decisions for one GitHub submission.
 
 ## Tagged releases

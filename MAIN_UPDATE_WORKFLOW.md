@@ -1,6 +1,6 @@
 # Trance Broadcast Tracker · Main update workflow
 
-Version 2.4 · December 26, 2026 · [Previous v2.3](https://github.com/lgprgr/trance-broadcast-tracker/blob/9a1faf2/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
+Version 2.5 · December 26, 2026 · [Previous v2.4](https://github.com/lgprgr/trance-broadcast-tracker/blob/a400eb7/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
 
 [Update episode data](.github/workflows/update-data.yml) runs at **00:00 and 12:00 UTC** for all ten active shows. Manual dispatch may first apply a confirmed [monitoring batch](MAINTENANCE.md#verify-or-undo-a-warning), then runs the same writer. [Pages](.github/workflows/pages.yml) publishes the validated snapshot. TATW and Magic Island remain archive-only.
 
@@ -11,7 +11,7 @@ Version 2.4 · December 26, 2026 · [Previous v2.3](https://github.com/lgprgr/tr
 3. Check replays and the one official list from the end of the broadcast or release until **just before 15 elapsed days**. Use actual end, announced end or scheduled duration in that order. Until podcast publication, use midnight UTC following the expected day.
 4. Add a valid official list to that same episode. Show tracklists for listed, uncancelled episodes. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, lost timestamps and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
 5. Link timed plays only to the corresponding YouTube replay. Podcast audio opens the full recording. Continue [video maintenance](MAINTENANCE.md#youtube-video-refresh) beyond 15 days, keeping refreshed titles and durations outside Git.
-6. Save changed show files and update the schedule version. Compare the entire archive against the approved pre-collection files. Validate [annual rankings](MAINTENANCE.md#rebuild-statistics) from the staged episode files. The browser counts the visitor’s enabled shows. Collection always covers every active show. Test before and after collection. Validate the complete candidate before committing. A failed source can leave one episode pending. A failed snapshot check blocks publication.
+6. Save changed show files and update the schedule version. Compare the entire archive against the approved pre-collection files. Test before and after collection and validate the staged episode files before committing. Collection covers all active shows. The browser calculates [annual rankings](MAINTENANCE.md#browser-statistics) for the visitor’s enabled shows. A failed source can leave one episode pending. A failed snapshot check blocks publication.
 7. Verify each published file and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
 
 ## Sources and weekly schedule

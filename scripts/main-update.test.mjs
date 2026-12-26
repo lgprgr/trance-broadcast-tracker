@@ -296,7 +296,6 @@ test("RSS first, then YouTube and a replacement yield one play history, official
   assert.equal(entry.podcast.url, audio);
   assert.equal(entry.tracklist[1].startSeconds, 60);
   assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 1);
-  assert.ok(!("stats" in snapshot));
   const row = { ...entry.tracklist[0], perShow: { resonation: 1 } };
   assert.equal(TranceStats.playHistory(snapshot.episodes, "2026", row).length, 1);
 });
@@ -698,7 +697,6 @@ test("all ten shows import only the configured official list, then repeat withou
     assert.equal(!!e.podcast, !!sources[e.show].feed);
   }
   validateSnapshot(snapshot);
-  assert.ok(!("stats" in snapshot));
   assert.equal((await run(later(6), request)).result.changed, false);
   assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 10);
   const wrong = structuredClone(snapshot);

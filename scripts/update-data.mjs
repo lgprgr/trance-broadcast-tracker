@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 import { appendFile } from "node:fs/promises";
 import { mainUpdate } from "./main-update.mjs";
 
-export { aggregateStats, earlyAsotDate, fetchASOTEpisode, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./credits.mjs";
+export { earlyAsotDate, fetchASOTEpisode, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./credits.mjs";
 export { mainUpdate as updateData };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

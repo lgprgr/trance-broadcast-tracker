@@ -52,7 +52,7 @@ jobs:
         run: |
           export REVISION="$(git rev-parse HEAD)"
           npm run update-data
-      - name: Verify the candidate episodes and browser rankings before publication
+      - name: Test and verify the candidate episode files before publication
         run: |
           npm test
           bash scripts/stage-data.sh "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/previous"

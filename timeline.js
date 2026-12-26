@@ -31,7 +31,7 @@
     let selected, restoreFocus;
     let visible = 1;
 
-    function load(episodes, current, enabled) {
+    function load(episodes, current) {
       const data = archive(episodes, current);
       selected = null;
       restoreFocus = years.contains(document.activeElement);
@@ -48,8 +48,7 @@
           const last = show.finale && yearOf(show.finale);
           const active = year >= first && (!last || year <= last);
           const successor = shows[data.ids[index + 1]];
-          const handover = year === last && successor?.column === show.column && successor.debut === show.finale &&
-            enabled[id] && enabled[data.ids[index + 1]];
+          const handover = year === last && successor?.column === show.column && successor.debut === show.finale;
           const classes = ["rail", active && "active", year === first && "start", year === last && "end",
             aired?.has(id) && "aired", year > current && "future", handover && "handover"].filter(Boolean);
           return `<span aria-hidden="true" class="${classes.join(" ")}" data-show="${id}"></span>`;
