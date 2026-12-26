@@ -12,8 +12,6 @@
 }
 
 .artist-logo[src$="/solarstone.png"] { filter: invert(1); }
-.radio-logo[src$=".jpg"] { border-radius: 5px; }
-[data-show="gdjb"] .radio-logo { border-radius: 50%; }
 
 * {
   box-sizing: border-box;
@@ -154,8 +152,7 @@ a {
   border-right: 1px solid var(--line);
 }
 #timeline-labels .logo-toggle { width: 42px; height: var(--lane); }
-#timeline-labels .radio-logo { object-fit: contain; width: 29px; height: 29px; }
-#timeline-labels [data-show="asot"] .radio-logo { width: 32px; }
+#timeline-labels .radio-logo { width: 29px; }
 
 #timeline-scroll {
   position: relative;
@@ -253,7 +250,7 @@ a {
   .timeline { padding: 10px; }
   .show-settings { padding-right: 7px; }
   #timeline-labels .logo-toggle { width: 36px; }
-  #timeline-labels .radio-logo, #timeline-labels [data-show="asot"] .radio-logo { width: 26px; }
+  #timeline-labels .radio-logo { width: 26px; }
 }
 
 .calendar-panel,
@@ -383,7 +380,7 @@ h2 {
 #pair-prev { --tilt: -21deg; --toward: to left; }
 #pair-next { --tilt: 21deg; --toward: to right; }
 .turn-face b { letter-spacing: .075em; font-size: 10px; }
-.show-turn .turn-face img.radio-logo { width: 30px; height: 30px; object-fit: contain; opacity: .8; }
+.show-turn .turn-face img.radio-logo { width: 30px; opacity: .8; }
 .turn-face svg {
   width: 34px;
   height: 34px;
@@ -462,19 +459,19 @@ h2 {
 }
 
 .artist-logo { order: 2; width: 70px; height: 28px; }
-.radio-logo { width: 42px; height: 42px; }
-[data-show="asot"] .radio-logo {
-  width: 62px;
-  filter: brightness(0) saturate(100%) invert(84%) sepia(54%) saturate(2305%) hue-rotate(159deg);
-}
-[data-show="tatw"] .radio-logo {
-  clip-path: circle(45%);
-  filter: hue-rotate(18deg) brightness(1.3);
-}
-[data-show="abgt"] .radio-logo {
-  mix-blend-mode: screen;
+.radio-logo {
+  flex: none;
+  width: 42px;
+  aspect-ratio: 1;
   border-radius: 50%;
+  object-fit: contain;
 }
+[data-show="asot"] .radio-logo {
+  padding: 2px;
+  background: color-mix(in srgb, var(--accent) 26%, #08121b);
+}
+[data-show="tatw"] .radio-logo { filter: hue-rotate(18deg) brightness(1.3); }
+[data-show="abgt"] .radio-logo { mix-blend-mode: screen; }
 .show-logos::before {
   content: "";
   order: 1;
@@ -1773,8 +1770,7 @@ footer {
 
   .show-logos { gap: 6px; }
   .show-logos .artist-logo { width: 53px; height: 23px; }
-  .show-logos .radio-logo { width: 34px; height: 34px; }
-  [data-show="asot"] .radio-logo { width: 44px; }
+  .show-logos .radio-logo { width: 34px; }
   .show-column-heading {
     flex-direction: column;
     align-items: flex-start;
@@ -1916,7 +1912,7 @@ footer {
   .show-wheel.multiple { --edge: 44px; gap: 6px; }
   .show-wheel.multiple .calendar-event-top { grid-template-columns: 1fr auto; }
   .turn-face { border-radius: 14px; gap: 8px; }
-  .show-turn .turn-face img.radio-logo { width: 25px; height: 25px; }
+  .show-turn .turn-face img.radio-logo { width: 25px; }
   .turn-face b { font-size: 9px; letter-spacing: .02em; }
   .turn-face svg { width: 29px; height: 29px; margin: 10px 0; }
   .turn-face span { font-size: 9px; }

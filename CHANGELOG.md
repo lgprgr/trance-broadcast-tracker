@@ -4,6 +4,7 @@
 
 ## On main since 20261218.2
 
+- Extended the timeline to the premieres of VONYC Sessions in 2006, Planet Perfecto in 2010 and Sun:Sets in 2013. Standardized circular show artwork and listening hints across the tracker.
 - Registered all 17 shows in one roster with shared colours and local artwork. Added five closed series without importing episodes. Monitoring shows coverage for all series and checks publishers for the ten active shows.
 - Kept grey circles on disabled lines, connected related shows, labelled the show and listening switches and clarified each service. Merged rankings show compact two-column play counts and a minimum-plays menu ending at 10+.
 - Split the archive into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review.

@@ -117,7 +117,7 @@ These are historical sources and exceptions. They do not authorize scheduled fal
 | FSOE | Monthly, then weekly in 2008, Wednesdays from 500. Keep anniversary sets for 300, 350 and 400 separately dated. Check custom article slugs and guest tracks. Preserve earlier CueNation citations. |
 | Magic Island | Closed. Keep the breaks on 2009-09-25 and 2010-01-01, both parts of 200 on separate dates and the second part unnumbered. Check both hours and show names for Roger Shah uploads. |
 | New archives | `cc`, `cl`, `si`, `gep` and `efl` start empty. Preserve the [documented transitions, dates and artwork credits](docs/MAIN_UPDATE_VERIFICATION.md#timeline-and-artwork). Electric for Life ends at 120. Exclude the later festival uploads. |
-| Later additions | Use the [publisher notes](docs/MAIN_UPDATE_VERIFICATION.md) for the six series activated without historical imports. Before adding earlier dates, set an evidenced historical `debut` in [shows.js](shows.js) so activation does not hide them. Preserve the original automation boundary. |
+| Later additions | Every series has a documented [premiere](docs/MAIN_UPDATE_VERIFICATION.md#timeline-and-artwork) in [shows.js](shows.js), even before backfill. Preserve the original automation boundary when importing earlier episodes. |
 
 ## YouTube video refresh
 

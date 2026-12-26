@@ -40,6 +40,12 @@ Before changing collection, attribution or storage, review the [developer polici
 
 These references establish the displayed ranges and identify the artwork. They are separate from the approved collection sources. Preserve the active shows’ original automation boundaries. A line can extend before the first stored tracklist.
 
+The three standalone series below began before automated collection. Use the first numbered show as the timeline start.
+
+- [Paul van Dyk](https://www.paulvandyk.com/vonyc-sessions-900-join-the-celebration/) dates VONYC Sessions to August 2006. [Episode 1](https://www.mixesdb.com/w/2006-08-31_-_Paul_van_Dyk_-_Vonyc_Sessions_1) aired on August 31.
+- [Paul Oakenfold’s Planet Perfecto Radio 1](https://www.mixcloud.com/pauloakenfold/planet-perfecto-radio-1/) is [dated November 11, 2010](https://www.mixesdb.com/w/2010-11-11_-_Paul_Oakenfold_-_Planet_Perfecto_1). The preview is separate.
+- Chicane’s [Sun:Sets Vol 1](https://podcasts.apple.com/ie/podcast/chicane-sunsets-vol-1/id745185047?i=1000341440803) was published on November 13, 2013.
+
 | Host | Evidence for the transition |
 | --- | --- |
 | Ferry Corsten | [Corsten’s Countdown](https://www.mixesdb.com/w/Category%3ACorsten%27s_Countdown) began on July 4, 2007 and ended with [700 on November 25, 2020](https://www.youtube.com/watch?v=bgXtciSUQ48). [Resonation Radio 001](https://www.mixesdb.com/w/2020-12-02_-_Ferry_Corsten_-_Resonation_Radio_001) followed on December 2. |

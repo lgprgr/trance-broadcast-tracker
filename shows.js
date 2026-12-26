@@ -37,6 +37,7 @@
       logo: "mi.svg", artistLogo: "roger-shah.svg",
     },
     vonyc: {
+      debut: "2006-08-31",
       name: "VONYC Sessions", host: "Paul van Dyk", column: "pvd", logo: "vonyc.jpg", artistLogo: "pvd.png",
       slot: { zone: "Europe/Berlin", hour: 20 }, weekday: () => 0,
     },
@@ -76,10 +77,12 @@
       debut: "2014-11-22", finale: "2017-03-14",
     },
     perfecto: {
+      debut: "2010-11-11",
       name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", logo: "perfecto.jpg", artistLogo: "oakenfold.png",
       podcast: true, durationMinutes: 60, weekday: () => 4,
     },
     sunsets: {
+      debut: "2013-11-13",
       name: "Sun:Sets", host: "Chicane", column: "chicane", logo: "sunsets.jpg", artistLogo: "chicane.png",
       podcast: true, durationMinutes: 60, weekday: () => 5,
     },
@@ -133,12 +136,9 @@
     };
   }
 
-  // A documented premiere can predate the first slot managed by the collector.
-  for (const show of Object.values(shows)) show.onActivation = !show.debut;
-  function activate(schedule) {
-    for (const [id, show] of Object.entries(shows)) {
-      if (show.onActivation) show.debut = schedule.find(s => s.id === id)?.activatedAt?.slice(0, 10);
-    }
+  function showLabel(id) {
+    const { name, host } = shows[id];
+    return name + " · " + host;
   }
 
   function available(year) {
@@ -231,6 +231,6 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, episodeFile, checkedEpisodes, recordedYears, validColor, archiveLoader, activate, available,
+  root.TranceShows = { shows, episodeFile, checkedEpisodes, recordedYears, validColor, archiveLoader, showLabel, available,
     preferences, openingYear, calendar, windowFor, multipartLabels };
 })(globalThis);

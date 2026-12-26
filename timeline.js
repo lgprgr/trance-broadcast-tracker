@@ -6,7 +6,7 @@
 
   function archive(series, current) {
     // Keep every switch reachable even when its show file hasn't been loaded.
-    const ids = Object.keys(shows).filter(id => shows[id].debut);
+    const ids = Object.keys(shows);
     const byYear = new Map();
     for (const { id, years } of series) {
       for (const year of years) {
@@ -76,7 +76,7 @@
         const label = document.createElement("label");
         label.className = "logo-toggle";
         label.dataset.show = id;
-        label.dataset.tip = show.name + " · " + show.host;
+        label.dataset.tip = root.TranceShows.showLabel(id);
         label.innerHTML = `<input id="show-${id}" type="checkbox" value="${id}">
           <span class="toggle-face"><img class="radio-logo" src="./marks/${show.logo}" alt=""></span>`;
         label.querySelector("input").setAttribute("aria-label", "Include " + show.name);

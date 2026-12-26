@@ -139,7 +139,6 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     { repairSchedule = false, previous } = {}) {
   assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
   const registry = TranceShows.shows;
-  TranceShows.activate(shows);
   const managed = shows.some(s => s.firstSlot);
   const expected = managed ? Object.keys(registry) : ["asot", "abgt", "fsoe", "gdjb"];
   assert.deepEqual(shows.map(show => show.id).sort(), expected.sort(), "Unexpected show roster");
@@ -149,6 +148,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   for (const show of shows) {
     if (!managed) break;
     const def = registry[show.id];
+    assert.ok(validDate(def.debut), "Missing or invalid show debut for " + show.id);
     assert.ok(TranceShows.validColor(show.color), "Invalid show color for " + show.id);
     if (def.finale) {
       assert.ok(show.category === "archive" && !sources[show.id] &&

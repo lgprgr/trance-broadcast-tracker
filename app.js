@@ -33,7 +33,7 @@ function mark(id) {
 
 function showLogos(id) {
   const { artistLogo, host } = SHOWS[id];
-  return `<span class="show-logos" data-tip="${escapeHtml(SHOWS[id].name)} · ${escapeHtml(host)}">
+  return `<span class="show-logos" data-tip="${escapeHtml(TranceShows.showLabel(id))}">
     ${mark(id)}
     <img class="artist-logo" src="./marks/${artistLogo}" alt="${escapeHtml(host)}">
   </span>`;
@@ -150,8 +150,7 @@ function youtubeIcon(width, height) {
   </svg>`;
 }
 
-function youtubeLink(broadcast, fallback, live = false) {
-  const name = escapeHtml(broadcast?.title || fallback);
+function youtubeLink(broadcast, subject, live = false, subtitle = "") {
   const icon = youtubeIcon(19, 14);
   if (unavailableVideos.has(broadcast?.videoId) || !/^[\w-]{11}$/.test(broadcast?.videoId ?? "")) {
     return "";
@@ -159,14 +158,17 @@ function youtubeLink(broadcast, fallback, live = false) {
   const seconds = broadcast.durationSeconds;
   const minutes = Math.round(seconds / 60);
   const exact = seconds
-    ? ` · ${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
+    ? `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
     : "";
   const runtime = seconds >= 135 * 60
     ? `<span class="runtime">${Math.floor(minutes / 60)}h ${minutes % 60}m</span>`
     : "";
-  const label = `Watch ${name}${live ? " live" : ""} on YouTube${exact} (opens in a new tab)`;
+  const label = escapeHtml(mediaHint("youtube", subject, {
+    action: live ? "Watch live" : "Play episode",
+    detail: [live ? broadcast.title : subtitle, exact].filter(Boolean).join(" · "),
+  }));
   return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${broadcast.videoId}"
-    target="_blank" rel="noopener noreferrer" aria-label="${label}">${icon}${runtime}</a>`;
+    target="_blank" rel="noopener noreferrer" aria-label="${label} (opens in a new tab)">${icon}${runtime}</a>`;
 }
 
 function renderAnnouncement(announcement) {
@@ -260,6 +262,7 @@ function renderPreview(button, id, event) {
   button.disabled = !id;
   if (!id) {
     button.removeAttribute("data-show");
+    delete button.dataset.tip;
     button.removeAttribute("aria-controls");
     button.setAttribute("aria-label", previous ? "No previous show" : "No next show");
     button.innerHTML = `<span class="turn-face" aria-hidden="true">${turnArrow}</span>`;
@@ -274,6 +277,8 @@ function renderPreview(button, id, event) {
     hour: "numeric", minute: "2-digit", timeZone: visitorZone,
   }).format(date) : "";
   button.dataset.show = id;
+  button.dataset.tip = [TranceShows.showLabel(id), previous ? "Previous show" : "Next show", when, detail]
+    .filter(Boolean).join(" · ");
   button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}${event ? `, ${when} ${detail}` : ""}`);
   button.setAttribute("aria-controls", "shows tracklist");
   button.innerHTML = `<span class="turn-face" aria-hidden="true">
@@ -391,7 +396,7 @@ const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
 
 function spotifyLink(artist, title) {
   if (TranceStats.isIdTrack({ artist, title }) || TranceStats.isAsotTheme({ title })) return "";
-  const label = escapeHtml(`Search Spotify for ${artist} – ${title}`);
+  const label = escapeHtml(mediaHint("spotify", `${artist} – ${title}`));
   const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
   return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
     ${state.spotifyMode === "web" ? 'target="_blank" rel="noopener noreferrer"' : ""}>
@@ -402,7 +407,7 @@ function trackActions(artist, title, grouped = false, recordLabel = "", chapter)
   const spotify = grouped ? "" : spotifyLink(artist, title);
   const links = spotify + (chapter ? trackTimestamp(chapter.episode, chapter.track, true) : "");
   if (TranceStats.isAsotTheme({ title }) || (!recordLabel && TranceStats.isIdTrack({ artist, title }))) return links;
-  const label = escapeHtml(`Track information for ${title} by ${artist}`);
+  const label = escapeHtml(`Track information · ${artist} – ${title}`);
   return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
     data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"
     ${recordLabel ? `data-label="${escapeHtml(recordLabel)}"` : ""} aria-label="${label}" aria-haspopup="dialog">
@@ -572,9 +577,11 @@ function trackTimestamp(episode, track, compact = false) {
   const pad = value => String(value).padStart(2, "0");
   const hours = Math.floor(seconds / 3600);
   const time = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
-  const label = `Play ${escapeHtml(track.title)} at ${time} on YouTube · ${episode.show.toUpperCase()} ${episode.number ?? episode.date} (opens in a new tab)`;
+  const label = escapeHtml(mediaHint("youtube", episodeLabel(episode), {
+    action: "Jump to track", detail: `${track.artist} – ${track.title} · ${time}`,
+  }));
   return `<a class="track-timestamp${compact ? " chapter-link" : ""}" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
-    target="_blank" rel="noopener noreferrer" aria-label="${label}">
+    target="_blank" rel="noopener noreferrer" aria-label="${label} (opens in a new tab)">
     ${youtubeIcon(16, 12)}${compact ? "" : time}</a>`;
 }
 
@@ -588,14 +595,43 @@ function trackBadges(track, previous, firstPlay) {
 }
 
 const services = {
-  youtube: ["YouTube", youtubeIcon(19, 14)],
-  spotify: ["Spotify", spotifyIcon],
-  mixcloud: ["Mixcloud", '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>'],
-  soundcloud: ["SoundCloud", '<svg width="24" height="16" viewBox="0 0 32 18" fill="currentColor" aria-hidden="true"><path d="M13 4a8 8 0 0 1 14 5 4 4 0 1 1 1 8H13z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M1 12v2m3-5v7m3-9v9m3-12v12"/></svg>'],
-  podbean: ["Podcast", infoIcon("plays")],
-  live: ["Live radio", '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>'],
-  archive: ["TATW archive", infoIcon("plays")],
+  youtube: {
+    name: "YouTube", action: "Watch live, play episodes or jump to tracks", icon: youtubeIcon(19, 14),
+    matches: e => e.broadcast || e.streams?.youtube,
+  },
+  spotify: { name: "Spotify", action: "Search for tracks and artists", icon: spotifyIcon },
+  mixcloud: {
+    name: "Mixcloud", action: "Play episode", matches: e => e.mixcloud,
+    icon: '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>',
+  },
+  soundcloud: {
+    name: "SoundCloud", action: "Play episode", matches: e => e.soundcloud,
+    icon: '<svg width="24" height="16" viewBox="0 0 32 18" fill="currentColor" aria-hidden="true"><path d="M13 4a8 8 0 0 1 14 5 4 4 0 1 1 1 8H13z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M1 12v2m3-5v7m3-9v9m3-12v12"/></svg>',
+  },
+  podbean: {
+    name: "Podcast", action: "Play episode", icon: infoIcon("plays"),
+    matches: e => e.podcast || e.show === "gdjb" && e.sources?.length,
+  },
+  live: {
+    name: "Radio", action: "Listen live", show: "gdjb", matches: e => e.streams?.gdjb,
+    icon: '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>',
+  },
+  archive: {
+    name: "Audio archive", action: "Play episode", icon: infoIcon("plays"),
+    show: "tatw", matches: e => e.archiveAudio,
+  },
 };
+
+function mediaHint(key, subject, { action, detail } = {}) {
+  const service = services[key];
+  return [service.name, action || service.action, subject, detail].filter(Boolean).join(" · ");
+}
+
+function episodeLabel(entry) {
+  const show = SHOWS[entry.show];
+  const number = entry.number ?? entry.specialNumber;
+  return [show.shortName ?? show.name, number ? "Episode " + number : entry.date].join(" · ");
+}
 
 function setupTooltips() {
   const tip = $("#hover-tip");
@@ -626,19 +662,27 @@ function setupTooltips() {
     dismiss();
     if (!control || control.matches(":disabled")) return;
     current = control;
-    timer = setTimeout(() => {
-      if (!control.getClientRects().length) return dismiss();
-      const text = hint(control);
-      if (!text) return dismiss();
-      const rect = control.getBoundingClientRect();
-      tip.textContent = text;
-      tip.showPopover();
-      const x = rect.left + (rect.width - tip.offsetWidth) / 2;
-      const above = rect.top - tip.offsetHeight - 8;
-      const y = above >= 8 ? above : rect.bottom + 8;
-      tip.style.left = Math.max(8, Math.min(x, document.documentElement.clientWidth - tip.offsetWidth - 8)) + "px";
-      tip.style.top = Math.max(8, Math.min(y, innerHeight - tip.offsetHeight - 8)) + "px";
-    }, 300);
+    queueHint();
+  }
+
+  function queueHint() {
+    clearTimeout(timer);
+    timer = setTimeout(showHint, 300);
+  }
+
+  function showHint() {
+    const control = current;
+    if (!control.getClientRects().length) return dismiss();
+    const text = hint(control);
+    if (!text) return dismiss();
+    const rect = control.getBoundingClientRect();
+    tip.textContent = text;
+    tip.showPopover();
+    const x = rect.left + (rect.width - tip.offsetWidth) / 2;
+    const above = rect.top - tip.offsetHeight - 8;
+    const y = above >= 8 ? above : rect.bottom + 8;
+    tip.style.left = Math.max(8, Math.min(x, document.documentElement.clientWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = Math.max(8, Math.min(y, innerHeight - tip.offsetHeight - 8)) + "px";
   }
 
   function leave(event) {
@@ -652,8 +696,9 @@ function setupTooltips() {
   document.addEventListener("keydown", event => { keyboard = true; dismiss(); });
   document.addEventListener("click", dismiss);
   document.addEventListener("scroll", () => {
-    // Tabbing into view can scroll before the focus hint appears.
-    if (!keyboard || tip.matches(":popover-open")) dismiss();
+    // Tab can scroll for longer than the hint delay. Wait for the control to settle.
+    if (keyboard && current?.contains(document.activeElement) && !tip.matches(":popover-open")) queueHint();
+    else dismiss();
   }, true);
   window.addEventListener("blur", dismiss);
   window.addEventListener("resize", dismiss);
@@ -663,10 +708,11 @@ function setupStreams() {
   const list = $("#service-list");
   const captions = { podbean: "Podcast", live: "Radio", archive: "TATW" };
   function service(key) {
-    const [name, icon] = services[key];
+    const { show, icon } = services[key];
+    const name = escapeHtml(mediaHint(key, show && TranceShows.showLabel(show)));
     const settings = key === "spotify" ? `
       <button type="button" class="spotify-settings" popovertarget="spotify-options"
-        aria-label="Choose Spotify app or web player" data-tip="Spotify · App or Web">
+        aria-label="Spotify · Choose app or web player">
         <svg viewBox="0 0 12 4" width="12" height="4" fill="currentColor" aria-hidden="true">
           <circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="10" cy="2" r="1.1"/>
         </svg>
@@ -707,7 +753,7 @@ let recordingMenu = 0;
 
 function audioLink(key, label, url) {
   const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}"`;
-  const icon = services[key][1];
+  const icon = services[key].icon;
   if (!url) return "";
   return `<a ${attrs} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${icon}</a>`;
 }
@@ -715,32 +761,35 @@ function audioLink(key, label, url) {
 function recordings(entry, key, links, pattern) {
   const sets = Object.entries(links ?? {}).filter(([, url]) => pattern.test(url));
   if (!sets.length) return "";
-  const name = entry.show.toUpperCase() + " " + (entry.number ?? entry.date);
-  const label = escapeHtml(name + " · " + services[key][0]);
+  const subject = episodeLabel(entry);
   if (sets.length === 1) {
     const [part, url] = sets[0];
-    return audioLink(key, label + " · " + part, url);
+    const detail = part === "Full episode" ? "" : part;
+    return audioLink(key, mediaHint(key, subject, { detail }), url);
   }
+  const label = escapeHtml(mediaHint(key, subject, { action: "Choose a recording" }));
   const id = "recordings-" + ++recordingMenu;
   return `<button class="audio-link ${key}" type="button" popovertarget="${id}"
-    aria-label="${label} · Choose a recording">${services[key][1]}</button>
+    aria-label="${label}">${services[key].icon}</button>
     <div class="recording-menu" popover id="${id}">
       <p class="control-label">${label}</p>
-      ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(part)} ↗</a>`).join("")}
+      ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+        aria-label="${escapeHtml(mediaHint(key, subject, { detail: part }))}">${escapeHtml(part)} ↗</a>`).join("")}
     </div>`;
 }
 
-function replayLinks(entry) {
+function replayLinks(entry, subtitle) {
+  const subject = episodeLabel(entry);
   const url = entry.podcast?.url;
   const audio = /^https:\/\/(?:mcdn\.podbean\.com|corstenscountdown\.radiopush\.net|sphinx\.acast\.com|traffic\.libsyn\.com|audio\.thisisdistorted\.com)\/[\w./%+=-]+\.(?:mp3|m4a)(?:\?dest-id=13439)?$/i.test(url)
-    ? audioLink("podbean", "Full podcast · " + SHOWS[entry.show].name + " · " + entry.date, url) : "";
+    ? audioLink("podbean", mediaHint("podbean", subject), url) : "";
   if (entry.show === "gdjb" && !entry.id && !audio) {
     const podcast = entry.sources?.find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
-    return audioLink("podbean", "Listen on Podbean · " + entry.date, podcast);
+    return audioLink("podbean", mediaHint("podbean", subject, { detail: "Podbean" }), podcast);
   }
-  const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, SHOWS[entry.show].name + " " + (entry.number ?? entry.date));
+  const video = entry.show === "tatw" ? "" : youtubeLink(entry.broadcast, subject, false, subtitle);
   const cloud = entry.show === "fsoe" && /^https:\/\/soundcloud\.com\/alyandfila\/[\w-]+$/.test(entry.soundcloud)
-    ? audioLink("soundcloud", "Listen on SoundCloud · FSOE " + entry.number, entry.soundcloud) : "";
+    ? audioLink("soundcloud", mediaHint("soundcloud", subject), entry.soundcloud) : "";
   return video + audio + cloud + recordings(entry, "mixcloud", entry.mixcloud, mixcloudUrl)
     + recordings(entry, "archive", entry.archiveAudio, archiveUrl);
 }
@@ -749,15 +798,15 @@ function upcomingLinks(show, next) {
   if (show.occurrences) {
     if (next.podcast) return "";
     if (next.streams?.gdjb === "https://www.markusschulz.com/gdjb.html") {
-      return audioLink("live", "GDJB live player", next.streams.gdjb);
+      return audioLink("live", mediaHint("live", TranceShows.showLabel(show.id)), next.streams.gdjb);
     }
     return next.streams?.youtube ? youtubeLink({ videoId: next.streams.youtube, title: next.title }, show.name, true) : "";
   }
   if (show.id === "fsoe") {
-    return youtubeLink(next.announcement, show.name, true) + audioLink("live", "FSOE live · Choose YouTube or Twitch", "https://fsoe.lnk.to/FSOERadioLive");
+    return youtubeLink(next.announcement, show.name, true) + audioLink("live", mediaHint("live", TranceShows.showLabel(show.id), { detail: "YouTube or Twitch" }), "https://fsoe.lnk.to/FSOERadioLive");
   }
   if (show.id === "gdjb") {
-    return audioLink("live", "GDJB live player · Thursdays at noon Eastern", "https://www.markusschulz.com/gdjb.html");
+    return audioLink("live", mediaHint("live", TranceShows.showLabel(show.id), { detail: "Thursdays at noon Eastern" }), "https://www.markusschulz.com/gdjb.html");
   }
   return youtubeLink(next.announcement, show.name, true);
 }
@@ -839,7 +888,7 @@ function episodeButton(entry, showId, id, multipart) {
     : `<button type="button" class="episode-summary" aria-expanded="false"
         aria-label="${escapeHtml(entry.broadcast?.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
         aria-controls="${id}">${content}<i class="episode-expand" aria-hidden="true"></i></button>`;
-  return `<div class="episode-cell" data-show="${showId}">${summary}<div class="media-links">${replayLinks(entry)}</div></div>`;
+  return `<div class="episode-cell" data-show="${showId}">${summary}<div class="media-links">${replayLinks(entry, subtitle)}</div></div>`;
 }
 
 // First appearances depend on the snapshot, so rotating the same archive
@@ -1090,26 +1139,21 @@ function showLinks(archive) {
   for (const group of document.querySelectorAll(".footer-links nav")) {
     group.hidden = !group.querySelector("a:not([hidden])");
   }
-  const links = {
-    spotify: ["Spotify · Search for tracks and artists"],
-    youtube: ["YouTube · Broadcasts, replays and track timestamps", e => e.broadcast || e.streams?.youtube],
-    mixcloud: ["Mixcloud · Episode replays", e => e.mixcloud],
-    soundcloud: ["SoundCloud · Episode replays", e => e.soundcloud],
-    podbean: ["Podcast · Full episode audio", e => e.podcast || e.show === "gdjb" && e.sources?.length],
-    live: ["Live radio · Global DJ Broadcast with Markus Schulz", e => e.streams?.gdjb],
-    archive: ["Trance Around the World · Archived episode audio", e => e.archiveAudio],
-  };
   for (const service of document.querySelectorAll("[data-service]")) {
     const key = service.dataset.service;
-    if (key === "archive") service.dataset.show = "tatw";
-    if (key === "live") service.dataset.show = "gdjb";
-    const [description, matches] = links[key];
+    const { matches, show } = services[key];
+    if (show) service.dataset.show = show;
     const input = service.querySelector("input");
-    const ids = matches && new Set(archive.filter(matches).map(e => e.show));
-    input.disabled = ids?.size === 0;
-    const scope = input.disabled ? " · Unavailable for selected shows" :
-      ids && key !== "live" && key !== "archive" ? " · " + [...ids].join(", ").toUpperCase() : "";
-    const tip = description + scope;
+    const ids = new Set();
+    if (matches) {
+      for (const episode of archive) if (matches(episode)) ids.add(episode.show);
+    }
+    input.disabled = !!matches && !ids.size;
+    const names = show ? [show] : [...ids];
+    const subject = names.length === 1 ? TranceShows.showLabel(names[0]) :
+      names.map(id => SHOWS[id].shortName ?? SHOWS[id].name).join(", ");
+    const detail = input.disabled ? "Unavailable for selected shows" : "";
+    const tip = mediaHint(key, subject, { detail });
     input.setAttribute("aria-label", "Show links for " + tip);
     service.querySelector("label").dataset.tip = tip;
   }
@@ -1137,7 +1181,6 @@ async function boot() {
   }
 
   function applyArchive(latest, archive, enabled) {
-    TranceShows.activate(latest.shows);
     if (latest !== manifest) {
       timeline.load(latest.shows, calendarYear);
       for (const { id, color } of latest.shows) SHOWS[id].color = color;
