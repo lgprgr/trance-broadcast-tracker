@@ -751588,7 +751588,165 @@
     "streams": {
       "youtube": "ZDuXF20o3Xw"
     },
-    "evidence": true
+    "evidence": true,
+    "actualStart": "2026-12-25T18:59:46.000Z",
+    "actualEnd": "2026-12-25T21:00:17.000Z",
+    "broadcast": {
+      "videoId": "ZDuXF20o3Xw"
+    },
+    "tracklist": [
+      {
+        "artist": "Nox Vahn & Marsh",
+        "title": "Nemora",
+        "label": "Anjunadeep",
+        "startSeconds": 31
+      },
+      {
+        "artist": "Tim Green & PROFF",
+        "title": "Sopia",
+        "label": "Anjunadeep",
+        "startSeconds": 373
+      },
+      {
+        "artist": "Kloset",
+        "title": "Only You",
+        "label": "Anjunabeats",
+        "startSeconds": 702
+      },
+      {
+        "artist": "Dosem",
+        "title": "Lifegame",
+        "label": "Anjunadeep",
+        "startSeconds": 996
+      },
+      {
+        "artist": "ANUQRAM & Julian Nates",
+        "title": "Driftline",
+        "label": "Anjunabeats",
+        "startSeconds": 1271
+      },
+      {
+        "artist": "Oliver Smith & Benjamin Roustaing",
+        "title": "Be The One [Meramek Mix]",
+        "label": "Anjunabeats",
+        "startSeconds": 1542
+      },
+      {
+        "artist": "Jaytech",
+        "title": "Terminus",
+        "label": "Anjunabeats",
+        "startSeconds": 1819
+      },
+      {
+        "artist": "Bandes",
+        "title": "The World Needs It",
+        "label": "Anjunabeats",
+        "startSeconds": 2061
+      },
+      {
+        "artist": "J Ribbon",
+        "title": "Redemption",
+        "label": "Anjunabeats",
+        "startSeconds": 2351
+      },
+      {
+        "artist": "CVMRN",
+        "title": "Folding Light [Club Mix]",
+        "label": "Anjunabeats",
+        "startSeconds": 2624
+      },
+      {
+        "artist": "Sunny Lax",
+        "title": "Gravity Of Sleep",
+        "label": "Anjunabeats",
+        "startSeconds": 3006
+      },
+      {
+        "artist": "Ronski Speed",
+        "title": "Nuru Mpya",
+        "label": "Anjunabeats",
+        "startSeconds": 3282
+      },
+      {
+        "artist": "Simon Gregory",
+        "title": "Feedback",
+        "label": "Anjunabeats",
+        "startSeconds": 3596
+      },
+      {
+        "artist": "Oliver Smith",
+        "title": "You Needed Me",
+        "label": "Anjunabeats",
+        "startSeconds": 3873
+      },
+      {
+        "artist": "Atlantis",
+        "title": "Fiji [Oliver Smith Remix]",
+        "label": "Anjunabeats",
+        "startSeconds": 4157
+      },
+      {
+        "artist": "Ronski Speed",
+        "title": "Melody Beneath",
+        "label": "Anjunabeats",
+        "startSeconds": 4423
+      },
+      {
+        "artist": "Genix & Dosem",
+        "title": "Music Is Life",
+        "label": "Anjunabeats",
+        "startSeconds": 4801
+      },
+      {
+        "artist": "Genix",
+        "title": "Sky Bird",
+        "label": "Anjunabeats",
+        "startSeconds": 5052
+      },
+      {
+        "artist": "Super8 & Tab",
+        "title": "Needs To Feel [Farius Remix]",
+        "label": "Anjunabeats",
+        "startSeconds": 5285
+      },
+      {
+        "artist": "Above & Beyond",
+        "title": "Major Drop",
+        "label": "Anjunabeats",
+        "startSeconds": 5550
+      },
+      {
+        "artist": "AVNT",
+        "title": "DO THIS RIGHT NOW",
+        "label": "Anjunabeats",
+        "startSeconds": 5756
+      },
+      {
+        "artist": "Super8 & Tab",
+        "title": "Black Is The New Yellow [Simon Gregory Remix]",
+        "label": "Anjunabeats",
+        "startSeconds": 6000
+      },
+      {
+        "artist": "Max Graham & Second Sine feat. Eve Allie",
+        "title": "Every Moment [station2station Remix]",
+        "label": "Anjunabeats",
+        "startSeconds": 6322
+      },
+      {
+        "artist": "Grum & Amba Shepherd",
+        "title": "Slow Motion",
+        "label": "Anjunabeats",
+        "startSeconds": 6625
+      },
+      {
+        "artist": "Above & Beyond & Zoë Johnston",
+        "title": "Quicksand (Don’t Go) [Ciaran McAuley Remix]",
+        "label": "Anjunabeats",
+        "startSeconds": 6872
+      }
+    ],
+    "tracklistSource": "https://www.youtube.com/watch?v=ZDuXF20o3Xw"
   },
   {
     "show": "abgt",
@@ -752197,5 +752355,14 @@
     "date": "2027-01-08",
     "number": null,
     "status": "EXPECTED"
+  },
+  {
+    "show": "abgt",
+    "id": "abgt-2027-01-08",
+    "originalDate": "2027-01-08",
+    "date": "2027-01-08",
+    "number": null,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-08T19:00:00.000Z"
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T18:00:15.050Z",
+  "updatedAt": "2026-12-26T03:36:30.669Z",
   "years": {
     "2001": {
       "totalEpisodes": 29,
@@ -956349,8 +956349,8 @@
       ]
     },
     "2026": {
-      "totalEpisodes": 207,
-      "totalTrackplays": 6105,
+      "totalEpisodes": 208,
+      "totalTrackplays": 6130,
       "tracks": [
         {
           "artist": "Markus Schulz",
@@ -956372,6 +956372,21 @@
           ],
           "perShow": {
             "gdjb": 10
+          }
+        },
+        {
+          "artist": "Ronski Speed",
+          "title": "Nuru Mpya",
+          "plays": 10,
+          "shows": [
+            "abgt",
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 7,
+            "asot": 2,
+            "gdjb": 1
           }
         },
         {
@@ -956401,6 +956416,21 @@
           }
         },
         {
+          "artist": "Atlantis",
+          "title": "Fiji [Oliver Smith Remix]",
+          "plays": 9,
+          "shows": [
+            "abgt",
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 6,
+            "asot": 1,
+            "gdjb": 2
+          }
+        },
+        {
           "artist": "Sander van Doorn",
           "title": "Inside This Room",
           "plays": 9,
@@ -956411,21 +956441,6 @@
           "perShow": {
             "asot": 1,
             "gdjb": 8
-          }
-        },
-        {
-          "artist": "Ronski Speed",
-          "title": "Nuru Mpya",
-          "plays": 9,
-          "shows": [
-            "abgt",
-            "asot",
-            "gdjb"
-          ],
-          "perShow": {
-            "abgt": 6,
-            "asot": 2,
-            "gdjb": 1
           }
         },
         {
@@ -956476,21 +956491,6 @@
           "perShow": {
             "asot": 1,
             "gdjb": 7
-          }
-        },
-        {
-          "artist": "Atlantis",
-          "title": "Fiji [Oliver Smith Remix]",
-          "plays": 8,
-          "shows": [
-            "abgt",
-            "asot",
-            "gdjb"
-          ],
-          "perShow": {
-            "abgt": 5,
-            "asot": 1,
-            "gdjb": 2
           }
         },
         {
@@ -956554,6 +956554,19 @@
           "perShow": {
             "asot": 2,
             "fsoe": 5
+          }
+        },
+        {
+          "artist": "AVNT",
+          "title": "Do This Right Now",
+          "plays": 7,
+          "shows": [
+            "asot",
+            "abgt"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 6
           }
         },
         {
@@ -956632,6 +956645,21 @@
           ],
           "perShow": {
             "asot": 7
+          }
+        },
+        {
+          "artist": "Above & Beyond",
+          "title": "Major Drop",
+          "plays": 7,
+          "shows": [
+            "abgt",
+            "asot",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 5,
+            "asot": 1,
+            "gdjb": 1
           }
         },
         {
@@ -956789,19 +956817,6 @@
           }
         },
         {
-          "artist": "AVNT",
-          "title": "Do This Right Now",
-          "plays": 6,
-          "shows": [
-            "asot",
-            "abgt"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 5
-          }
-        },
-        {
           "artist": "Joris Voorn, Ferry Corsten & Moonman",
           "title": "Don’t Be Afraid",
           "plays": 6,
@@ -956902,18 +956917,18 @@
           }
         },
         {
-          "artist": "Above & Beyond",
-          "title": "Major Drop",
+          "artist": "Ronski Speed",
+          "title": "Melody Beneath",
           "plays": 6,
           "shows": [
-            "abgt",
             "asot",
+            "abgt",
             "gdjb"
           ],
           "perShow": {
-            "abgt": 4,
             "asot": 1,
-            "gdjb": 1
+            "abgt": 3,
+            "gdjb": 2
           }
         },
         {
@@ -956970,6 +956985,17 @@
             "abgt": 2,
             "gdjb": 2,
             "fsoe": 1
+          }
+        },
+        {
+          "artist": "J Ribbon",
+          "title": "Redemption",
+          "plays": 6,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 6
           }
         },
         {
@@ -957309,6 +957335,19 @@
           }
         },
         {
+          "artist": "Sunny Lax",
+          "title": "Gravity Of Sleep",
+          "plays": 5,
+          "shows": [
+            "asot",
+            "abgt"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 4
+          }
+        },
+        {
           "artist": "Kyau & Albert",
           "title": "Halo",
           "plays": 5,
@@ -957406,21 +957445,6 @@
           ],
           "perShow": {
             "fsoe": 5
-          }
-        },
-        {
-          "artist": "Ronski Speed",
-          "title": "Melody Beneath",
-          "plays": 5,
-          "shows": [
-            "asot",
-            "abgt",
-            "gdjb"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 2,
-            "gdjb": 2
           }
         },
         {
@@ -957556,17 +957580,6 @@
           }
         },
         {
-          "artist": "J Ribbon",
-          "title": "Redemption",
-          "plays": 5,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 5
-          }
-        },
-        {
           "artist": "Markus Schulz & Daxson",
           "title": "Reverence (Robert Nickson Remix)",
           "plays": 5,
@@ -957666,6 +957679,17 @@
           ],
           "perShow": {
             "asot": 5
+          }
+        },
+        {
+          "artist": "Tim Green & PROFF",
+          "title": "Sopia",
+          "plays": 5,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 5
           }
         },
         {
@@ -958324,6 +958348,17 @@
           }
         },
         {
+          "artist": "Simon Gregory",
+          "title": "Feedback",
+          "plays": 4,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 4
+          }
+        },
+        {
           "artist": "Genix & Bebi",
           "title": "Feels Like",
           "plays": 4,
@@ -958413,19 +958448,6 @@
           ],
           "perShow": {
             "asot": 4
-          }
-        },
-        {
-          "artist": "Sunny Lax",
-          "title": "Gravity Of Sleep",
-          "plays": 4,
-          "shows": [
-            "asot",
-            "abgt"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 3
           }
         },
         {
@@ -958610,6 +958632,19 @@
           }
         },
         {
+          "artist": "Dosem",
+          "title": "Lifegame",
+          "plays": 4,
+          "shows": [
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "abgt": 3,
+            "gdjb": 1
+          }
+        },
+        {
           "artist": "OTTAGON & Giuseppe Ottaviani",
           "title": "Linking People",
           "plays": 4,
@@ -958679,6 +958714,19 @@
           "perShow": {
             "asot": 2,
             "abgt": 2
+          }
+        },
+        {
+          "artist": "Super8 & Tab",
+          "title": "Needs To Feel (Farius Remix)",
+          "plays": 4,
+          "shows": [
+            "asot",
+            "abgt"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 3
           }
         },
         {
@@ -958969,6 +959017,21 @@
         },
         {
           "artist": "Genix",
+          "title": "Sky Bird",
+          "plays": 4,
+          "shows": [
+            "asot",
+            "abgt",
+            "gdjb"
+          ],
+          "perShow": {
+            "asot": 1,
+            "abgt": 2,
+            "gdjb": 1
+          }
+        },
+        {
+          "artist": "Genix",
           "title": "Skybird",
           "plays": 4,
           "shows": [
@@ -959003,6 +959066,17 @@
           }
         },
         {
+          "artist": "Grum & Amba Shepherd",
+          "title": "Slow Motion",
+          "plays": 4,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 4
+          }
+        },
+        {
           "artist": "SKYDA",
           "title": "Solar (Extended Mix)",
           "plays": 4,
@@ -959022,17 +959096,6 @@
           ],
           "perShow": {
             "fsoe": 4
-          }
-        },
-        {
-          "artist": "Tim Green & PROFF",
-          "title": "Sopia",
-          "plays": 4,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 4
           }
         },
         {
@@ -960228,6 +960291,17 @@
           }
         },
         {
+          "artist": "ANUQRAM & Julian Nates",
+          "title": "Driftline",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
+          }
+        },
+        {
           "artist": "Seycel",
           "title": "Dust & Distance",
           "plays": 3,
@@ -960379,17 +960453,6 @@
           }
         },
         {
-          "artist": "Simon Gregory",
-          "title": "Feedback",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
-          }
-        },
-        {
           "artist": "Eelke Kleijn",
           "title": "Feel It, See It",
           "plays": 3,
@@ -960470,6 +960533,17 @@
           ],
           "perShow": {
             "asot": 3
+          }
+        },
+        {
+          "artist": "CVMRN",
+          "title": "Folding Light [Club Mix]",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
           }
         },
         {
@@ -961033,19 +961107,6 @@
           }
         },
         {
-          "artist": "Dosem",
-          "title": "Lifegame",
-          "plays": 3,
-          "shows": [
-            "abgt",
-            "gdjb"
-          ],
-          "perShow": {
-            "abgt": 2,
-            "gdjb": 1
-          }
-        },
-        {
           "artist": "J Ribbon",
           "title": "Lights On",
           "plays": 3,
@@ -961261,16 +961322,14 @@
           }
         },
         {
-          "artist": "Super8 & Tab",
-          "title": "Needs To Feel (Farius Remix)",
+          "artist": "Nox Vahn & Marsh",
+          "title": "Nemora",
           "plays": 3,
           "shows": [
-            "asot",
             "abgt"
           ],
           "perShow": {
-            "asot": 1,
-            "abgt": 2
+            "abgt": 3
           }
         },
         {
@@ -961424,6 +961483,17 @@
           "perShow": {
             "abgt": 2,
             "gdjb": 1
+          }
+        },
+        {
+          "artist": "Kloset",
+          "title": "Only You",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
           }
         },
         {
@@ -961798,21 +961868,6 @@
           }
         },
         {
-          "artist": "Genix",
-          "title": "Sky Bird",
-          "plays": 3,
-          "shows": [
-            "asot",
-            "abgt",
-            "gdjb"
-          ],
-          "perShow": {
-            "asot": 1,
-            "abgt": 1,
-            "gdjb": 1
-          }
-        },
-        {
           "artist": "Kinetica",
           "title": "Sky Wave (Extended Mix)",
           "plays": 3,
@@ -961845,17 +961900,6 @@
           ],
           "perShow": {
             "asot": 3
-          }
-        },
-        {
-          "artist": "Grum & Amba Shepherd",
-          "title": "Slow Motion",
-          "plays": 3,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 3
           }
         },
         {
@@ -962091,6 +962135,17 @@
           }
         },
         {
+          "artist": "Jaytech",
+          "title": "Terminus",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
+          }
+        },
+        {
           "artist": "The Rocketman & Joyhauser",
           "title": "That Feeling",
           "plays": 3,
@@ -962195,6 +962250,17 @@
           ],
           "perShow": {
             "gdjb": 3
+          }
+        },
+        {
+          "artist": "Bandes",
+          "title": "The World Needs It",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
           }
         },
         {
@@ -962574,6 +962640,17 @@
           ],
           "perShow": {
             "fsoe": 3
+          }
+        },
+        {
+          "artist": "Oliver Smith",
+          "title": "You Needed Me",
+          "plays": 3,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 3
           }
         },
         {
@@ -964137,17 +964214,6 @@
           }
         },
         {
-          "artist": "ANUQRAM & Julian Nates",
-          "title": "Driftline",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          }
-        },
-        {
           "artist": "Simonic & talkofthetown",
           "title": "Drive Me Home",
           "plays": 2,
@@ -964755,17 +964821,6 @@
           ],
           "perShow": {
             "asot": 2
-          }
-        },
-        {
-          "artist": "CVMRN",
-          "title": "Folding Light [Club Mix]",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
           }
         },
         {
@@ -966357,6 +966412,17 @@
           }
         },
         {
+          "artist": "Genix & Dosem",
+          "title": "Music Is Life",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
           "artist": "John O Callaghan",
           "title": "Music Takes Me Higher (Allen Watts Remix)",
           "plays": 2,
@@ -966411,17 +966477,6 @@
           ],
           "perShow": {
             "asot": 2
-          }
-        },
-        {
-          "artist": "Nox Vahn & Marsh",
-          "title": "Nemora",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
           }
         },
         {
@@ -966688,17 +966743,6 @@
           ],
           "perShow": {
             "fsoe": 2
-          }
-        },
-        {
-          "artist": "Kloset",
-          "title": "Only You",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
           }
         },
         {
@@ -967141,6 +967185,17 @@
         {
           "artist": "Alex Gold",
           "title": "Que Pasa",
+          "plays": 2,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 2
+          }
+        },
+        {
+          "artist": "Above & Beyond & Zoë Johnston",
+          "title": "Quicksand (Don't Go) [Ciaran McAuley Remix]",
           "plays": 2,
           "shows": [
             "abgt"
@@ -968103,17 +968158,6 @@
           }
         },
         {
-          "artist": "Jaytech",
-          "title": "Terminus",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
-          }
-        },
-        {
           "artist": "Age of Love",
           "title": "The Age of Love (Dave Summer Edit)",
           "plays": 2,
@@ -968348,17 +968392,6 @@
           ],
           "perShow": {
             "fsoe": 2
-          }
-        },
-        {
-          "artist": "Bandes",
-          "title": "The World Needs It",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
           }
         },
         {
@@ -969306,17 +969339,6 @@
           ],
           "perShow": {
             "fsoe": 2
-          }
-        },
-        {
-          "artist": "Oliver Smith",
-          "title": "You Needed Me",
-          "plays": 2,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 2
           }
         },
         {
@@ -971537,6 +971559,17 @@
           }
         },
         {
+          "artist": "Oliver Smith & Benjamin Roustaing",
+          "title": "Be The One [Meramek Mix]",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
           "artist": "Ferry Corsten",
           "title": "Beautiful",
           "plays": 1,
@@ -972099,6 +972132,17 @@
         },
         {
           "artist": "Super8 & Tab and SONIN",
+          "title": "Black Is The New Yellow [Simon Gregory Remix]",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
+          "artist": "Super8 & Tab",
           "title": "Black Is The New Yellow [Simon Gregory Remix]",
           "plays": 1,
           "shows": [
@@ -976897,6 +976941,17 @@
         },
         {
           "artist": "Max Graham and Second Sine feat. Eve Allie",
+          "title": "Every Moment [station2station Remix]",
+          "plays": 1,
+          "shows": [
+            "abgt"
+          ],
+          "perShow": {
+            "abgt": 1
+          }
+        },
+        {
+          "artist": "Max Graham & Second Sine feat. Eve Allie",
           "title": "Every Moment [station2station Remix]",
           "plays": 1,
           "shows": [
@@ -989600,17 +989655,6 @@
           }
         },
         {
-          "artist": "Genix & Dosem",
-          "title": "Music Is Life",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
           "artist": "Cortina",
           "title": "Music Is Moving [Max Graham & Second Sine Rework]",
           "plays": 1,
@@ -992943,17 +992987,6 @@
         {
           "artist": "Above & Beyond feat. Zoë Johnston",
           "title": "Quicksand (Don’t Go) [Ben Nicky Remix]",
-          "plays": 1,
-          "shows": [
-            "abgt"
-          ],
-          "perShow": {
-            "abgt": 1
-          }
-        },
-        {
-          "artist": "Above & Beyond & Zoë Johnston",
-          "title": "Quicksand (Don't Go) [Ciaran McAuley Remix]",
           "plays": 1,
           "shows": [
             "abgt"
