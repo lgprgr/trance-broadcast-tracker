@@ -172,10 +172,14 @@
   // Keep one position per enabled show, even during a host handover.
   function windowFor(ids, next, last, offset = null) {
     const queue = [...ids].sort((a, b) => {
-      if (next[a] == null && next[b] == null) return (last[a] ?? 0) - (last[b] ?? 0);
-      if (next[a] == null) return -1;
-      if (next[b] == null) return 1;
-      return next[a] - next[b];
+      const left = next[a], right = next[b];
+      if (!left && !right) return (last[a] ?? 0) - (last[b] ?? 0);
+      if (!left) return -1;
+      if (!right) return 1;
+      // Order by the dates on the cards. A date-only podcast follows even a 23:59 broadcast.
+      if (left.date !== right.date) return left.date < right.date ? -1 : 1;
+      if (!!left.podcast !== !!right.podcast) return left.podcast ? 1 : -1;
+      return left.start - right.start;
     });
     const total = queue.length;
     if (total <= 2) return { ids: queue, start: 0, total };

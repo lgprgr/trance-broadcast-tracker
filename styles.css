@@ -435,7 +435,7 @@ h2 {
   line-height: 20px;
 }
 
-.calendar-event-top > :is(.confirmation, .on-air) {
+.calendar-event-top > :is(.card-status, .on-air) {
   grid-column: 2;
   grid-row: 2;
   justify-self: end;
@@ -526,19 +526,18 @@ h2 {
 }
 
 .today .calendar-event-date > span:first-child,
-.confirmation.confirmed,
 .start-in time {
   color: var(--show-color);
 }
 
-.confirmation,
+.card-status,
 .on-air {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.confirmation::before,
+.card-status::before,
 .on-air::before {
   content: "";
   width: 6px;
@@ -547,7 +546,6 @@ h2 {
   border: 1px solid currentColor;
 }
 
-.confirmed::before,
 .on-air::before { background: currentColor; }
 
 .start-in time {
@@ -1936,6 +1934,6 @@ footer {
   .show-wheel.multiple .show-logos::before { display: none; }
   .show-wheel.multiple .calendar-event-top { grid-template-rows: auto; }
   .show-wheel.multiple .start-in { grid-area: 2 / 1 / 3 / -1; }
-  .show-wheel.multiple .calendar-event-top > .confirmation { grid-area: 1 / 2; align-self: end; }
+  .show-wheel.multiple .calendar-event-top > .card-status { grid-area: 1 / 2; align-self: end; }
   .show-wheel.multiple .calendar-event-date { grid-area: 1 / 2; margin-bottom: 20px; }
 }

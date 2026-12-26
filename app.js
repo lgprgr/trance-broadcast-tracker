@@ -108,8 +108,8 @@ function upcomingEpisode(show, now = Date.now()) {
   return next;
 }
 
-function eventStatus(next, scheduled) {
-  if (next.podcast) return '<span class="confirmation">Podcast</span>';
+function eventStatus(next) {
+  if (next.podcast) return '<span class="card-status" data-tip="Expected release date (UTC)">Podcast</span>';
   if (next.live) {
     const end = new Date(next.end);
     const localEnd = end.toLocaleTimeString("en-US", {
@@ -117,19 +117,16 @@ function eventStatus(next, scheduled) {
     }).replace(":00", "");
     return `<strong class="on-air" data-tip="Based on the broadcast schedule">LIVE <span>until <time datetime="${end.toISOString()}">${localEnd}</time></span></strong>`;
   }
-  if (scheduled) return '<span class="confirmation">Scheduled</span>';
-  return next.announcement
-    ? '<span class="confirmation confirmed">Announced</span>'
-    : '<span class="confirmation">Not yet announced</span>';
+  const detail = next.announcement ? "Time announced by the broadcaster" : "Time based on the weekly schedule";
+  return `<span class="card-status" data-tip="${detail}">Upcoming</span>`;
 }
 
 function broadcastProgress(next) {
   if (!next.withinDay) return "";
-  const label = next.countdown ? "Countdown:" : "Starts in";
-  return `<span class="start-in">${label} <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
+  return `<span class="start-in">Starts in <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
 }
 
-function renderBroadcastTime(instant, today, podcast) {
+function renderBroadcastTime({ instant, date, today, podcast }) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: podcast ? "UTC" : visitorZone, weekday: "short", month: "short", day: "numeric",
   }).formatToParts(instant);
@@ -137,7 +134,7 @@ function renderBroadcastTime(instant, today, podcast) {
   const time = podcast ? "" : new Intl.DateTimeFormat("en-US", {
     timeZone: visitorZone, hour: "numeric", minute: "2-digit", timeZoneName: "short",
   }).format(instant);
-  return `<time class="calendar-event-date" datetime="${instant.toISOString()}">
+  return `<time class="calendar-event-date" datetime="${podcast ? date : instant.toISOString()}">
     <span>${today ? "Today" : weekday}</span><strong>${day}</strong><span>${month}</span>
     <span class="broadcast-time">${time}</span>
   </time>`;
@@ -305,22 +302,20 @@ function renderShows(shows, episodes) {
   const enabled = selectedShows();
   const ids = Object.keys(enabled).filter(id => enabled[id]);
   const active = state.year === String(new Date().getFullYear());
-  const upcoming = new Map();
-  const next = {}, last = {};
+  const upcoming = {}, last = {};
   if (active) {
     for (const show of shows.shows) {
       if (!enabled[show.id]) continue;
       const event = upcomingEpisode(show);
       if (!event) continue;
-      next[show.id] = event.start;
-      upcoming.set(show.id, { ...show, nextEpisode: event });
+      upcoming[show.id] = { ...event, show };
     }
   }
   for (const e of episodes) {
     if (!enabled[e.show] || !e.date.startsWith(state.year)) continue;
     last[e.show] = Math.max(last[e.show] ?? 0, Date.parse(e.date));
   }
-  const pair = TranceShows.windowFor(ids, next, last, state.offset);
+  const pair = TranceShows.windowFor(ids, upcoming, last, state.offset);
   state.pair = pair;
   $("#tracklist").hidden = $("#statistics").hidden = !ids.length;
   const empty = $("#empty-selection");
@@ -342,7 +337,7 @@ function renderShows(shows, episodes) {
     const button = $("#pair-" + key);
     button.hidden = !pair.previous && !pair.next;
     if (button.hidden) continue;
-    renderPreview(button, id, upcoming.get(id)?.nextEpisode);
+    renderPreview(button, id, upcoming[id]);
   }
   if (focused?.classList.contains("show-turn")) {
     const target = focused.hidden || focused.disabled ? wheel.querySelector(".show-turn:enabled:not([hidden])") : focused;
@@ -350,22 +345,21 @@ function renderShows(shows, episodes) {
   }
   $("#show-grid").innerHTML = cards
       .map(id => {
-        const show = upcoming.get(id);
-        if (!show) return archiveCard(id);
-        const next = show.nextEpisode;
+        const next = upcoming[id];
+        if (!next) return archiveCard(id);
+        const { show } = next;
         const highlight = next.live ? " is-live" : next.withinDay ? " within-day" : "";
         return `
           <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
-              ${renderBroadcastTime(next.instant, next.today, next.podcast)}
+              ${renderBroadcastTime(next)}
               ${broadcastProgress(next)}
-              ${eventStatus(next, SHOWS[show.id].dateBased)}
+              ${eventStatus(next)}
             </div>
             <div class="calendar-event-footer">
               <h3>${escapeHtml(show.name)}</h3>
               <div class="media-links">${upcomingLinks(show, next)}</div>
-              ${SHOWS[show.id].dateBased ? '<span class="announcement">Weekly schedule</span>' : ""}
               ${renderAnnouncement(next.announcement)}
             </div>
           </article>

@@ -410,15 +410,16 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
   t.after(() => { delete shows.early; delete shows.late; });
   const ids = ["asot", "abgt", "gdjb", "early", "late"];
   // Two archived shows followed by a Wednesday and two Thursday broadcasts.
-  const next = { asot: Date.parse("2026-12-24T21:00Z"), abgt: Date.parse("2026-12-23T19:00Z"),
-    gdjb: Date.parse("2026-12-24T19:00Z") };
+  const broadcast = time => ({ date: time.slice(0, 10), start: Date.parse(time) });
+  const next = { asot: broadcast("2026-12-24T21:00Z"), abgt: broadcast("2026-12-23T19:00Z"),
+    gdjb: broadcast("2026-12-24T19:00Z") };
   const last = { early: 1, late: 2, asot: 3, gdjb: 4, abgt: 5 };
   const ordered = ["early", "late", "abgt", "gdjb", "asot"];
   assert.deepEqual(windowFor(ids, next, last), {
     ids: ["abgt", "gdjb"], start: 2, total: 5, previous: "late", next: "asot",
   });
   assert.deepEqual(windowFor(ids, {}, last).ids, ["early", "late"]);
-  assert.deepEqual(windowFor(ids, { asot: 8 }, last).ids, ["abgt", "asot"]);
+  assert.deepEqual(windowFor(ids, { asot: next.asot }, last).ids, ["abgt", "asot"]);
   const rows = ids.map(show => ({ show, date: "2026-01-01" }));
   for (let offset = -1; offset <= ordered.length; offset++) {
     const pair = windowFor(ids, next, last, offset);

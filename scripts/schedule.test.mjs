@@ -13,6 +13,46 @@ const show = () => ({ id: "abgt", latestEpisode: { number: 707, date: "2026-12-1
 const stream = { title: "Group Therapy 708 with Above & Beyond and Guest",
   videoId: "abcdefghijk", number: 708, startsAt: instant(0) };
 
+test("cards sort by displayed date, then airtime, with same-day podcasts last", () => {
+  const entries = [
+    { show: "perfecto", date: "2026-12-24" },
+    { show: "abgt", date: "2026-12-25", expectedStart: "2026-12-25T19:00Z" },
+    { show: "asot", date: "2026-12-24", expectedStart: "2026-12-25T04:59Z" },
+    { show: "ptr", date: "2026-12-24" },
+    { show: "gdjb", date: "2026-12-24", expectedStart: "2026-12-24T17:00Z" },
+  ];
+  const ids = entries.map(e => e.show);
+  function check(tz, order) {
+    const cards = Object.fromEntries(entries.map(entry => {
+      const show = { id: entry.show, occurrences: [entry] };
+      return [show.id, calendar(show, Date.parse("2026-12-24T12:00Z"), tz).upcoming];
+    }));
+    for (let i = 0; i < ids.length - 1; i++) {
+      const pair = TranceShows.windowFor(ids, cards, {}, i);
+      assert.deepEqual(pair.ids, order.slice(i, i + 2));
+      assert.equal(pair.previous, order[i - 1]);
+      assert.equal(pair.next, order[i + 2]);
+    }
+  }
+  // The same ASOT slot is at 23:59 on Thursday in Detroit and on Friday in Tokyo.
+  check("America/Detroit", ["gdjb", "asot", "perfecto", "ptr", "abgt"]);
+  check("Asia/Tokyo", ["perfecto", "ptr", "gdjb", "asot", "abgt"]);
+});
+
+test("an announced late broadcast stays ahead of a date-only podcast while live", () => {
+  const now = Date.parse("2026-12-24T22:59:30Z");
+  const card = entry => calendar({ id: entry.show, occurrences: [entry] }, now, "Europe/Berlin").upcoming;
+  const asot = card({ show: "asot", date: "2026-12-24", status: "CONFIRMED",
+    expectedStart: "2026-12-24T19:00Z", startsAt: "2026-12-24T22:59Z" });
+  const ptr = card({ show: "ptr", date: "2026-12-24" });
+  assert.equal(asot.live, true);
+  assert.equal(ptr.live, false);
+  assert.equal(ptr.withinDay, false);
+  assert.equal(ptr.countdown, false);
+  assert.deepEqual(TranceShows.windowFor(["ptr", "asot"], { ptr, asot }, {}).ids, ["asot", "ptr"]);
+  assert.equal(ptr.end, Date.parse("2026-12-25T00:00Z"));
+});
+
 test("the 24-hour highlight and final-hour pulse are independent of local midnight", () => {
   const card = (ms, tz = zone) => calendar(show(), start - ms, tz).upcoming;
   assert.equal(card(86400001).withinDay, false);

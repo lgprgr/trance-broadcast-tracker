@@ -101,6 +101,7 @@ Confirm visual changes with the owner before going beyond the request. Reuse the
 - Keep the **Shows** and **Links** cues subtle and aligned with their switches. All shows start on. Leave disabled shows’ lines and circles grey, and unavailable services grey and visible. Preserve saved choices and keep at least one show on.
 - Use the same delayed hint for hover and keyboard focus. Show icons use **show · host**. Listening links use **service · action · show or track · details**. Omit empty fields. Keep the same wording and order for the same action, including in rankings and play histories.
 - The [timeline](../timeline.js) line follows the show’s documented run. Only saved tracklists earn circles. Connect successive shows at the handover. Year navigation and the card arrows preserve the switches. Paging between cards leaves rankings unchanged.
+- Calendar cards use **Upcoming**, **LIVE** and **Podcast**. Keep announcement details separate from the status. Sort by displayed date, then by broadcast time, then date-only podcasts. Keep podcast release dates and collection deadlines unchanged.
 
 ### Check the page
 
