@@ -2,7 +2,7 @@
 
 [Current publishers](MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Development and troubleshooting](docs/HANDOFF.md) · [Release history](CHANGELOG.md)
 
-The repository is the database. A fresh clone contains the archive, schedule, frozen rankings and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
+The repository is the database. A fresh clone contains the archive, schedule, legacy statistics export and monitoring history. Temporary display metadata is optional. Historical research is separate from the [twice-daily writer](MAIN_UPDATE_WORKFLOW.md).
 
 ## Where the data lives
 
@@ -10,7 +10,7 @@ The repository is the database. A fresh clone contains the archive, schedule, fr
 | --- | --- |
 | `shows.json` | Active shows, rules, category, `firstSlot`, `activatedAt` and legacy `coverage` boundaries. Contains no episode records. |
 | `episodes_<id>.json` | One array per [registered show](shows.js), including `episodes_tatw.json` and `episodes_mi.json`. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
-| `stats.json` | Frozen snapshot. Keep it in Git only. [Generation is paused](#rebuild-statistics). |
+| `stats.json` | Legacy export retained in Git only. [Live rankings](#rebuild-statistics) come from episodes. |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
 
 Use the stable lowercase show ID in each filename. For example, all ASOT records belong in [episodes_asot.json](data/episodes_asot.json). The [file helpers](scripts/episode-files.mjs) combine the arrays in registry order for cross-show checks. A missing or unregistered file, a combined archive or a row belonging to another show blocks publication.
@@ -98,13 +98,13 @@ For unattended collection only, pass the directory of previous show files as the
 
 ## Rebuild statistics
 
-**Paused.** Leave `data/stats.json` unchanged during backfills, review, collection and deployment. It can be older than the archive. Pages omits it. The tracker hides annual rankings and trophies. Episode labels, first plays and streaks still come from tracklists. Tests exercise ranking rules in memory and the offline command on disposable fixtures.
+The browser rebuilds [annual rankings](README.md#find-a-track) in memory when the year, enabled shows or archive changes. **No statistics file needs updating.** Correct the relevant episode file and [validate the edit](#validate-an-archive-edit). Pages publishes the episode files with checksums. Both workflows run [the same checks](scripts/check-data.mjs) on the staged archive, including episode panels, annual totals, remix groups and trophies.
 
-Keep the [offline generator](scripts/rebuild-stats.mjs) for a future approved rebuild. In a disposable copy, `node scripts/rebuild-stats.mjs data` reads every show file, validates the archive and writes only `stats.json` and `shows.json` with a shared new `updatedAt`. It preserves `checkedAt`. Rebuilding alone does not resume publication. Before resuming, agree the design, restore validation against current episodes, connect the writer, Pages and browser, and retest the following rules.
+- [TranceStats.annual](stats.js) counts tracklists by stored year for enabled shows. Exclude cancellations, pending slots and standard ASOT themes. Count repeats, IDs and named Year Mix pieces. Keep theme positions intact for timestamps. FSOE station intros and outros are removed during parsing.
+- Match the exact normalized artist and title, preserving symbol-only titles. An ID belongs to its original episode and one-based position. Check that per-show counts sum to each row and histories reconcile in both remix modes. Search and minimum plays only limit the displayed rows.
+- Use the full enabled history for first appearances, labels, streaks and [badges](README.md#what-the-badges-mean), even for series that ended before the selected year. A correction to an earlier year can change later debuts. Moving the two visible cards leaves the selection unchanged.
 
-- [aggregateStats](scripts/credits.mjs) counts non-cancelled episodes by stored year, plus empty rows for the snapshot year and following year if needed. Count repeats and IDs. Preserve standard ASOT themes in place but exclude them from play counts. FSOE station intros/outros are removed during parsing. Named Year Mix pieces count.
-- [stats.js](stats.js) shares exact artist/title identity, including the symbol-only title fallback. An ID belongs to its original episode and one-based position. Verify that per-show counts sum to each row, that annual plays equal counted positions and that other years stay unchanged. An older debut can change later badges.
-- The retained ranking code applies show filters, optional remix grouping, minimum plays and search. Test exact and grouped histories, ties, labels and [badge rules](README.md#what-the-badges-mean). Trophies need a top-three rank and at least three plays. A change to presentation alone needs no archive rewrite.
+Keep the old `data/stats.json` in Git for reference. The tracker, collector and Pages never read or refresh it. For an optional offline export in a **disposable copy**, `node scripts/rebuild-stats.mjs data` validates all shows and uses [aggregateStats](scripts/credits.mjs) with the same annual counter. It rewrites only `stats.json` and `shows.json` with a shared new `updatedAt` and preserves `checkedAt`.
 
 ## Archive notes
 

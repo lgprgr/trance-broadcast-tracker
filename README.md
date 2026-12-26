@@ -6,10 +6,12 @@ Find the next trance radio show, revisit an episode and discover where a song wa
 
 ## Find an episode
 
-1. **Choose a year.** The timeline opens on your browser’s current year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. Dots mark years with saved episodes.
-2. **Choose shows.** Select a logo to include or exclude a show. The calendar and tracklists display up to two shows at once. Use the side arrows to browse.
+1. **Choose a year.** The timeline opens on your current year. If you only follow completed shows, it opens on their latest year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. Dots mark years with saved episodes.
+2. **Choose shows.** All shows start on. Use the logos beside the timeline to choose which shows count everywhere, including first plays and badges. Keep at least one on. The side arrows move between pairs of shows without changing what counts.
 3. **Listen.** Current-year cards show the next live broadcast or expected podcast date. Live status follows the schedule and can differ from actual airtime. Podcast dates follow the publisher’s UTC release day. Older years show the lineup.
-4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web. Stream settings persist when browser storage is available.
+4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web.
+
+This browser remembers your shows, ranking filters, stream switches and Spotify choice in local storage. There’s no account or settings cookie. If storage is blocked, changes last for the open page. Search text and the year you browse are temporary.
 
 Six broadcasts and four podcasts are active. The archive begins with the 2001 A State of Trance pilot and includes two completed series, Trance Around the World and Magic Island. Some early sets are partial. First appearances and counts reflect [saved coverage](MAINTENANCE.md#archive-notes).
 
@@ -17,21 +19,24 @@ Six broadcasts and four podcasts are active. The archive begins with the 2001 A 
 
 Open an episode and select **ⓘ** beside a track for labels, first plays and a Discogs search. For example, open ABGT 708 in 2026 and select a timestamp to hear that track in the replay.
 
-Annual rankings, the ranking search and trophy badges are on hold. Tracklists, replays and the other episode badges continue to update.
+**Annual track rankings** count the selected year across all enabled shows. Select a total to see each episode and track position, or a show’s count for just that series. With remixes combined, “Alchemy” by Above & Beyond feat. Zoe Johnston has 3 plays on ASOT in 2012. Turn on ABGT for 10, then TATW for 15.
+
+Search by artist, title or version. Longer tables load as you scroll. Search always covers the full filtered year. **Merge remixes** groups versions by artist and base title. **Hide IDs** removes unidentified plays, which otherwise appear separately. **Minimum plays** starts at five or the highest available count if lower. Search and minimum plays keep the original ranks. Ties share a place and skip the next place.
 
 ### What the badges mean
 
 | Highlight | Meaning |
 | --- | --- |
-| New | First recorded song, remix, version or appearance on that show. Earlier years matter. |
+| New | First recorded song, remix, version or appearance on that show. Earlier years of enabled shows count, including completed series. |
 | Amber label | A published feature or guest segment for that play. |
 | Flame | At least three consecutive episodes on one show, or consecutive scheduled weeks for GDJB. |
-| Classic | Five full years since the first recorded play of the exact version across all shows. |
+| Trophy | Top three with at least three plays. The table follows the remix setting. Episodes consider both standings and show a flame first during a streak. |
+| Classic | Five full years since the first recorded play of the exact version across enabled shows. |
 | Comeback | A return after at least twelve consecutive missed episodes. |
 
 ## When the data changes
 
-GitHub checks all active shows at **00:00 and 12:00 UTC**. Runs can be delayed. **Last broadcast check** records the latest published check. **TBT data updated** changes when the schedule or archive changes. The first visit loads the shows together for the timeline and cross-show history. Visible tabs check every minute and on return, reusing unchanged show files. The footer’s Stable link identifies a tagged release.
+GitHub checks all active shows at **00:00 and 12:00 UTC**. Runs can be delayed. **Last broadcast check** records the latest published check. **TBT data updated** changes when the schedule or archive changes. The tracker loads episode files for the enabled shows and calculates rankings from those tracklists. Visible tabs check every minute and on return, reusing unchanged show files. The footer’s Stable link identifies a tagged release.
 
 Your browser uses its clock to show upcoming and live broadcasts and move ended shows to the episode list between updates. Podcasts with only a release day keep that date across time zones.
 

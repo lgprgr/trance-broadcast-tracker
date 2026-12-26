@@ -32,20 +32,12 @@
 
   // Index once per selection. A missing numbered episode breaks both a run
   // and a possible comeback. Specials and duplicate plays never extend one.
-  function activity(episodes, year, selectedShows) {
-    // A version's first archived play is independent of the show switches.
+  function activity(episodes, year, selectedShows, versions) {
+    // Only this year's versions need history. Earlier plays on any enabled
+    // show still matter, including series that have since ended.
     const byVersion = new Map();
-    for (const episode of episodes) {
-      if (episode.date.slice(0, 4) > year) continue;
-      for (const track of episode.tracklist) {
-        if (isAsotTheme(track) || isIdTrack(track)) continue;
-        const key = trackKey(track);
-        const item = byVersion.get(key);
-        if (!item || episode.date < item.first.date) byVersion.set(key, { first: episode, streaks: [], runs: [] });
-      }
-    }
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
-      const schedule = episodes.filter(e => e.show === id)
+      const schedule = episodes.filter(e => e.show === id && e.tracklist && e.status !== "CANCELLED")
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
       const latest = Math.max(...schedule.filter(e => e.date.slice(0, 4) <= year).map(sequence).filter(Number.isInteger));
       const previous = new Map();
@@ -64,8 +56,14 @@
         for (const [index, track] of tracklist.entries()) {
           if (isAsotTheme(track) || isIdTrack(track)) continue;
           const key = trackKey(track);
-          const item = byVersion.get(key);
-          if (!item) continue;
+          if (!versions.has(key)) continue;
+          let item = byVersion.get(key);
+          if (!item) {
+            if (future) continue;
+            item = { first: episode, streaks: [], runs: [] };
+            byVersion.set(key, item);
+          }
+          if (date < item.first.date) item.first = episode;
           if (!future && track.label && (!item.labelDate || date > item.labelDate)) {
             item.label = track.label;
             item.labelDate = date;
@@ -139,13 +137,12 @@
     // Keep earlier plays for cross-year streaks and debuts. Later broadcasts
     // must not change a closed year's final streaks or supply future labels.
     function standings(merged) {
-      if (!tracks) return new Map();
       const rows = applyFilters(tracks, { selectedShows, hideIds: true, mergeRemixes: merged });
       return new Map(ranked(rows).map(row => [trackKey(row, merged), row]));
     }
     const versions = standings(false);
     const groups = standings(true);
-    const playsByVersion = activity(episodes, year, selectedShows);
+    const playsByVersion = activity(episodes, year, selectedShows, versions);
 
     function ranking(track, merged) {
       const entry = merged ? groups.get(trackKey(track, true)) : versions.get(trackKey(track));
@@ -188,16 +185,12 @@
       }
       const key = trackKey(track);
       const row = grouped ? groups.get(trackKey(track, true)) : versions.get(key);
-      // During the rankings pause, episode facts come directly from plays.
-      if (!row && (tracks || !episode || grouped)) return null;
+      if (!row) return null;
       const rankings = rankingsFor(track, grouped);
-      let summary;
-      if (row) {
-        const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
-        const total = year + " · " + row.plays + (row.plays === 1 ? " play" : " plays");
-        summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
-          : total + " · " + counts.join(" · ");
-      }
+      const counts = Object.entries(row.perShow).map(([id, count]) => id.toUpperCase() + " " + count);
+      const total = year + " · " + row.plays + (row.plays === 1 ? " play" : " plays");
+      const summary = counts.length === 1 ? total + " on " + row.shows[0].toUpperCase()
+        : total + " · " + counts.join(" · ");
       if (grouped) return { summary, rankings, facts: [["versions", row.variants.length +
         " versions · Select a version for its details."]] };
 

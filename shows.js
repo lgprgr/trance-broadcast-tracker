@@ -76,26 +76,26 @@
 
   // Keep the previous complete calendar until every changed file is verified.
   function archiveLoader(read) {
-    let saved = {};
-    return async ({ episodeDigests, updatedAt }) => {
-      const ids = Object.keys(shows);
-      if (episodeDigests && Object.keys(episodeDigests).length !== ids.length)
+    const saved = {};
+    return async ({ episodeDigests, updatedAt }, enabled = shows) => {
+      if (episodeDigests && Object.keys(episodeDigests).length !== Object.keys(shows).length)
         throw Error("Unexpected episode file list");
+      const ids = Object.keys(shows).filter(id => enabled[id]);
       const parts = await Promise.all(ids.map(async id => {
         const digest = episodeDigests?.[id];
         if (episodeDigests && !/^[a-f0-9]{64}$/.test(digest)) throw Error("Missing episode digest");
-        if (digest && saved[id]?.digest === digest) return saved[id];
-        // A raw checkout has no Pages digests. Always reread it on version changes.
-        const rows = checkedEpisodes(id, await read(episodeFile(id), digest || updatedAt));
+        const version = digest || updatedAt;
+        if (version && saved[id]?.version === version) return saved[id];
+        const rows = checkedEpisodes(id, await read(episodeFile(id), version));
         if (digest) {
           const bytes = new TextEncoder().encode(JSON.stringify(rows));
           const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
           if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== digest)
             throw Error("Episode data is still updating.");
         }
-        return { digest, rows };
+        return { version, rows };
       }));
-      saved = Object.fromEntries(ids.map((id, i) => [id, parts[i]]));
+      ids.forEach((id, i) => { saved[id] = parts[i]; });
       return parts.flatMap(part => part.rows);
     };
   }
@@ -114,6 +114,27 @@
       const { debut, finale } = shows[id];
       return debut <= year + "-12-31" && (!finale || finale >= year + "-01-01");
     });
+  }
+
+  function preferences(saved) {
+    const ids = Object.keys(shows);
+    const enabled = Object.fromEntries(ids.map(id => [id, saved?.shows?.[id] !== false]));
+    if (!ids.some(id => enabled[id])) {
+      for (const id of ids) enabled[id] = true;
+    }
+    return {
+      shows: enabled,
+      hideIds: saved?.hideIds !== false,
+      mergeRemixes: saved?.mergeRemixes !== false,
+      minPlays: Number.isSafeInteger(saved?.minPlays) && saved.minPlays > 0 ? saved.minPlays : 5,
+    };
+  }
+
+  function openingYear(current, enabled) {
+    if (available(current).some(id => enabled[id])) return current;
+    const ends = Object.keys(shows).filter(id => enabled[id] && shows[id].finale)
+      .map(id => shows[id].finale.slice(0, 4));
+    return ends.sort().at(-1) ?? current;
   }
 
   // Keep one position per enabled show, even during a host handover.
@@ -178,5 +199,6 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, episodeFile, checkedEpisodes, archiveLoader, activate, available, calendar, windowFor, multipartLabels };
+  root.TranceShows = { shows, episodeFile, checkedEpisodes, archiveLoader, activate, available,
+    preferences, openingYear, calendar, windowFor, multipartLabels };
 })(globalThis);

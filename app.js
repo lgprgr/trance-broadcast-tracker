@@ -1,15 +1,22 @@
 const SHOWS = TranceShows.shows;
+const preferencesKey = "tbt.preferences";
+let saved;
+try { saved = JSON.parse(localStorage.getItem(preferencesKey)); } catch { /* Use defaults. */ }
 const state = {
   year: String(new Date().getFullYear()),
   query: "",
   offset: null,
   pair: null,
-  shows: Object.fromEntries(Object.keys(SHOWS).map(id => [id, true])),
-  hideIds: true,
-  mergeRemixes: true,
-  minPlays: 5,
+  ...TranceShows.preferences(saved),
   spotifyMode: "app",
 };
+
+function savePreferences() {
+  const { shows, hideIds, mergeRemixes, minPlays } = state;
+  try {
+    localStorage.setItem(preferencesKey, JSON.stringify({ shows, hideIds, mergeRemixes, minPlays }));
+  } catch { /* Keep settings for this tab when storage is blocked. */ }
+}
 
 function availableShows() {
   return TranceShows.available(state.year);
@@ -313,7 +320,7 @@ function renderShows(shows, episodes) {
   }
   const pair = TranceShows.windowFor(ids, next, last, state.offset);
   state.pair = pair;
-  $("#tracklist").hidden = !ids.length;
+  $("#tracklist").hidden = $("#statistics").hidden = !ids.length;
   const empty = $("#empty-selection");
   empty.hidden = !!ids.length;
   empty.textContent = ids.length ? "" :
@@ -369,9 +376,9 @@ function firstPlayBadge(label) {
   if (!label) return "";
   const other = label.startsWith("New to");
   const explanation = other
-    ? "Previously played on another show"
-    : label === "New track" ? "First appearance of this track across all shows"
-    : "First appearance of this version across all shows";
+    ? "Previously played on another enabled show"
+    : label === "New track" ? "First appearance of this track across enabled shows"
+    : "First appearance of this version across enabled shows";
   return `<span class="first-play ${other ? "show-first" : label === "New track" ? "" : "mix-first"}"
     data-tip="${explanation} in the saved archive">${label}</span>`;
 }
@@ -454,30 +461,21 @@ function renderTrackInfo(info, track, scope) {
 }
 
 let trackInfo;
-function setupTrackInfo(snapshot) {
+function setupTrackInfo() {
   const panel = $("#track-info");
-  let cached;
   const episodeFor = new WeakMap();
-  let anchor;
+  let anchor, describe, ids;
 
-  function context() {
-    const episodes = snapshot();
-    const selectionForStats = selectedShows();
-    const ids = Object.keys(selectionForStats).filter(id => selectionForStats[id]);
-    const scope = state.year + " · " + ids.join(" + ").toUpperCase();
-    if (cached?.scope !== scope || cached.episodes !== episodes) {
-      const selection = Object.fromEntries(ids.map(id => [id, true]));
-      const describe = TranceInfo.create(episodes, null, state.year, selection);
-      // Each selection indexes the archive. Keep only the active selection.
-      cached = { describe, scope, ids, episodes };
-    }
-
-    return cached;
+  function update(episodes, tracks) {
+    if (panel.matches(":popover-open")) panel.hidePopover();
+    anchor = null;
+    ids = availableShows().filter(id => state.shows[id]);
+    // Include earlier plays from enabled series that ended before this year.
+    describe = TranceInfo.create(episodes, tracks, state.year, state.shows);
   }
 
   function decorate(container, episode) {
     if (episode) episodeFor.set(container, episode);
-    const { describe } = context();
     for (const number of container.querySelectorAll(".track-number")) {
       const row = number.closest(".track-row, tr");
       const button = row.querySelector(".track-title .info-button, .table-track .info-button");
@@ -509,7 +507,6 @@ function setupTrackInfo(snapshot) {
   }
   function fill() {
     const episode = episodeFor.get(anchor.closest(".episode-tracklist"));
-    const { describe, ids } = context();
     const { artist, title, grouped } = anchor.dataset;
     const info = describe(anchor.dataset, grouped === "true", episode);
     panel.dataset.show = episode?.show ?? (ids.length === 1 ? ids[0] : "");
@@ -518,7 +515,7 @@ function setupTrackInfo(snapshot) {
     $("#info-details").replaceChildren();
     if (info) renderTrackInfo(info, anchor.dataset, episode && TranceStats.isIdTrack(anchor.dataset)
       ? episode.show.toUpperCase() + (SHOWS[episode.show].dateBased ? "" : " " + (episode.number ?? episode.specialNumber ?? "special")) + " · " + episode.date
-      : "Based on saved tracklists");
+      : "Based on enabled shows’ tracklists");
   }
   document.addEventListener("click", event => {
     const button = event.target.closest(".info-button");
@@ -534,7 +531,7 @@ function setupTrackInfo(snapshot) {
 
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, { passive: true });
-  return { decorate };
+  return { decorate, update };
 }
 
 function setupSpotify() {
@@ -859,8 +856,6 @@ function noEpisodesMessage() {
 
 function renderTracklists(shows, episodes) {
   const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)], state.pair.ids);
-  if (!badgesByArchive.has(episodes)) badgesByArchive.set(episodes, TranceStats.firstPlays(episodes));
-  const badges = badgesByArchive.get(episodes);
   const parts = TranceShows.multipartLabels(episodes);
   const layout = top.length === 1 ? " single-show" : "";
   function heading(id) {
@@ -899,7 +894,8 @@ function renderTracklists(shows, episodes) {
   grid.innerHTML = rows.join("") || `<p class="empty-show">${noEpisodesMessage()}</p>`;
   function populate(panel) {
     const episode = entries.get(panel.id);
-    panel.innerHTML = renderTracklist(episode, badges);
+    if (!badgesByArchive.has(episodes)) badgesByArchive.set(episodes, TranceStats.firstPlays(episodes));
+    panel.innerHTML = renderTracklist(episode, badgesByArchive.get(episodes));
     trackInfo.decorate(panel, episode);
   }
   for (const id of expanded) {
@@ -928,9 +924,8 @@ function renderTracklists(shows, episodes) {
 }
 
 function playButton(track, show = "") {
-  const count = show ? track.perShow[show] ?? 0 : track.plays;
+  const count = show ? track.perShow[show] : track.plays;
   const text = show ? `<span>${show.toUpperCase()}</span> <b>${count}</b>` : count;
-  if (!count) return `<span data-show="${show}">${text}</span>`;
   const label = `${count} ${show.toUpperCase()} plays of ${TranceStats.displayTitle(track)} by ${track.artist}`;
   return `<button type="button" data-show="${show}" data-history="${show}" aria-expanded="false"
     aria-label="${escapeHtml(label)}">${text}</button>`;
@@ -979,12 +974,17 @@ function remixFrame(artist, variant, chapterFor) {
   </span>`;
 }
 
-// Dormant while annual statistics are paused.
-function renderStats(stats, episodes) {
+let moreRankings;
+function renderStats(annualTracks, episodes) {
+  moreRankings?.disconnect();
+  moreRankings = null;
+  const body = $("#stats-body");
   const enabled = selectedShows();
   const active = Object.keys(enabled).filter(id => enabled[id]);
-  $("#stats-body").dataset.show = active.length === 1 ? active[0] : "";
-  const filtered = TranceStats.applyFilters(stats.years[state.year]?.tracks ?? [], {
+  const scope = active.length > 3 ? active.length + " shows" : active.join(" + ").toUpperCase();
+  $("#ranking-scope").textContent = state.year + " · " + scope;
+  body.dataset.show = active.length === 1 ? active[0] : "";
+  const filtered = TranceStats.applyFilters(annualTracks, {
     selectedShows: enabled,
     hideIds: state.hideIds,
     mergeRemixes: state.mergeRemixes,
@@ -1010,7 +1010,8 @@ function renderStats(stats, episodes) {
   }
 
   if (!tracks.length) {
-    $("#stats-body").innerHTML = `
+    body.onclick = null;
+    body.innerHTML = `
       <tr class="empty-row">
         <td colspan="3">
           ${!episodes.some(e => enabled[e.show] && e.date.startsWith(state.year))
@@ -1023,59 +1024,149 @@ function renderStats(stats, episodes) {
   }
 
   const chapterFor = TranceStats.rankingChapters(episodes, state.year, enabled);
-  $("#stats-body").onclick = event => {
+  body.onclick = event => {
     const button = event.target.closest("button[data-history]");
     if (button) toggleHistory(button, tracks[button.closest("tr").dataset.index], episodes);
   };
-  $("#stats-body").innerHTML = tracks
-    .map(
-      (track, index) => `
-        <tr data-index="${index}">
-          <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
-          <td>
-            ${tableTrack(track, chapterFor)}
-            <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
-              ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? (SHOWS[track.occurrence.show].dateBased ? track.occurrence.date : "Special")} · #${track.occurrence.position}`
-              : ""}</span>
-            ${
-              state.mergeRemixes && track.variants?.length > 1
-                ? `<span class="merged-remixes">${track.variants
-                    .map(variant => remixFrame(track.artist, variant, chapterFor))
-                    .join("")}</span>`
-                : ""
-            }
-          </td>
-          <td>
-            <span class="plays-cell"><span class="table-plays">${playButton(track)}</span>
-            ${
-              active.length > 1
-                ? `<span class="play-breakdown">${active
-                    .map(id => playButton(track, id)).join("")}</span>`
-                : ""
-            }</span>
-          </td>
-        </tr>
-      `,
-    )
-    .join("");
-  trackInfo.decorate($("#stats-body"));
+  function renderRow(track, index) {
+    return `
+    <tr data-index="${index}">
+      <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
+      <td>
+        ${tableTrack(track, chapterFor)}
+        <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
+          ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? (SHOWS[track.occurrence.show].dateBased ? track.occurrence.date : "Special")} · #${track.occurrence.position}`
+          : ""}</span>
+        ${
+          state.mergeRemixes && track.variants?.length > 1
+            ? `<span class="merged-remixes">${track.variants
+                .map(variant => remixFrame(track.artist, variant, chapterFor))
+                .join("")}</span>`
+            : ""
+        }
+      </td>
+      <td>
+        <span class="plays-cell"><span class="table-plays">${playButton(track)}</span>
+        ${
+          active.length > 1
+            ? `<span class="play-breakdown">${track.shows
+                .map(id => playButton(track, id)).join("")}</span>`
+            : ""
+        }</span>
+      </td>
+    </tr>`;
+  }
+
+  // Rank and search the entire year, but build long tables as they are read.
+  body.replaceChildren();
+  const batchSize = 200;
+  let start = 0;
+  function appendRows() {
+    const batch = document.createElement("tbody");
+    batch.innerHTML = tracks.slice(start, start + batchSize)
+      .map((track, i) => renderRow(track, start + i)).join("");
+    trackInfo.decorate(batch);
+    start += batch.childElementCount;
+    body.append(...batch.children);
+    if (start < tracks.length) moreRankings.observe(body.lastElementChild);
+  }
+  if (tracks.length > batchSize) {
+    moreRankings = new IntersectionObserver(([entry], observer) => {
+      if (observer !== moreRankings || !entry.isIntersecting) return;
+      observer.disconnect();
+      appendRows();
+    }, { rootMargin: "1000px" });
+  }
+  appendRows();
 }
 
-function renderYear(shows, episodes) {
-  renderShows(shows, episodes);
-  renderTracklists(shows, episodes);
-  timeline.select(state.year, state.shows);
+function showLinks(archive) {
+  for (const link of document.querySelectorAll(".footer-links a[data-show]")) {
+    link.hidden = !link.dataset.show.split(" ").some(id => state.shows[id]);
+  }
+  for (const link of document.querySelectorAll("#archive-sources a:not([data-show])")) {
+    link.hidden = !archive.some(e => e.tracklistSource?.startsWith(link.href) ||
+      e.sources?.some(url => url.startsWith(link.href)));
+  }
+  for (const group of document.querySelectorAll(".footer-links nav")) {
+    group.hidden = !group.querySelector("a:not([hidden])");
+  }
+  const available = {
+    spotify: true,
+    youtube: archive.some(e => e.broadcast || e.streams?.youtube),
+    mixcloud: archive.some(e => e.mixcloud),
+    soundcloud: archive.some(e => e.soundcloud),
+    podbean: archive.some(e => e.podcast || e.show === "gdjb" && e.sources?.length),
+    live: archive.some(e => e.streams?.gdjb),
+    archive: archive.some(e => e.archiveAudio),
+  };
+  for (const service of document.querySelectorAll("[data-service]")) {
+    service.hidden = !available[service.dataset.service];
+  }
 }
 
-let timeline;
 async function boot() {
-  let shows, episodes;
+  let manifest, shows, episodes, annualTracks;
   const loadArchive = TranceShows.archiveLoader((file, version) =>
-    fetchJson("./data/" + file + "?v=" + encodeURIComponent(version)));
+    fetchJson("./data/" + file + "?v=" + encodeURIComponent(version), AbortSignal.timeout(30000)));
   let loading = false;
+  let requested = state.shows;
   let pendingKey, eventKey;
   const pendingSignature = () => JSON.stringify(pendingEpisodes(shows, episodes));
   const eventSignature = () => JSON.stringify(shows.shows.map(show => upcomingEpisode(show)));
+
+  function renderYear() {
+    annualTracks = TranceStats.annual(episodes, state.year).tracks;
+    trackInfo.update(episodes, annualTracks);
+    renderShows(shows, episodes);
+    renderTracklists(shows, episodes);
+    renderStats(annualTracks, episodes);
+    timeline.select(state.year, state.shows);
+  }
+
+  function applyArchive(latest, archive, enabled) {
+    TranceShows.activate(latest.shows);
+    const schedule = latest.shows.filter(show => enabled[show.id]);
+    manifest = latest;
+    shows = { ...latest, shows: TranceSchedule.calendarShows(schedule, archive) };
+    episodes = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
+    state.shows = enabled;
+    if (!TranceTimeline.selectable(state.year, enabled)) {
+      state.year = TranceShows.openingYear(calendarYear, enabled);
+    }
+    pendingKey = pendingSignature();
+    eventKey = eventSignature();
+    timeline.load(episodes, calendarYear, enabled);
+    showLinks(archive);
+    renderYear();
+  }
+
+  async function changeShow({ target }) {
+    // A slower download must never replace a newer choice.
+    const next = { ...requested, [target.value]: target.checked };
+    if (!Object.values(next).some(Boolean)) {
+      target.checked = true;
+      return;
+    }
+    requested = next;
+    const status = $("#empty-selection");
+    status.hidden = false;
+    status.textContent = "Loading selected shows…";
+    let archive;
+    try {
+      archive = await loadArchive(manifest, next);
+    } catch {
+      if (requested !== next) return;
+      requested = state.shows;
+      timeline.select(state.year, state.shows);
+      status.textContent = "Could not load that selection. Your previous shows are still on. Try again shortly.";
+      return;
+    }
+    if (requested !== next) return;
+    state.offset = null;
+    applyArchive(manifest, archive, next);
+    savePreferences();
+  }
 
   function tick(force = false) {
     if (document.hidden) return;
@@ -1105,11 +1196,11 @@ async function boot() {
   }
   let calendarYear = state.year;
 
-  timeline = TranceTimeline.create(year => {
+  const timeline = TranceTimeline.create(year => {
     if (year === state.year || !TranceTimeline.selectable(year, state.shows)) return;
     state.offset = null;
     state.year = year;
-    renderYear(shows, episodes);
+    renderYear();
   });
 
   // Follow local New Year even without a new data release. Keep manual
@@ -1122,8 +1213,8 @@ async function boot() {
       state.offset = null;
       state.year = year;
     }
-    timeline.load(episodes, calendarYear);
-    renderYear(shows, episodes);
+    timeline.load(episodes, calendarYear, state.shows);
+    renderYear();
   }
 
   function scheduleMidnight() {
@@ -1137,38 +1228,34 @@ async function boot() {
   }
 
   async function sync() {
-    if (loading || document.hidden && shows) return;
+    if (loading || requested !== state.shows || document.hidden && shows) return;
     loading = true;
+    const selection = state.shows;
     try {
       const latest = await fetchJson("./data/shows.json?t=" + Date.now());
       if (!latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && !SHOWS[show.id].finale &&
           show.firstSlot && !show.occurrences)) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
-      if (shows && latest.updatedAt === shows.updatedAt &&
-          JSON.stringify(latest.episodeDigests) === JSON.stringify(shows.episodeDigests)) {
-        const refreshed = await syncVideoDisplay(latest.videoDigest);
-        const changed = latest.checkedAt !== shows.checkedAt;
-        const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(shows.unavailableVideos);
-        unavailableVideos = new Set(latest.unavailableVideos);
-        shows = { ...latest, shows: shows.shows };
-        tick(changed || refreshed);
-        if (refreshed || linksChanged) renderTracklists(shows, episodes);
-        return;
-      }
-      const archive = await loadArchive(latest);
-      const rows = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
-      await syncVideoDisplay(latest.videoDigest);
+      if (selection !== requested) return;
+      const changed = !manifest || latest.updatedAt !== manifest.updatedAt ||
+        JSON.stringify(latest.episodeDigests) !== JSON.stringify(manifest.episodeDigests);
+      const archive = changed && await loadArchive(latest, selection);
+      if (selection !== requested) return;
+      const refreshed = await syncVideoDisplay(latest.videoDigest);
+      if (selection !== requested) return;
+      const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(manifest?.unavailableVideos);
       unavailableVideos = new Set(latest.unavailableVideos);
-      latest.shows = TranceSchedule.calendarShows(latest.shows, archive);
-      for (const show of latest.shows) upcomingEpisode(show);
-      TranceShows.activate(latest.shows);
-      shows = latest;
-      episodes = rows;
-      pendingKey = pendingSignature();
-      eventKey = eventSignature();
-      timeline.load(episodes, calendarYear);
-      renderYear(shows, episodes);
+      if (changed) {
+        applyArchive(latest, archive, selection);
+      } else {
+        const checked = latest.checkedAt !== manifest.checkedAt;
+        manifest = latest;
+        shows.checkedAt = latest.checkedAt;
+        tick(checked || refreshed);
+        if (refreshed || linksChanged) renderTracklists(shows, episodes);
+        if (linksChanged) renderStats(annualTracks, episodes);
+      }
     } finally {
       loading = false;
     }
@@ -1178,7 +1265,13 @@ async function boot() {
     setupTooltips();
     setupStreams();
     setupSpotify();
-    trackInfo = setupTrackInfo(() => episodes);
+    trackInfo = setupTrackInfo();
+    $("#hide-ids").checked = state.hideIds;
+    $("#merge-remixes").checked = state.mergeRemixes;
+    new ResizeObserver(() => {
+      const width = $(".filter-switches").getBoundingClientRect().width;
+      if (width) $(".stats-toolbar").style.setProperty("--filter-width", width + "px");
+    }).observe($(".filter-switches"));
     for (;;) {
       try { await sync(); break; }
       catch {
@@ -1198,11 +1291,18 @@ async function boot() {
     setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
 
-    $("#timeline-labels").addEventListener("change", (event) => {
-      state.shows[event.target.value] = event.target.checked;
-      state.offset = null;
-      renderYear(shows, episodes);
+    $("#timeline-labels").addEventListener("change", changeShow);
+    $("#track-search").addEventListener("input", event => {
+      state.query = event.target.value;
+      renderStats(annualTracks, episodes);
     });
+    for (const [selector, key] of [["#hide-ids", "hideIds"], ["#merge-remixes", "mergeRemixes"], ["#min-plays", "minPlays"]]) {
+      $(selector).addEventListener("change", ({ target }) => {
+        state[key] = key === "minPlays" ? Number(target.value) : target.checked;
+        savePreferences();
+        renderStats(annualTracks, episodes);
+      });
+    }
 
     function slide(delta) {
       if (delta < 0 ? !state.pair.previous : !state.pair.next) return;

@@ -5,21 +5,22 @@
   const yearOf = date => date.slice(0, 4);
 
   function archive(episodes, current) {
+    // Keep every switch reachable even when its show file hasn't been loaded.
+    const ids = Object.keys(shows).filter(id => shows[id].debut);
     const byYear = new Map();
     for (const entry of episodes) {
       const year = yearOf(entry.date);
       if (!byYear.has(year)) byYear.set(year, new Set());
       byYear.get(year).add(entry.show);
     }
-    const ids = Object.keys(shows).filter(id => episodes.some(e => e.show === id) || shows[id].onActivation && shows[id].debut);
-    const start = Math.min(+current, ...ids.map(id => +yearOf(shows[id].debut ?? episodes.find(e => e.show === id).date)));
+    const start = Math.min(+current, ...ids.map(id => +yearOf(shows[id].debut)));
     const end = Math.max(+current + 1, ...byYear.keys());
     const years = Array.from({ length: end - start + 1 }, (_, i) => String(start + i));
     return { years, ids, byYear };
   }
 
   function selectable(year, enabled) {
-    return root.TranceShows.available(year).some(id => enabled[id] !== false);
+    return root.TranceShows.available(year).some(id => enabled[id]);
   }
 
   function create(onYear) {
@@ -30,7 +31,7 @@
     let selected, restoreFocus;
     let visible = 1;
 
-    function load(episodes, current) {
+    function load(episodes, current, enabled) {
       const data = archive(episodes, current);
       selected = null;
       restoreFocus = years.contains(document.activeElement);
@@ -47,7 +48,8 @@
           const last = show.finale && yearOf(show.finale);
           const active = year >= first && (!last || year <= last);
           const successor = shows[data.ids[index + 1]];
-          const handover = year === last && successor?.column === show.column && successor.debut === show.finale;
+          const handover = year === last && successor?.column === show.column && successor.debut === show.finale &&
+            enabled[id] && enabled[data.ids[index + 1]];
           const classes = ["rail", active && "active", year === first && "start", year === last && "end",
             aired?.has(id) && "aired", year > current && "future", handover && "handover"].filter(Boolean);
           return `<span aria-hidden="true" class="${classes.join(" ")}" data-show="${id}"></span>`;
@@ -83,7 +85,7 @@
     }
 
     function select(year, enabled) {
-      const active = root.TranceShows.available(year).filter(id => enabled[id]);
+      const active = Object.keys(shows).filter(id => enabled[id]);
       for (const input of labels.querySelectorAll("input")) {
         input.checked = enabled[input.value];
         input.disabled = active.length === 1 && input.value === active[0];

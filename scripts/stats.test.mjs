@@ -226,3 +226,21 @@ test("ranking jumps honor the exact version, enabled shows, year and individual 
   assert.equal(stats.hasChapter(first, { startSeconds: -1 }), false);
   assert.equal(stats.hasChapter({ broadcast: { ...first.broadcast, videoId: "bad" } }, song), false);
 });
+
+test("a disabled series cannot supply a first play, remix debut, or annual count", () => {
+  const song = { artist: "Artist", title: "Example" };
+  const remix = { ...song, title: "Example (Club Remix)" };
+  const episodes = [
+    { date: "2024-01-01", show: "two", tracklist: [{ ...song }, { ...remix }] },
+    { date: "2025-01-02", show: "one", tracklist: [song, remix] },
+    { date: "2025-01-03", show: "two", tracklist: [song] },
+  ];
+  const enabled = { one: true, two: false };
+  const both = TranceStats.firstPlays(episodes);
+  const single = TranceStats.firstPlays(episodes, enabled);
+  assert.equal(both.get(song), "New to ONE");
+  assert.equal(single.get(song), "New track");
+  assert.equal(single.get(remix), "New remix");
+  assert.equal(TranceStats.annual(episodes, "2025", enabled).totalTrackplays, 2);
+  assert.equal(TranceStats.annual(episodes, "2025").totalTrackplays, 3);
+});

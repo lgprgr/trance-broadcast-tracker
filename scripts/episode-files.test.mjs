@@ -35,20 +35,23 @@ test("one file per registered series preserves order and rejects missing, mispla
   }
 });
 
+function manifest(files) {
+  return { episodeDigests: Object.fromEntries(Object.keys(TranceShows.shows).map(id =>
+    [id, createHash("sha256").update(JSON.stringify(files[TranceShows.episodeFile(id)])).digest("hex")])) };
+}
+
 test("a browser refresh reuses verified shows and never accepts a partially updated archive", async () => {
   const files = splitEpisodes(sample);
-  const manifest = () => ({ episodeDigests: Object.fromEntries(Object.keys(TranceShows.shows).map(id =>
-    [id, createHash("sha256").update(JSON.stringify(files[TranceShows.episodeFile(id)])).digest("hex")])) });
   const requests = [];
   const load = TranceShows.archiveLoader(file => {
     requests.push(file);
     return structuredClone(files[file]);
   });
-  const first = manifest();
+  const first = manifest(files);
   const saved = await load(first);
   assert.deepEqual(requests.splice(0), episodeFiles);
   files["episodes_asot.json"].push({ show: "asot", number: 2 });
-  const next = manifest();
+  const next = manifest(files);
   const partial = structuredClone(next);
   partial.episodeDigests.tatw = "0".repeat(64);
   await assert.rejects(load(partial), /updating/);
@@ -70,6 +73,41 @@ test("the writer preserves and commits all series and Pages verifies every show 
   assert.match(writer, /git add .*data\/episodes_\*\.json/);
   assert.match(pages, /sha256sum .*data\/episodes_\*\.json/);
   assert.doesNotMatch(writer + pages, /(?:episodes|stats)\.json|rebuild-stats/);
-  assert.match(readFileSync("index.html", "utf8"), /id="statistics"[^>]* hidden>/);
   assert.doesNotMatch(readFileSync("app.js", "utf8"), /(?:episodes|stats)\.json/);
+});
+
+test("disabled shows are fetched only when enabled and only if their file changed", async () => {
+  const files = splitEpisodes(sample);
+  const requests = [];
+  const load = TranceShows.archiveLoader(file => {
+    requests.push(file);
+    return structuredClone(files[file]);
+  });
+  const single = { asot: true, tatw: false };
+  const pair = { asot: true, tatw: true };
+  assert.deepEqual(await load(manifest(files), single), [sample[0], sample[2]]);
+  assert.deepEqual(requests.splice(0), ["episodes_asot.json"]);
+  assert.equal((await load(manifest(files), pair)).length, 3);
+  assert.deepEqual(requests.splice(0), ["episodes_tatw.json"]);
+  await load(manifest(files), single);
+  await load(manifest(files), pair);
+  files["episodes_tatw.json"].push({ show: "tatw", number: 449 });
+  await load(manifest(files), single);
+  assert.deepEqual(requests, []);
+  assert.equal((await load(manifest(files), pair)).length, 4);
+  assert.deepEqual(requests, ["episodes_tatw.json"]);
+});
+
+test("preferences default to every series, recover from invalid settings and reopen the right year", () => {
+  const { preferences, openingYear } = TranceShows;
+  const all = preferences();
+  assert.ok(Object.values(all.shows).every(Boolean));
+  assert.equal(openingYear("2026", all.shows), "2026");
+  const off = Object.fromEntries(Object.keys(all.shows).map(id => [id, false]));
+  assert.deepEqual(preferences({ shows: off, minPlays: -2 }), all);
+  const partial = preferences({ shows: { asot: false, obsolete: true }, minPlays: 2, hideIds: false, mergeRemixes: false });
+  assert.deepEqual(partial, { shows: { ...all.shows, asot: false }, minPlays: 2, hideIds: false, mergeRemixes: false });
+  assert.equal(openingYear("2026", { ...off, tatw: true }), "2012");
+  assert.equal(openingYear("2026", { ...off, mi: true, tatw: true }), "2020");
+  assert.equal(openingYear("2026", { ...off, mi: true, asot: true }), "2026");
 });

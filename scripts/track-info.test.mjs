@@ -185,10 +185,14 @@ test("annual trophies respect ties, skipped positions, minimum plays and unknown
 });
 
 
-test("Classic uses the first exact version across all shows and the fifth anniversary", () => {
+test("Classic uses the first exact version across enabled shows and the fifth anniversary", () => {
   const before = episode("one", 1, [song, remix], "2026-01-01");
   const after = episode("one", 2, [song], "2026-01-02");
-  const read = make([after, before, episode("two", 1, [song], "2021-01-02")]);
+  const plays = [after, before, episode("two", 1, [song], "2021-01-02")];
+  const single = make(plays);
+  assert.equal(single.highlights(song, false, after).classic, false);
+  assert.deepEqual(single(song, false).firstPlay, { broadcast: "ONE 1", date: "2026-01-01" });
+  const read = make(plays, { one: true, two: true });
   assert.equal(read.highlights(song, false, before).classic, false);
   assert.equal(read.highlights(song, false, after).classic, true);
   assert.equal(read.highlights(song, false).markers[0][0], "classic");
@@ -207,14 +211,15 @@ test("January completes a December streak without changing December standings", 
   assert.match(read(song, false, eps[1]).facts[0][1], /148–150/);
 });
 
-test("without annual rankings, episode details retain labels, history and streaks without trophies", () => {
-  const episodes = [1, 2, 3].map(n => episode("one", n, [song], "2026-01-0" + n));
-  const describe = TranceInfo.create(episodes, null, "2026", { one: true });
-  const panel = describe(song, false, episodes[2]);
-  assert.equal(panel.label, song.label);
-  assert.equal(panel.firstPlay.date, episodes[0].date);
-  assert.equal(panel.summary, undefined);
-  assert.deepEqual(panel.rankings, []);
-  assert.deepEqual(describe.highlights(song, false, episodes[2]).markers.map(([kind]) => kind), ["hot"]);
-  assert.equal(describe(song, false), null);
+test("disabling a show removes its plays, trophy and earlier label from the episode panel", () => {
+  const current = episode("one", 1, [{ ...song, label: undefined }]);
+  const episodes = [current, episode("two", 1, [song, song], "2026-01-01")];
+  const both = make(episodes, { one: true, two: true });
+  const single = make(episodes, { one: true, two: false });
+  assert.equal(both.highlights(song, false, current).markers[0][0], "ranks");
+  assert.equal(both(current.tracklist[0], false).label, song.label);
+  assert.equal(both(song, false).summary, "2026 · 3 plays · ONE 1 · TWO 2");
+  assert.deepEqual(single.highlights(song, false, current).markers, []);
+  assert.equal(single(current.tracklist[0], false).label, undefined);
+  assert.equal(single(song, false).summary, "2026 · 1 play on ONE");
 });

@@ -164,57 +164,18 @@ export function parseABGTTracklist(description, timed = false) {
   return tracks;
 }
 
+// The optional offline export uses the same counter as the live browser.
 export function aggregateStats(episodes, updatedAt) {
-  const byYear = {};
-  const tracksByKey = new Map();
-
-  for (const episode of episodes) {
-    if (!episode.tracklist || episode.status === "CANCELLED") continue;
-    const year = episode.date.slice(0, 4);
-    byYear[year] ??= { totalEpisodes: 0, totalTrackplays: 0, tracks: [] };
-    const yearData = byYear[year];
-    yearData.totalEpisodes += 1;
-
-    for (const [index, track] of episode.tracklist.entries()) {
-      // Keep the original index for ID histories and timestamped chapters.
-      if (TranceStats.isAsotTheme(track)) continue;
-      yearData.totalTrackplays += 1;
-      const occurrence = TranceStats.isIdTrack(track)
-        ? { show: episode.show, date: episode.date, number: episode.number, position: index + 1,
-            ...(episode.id && { id: episode.id }) }
-        : null;
-      const key = occurrence ? null : year + "|" + TranceStats.trackKey(track);
-      let entry = tracksByKey.get(key);
-      if (!entry) {
-        entry = {
-          artist: track.artist,
-          title: track.title,
-          plays: 0,
-          shows: [],
-          perShow: {},
-        };
-        if (occurrence) entry.occurrence = occurrence;
-        else tracksByKey.set(key, entry);
-        yearData.tracks.push(entry);
-      }
-      entry.plays += 1;
-      if (!entry.shows.includes(episode.show)) entry.shows.push(episode.show);
-      entry.perShow[episode.show] = (entry.perShow[episode.show] ?? 0) + 1;
-    }
-  }
-
-  for (const yearData of Object.values(byYear)) {
-    yearData.tracks.sort((a, b) => b.plays - a.plays || a.title.localeCompare(b.title));
-  }
-
+  const years = {};
+  const grouped = Object.groupBy(episodes.filter(e => e.tracklist && e.status !== "CANCELLED"),
+    e => e.date.slice(0, 4));
   const current = new Date(updatedAt).getUTCFullYear();
   if (Number.isInteger(current)) {
-    for (const year of [current, current + 1]) {
-      byYear[year] ??= { totalEpisodes: 0, totalTrackplays: 0, tracks: [] };
-    }
+    grouped[current] ??= [];
+    grouped[current + 1] ??= [];
   }
-
-  return { updatedAt, years: byYear };
+  for (const [year, rows] of Object.entries(grouped)) years[year] = TranceStats.annual(rows, year);
+  return { updatedAt, years };
 }
 
 function previousThursday(date) {

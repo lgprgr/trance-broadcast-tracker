@@ -4,7 +4,9 @@
 
 ## On main since 20261218.2
 
-- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review. Paused annual rankings and trophy badges while retaining the last statistics file and offline generator.
+- Split all twelve series into per-show episode files. The tracker reuses unchanged files on refresh and Monitoring requests individual shows for review. The last statistics file and offline generator remain available for reference.
+
+- Restored annual rankings, play histories and trophies from the enabled episode files. Timeline switches now control the whole tracker. This browser remembers show, ranking and listening preferences. Archive-only selections reopen on their latest year.
 
 - Organized monitoring into Overview, Runs, Findings and Reference with local times, per-show checks, recording refresh estimates and readable publisher links.
 

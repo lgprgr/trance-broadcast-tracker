@@ -71,6 +71,35 @@
     return result || String(title).trim();
   }
 
+  // Count only the selected broadcasts. Keep the original position of each
+  // unknown credit so repeats and dated extras have independent histories.
+  function annual(episodes, year, enabled) {
+    const versions = new Map(), tracks = [];
+    let totalEpisodes = 0, totalTrackplays = 0;
+    for (const episode of episodes) {
+      const { show, tracklist, date, number, id } = episode;
+      if (!tracklist || episode.status === "CANCELLED" || enabled && !enabled[show] || !date.startsWith(year)) continue;
+      totalEpisodes++;
+      for (const [index, track] of tracklist.entries()) {
+        if (isAsotTheme(track)) continue;
+        totalTrackplays++;
+        const key = isIdTrack(track) ? null : trackKey(track);
+        let row = versions.get(key);
+        if (!row) {
+          row = { artist: track.artist, title: track.title, plays: 0, shows: [], perShow: {} };
+          if (key) versions.set(key, row);
+          else row.occurrence = { show, date, number, position: index + 1, ...(id && { id }) };
+          tracks.push(row);
+        }
+        row.plays++;
+        if (!row.perShow[show]) row.shows.push(show);
+        row.perShow[show] = (row.perShow[show] ?? 0) + 1;
+      }
+    }
+    tracks.sort((a, b) => b.plays - a.plays || a.title.localeCompare(b.title));
+    return { totalEpisodes, totalTrackplays, tracks };
+  }
+
   function mergeRemixes(tracks) {
     const merged = [];
     const byKey = new Map();
@@ -210,11 +239,11 @@
     return plays.sort((a, b) => b.episode.date.localeCompare(a.episode.date));
   }
 
-  function firstPlays(episodes) {
+  function firstPlays(episodes, enabled) {
     const badges = new WeakMap();
     const songs = new Set();
     const versions = new Map();
-    for (const episode of episodes.filter(e => e.tracklist && e.status !== "CANCELLED").sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const episode of episodes.filter(e => (!enabled || enabled[e.show]) && e.tracklist && e.status !== "CANCELLED").sort((a, b) => a.date.localeCompare(b.date))) {
       for (const track of episode.tracklist) {
         if (isIdTrack(track) || !normalize(track.artist) || !track.title.trim()) continue;
         if (isAsotTheme(track)) continue;
@@ -237,6 +266,7 @@
   }
 
   root.TranceStats = {
+    annual,
     trackKey,
     ranked,
     firstPlays,

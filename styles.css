@@ -216,7 +216,7 @@ a {
   display: grid;
   place-items: center;
 }
-.rail.muted { --accent: #70757d; }
+.rail.muted { visibility: hidden; }
 .rail.active::before {
   position: absolute;
   left: 0;
@@ -1026,7 +1026,7 @@ button.episode-summary:hover,
     rgba(255, 255, 255, 0.035);
 }
 
-#service-list, .service-group, .service {
+#service-list, .service-group, .service:not([hidden]) {
   display: flex;
   align-items: center;
 }
@@ -1070,7 +1070,7 @@ button.episode-summary:hover,
 .logo-toggle:has(:disabled) { cursor: default; }
 .logo-toggle:not(:has(:disabled)):hover, .spotify-settings:hover { background: #ffffff0b; }
 .logo-toggle:has(:focus-visible), .spotify-settings:focus-visible { outline: 2px solid var(--accent); }
-.service + .service::before, .service-group + .service-group .service:first-child::before {
+.service:not([hidden]) ~ .service::before, .service-group + .service-group .service::before {
   position: absolute;
   left: 0;
   content: "";
@@ -1312,7 +1312,7 @@ td:nth-child(2) {
 @media (max-width: 720px) {
   #service-list { flex-direction: column; }
   .service .logo-toggle { width: min(88px, 25cqi); }
-  .service-group + .service-group .service:first-child::before { display: none; }
+  .service-group + .service-group .service:nth-child(1 of :not([hidden]))::before { display: none; }
   .service .toggle-face { font-size: 10px; gap: 3px; }
 }
 @media (max-width: 410px) {
@@ -1558,7 +1558,6 @@ b[data-show], footer [data-show],
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border-radius: 4px;
 }
-.play-breakdown span[data-show] { color: color-mix(in srgb, var(--accent) 46%, var(--muted)); }
 .play-history time { color: var(--muted); font-size: 11px; }
 
 @media (max-width: 600px) {
@@ -1656,7 +1655,7 @@ footer {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-.footer-links nav { display: flex; flex-direction: column; align-items: start; }
+.footer-links nav:not([hidden]) { display: flex; flex-direction: column; align-items: start; }
 .footer-links span {
   margin-bottom: 6px;
   font-size: 10px;

@@ -1,4 +1,4 @@
-// Dormant during the statistics pause. Only for an explicit offline rebuild.
+// Optional legacy export for a disposable copy. The site counts plays in the browser.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { aggregateStats } from "./credits.mjs";
