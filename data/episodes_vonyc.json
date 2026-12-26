@@ -4,9 +4,15 @@
     "id": "vonyc-2026-12-27",
     "originalDate": "2026-12-27",
     "date": "2026-12-27",
-    "number": null,
-    "status": "EXPECTED",
-    "expectedStart": "2026-12-27T19:00:00.000Z"
+    "number": 1051,
+    "status": "CONFIRMED",
+    "expectedStart": "2026-12-27T19:00:00.000Z",
+    "videoId": "hJALImDBvLM",
+    "startsAt": "2026-12-27T19:00:00.000Z",
+    "evidence": true,
+    "streams": {
+      "youtube": "hJALImDBvLM"
+    }
   },
   {
     "show": "vonyc",
