@@ -1,4 +1,4 @@
-import { day, sources } from "./config.mjs";
+import { day, sources, windows } from "./config.mjs";
 import { digest, numberOf, parseNotes } from "./parsers.mjs";
 import { checkRange } from "./ranges.mjs";
 import { detailLocked } from "./review.mjs";
@@ -8,11 +8,11 @@ import { displayDigest } from "./video-display.mjs";
 
 // One checkpoint per recording, independent of array order, schedule slots,
 // and report retention. Only a successful verification advances verified.
-function knownVideos(snapshot, previous, now) {
+function knownVideos(snapshot, previous, now, config) {
   const saved = new Map((previous.videoChecks ?? []).map(row => [row[0], row]));
   const jobs = new Map();
   for (const entry of snapshot.episodes) {
-    if (entry.status === "CANCELLED" || !sources[entry.show]?.channel) continue;
+    if (!sources[entry.show]?.channel || !windows(entry, now, config).active) continue;
     for (const id of [entry.replays?.youtube?.videoId, entry.streams?.youtube]) {
       if (!id || jobs.has(id)) continue;
       const ref = digest(id);
@@ -112,7 +112,7 @@ function verify(job, raw, now) {
 
 export async function refreshVideos(snapshot, client, report, observed) {
   const { now, config, previous } = report;
-  const jobs = knownVideos(snapshot, previous, now);
+  const jobs = knownVideos(snapshot, previous, now, config);
   report.videoDisplay = [];
   if (!jobs.length && !previous.videoChecks?.length) return;
   const queue = plan(jobs, observed, now, config);
@@ -166,7 +166,10 @@ export async function refreshVideos(snapshot, client, report, observed) {
     summary.oldestDays = Math.max(summary.oldestDays, Math.floor(age));
   }
   const refs = new Set(jobs.map(job => job.ref));
+  // Leaving the window is not proof that an outstanding finding was fixed.
+  const current = new Set(jobs.map(job => key(job.entry)));
   for (const issue of report.issues.values()) {
+    if (!current.has(issue.episode)) continue;
     if (issue.code === "range" && issue.operation === "youtube" && !refs.has(issue.ref)) report.resolve(issue.key);
     if (issue.code === "video-refresh" && !active.has(issue.key)) report.resolve(issue.key);
   }

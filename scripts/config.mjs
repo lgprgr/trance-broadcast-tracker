@@ -3,7 +3,7 @@ import "../schedule.js";
 
 export const day = 86400000;
 export const settings = {
-  version: 7, upcoming: 2, collectionDays: 15,
+  version: 8, upcoming: 2, collectionDays: TranceSchedule.collectionDays,
   // Leave two days for expiry of the Actions artifact that carries the file.
   refreshBatch: 50, refreshDays: 21, refreshExpiryDays: 28,
   failures: 3, toleranceMinutes: TranceShows.toleranceMinutes, consecutive: 3, misses: 5, sample: 10,
@@ -66,7 +66,9 @@ export function mediaAllowed(id, url) {
     new URL(url).hostname === sources[id]?.media;
 }
 export function windows(entry, now, config = settings) {
-  const age = (+now - TranceSchedule.reference(entry)) / day;
-  const due = age >= 0 && entry.status !== "CANCELLED";
-  return { age, due, open: due && age < config.collectionDays };
+  if (!sources[entry.show] || entry.status === "CANCELLED") return { due: false, open: false, active: false };
+  const end = TranceSchedule.reference(entry);
+  const age = (+now - (Number.isFinite(end) ? end : Date.parse(entry.date) + day)) / day;
+  const due = age >= 0, active = age < config.collectionDays;
+  return { age, due, active, open: due && active };
 }

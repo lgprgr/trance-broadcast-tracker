@@ -1281,7 +1281,7 @@ async function boot() {
           new Set(latest.shows.map(s => s.id)).size !== latest.shows.length ||
           !latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && TranceShows.validColor(show.color) &&
             (!latest.episodeDigests || Array.isArray(show.years) && show.years.every(y => /^\d{4}$/.test(y))) &&
-            (SHOWS[show.id].finale ? show.category === "archive" : show.firstSlot && !show.occurrences))) {
+            (SHOWS[show.id].finale ? show.category === "archive" : show.rule && !show.occurrences))) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
       if (selection !== requested) return;

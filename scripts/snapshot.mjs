@@ -1,7 +1,7 @@
 import "../shows.js";
 import "../schedule.js";
-import { sources, mediaAllowed, gdjbPlayer, settings } from "./config.mjs";
-import { key } from "./occurrences.mjs";
+import { sources, mediaAllowed, gdjbPlayer, settings, windows } from "./config.mjs";
+import { key, rule } from "./occurrences.mjs";
 import { checkProtection, validateFlags, locked, providers, creditFields, details } from "./review.mjs";
 import { checkedList } from "./parsers.mjs";
 import assert from "node:assert/strict";
@@ -13,13 +13,17 @@ const episodeKeys = new Set(["show", "id", "originalDate", "extra", "expectedSta
   ...details.filter(field => !providers.includes(field))]);
 const trackKeys = new Set([...creditFields, "ytStartSeconds", "resolution", "manual", "verified"]);
 const credit = ({ ytStartSeconds, ...rest }) => rest;
-function checkPublished(episodes, previous) {
+function checkPublished(episodes, previous, now, config) {
   const current = new Map(episodes.map(e => [key(e), e]));
   for (const before of previous) {
     const id = key(before);
     const after = current.get(id);
     assert.ok(after && after.show === before.show, "Removed " + id);
     assert.equal(after.originalDate ?? after.date, before.originalDate ?? before.date, "Moved original slot " + id);
+    if (!windows(before, now, config).active) {
+      assert.ok(isDeepStrictEqual(after, before), "Changed episode outside collection window " + id);
+      continue;
+    }
     checkProtection(before, after, id);
     for (const field of ["title", "date", "number"]) {
       if (before[field] != null) assert.ok(after[field] != null, "Lost " + field + " on " + id);
@@ -28,7 +32,7 @@ function checkPublished(episodes, previous) {
       assert.ok(after.replays?.[provider], "Lost replay on " + id);
     for (const url of before.additionalSources ?? []) assert.ok(after.tracklistSource === url || after.additionalSources?.includes(url), "Lost citation on " + id);
     if (!before.status) assert.equal(after.date, before.date, "Moved " + id);
-    if (before.tracklist && (!before.status || !before.tracklistSource)) {
+    if (before.tracklist && !before.tracklistSource) {
       assert.ok(isDeepStrictEqual(after.tracklist?.map(credit), before.tracklist.map(credit)) &&
         after.tracklistSource === before.tracklistSource, "Changed historical list " + id);
     } else if (before.tracklist) {
@@ -133,12 +137,12 @@ function official(entry) {
 }
 
 export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, monitoring },
-    { repairSchedule = false, previous, scheduleAt = monitoring?.lastSave ?? checkedAt ?? updatedAt } = {}) {
+    { repairSchedule = false, previous, config = settings, scheduleAt = monitoring?.lastSave ?? checkedAt ?? updatedAt } = {}) {
   // Manual edits change the data version without advancing the collection clock.
   if (checkedAt != null && monitoring) assert.equal(checkedAt, monitoring.lastSave, "Incorrect published check time");
   assert.ok(instant(scheduleAt) && instant(updatedAt), "Invalid snapshot timestamps");
   const registry = TranceShows.shows;
-  const managed = shows.some(s => s.firstSlot);
+  const managed = !shows.every(s => s.latestEpisode && s.nextEpisode);
   const expected = managed ? Object.keys(registry) : ["asot", "abgt", "fsoe", "gdjb"];
   assert.deepEqual(shows.map(show => show.id).sort(), expected.sort(), "Unexpected show roster");
 
@@ -157,10 +161,9 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
       continue;
     }
     assert.equal(show.category, def.podcast ? "podcast" : "broadcast", "Invalid show category");
-    assert.ok(instant(show.activatedAt) && validDate(show.firstSlot) && text(show.rule) &&
-      sources[show.id], "Invalid managed schedule");
+    assert.ok(text(show.rule) && sources[show.id], "Invalid managed schedule");
     assert.ok(Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut",
-      "activatedAt", "firstSlot", "rule", "coverage", "years"].includes(field)), "Invalid active registration for " + show.id);
+      "rule", "years"].includes(field)), "Invalid active registration for " + show.id);
     const entries = episodes.filter(e => e.show === show.id);
     for (const e of entries) {
       if (e.status) checkOccurrence(e);
@@ -177,8 +180,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     }
     const pending = entries.filter(e => e.status && !e.tracklist && !e.extra && e.status !== "CANCELLED" &&
       TranceSchedule.reference(e) > Date.parse(scheduleAt));
-    assert.ok(repairSchedule || pending.length >= settings.upcoming || show.rule !== JSON.stringify([
-      registry[show.id].weekday(show.firstSlot), registry[show.id].slot ?? "date"]), "Missing prepared slots");
+    assert.ok(repairSchedule || pending.length >= settings.upcoming || show.rule !== rule(show.id), "Missing prepared slots");
   }
   const videos = new Set();
   for (const episode of episodes) {
@@ -258,23 +260,9 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     }
   }
 
-  for (const show of shows) {
-    const { id, nextEpisode } = show;
-    if (registry[id].finale) continue;
-    const latestEpisode = managed ? show.coverage : show.latestEpisode;
-    if (managed) {
-      // The last legacy cursor remains an immutable coverage anchor.
-      if (latestEpisode && !registry[id].dateBased) {
-        assert.deepEqual(numbered.get(id)?.at(-1), { number: latestEpisode.number, date: latestEpisode.date },
-          "Legacy coverage changed for " + id);
-      } else if (id === "gdjb" && latestEpisode) {
-        const dates = new Set(episodes.filter(e => e.show === id && e.tracklist).map(e => e.date));
-        for (let t = Date.parse(registry[id].firstWeeklyDate); t <= Date.parse(latestEpisode.date); t += 604800000) {
-          assert.ok(dates.has(new Date(t).toISOString().slice(0, 10)), "Missing historical GDJB week");
-        }
-      }
-      continue;
-    }
+  // Older four-show snapshots still carry the source data for their one-time import.
+  if (!managed) for (const show of shows) {
+    const { id, nextEpisode, latestEpisode } = show;
     assert.ok(validDate(latestEpisode?.date) && validDate(nextEpisode?.date), "Invalid schedule dates for " + id);
     if ("announcement" in show) checkAnnouncement(show.announcement, id + " announcement");
     for (const field of ["laterAnnouncements", "pendingBroadcasts"]) {
@@ -323,5 +311,5 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
     assert.equal(nextEpisode.number, number + 1, "Invalid next episode for " + id);
   }
 
-  if (previous) checkPublished(episodes, previous);
+  if (previous) checkPublished(episodes, previous, Date.parse(scheduleAt), config);
 }

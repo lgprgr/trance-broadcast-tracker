@@ -400,12 +400,12 @@ function overview() {
   box.append(title(number(done) + " / " + number(r.total) + " checked"), bar,
     muted("Last run · " + r.reused + " reused + " + r.requested + " requested"),
     muted(r.verified + " passed · " + r.rejected + " failed · " + number(r.remaining) + " unchecked"),
-    rule(), facts(["Archive pace", plan.pace + " / run"],
+    rule(), facts(["Refresh pace", plan.pace + " / run"],
       [r.remaining ? "First pass estimate" : "Rolling cycle", r.remaining ? time(plan.finish) : "~" + plan.days + " days"],
       ["Earliest refresh due", time(plan.target)], ["Oldest check", time(w.oldest)], ["Latest check", time(w.newest)]),
     muted("~" + amount(plan.runs, "run") + " if on schedule · " + limits.refreshDays + "-day target · " +
       limits.expiryDays + "-day expiry"),
-    muted("Reuses discovery checks, then refreshes the oldest videos."));
+    muted("Current collection window · " + limits.collectionDays + " days after airing or release."));
   if (plan.unanswered) box.append(node("small",amount(plan.unanswered,"video") + " without results","warning"));
   if (w.retrying || r.overdue || r.expired) box.append(node("small",
     w.retrying + " retrying · " + r.overdue + " overdue · " + r.expired + " expired", "warning"));

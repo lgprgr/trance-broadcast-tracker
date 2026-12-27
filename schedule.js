@@ -4,6 +4,8 @@
   const hour = 3600000;
   const day = 24 * hour;
   const week = 7 * day;
+  // One rolling window for automatic collection and unsupported calendar slots.
+  const collectionDays = 30;
   const definition = id => root.TranceShows.shows[id];
   function weeklySlot(id) {
     const slot = definition(id)?.slot;
@@ -87,10 +89,16 @@
       withinDay, finalHour: withinDay && remaining <= hour };
   }
 
+  function unsupported(entry, now) {
+    return !entry.extra && !entry.announcedStart && !entry.actualStart && !entry.releasedAt &&
+      !entry.guid && !entry.streams?.youtube && !entry.replays && !entry.tracklist &&
+      now - reference(entry) >= collectionDays * day;
+  }
+
   function managedCalendar(show, now, zone) {
     const pending = [], upcoming = [];
     for (const entry of show.occurrences) {
-      if (entry.status === "CANCELLED" || entry.hidden || !entry.date) continue;
+      if (entry.status === "CANCELLED" || entry.hidden || !entry.date || unsupported(entry, now)) continue;
       const end = reference(entry);
       if (now >= end) {
         pending.push({ ...entry, pending: true });
@@ -166,6 +174,6 @@
     return shows.map(show => ({ ...show, occurrences: pending.get(show.id) }));
   }
 
-  root.TranceSchedule = { calendarShows, reference, calendar, countdown, regularStart, slot, broadcastEnd,
+  root.TranceSchedule = { collectionDays, unsupported, calendarShows, reference, calendar, countdown, regularStart, slot, broadcastEnd,
     broadcastDate, broadcasts };
 })(globalThis);

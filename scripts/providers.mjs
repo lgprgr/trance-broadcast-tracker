@@ -92,14 +92,14 @@ export async function youtube(client, shows, report, now, config, observed = new
     if (!owners.has(video)) owners.set(video, new Set());
     owners.get(video).add(id);
   };
-  for (const { show, entries } of shows) {
+  for (const { show, entries, archive = entries } of shows) {
     const { id } = show, source = sources[id];
     if (!source.channel) continue;
     listings.set(id, []);
     const expired = new Set();
-    for (const entry of entries) {
-      const w = windows(entry, now, config);
-      if (entry.status === "CANCELLED" || w.due && !w.open) {
+    for (const entry of archive) {
+      if (entry.show !== id) continue;
+      if (!windows(entry, now, config).active) {
         expired.add(entry.streams?.youtube);
         expired.add(entry.replays?.youtube?.videoId);
         continue;
@@ -250,7 +250,7 @@ export async function primary(client, entry, matches, links, report, now = repor
       const title = publicTitle(cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ??
         html.match(/<title>(.*?)<\/title>/is)?.[1] ?? ""));
       const details = classify(id, { title, provider: "article" });
-      if (entry.status && details?.number === number) {
+      if (details?.number === number) {
         if (!detailLocked(entry, "title")) {
           if (report.videoTitles.has(entry)) report.videoTitles.set(entry, title);
           else entry.title = title;

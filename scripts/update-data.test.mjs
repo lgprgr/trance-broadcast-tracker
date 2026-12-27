@@ -216,7 +216,7 @@ test("activation, a late article, then a monitoring-only run preserve versions",
   assert.equal(late.changed, true);
   assert.equal(late.degraded, false);
   const roster = (await read("shows")).shows;
-  assert.equal(roster.filter(s => s.firstSlot).length, 10);
+  assert.equal(roster.filter(s => s.rule).length, 10);
   assert.equal(roster.filter(s => s.category === "archive").length, 7);
   assert.equal((await read("episodes")).filter(e => e.tracklist).length, snapshot.episodes.length);
   assert.equal((await run("10T23:00", published)).changed, true);
@@ -328,7 +328,7 @@ test("the pre-push check rejects rewriting a historical list", async t => {
   }
   const tracks = episodes[2].tracklist;
   tracks[0].title = "Replacement";
-  assert.match((await check()).stderr, /Changed historical list fsoe-2025-01-01/);
+  assert.match((await check()).stderr, /Changed (historical list|episode outside collection window) fsoe-2025-01-01/);
 });
 
 test("ASOT article extraction keeps the full search credit without storing a Spotify URL", async () => {

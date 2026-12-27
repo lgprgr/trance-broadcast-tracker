@@ -21,7 +21,9 @@ const raw = id => ({ id, snippet: { channelId: sources.abgt.channel, title: "Gro
   status: { privacyStatus: "public", uploadStatus: "processed" }, contentDetails: { duration: "PT2H" } });
 const ok = ids => Response.json({ items: ids.map(raw) });
 
-function fixture(total, config = settings) {
+// Exercise the large-queue cases with a deliberately wide test window.
+function fixture(total, config = settings, collectionDays = 4000) {
+  config = { ...config, collectionDays };
   const snapshot = { episodes: Array.from({ length: total }, (_, i) => episode(i + 1)), shows: { shows: [] } };
   let saved = {}, display = [];
   return { snapshot, async run(now, provide = ok, observed = new Map()) {
@@ -46,6 +48,22 @@ function fixture(total, config = settings) {
     return { calls, saved, display, progress: report.run.refresh };
   } };
 }
+
+test("recordings leave automatic refresh at the same boundary as episode collection", async () => {
+  const { snapshot, run } = fixture(1, settings, settings.collectionDays);
+  const entry = snapshot.episodes[0];
+  entry.date = "2026-12-18";
+  entry.id = "abgt-" + entry.date;
+  const end = TranceSchedule.reference(entry);
+  const cutoff = end + settings.collectionDays * day;
+  assert.equal((await run(new Date(cutoff - 1))).calls.length, 1);
+  const before = structuredClone(entry);
+  const ignored = await run(new Date(cutoff), ok, new Map([[video(1), raw(video(1))]]));
+  assert.equal(ignored.progress.total, 0);
+  assert.equal(ignored.calls.length, 0);
+  assert.deepEqual(ignored.display, []);
+  assert.deepEqual(entry, before);
+});
 
 test("1,643 unsorted IDs rotate newest first in 33 runs, across restarts and report pruning", async () => {
   const { snapshot, run } = fixture(1643, { ...settings, historyDays: 1 });

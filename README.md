@@ -40,7 +40,7 @@ GitHub checks all active shows at **00:00 and 12:00 UTC**. Runs can be delayed. 
 
 Your browser uses its clock to show upcoming and live broadcasts and move ended shows to the episode list between updates. Podcasts with only a release day keep that date across time zones.
 
-Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection continues for 15 days. Later corrections are reviewed separately. YouTube timestamps can update with the recording. Unavailable timestamps stay blank.
+Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection, including YouTube timestamp updates, continues for 30 days after broadcast or release. Later corrections are reviewed separately. Unavailable timestamps stay blank.
 
 ## Run locally
 

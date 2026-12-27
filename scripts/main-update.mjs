@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { settings, sources, windows, iso, day } from "./config.mjs";
+import { settings, sources, windows, iso } from "./config.mjs";
 import { key, prepare, matchItems, streams, scheduleCheck } from "./occurrences.mjs";
 import { preserveTracks, detailLocked, assisted } from "./review.mjs";
 import { applyVerification, checkCount } from "./ranges.mjs";
@@ -62,10 +62,7 @@ function deadlines(entry, report, now, config) {
   const confirmed = podcast ? entry.releasedAt : entry.actualStart || entry.announcedStart ||
     (show === "gdjb" && entry.guid);
   const supported = confirmed || entry.guid || entry.streams?.youtube || entry.tracklist || entry.replays;
-  if (!detailLocked(entry, "hidden")) {
-    if (expired && !supported && !entry.extra) entry.hidden = true;
-    else delete entry.hidden;
-  }
+  if (open && entry.hidden && !detailLocked(entry, "hidden")) delete entry.hidden;
   if (entry.status === "CANCELLED" || expired) {
     for (const issue of report.issues.values()) {
       if (issue.episode === key(entry) && (issue.code === "source" || entry.status === "CANCELLED")) report.resolve(issue.key);
@@ -92,15 +89,12 @@ function context(show, archive, now, report, config) {
     return;
   }
   report.resolve("rule/" + id + "/schedule");
-  const entries = archive.filter(e => e.show === id && (e.status ||
-    +now - Date.parse(e.date) < (config.collectionDays + 2) * day));
-  const restored = result.added.filter(e => windows(e, now, config).due);
+  // Older slots still inform matching and schedule drift, but never receive updates.
+  const entries = archive.filter(e => e.show === id && (e.status || windows(e, now, config).active));
+  const restored = result.added.filter(e => windows(e, now, config).open);
   if (report.gap || restored.length) {
-    const dates = restored.map(e => ({ date: e.date, ...windows(e, now, config) }));
-    report.run.recovery.push({ show: id, ...report.gap, restored: dates.length,
-      dates: dates.map(({ age, ...date }) => date), expired: dates.filter(d => !d.open).length });
-    if (dates.some(d => !d.open)) report.issue("gap", id, "recovery", null,
-      { from: restored[0].date, to: restored.at(-1).date, restored: restored.length });
+    report.run.recovery.push({ show: id, ...report.gap, restored: restored.length,
+      dates: restored.map(e => ({ date: e.date, due: true, open: true })) });
   }
   return { show, entries, archive, matches: new Map() };
 }
@@ -128,7 +122,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
   await report.step("schedule", async () => {
     // Only initial activation may create rows. Managed snapshots already have
     // the full roster and closed shows never enter provider or schedule work.
-    if (!shows.shows.some(s => s.firstSlot)) {
+    if (!shows.shows.some(s => s.rule)) {
       const roster = JSON.parse(await fs.readFile(new URL("../data/shows.json", import.meta.url), "utf8"));
       for (const registration of roster.shows) {
         const { id, name, host, category, color } = registration;
@@ -184,7 +178,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
       const { id } = show;
       const links = sources[id].index ? await articles(client, id, report) : null;
       for (const e of entries) {
-        if (windows(e, now, config).open && e.status) {
+        if (windows(e, now, config).open) {
           const list = await primary(client, e, matches.get(e) ?? [], links, report);
           if (list) saveTracklist(e, list, report);
         }
@@ -210,7 +204,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
   }
   report.videoTitles.clear();
   for (const entry of episodes) {
-    if (entry.status && entry.tracklist && !entry.title && !detailLocked(entry, "title"))
+    if (entry.status && entry.tracklist && !entry.title && windows(entry, now, config).active && !detailLocked(entry, "title"))
       entry.title = TranceShows.defaultTitle(entry);
   }
   await report.step("youtube-refresh", () => refreshVideos(snapshot, client, report, observed));

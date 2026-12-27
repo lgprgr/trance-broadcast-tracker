@@ -59,7 +59,7 @@ report.limits = { historyDays: settings.historyDays, batch: settings.refreshBatc
   failures: settings.failures, consecutive: settings.consecutive, misses: settings.misses, sampleSize: settings.sample };
 report.version = settings.version;
 report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id, category, color, occurrences = [] }) => {
-  const open = occurrences.filter(e => e.status !== "CANCELLED" && !e.hidden);
+  const open = occurrences.filter(e => e.status !== "CANCELLED" && !e.hidden && !TranceSchedule.unsupported(e, asOf));
   const saved = files[TranceShows.episodeFile(id)].filter(e => e.tracklist && e.status !== "CANCELLED");
   const credits = saved.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
   const summary = { id, category, color, savedTracklists: saved.length, savedCredits: credits.length,

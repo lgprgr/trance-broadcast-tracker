@@ -35,7 +35,7 @@ export async function updateSnapshot(directory, collect) {
       snapshot.monitoring = JSON.parse(original["monitoring.json"]);
       validateReport(snapshot.monitoring);
     }
-    // A missing queue slot can be reconstructed from the saved boundary.
+    // A missing queue slot can be reconstructed within the current window.
     validateSnapshot(snapshot, { repairSchedule: true });
     const result = await collect(snapshot);
     const changed = [];
@@ -49,7 +49,7 @@ export async function updateSnapshot(directory, collect) {
       }
     }
     await result.report.step("validate", () => {
-      validateSnapshot(decode(candidate), { previous: parseEpisodes(original), scheduleAt: result.report.run.start });
+      validateSnapshot(decode(candidate), { previous: parseEpisodes(original), scheduleAt: result.report.run.start, config: result.report.config });
     });
     // The report is promoted last. A saved result is public only if the
     // complete commit actually reaches main. Push and Pages are tracked in CI.

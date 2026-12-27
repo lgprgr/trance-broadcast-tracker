@@ -50,7 +50,7 @@ Start with the latest saved writer run and the open `video-refresh` findings. Co
 
 The refresh reads [publisher chapter lines](https://support.google.com/youtube/answer/9884579?hl=en) in the video description. Keep descriptions out of logs, Git and display files. An absent list or an unmatched track leaves that offset alone. Neither requires a review decision. An offset outside a shortened video is dropped.
 
-After a parser correction, test normal and unsafe inputs and let the scheduled writer retry. Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
+After a parser correction, test normal and unsafe inputs. The writer retries only within the shared [collection window](../schedule.js). Investigate older episodes during owner-triggered assisted reviews. Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
 
 ## Timeline and artwork
 

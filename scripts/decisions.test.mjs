@@ -17,8 +17,9 @@ const reviewed = (snapshot, ...rows) => applyBatch(snapshot, JSON.stringify(rows
 
 test("one episode record drives upcoming, live, pending and listed views without a second write", () => {
   const shows = [{ id: "asot" }, { id: "prismatic" }];
-  const episodes = [];
-  for (const show of shows) prepare(show, episodes, now);
+  const archive = [];
+  for (const show of shows) prepare(show, archive, now);
+  const episodes = archive.filter(e => TranceSchedule.reference(e) > +now);
   const [radio, podcast] = TranceSchedule.calendarShows(shows, episodes);
   assert.equal(episodes.length, 4);
   assert.ok(shows.every(s => !s.occurrences && !s.nextEpisode && !s.latestEpisode));

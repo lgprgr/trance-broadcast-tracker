@@ -8,7 +8,7 @@ const definition = id => TranceShows.shows[id];
 const { reference, regularStart, broadcastDate, broadcasts } = TranceSchedule;
 const eligible = (entry, now) => entry.status !== "CANCELLED" && reference(entry) > +now;
 export const key = e => e.id;
-const rule = id => JSON.stringify([definition(id).weekday("9999-12-31"), definition(id).slot ?? "date"]);
+export const rule = id => JSON.stringify([definition(id).weekday("9999-12-31"), definition(id).slot ?? "date"]);
 const episode = (show, date) => ({
   show, id: show + "-" + date, date, status: "EXPECTED",
   ...(!definition(show).podcast && { expectedStart: iso(regularStart(show, date)) }),
@@ -21,33 +21,35 @@ function move(entry, date) {
   entry.date = date;
 }
 
-function firstDate(id, now) {
-  let date = definition(id).podcast ? dateOf(now) : broadcastDate(id, +now);
-  date = addDays(date, (definition(id).weekday(date) - new Date(date).getUTCDay() + 7) % 7);
-  return eligible(episode(id, date), now) ? date : addDays(date, 7);
+// Start at the first regular slot whose end is inside the window. A broadcast
+// can finish the day after its local air date. Count moved slots by original day.
+function firstDate(id, cutoff) {
+  const def = definition(id);
+  const local = def.podcast ? dateOf(cutoff) : addDays(broadcastDate(id, cutoff), -1);
+  let date = local < def.debut ? def.debut : local;
+  date = addDays(date, (def.weekday(date) - new Date(date).getUTCDay() + 7) % 7);
+  return eligible(episode(id, date), cutoff) ? date : addDays(date, 7);
 }
 
-// The saved first slot and every occupied original date form the checkpoint.
-// Every slot is created in the episode array and updated there for its lifetime.
 export function prepare(show, archive, now, config = settings) {
   const { id } = show;
-  show.category = definition(id).podcast ? "podcast" : "broadcast";
+  const def = definition(id);
+  if (def.finale) return { added: [] };
+  if (!Number.isSafeInteger(config.collectionDays) || config.collectionDays < 1) throw Error("Invalid collection window");
+  show.category = def.podcast ? "podcast" : "broadcast";
+  show.debut ??= def.debut;
+  show.rule ??= rule(id);
+  if (show.rule !== rule(id)) return { uncertain: true, added: [] };
   const history = archive.filter(e => e.show === id);
-  if (!show.firstSlot) {
-    show.debut = definition(id).debut;
-    show.activatedAt = iso(now);
-    show.firstSlot = show.nextEpisode?.date ?? firstDate(id, now);
-    show.rule = rule(id);
-    if (show.latestEpisode) {
-      const { date, number } = show.latestEpisode;
-      show.coverage = { date, ...(number != null && { number }) };
-      delete show.latestEpisode;
-    }
+  const first = firstDate(id, +now - config.collectionDays * day);
+  if (show.nextEpisode) {
+    const anchor = show.nextEpisode.date;
+    delete show.latestEpisode;
     // Import only already verified announcement evidence. Never use projected
     // sequence numbers as episode identities.
     for (const event of broadcasts(show)) {
-      const original = addDays(show.firstSlot,
-        Math.round((Date.parse(event.announcedStart) - regularStart(id, show.firstSlot)) / (7 * day)) * 7);
+      const original = addDays(anchor,
+        Math.round((Date.parse(event.announcedStart) - regularStart(id, anchor)) / (7 * day)) * 7);
       if (history.some(e => e.replays?.youtube?.videoId === event.videoId)) continue;
       const entry = episode(id, original);
       if (history.some(e => e.id === entry.id)) {
@@ -61,6 +63,7 @@ export function prepare(show, archive, now, config = settings) {
         announcedStart: event.announcedStart, ...(event.specialTitle && { special: true }),
         ...(event.endsAt && { endsAt: event.endsAt }), streams: { youtube: event.videoId } });
       move(entry, broadcastDate(id, Date.parse(event.announcedStart)));
+      if (!windows(entry, now, config).active) continue;
       archive.push(entry);
       history.push(entry);
     }
@@ -69,11 +72,10 @@ export function prepare(show, archive, now, config = settings) {
     delete show.pendingBroadcasts;
     delete show.nextEpisode;
   }
-  if (show.rule !== rule(id)) return { uncertain: true, added: [] };
   const occupied = new Map(history.filter(e => !e.extra).map(e => [e.originalDate ?? e.date, e]));
   const added = [];
   let upcoming = 0;
-  for (let date = show.firstSlot; upcoming < config.upcoming; date = addDays(date, 7)) {
+  for (let date = first; upcoming < config.upcoming; date = addDays(date, 7)) {
     let entry = occupied.get(date);
     if (!entry) {
       entry = episode(id, date);
@@ -125,7 +127,6 @@ function plan(show, entries, item, now, config, display) {
   if (!info) return;
   const date = matchDate(id, item);
   const podcast = definition(id).podcast;
-  if (podcast && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10)) return;
   const live = !podcast && item.provider === sources[id].details;
   const direct = entries.find(e => item.provider === "youtube" ?
     item.external === e.streams?.youtube || item.external === e.replays?.youtube?.videoId :
@@ -142,10 +143,11 @@ function plan(show, entries, item, now, config, display) {
   if (podcast && item.provider !== "rss" && !entry) return;
   const ambiguous = (candidates, reason = "conflict") => ({ item, ambiguous: true, candidates, reason });
   if (entry?.status === "CANCELLED") return;
-  if (!entry && !date && item.published && Date.parse(item.published) < Date.parse(show.activatedAt)) return;
-  if (!entry && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10) &&
-      !entries.some(e => e.date === date && !e.status)) return;
-  if (!entry && date && Date.parse(date) < +now - (config.collectionDays + 1) * day) return;
+  if (entry && !windows(entry, now, config).active) return;
+  if (!entry && date && date < definition(id).debut) return;
+  if (!entry && date && !windows({ show: id, date, announcedStart: item.scheduled ?? item.actualStart,
+    actualEnd: item.actualEnd, endsAt: item.scheduledEnd, releasedAt: item.published }, now, config).active) return;
+  if (!entry && !date && item.published && Date.parse(item.published) <= +now - config.collectionDays * day) return;
   if (info.ambiguous && !direct) return ambiguous([entry, numbered].filter(Boolean), "no-identity");
   if (entry && numbered && entry !== numbered) return ambiguous([entry, numbered], "number");
   if (!entry && date && !info.extra) {
@@ -161,14 +163,12 @@ function plan(show, entries, item, now, config, display) {
   }
   if (!entry) {
     if (!info.special || !podcast && !live && item.provider !== "rss") return ambiguous([], "no-slot");
-    if (item.published && Date.parse(item.published) < Date.parse(show.activatedAt) && !item.scheduled &&
-        (!date || date < show.firstSlot)) return;
     if (!date || !podcast && !item.scheduled && !item.actualStart) return ambiguous([], "no-slot");
     entry = { id: TranceShows.episodeId(id, date, entries), show: id, extra: true,
       status: "EXPECTED", special: true, date };
   }
   const w = windows(entry, now, config);
-  if (w.due && !w.open) return;
+  if (!w.active) return;
   if (item.provider === "rss" && !podcast && !w.due && !entry.extra) return;
   if (!direct && entry.date && date && Math.abs(Date.parse(date) - Date.parse(entry.date)) > 7 * day) {
     return ambiguous([entry], "date");
