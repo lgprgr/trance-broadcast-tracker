@@ -411,6 +411,24 @@ test("the calendar pairs Monday–Sunday broadcasts and keeps extra shows in the
   ]);
 });
 
+test("archive cards, arrows and tracklists follow the timeline even with gaps or disabled predecessors", () => {
+  const { available, windowFor, calendar } = TranceShows;
+  const order = TranceTimeline.archive([], "2026").ids;
+  for (const year of ["2001", "2012", "2014", "2020", "2025", "2026"]) {
+    const ids = available(year).reverse();
+    const expected = order.filter(id => ids.includes(id));
+    for (let i = 0; i < Math.max(1, ids.length - 1); i++) {
+      const pair = windowFor(ids, {}, i);
+      assert.deepEqual(pair.ids, expected.slice(i, i + 2));
+      assert.equal(pair.previous, expected[i - 1]);
+      assert.equal(pair.next, expected[i + 2]);
+      assert.deepEqual(calendar(year, [], pair.ids).top, pair.ids);
+    }
+  }
+  assert.deepEqual(windowFor(["fsoe", "abgt", "gdjb"], {}).ids, ["gdjb", "abgt"]);
+  assert.deepEqual(windowFor(["resonation", "prismatic", "mi"], {}).ids, ["prismatic", "resonation"]);
+});
+
 test("the calendar stops at both ends and opens at the next two shows", t => {
   const { shows, windowFor, calendar } = TranceShows;
   shows.early = { column: "early", debut: "2002-01-01" };
@@ -421,16 +439,15 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
   const broadcast = time => ({ date: time.slice(0, 10), start: Date.parse(time) });
   const next = { asot: broadcast("2026-12-24T21:00Z"), abgt: broadcast("2026-12-23T19:00Z"),
     gdjb: broadcast("2026-12-24T19:00Z") };
-  const last = { early: 1, late: 2, asot: 3, gdjb: 4, abgt: 5 };
   const ordered = ["early", "late", "abgt", "gdjb", "asot"];
-  assert.deepEqual(windowFor(ids, next, last), {
+  assert.deepEqual(windowFor(ids, next), {
     ids: ["abgt", "gdjb"], start: 2, total: 5, previous: "late", next: "asot",
   });
-  assert.deepEqual(windowFor(ids, {}, last).ids, ["early", "late"]);
-  assert.deepEqual(windowFor(ids, { asot: next.asot }, last).ids, ["abgt", "asot"]);
+  assert.deepEqual(windowFor(ids, {}).ids, ["asot", "early"]);
+  assert.deepEqual(windowFor(ids, { asot: next.asot }).ids, ["abgt", "asot"]);
   const rows = ids.map(show => ({ show, date: "2026-01-01" }));
   for (let offset = -1; offset <= ordered.length; offset++) {
-    const pair = windowFor(ids, next, last, offset);
+    const pair = windowFor(ids, next, offset);
     const start = Math.max(0, Math.min(offset, 3));
     const expected = ordered.slice(start, start + 2);
     assert.equal(pair.start, start);
@@ -442,14 +459,14 @@ test("the calendar stops at both ends and opens at the next two shows", t => {
     assert.deepEqual(lines[0].entries.map(e => e.show), expected);
   }
   const three = ids.slice(0, 3);
-  assert.deepEqual(windowFor(three, next, last), {
+  assert.deepEqual(windowFor(three, next), {
     ids: ["abgt", "gdjb"], start: 0, total: 3, previous: undefined, next: "asot",
   });
-  assert.deepEqual(windowFor(three, next, last, 1), {
+  assert.deepEqual(windowFor(three, next, 1), {
     ids: ["gdjb", "asot"], start: 1, total: 3, previous: "abgt", next: undefined,
   });
-  assert.deepEqual(windowFor(["gdjb"], next, last, 3), { ids: ["gdjb"], start: 0, total: 1 });
-  assert.equal(windowFor(["asot", "tatw", "abgt"], {}, {}).total, 3);
+  assert.deepEqual(windowFor(["gdjb"], next, 3), { ids: ["gdjb"], start: 0, total: 1 });
+  assert.equal(windowFor(["asot", "tatw", "abgt"], {}).total, 3);
 });
 
 test("GDJB covers every Thursday through the 2026 Year in Review", () => {

@@ -118,12 +118,13 @@ function eventStatus(next) {
     return `<strong class="on-air" data-tip="Based on the broadcast schedule">LIVE <span>until <time datetime="${end.toISOString()}">${localEnd}</time></span></strong>`;
   }
   const detail = next.announcement ? "Time announced by the broadcaster" : "Time based on the weekly schedule";
-  return `<span class="card-status" data-tip="${detail}">Upcoming</span>`;
+  return `<span class="card-status${next.announcement ? " confirmed" : ""}" data-tip="${detail}" aria-description="${detail}">Upcoming</span>`;
 }
 
 function broadcastProgress(next) {
   if (!next.withinDay) return "";
-  return `<span class="start-in">Starts in <time role="timer" data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</time></span>`;
+  return `<span class="start-in" role="timer" aria-label="Time until broadcast in hours and minutes"
+    data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</span>`;
 }
 
 function renderBroadcastTime({ instant, date, today, podcast }) {
@@ -246,9 +247,6 @@ function turnShows(direction, update) {
     const motion = card.animate([{ transform: "none", opacity: 1 }, { transform: edge(-direction), opacity: 0 }], timing);
     motion.onfinish = () => card.remove();
   }
-  for (const preview of wheel.querySelectorAll(".turn-face")) {
-    preview.animate([{ opacity: .2, transform: `rotateY(${direction * 70}deg) scale(.8)` }, { opacity: 1 }], timing);
-  }
 }
 
 const turnArrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -256,13 +254,15 @@ const turnArrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 function renderPreview(button, id, event) {
   const previous = button.id === "pair-prev";
+  const face = button.querySelector(".turn-face");
+  button.classList.remove("pointer-over");
   button.disabled = !id;
   if (!id) {
     button.removeAttribute("data-show");
     delete button.dataset.tip;
     button.removeAttribute("aria-controls");
     button.setAttribute("aria-label", previous ? "No previous show" : "No next show");
-    button.innerHTML = `<span class="turn-face" aria-hidden="true">${turnArrow}</span>`;
+    face.innerHTML = turnArrow;
     return;
   }
   const show = SHOWS[id];
@@ -278,12 +278,11 @@ function renderPreview(button, id, event) {
     .filter(Boolean).join(" · ");
   button.setAttribute("aria-label", `${previous ? "Previous" : "Next"} show, ${show.name}${event ? `, ${when} ${detail}` : ""}`);
   button.setAttribute("aria-controls", "shows tracklist");
-  button.innerHTML = `<span class="turn-face" aria-hidden="true">
+  face.innerHTML = `
     ${mark(id)}
     <b>${id.toUpperCase()}</b>
     ${turnArrow}
-    ${event ? `<span>${when}</span><small>${detail}</small>` : ""}
-  </span>`;
+    ${event ? `<span>${when}</span><small>${detail}</small>` : ""}`;
 }
 
 function showHeading(id) {
@@ -298,11 +297,11 @@ function archiveCard(id) {
   </article>`;
 }
 
-function renderShows(shows, episodes) {
+function renderShows(shows) {
   const enabled = selectedShows();
   const ids = Object.keys(enabled).filter(id => enabled[id]);
   const active = state.year === String(new Date().getFullYear());
-  const upcoming = {}, last = {};
+  const upcoming = {};
   if (active) {
     for (const show of shows.shows) {
       if (!enabled[show.id]) continue;
@@ -311,11 +310,7 @@ function renderShows(shows, episodes) {
       upcoming[show.id] = { ...event, show };
     }
   }
-  for (const e of episodes) {
-    if (!enabled[e.show] || !e.date.startsWith(state.year)) continue;
-    last[e.show] = Math.max(last[e.show] ?? 0, Date.parse(e.date));
-  }
-  const pair = TranceShows.windowFor(ids, upcoming, last, state.offset);
+  const pair = TranceShows.windowFor(ids, upcoming, state.offset);
   state.pair = pair;
   $("#tracklist").hidden = $("#statistics").hidden = !ids.length;
   const empty = $("#empty-selection");
@@ -329,7 +324,6 @@ function renderShows(shows, episodes) {
   renderDataStatus(shows);
   const panel = $("#shows");
   panel.hidden = !cards.length;
-  const focused = document.activeElement;
   const wheel = $("#shows .show-wheel");
   wheel.classList.toggle("paired", pair.total === 2);
   wheel.classList.toggle("multiple", pair.total >= 2);
@@ -339,18 +333,15 @@ function renderShows(shows, episodes) {
     if (button.hidden) continue;
     renderPreview(button, id, upcoming[id]);
   }
-  if (focused?.classList.contains("show-turn")) {
-    const target = focused.hidden || focused.disabled ? wheel.querySelector(".show-turn:enabled:not([hidden])") : focused;
-    target?.focus({ preventScroll: true });
-  }
   $("#show-grid").innerHTML = cards
       .map(id => {
         const next = upcoming[id];
         if (!next) return archiveCard(id);
         const { show } = next;
-        const highlight = next.live ? " is-live" : next.withinDay ? " within-day" : "";
+        const highlighted = next.podcast ? next.today : next.withinDay;
+        const highlight = next.live ? " is-live" : highlighted ? " within-day" : "";
         return `
-          <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event${next.today ? " today" : ""}${highlight}${next.countdown ? " starting-soon" : ""}">
+          <article style="--slot: ${pair.ids.indexOf(id) + 1}" data-show="${show.id}" class="calendar-event${next.today ? " today" : ""}${highlight}${next.finalHour ? " starting-soon" : ""}">
             <div class="calendar-event-top">
               ${showLogos(show.id)}
               ${renderBroadcastTime(next)}
@@ -1165,7 +1156,7 @@ async function boot() {
   function renderYear() {
     annualTracks = TranceStats.annual(episodes, state.year);
     trackInfo.update(episodes, annualTracks);
-    renderShows(shows, episodes);
+    renderShows(shows);
     renderTracklists(shows, episodes);
     renderStats(annualTracks, episodes);
     timeline.select(state.year, state.shows);
@@ -1233,7 +1224,7 @@ async function boot() {
     if (force || key !== eventKey) {
       eventKey = key;
       const prior = state.pair.ids.join();
-      renderShows(shows, episodes);
+      renderShows(shows);
       const pending = pendingSignature();
       if (pendingKey !== pending || prior !== state.pair.ids.join()) {
         pendingKey = pending;
@@ -1370,7 +1361,7 @@ async function boot() {
       if (delta < 0 ? !state.pair.previous : !state.pair.next) return;
       state.offset = state.pair.start + delta;
       turnShows(delta, () => {
-        renderShows(shows, episodes);
+        renderShows(shows);
         renderTracklists(shows, episodes);
       });
     }
@@ -1383,10 +1374,7 @@ async function boot() {
       };
       button.onpointerleave = button.onpointercancel = resetTilt;
       window.addEventListener("blur", resetTilt);
-      button.onclick = () => {
-        resetTilt();
-        slide(delta);
-      };
+      button.onclick = () => slide(delta);
     }
   } catch (error) {
     document.querySelector("main").innerHTML =

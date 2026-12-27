@@ -1,4 +1,4 @@
-import "./shows.js?v=7";
+import "./shows.js?v=9";
 import { activity, category, forecast, groupRun, nextSlot } from "./monitor-model.js";
 
 const repo = "lgprgr/trance-broadcast-tracker";

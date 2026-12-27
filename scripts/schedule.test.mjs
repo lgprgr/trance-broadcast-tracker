@@ -28,7 +28,7 @@ test("cards sort by displayed date, then airtime, with same-day podcasts last", 
       return [show.id, calendar(show, Date.parse("2026-12-24T12:00Z"), tz).upcoming];
     }));
     for (let i = 0; i < ids.length - 1; i++) {
-      const pair = TranceShows.windowFor(ids, cards, {}, i);
+      const pair = TranceShows.windowFor(ids, cards, i);
       assert.deepEqual(pair.ids, order.slice(i, i + 2));
       assert.equal(pair.previous, order[i - 1]);
       assert.equal(pair.next, order[i + 2]);
@@ -48,32 +48,64 @@ test("an announced late broadcast stays ahead of a date-only podcast while live"
   assert.equal(asot.live, true);
   assert.equal(ptr.live, false);
   assert.equal(ptr.withinDay, false);
-  assert.equal(ptr.countdown, false);
-  assert.deepEqual(TranceShows.windowFor(["ptr", "asot"], { ptr, asot }, {}).ids, ["asot", "ptr"]);
+  assert.equal(ptr.finalHour, false);
+  assert.deepEqual(TranceShows.windowFor(["ptr", "asot"], { ptr, asot }).ids, ["asot", "ptr"]);
   assert.equal(ptr.end, Date.parse("2026-12-25T00:00Z"));
 });
 
-test("the 24-hour highlight and final-hour pulse are independent of local midnight", () => {
+test("podcasts highlight their UTC release day without a broadcast timer or live state", () => {
+  const entry = { show: "ptr", date: "2026-12-24", status: "EXPECTED" };
+  const midnight = Date.parse(entry.date);
+  for (const tz of ["America/Detroit", "Asia/Tokyo"]) {
+    const at = ms => calendar({ id: entry.show, occurrences: [entry] }, midnight + ms, tz).upcoming;
+    assert.equal(at(-1).today, false);
+    for (const offset of [0, 86400000 - 1]) {
+      const card = at(offset);
+      assert.equal(card.date, entry.date);
+      assert.equal(card.today, true);
+      assert.equal(card.withinDay || card.finalHour || card.live, false);
+    }
+    assert.equal(at(86400000), null);
+  }
+});
+
+test("announced broadcasts use their confirmed start, even without video metadata", () => {
+  const entry = { show: "abgt", date: "2026-12-18", expectedStart: instant(0), status: "EXPECTED" };
+  const at = ms => calendar({ id: entry.show, occurrences: [entry] }, start + ms, zone).upcoming;
+  assert.equal(at(-1).announcement, null);
+  entry.status = "CONFIRMED";
+  entry.startsAt = instant(30);
+  assert.ok(at(-1).announcement);
+  assert.equal(at(-30 * minute - 1).finalHour, false);
+  assert.equal(at(-30 * minute).finalHour, true);
+  assert.equal(at(30 * minute - 1).live, false);
+  assert.equal(at(30 * minute).live, true);
+  assert.equal(at(30 * minute).withinDay, false);
+  assert.equal(at(30 * minute).finalHour, false);
+});
+
+test("the 24-hour and final-hour highlights are independent of local midnight", () => {
   const card = (ms, tz = zone) => calendar(show(), start - ms, tz).upcoming;
   assert.equal(card(86400001).withinDay, false);
   assert.equal(card(86400000).withinDay, true);
   assert.equal(card(3600001).withinDay, true);
-  assert.equal(card(3600001).countdown, false);
+  assert.equal(card(3600001).finalHour, false);
   assert.equal(card(3600000).withinDay, true);
   assert.equal(card(0).withinDay, false);
-  assert.equal(card(3600000).countdown, true);
+  assert.equal(card(3600000).finalHour, true);
   assert.equal(card(86400000).today, false);
   assert.equal(card(10 * 3600000).today, true);
   assert.equal(card(10 * 3600000, "Asia/Tokyo").today, false);
-  assert.equal(card(1).countdown, true);
-  assert.equal(card(0).countdown, false);
+  assert.equal(card(1).finalHour, true);
+  assert.equal(card(0).finalHour, false);
 });
 
-test("calendar shows whole hours, then hours and minutes until airtime", () => {
-  assert.equal(countdown(86400000), "24h");
-  assert.equal(countdown(86399000), "23h");
-  assert.equal(countdown(22 * 3600000), "22h");
-  assert.equal(countdown(3600001), "1h");
+test("the full broadcast countdown shows HH:MM, rounding up until airtime", () => {
+  assert.equal(countdown(86400000), "24:00");
+  assert.equal(countdown(86399000), "24:00");
+  assert.equal(countdown(1439 * minute), "23:59");
+  assert.equal(countdown(22 * 3600000), "22:00");
+  assert.equal(countdown(3600001), "01:01");
   assert.equal(countdown(3600000), "01:00");
   assert.equal(countdown(59 * minute), "00:59");
   assert.equal(countdown(58 * minute + 1), "00:59");
@@ -86,7 +118,7 @@ test("weekly slot shows LIVE for exactly two hours without any announcement", ()
   for (const ms of [0, 120 * minute - 1]) {
     const { upcoming, pending } = calendar(show(), start + ms, zone);
     assert.equal(upcoming.live, true);
-    assert.equal(upcoming.countdown, false);
+    assert.equal(upcoming.finalHour, false);
     assert.equal(pending.length, 0);
   }
   const { upcoming, pending } = calendar(show(), start + 120 * minute, zone);

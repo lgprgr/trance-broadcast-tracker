@@ -78,6 +78,15 @@
     return entry.actualEnd ? Date.parse(entry.actualEnd) : broadcastEnd(start, entry, entry.show);
   }
 
+  function cardTiming(start, now, zone, podcast = false) {
+    const clock = podcast ? "UTC" : zone;
+    const date = isoDate(start, clock);
+    const remaining = start - now;
+    const withinDay = !podcast && remaining > 0 && remaining <= day;
+    return { date, instant: new Date(start), today: date === isoDate(now, clock),
+      withinDay, finalHour: withinDay && remaining <= hour };
+  }
+
   function managedCalendar(show, now, zone) {
     const pending = [], upcoming = [];
     for (const entry of show.occurrences) {
@@ -90,12 +99,8 @@
       const podcast = !!definition(show.id).podcast;
       const start = podcast ? Date.parse(entry.date) : Date.parse(entry.startsAt ?? entry.expectedStart);
       if (!Number.isFinite(start)) continue;
-      const date = podcast ? entry.date : isoDate(start, zone);
-      const remaining = start - now;
-      upcoming.push({ date, instant: new Date(start), start, end, podcast,
-        live: !podcast && now >= start, today: date === isoDate(now, podcast ? "UTC" : zone),
-        withinDay: !podcast && remaining > 0 && remaining <= day,
-        countdown: !podcast && remaining > 0 && remaining <= hour,
+      upcoming.push({ ...cardTiming(start, now, zone, podcast), start, end, podcast,
+        live: !podcast && now >= start,
         streams: entry.streams, title: entry.title,
         announcement: entry.status === "CONFIRMED" ? {
           title: entry.title ?? definition(show.id).name + (entry.number ? " " + entry.number : ""),
@@ -139,17 +144,12 @@
       const date = new Date(first + i * week).toISOString().slice(0, 10);
       const current = slot(show, date, now);
       if (current.finished) continue;
-      const local = isoDate(current.start, zone);
-      const remaining = current.start - now;
-      return { pending, upcoming: { ...current, date: local, instant: new Date(current.start),
-        today: local === isoDate(now, zone), withinDay: remaining > 0 && remaining <= day,
-        countdown: remaining > 0 && remaining <= hour } };
+      return { pending, upcoming: { ...current, ...cardTiming(current.start, now, zone) } };
     }
     return { upcoming: null, pending };
   }
 
   function countdown(ms) {
-    if (ms > hour) return Math.floor(ms / hour) + "h";
     // Keep the last minute visible until the live state takes over.
     const minutes = Math.max(0, Math.ceil(ms / 60000));
     return [Math.floor(minutes / 60), minutes % 60]

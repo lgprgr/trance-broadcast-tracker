@@ -4,6 +4,7 @@
 
 ## On main since 20261218.2
 
+- Matched archive cards and tracklist columns to timeline order. Fixed flat carousel previews in WebKit. Added a filled confirmation dot, a 24-hour countdown, a red final hour and a podcast release-day highlight.
 - Ordered timeline groups by first premiere, fixed calendar previews staying flat after a press or lost focus, and kept YouTube timestamps in expanded play histories and episode tracklists only.
 - Placed podcasts after the day’s broadcasts and simplified calendar labels to Upcoming, LIVE and Podcast.
 - Extended the timeline to the premieres of VONYC Sessions in 2006, Planet Perfecto in 2010 and Sun:Sets in 2013. Standardized circular show artwork and listening hints across the tracker.

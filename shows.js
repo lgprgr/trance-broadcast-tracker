@@ -1,4 +1,4 @@
-// Host groups connect successor shows on the timeline only.
+// Host groups connect successor shows in the timeline and archive order.
 (function (root) {
   const shows = {
     asot: {
@@ -169,21 +169,33 @@
     return ends.sort().at(-1) ?? current;
   }
 
+  // Group the full roster before filtering so a successor keeps the original
+  // premiere's place even if its predecessor is off or outside the chosen year.
+  function timelineOrder() {
+    const columns = new Map();
+    const ids = Object.keys(shows).sort((a, b) => shows[a].debut.localeCompare(shows[b].debut));
+    for (const id of ids) {
+      const { column } = shows[id];
+      if (!columns.has(column)) columns.set(column, []);
+      columns.get(column).push(id);
+    }
+    return [...columns.values()].flat();
+  }
+
   // Keep one position per enabled show, even during a host handover.
-  function windowFor(ids, next, last, offset = null) {
-    const queue = [...ids].sort((a, b) => {
+  function windowFor(ids, next, offset = null) {
+    const archived = timelineOrder().filter(id => ids.includes(id) && !next[id]);
+    const scheduled = ids.filter(id => next[id]).sort((a, b) => {
       const left = next[a], right = next[b];
-      if (!left && !right) return (last[a] ?? 0) - (last[b] ?? 0);
-      if (!left) return -1;
-      if (!right) return 1;
       // Order by the dates on the cards. A date-only podcast follows even a 23:59 broadcast.
       if (left.date !== right.date) return left.date < right.date ? -1 : 1;
       if (!!left.podcast !== !!right.podcast) return left.podcast ? 1 : -1;
       return left.start - right.start;
     });
+    const queue = archived.concat(scheduled);
     const total = queue.length;
     if (total <= 2) return { ids: queue, start: 0, total };
-    const first = queue.findIndex(id => next[id] != null);
+    const first = scheduled.length ? archived.length : 0;
     const start = Math.max(0, Math.min(total - 2, offset ?? first));
     return {
       ids: queue.slice(start, start + 2), start, total,
@@ -236,5 +248,5 @@
   }
 
   root.TranceShows = { shows, episodeFile, checkedEpisodes, recordedYears, validColor, archiveLoader, showLabel, available,
-    preferences, openingYear, calendar, windowFor, multipartLabels };
+    preferences, openingYear, timelineOrder, calendar, windowFor, multipartLabels };
 })(globalThis);
