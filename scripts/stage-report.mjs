@@ -34,7 +34,7 @@ const display = readDisplay("data", report.videoDigest, asOf) ?? [];
 delete report.videoDigest;
 writeFileSync(displayFile(directory), JSON.stringify(display));
 if (display.length) manifest.videoDigest = displayDigest(display);
-if (report.lastSave && Date.parse(report.lastSave) > Date.parse(manifest.checkedAt)) manifest.checkedAt = report.lastSave;
+if (report.lastSave) manifest.checkedAt = report.lastSave;
 const entries = new Map(archive.map(e => [key(e), e]));
 for (const issue of report.issues) {
   const entry = entries.get(issue.episode);

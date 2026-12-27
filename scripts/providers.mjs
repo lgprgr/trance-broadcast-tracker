@@ -148,13 +148,13 @@ export async function youtube(client, shows, report, now, config, observed = new
   return listings;
 }
 
-export async function gdjb(client, show, report) {
-  return await report.check("gdjb", "gdjb-player", null, async info => {
+// An empty schedule still identifies the player. A failed check returns undefined.
+export function gdjb(client, report) {
+  return report.check("gdjb", "gdjb-player", null, async info => {
     const html = await body(client, gdjbPlayer, info);
     const branded = /global\s+dj\s+broadcast/i.test(html.replace(/<[^>]*>|&nbsp;|&#160;/gi, " ")) ||
       /gdjb-audio/i.test(html) && /markus\s+schulz/i.test(html);
     if (!/gdjb-live-schedule/i.test(html) || !branded) throw new SourceError("layout");
-    show.player = true;
     const items = [];
     for (const [, json] of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
       const data = JSON.parse(json);
@@ -168,7 +168,7 @@ export async function gdjb(client, show, report) {
     }
     info.accepted = items.length;
     return items;
-  }) ?? [];
+  });
 }
 
 export async function podcast(client, id, report) {

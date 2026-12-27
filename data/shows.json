@@ -1,11 +1,10 @@
 {
-  "updatedAt": "2026-12-27T17:01:05.376Z",
+  "updatedAt": "2026-12-27T18:53:55.743Z",
   "shows": [
     {
       "id": "asot",
       "name": "A State of Trance",
       "host": "Armin van Buuren",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,{\"zone\":\"Europe/Amsterdam\",\"hour\":20}]",
@@ -14,7 +13,8 @@
         "date": "2026-12-17",
         "number": 1308
       },
-      "color": "#63d9ff"
+      "color": "#63d9ff",
+      "debut": "2001-05-18"
     },
     {
       "id": "tatw",
@@ -29,7 +29,6 @@
       "id": "abgt",
       "name": "Group Therapy",
       "host": "Above & Beyond",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,{\"zone\":\"Europe/London\",\"hour\":19}]",
@@ -38,13 +37,13 @@
         "date": "2026-12-18",
         "number": 708
       },
-      "color": "#ac92ff"
+      "color": "#ac92ff",
+      "debut": "2012-11-10"
     },
     {
       "id": "fsoe",
       "name": "Future Sound of Egypt",
       "host": "Aly & Fila",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-23",
       "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":22,\"provisional\":true}]",
@@ -53,23 +52,22 @@
         "date": "2026-12-16",
         "number": 993
       },
-      "color": "#ff8ebf"
+      "color": "#ff8ebf",
+      "debut": "2006-02-28"
     },
     {
       "id": "gdjb",
       "name": "Global DJ Broadcast",
       "host": "Markus Schulz",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,{\"zone\":\"America/New_York\",\"hour\":12}]",
-      "player": true,
       "category": "broadcast",
       "coverage": {
-        "date": "2026-12-17",
-        "number": null
+        "date": "2026-12-17"
       },
-      "color": "#ffae67"
+      "color": "#ffae67",
+      "debut": "2002-03-26"
     },
     {
       "id": "mi",
@@ -84,12 +82,12 @@
       "id": "vonyc",
       "name": "VONYC Sessions",
       "host": "Paul van Dyk",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-27",
       "rule": "[0,{\"zone\":\"Europe/Berlin\",\"hour\":20}]",
       "category": "broadcast",
-      "color": "#ff8383"
+      "color": "#ff8383",
+      "debut": "2006-08-31"
     },
     {
       "id": "cc",
@@ -104,12 +102,12 @@
       "id": "resonation",
       "name": "Resonation Radio",
       "host": "Ferry Corsten",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-23",
       "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":20,\"durationMinutes\":60}]",
       "category": "broadcast",
-      "color": "#70aaff"
+      "color": "#70aaff",
+      "debut": "2020-12-02"
     },
     {
       "id": "cl",
@@ -124,12 +122,12 @@
       "id": "prismatic",
       "name": "PRISMATIC",
       "host": "Tiësto",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
       "category": "podcast",
-      "color": "#82dc64"
+      "color": "#82dc64",
+      "debut": "2026-01-09"
     },
     {
       "id": "si",
@@ -144,12 +142,12 @@
       "id": "ptr",
       "name": "Pure Trance Radio",
       "host": "Solarstone",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
       "category": "podcast",
-      "color": "#40dbc1"
+      "color": "#40dbc1",
+      "debut": "2015-09-04"
     },
     {
       "id": "gep",
@@ -167,31 +165,29 @@
       "category": "archive",
       "debut": "2014-11-22",
       "finale": "2017-03-14",
-      "finalNumber": 120,
       "color": "#dc83ee"
     },
     {
       "id": "perfecto",
       "name": "Planet Perfecto",
       "host": "Paul Oakenfold",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-24",
       "rule": "[4,\"date\"]",
       "category": "podcast",
-      "color": "#d0d967"
+      "color": "#d0d967",
+      "debut": "2010-11-11"
     },
     {
       "id": "sunsets",
       "name": "Sun:Sets",
       "host": "Chicane",
-      "cadence": "Weekly",
       "activatedAt": "2026-12-21T00:55:00.318Z",
       "firstSlot": "2026-12-25",
       "rule": "[5,\"date\"]",
       "category": "podcast",
-      "color": "#ff9473"
+      "color": "#ff9473",
+      "debut": "2013-11-13"
     }
-  ],
-  "checkedAt": "2026-12-26T17:02:23.741Z"
+  ]
 }

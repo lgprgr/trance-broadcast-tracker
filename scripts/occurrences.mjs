@@ -34,12 +34,13 @@ export function prepare(show, archive, now, config = settings) {
   show.category = definition(id).podcast ? "podcast" : "broadcast";
   const history = archive.filter(e => e.show === id);
   if (!show.firstSlot) {
+    show.debut = definition(id).debut;
     show.activatedAt = iso(now);
     show.firstSlot = show.nextEpisode?.date ?? firstDate(id, now);
     show.rule = rule(id);
     if (show.latestEpisode) {
       const { date, number } = show.latestEpisode;
-      show.coverage = { date, number };
+      show.coverage = { date, ...(number != null && { number }) };
       delete show.latestEpisode;
     }
     // Import only already verified announcement evidence. Never use projected
@@ -289,14 +290,12 @@ export function matchItems(show, entries, items, now, report, config = settings)
   return matches;
 }
 
-export function streams(show, entries, now) {
+export function streams(show, entries, now, playerAvailable) {
+  // YouTube links already belong to their matched events.
+  if (!playerAvailable || !sources[show.id].streams.includes("gdjb")) return;
   for (const entry of entries) {
     if (!entry.status || detailLocked(entry, "streams") || !eligible(entry, now)) continue;
-    for (const provider of sources[show.id].streams) {
-      const destination = provider === "gdjb" && show.player ? gdjbPlayer :
-        provider === "youtube" && entry.streams?.youtube && entry.status === "CONFIRMED" ? entry.streams?.youtube : null;
-      if (destination) (entry.streams ??= {})[provider] = destination;
-    }
+    (entry.streams ??= {}).gdjb = gdjbPlayer;
   }
 }
 

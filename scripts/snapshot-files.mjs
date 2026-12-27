@@ -49,7 +49,7 @@ export async function updateSnapshot(directory, collect) {
       }
     }
     await result.report.step("validate", () => {
-      validateSnapshot(decode(candidate), { previous: parseEpisodes(original) });
+      validateSnapshot(decode(candidate), { previous: parseEpisodes(original), scheduleAt: result.report.run.start });
     });
     // The report is promoted last. A saved result is public only if the
     // complete commit actually reaches main. Push and Pages are tracked in CI.

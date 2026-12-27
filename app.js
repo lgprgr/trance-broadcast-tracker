@@ -747,8 +747,7 @@ function recordings(entry, key, links, pattern) {
   const id = "recordings-" + ++recordingMenu;
   return `<button class="audio-link ${key}" type="button" popovertarget="${id}"
     aria-label="${label}">${services[key].icon}</button>
-    <div class="recording-menu" popover id="${id}">
-      <p class="control-label">${label}</p>
+    <div class="recording-menu" popover id="${id}" role="group" aria-label="${label}">
       ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
         aria-label="${escapeHtml(mediaHint(key, subject, { detail: part }))}">${escapeHtml(part)} ↗</a>`).join("")}
     </div>`;
@@ -863,17 +862,17 @@ function episodeButton(entry, showId, id, multipart) {
   const name = SHOWS[showId].dateBased ? showId.toUpperCase() : number ? `${showId.toUpperCase()} ${number}` :
     entry.special || subtitle ? "Special" : showId.toUpperCase();
   const duration = TranceShows.unusualDuration(entry);
-  const status = (entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`) + (duration ? " · " + duration : "");
+  const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
     ${subtitle ? `<small data-tip="${escapeHtml(entry.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
     <time datetime="${entry.date}">${formatDate(entry.date, showId)}</time>
-    <span>${status}</span>`;
+    <span>${status}${duration ? "<br>" + duration : ""}</span>`;
   const fallback = SHOWS[showId].name + " " + (number ?? entry.title ?? name) + (multipart ? " · " + subtitle : "");
   const summary = entry.pending
     ? `<div class="episode-summary pending">${content}</div>`
     : `<button type="button" class="episode-summary" aria-expanded="false"
-        aria-label="${escapeHtml(entry.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}"
+        aria-label="${escapeHtml(entry.title ?? fallback)}, ${formatDate(entry.date, showId)}, ${status}${duration ? ", " + duration : ""}"
         aria-controls="${id}">${content}<i class="episode-expand" aria-hidden="true"></i></button>`;
   return `<div class="episode-cell" data-show="${showId}">${summary}<div class="media-links">${replayLinks(entry, subtitle)}</div></div>`;
 }

@@ -135,7 +135,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
         const row = shows.shows.find(s => s.id === id);
         if (row) row.color = color;
         else if (category === "archive") shows.shows.push(registration);
-        else shows.shows.push({ id, name, host, color, cadence: "Weekly" });
+        else shows.shows.push({ id, name, host, color });
       }
     }
     contexts = shows.shows.filter(show => sources[show.id])
@@ -146,15 +146,19 @@ export async function collect(snapshot, client, report, now, config = settings) 
     videos = await youtube(client, contexts, report, now, config, observed);
     for (const ctx of contexts) {
       const { id } = ctx.show;
-      if (sources[id].details === "gdjb") attach(ctx, await gdjb(client, ctx.show, report), now, report, config);
+      if (sources[id].details === "gdjb") {
+        const events = await gdjb(client, report);
+        ctx.playerAvailable = !!events;
+        if (events) attach(ctx, events, now, report, config);
+      }
       if (sources[id].details === "youtube") attach(ctx, videos.get(id), now, report, config);
       if (sources[id].feed) attach(ctx, await podcast(client, id, report), now, report, config);
       if (sources[id].details === "rss" && videos.has(id)) attach(ctx, videos.get(id), now, report, config);
     }
   });
   await report.step("streams", () => {
-    for (const { show, entries } of contexts) {
-      streams(show, entries, now);
+    for (const { show, entries, playerAvailable } of contexts) {
+      streams(show, entries, now, playerAvailable);
       for (const entry of entries) {
         if (!entry.status || entry.tracklist) continue;
         if (entry.status === "CANCELLED" || TranceSchedule.reference(entry) <= +now || !sources[show.id].streams.length) continue;
@@ -176,7 +180,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
     }
   });
   await report.step("tracklists", async () => {
-    for (const { show, entries, matches } of contexts) {
+    for (const { show, entries, matches, playerAvailable } of contexts) {
       const { id } = show;
       const links = sources[id].index ? await articles(client, id, report) : null;
       for (const e of entries) {
@@ -192,7 +196,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
       else report.resolve("shift/" + id + "/schedule");
       const added = prepare(show, episodes, now, config).added;
       entries.push(...added);
-      streams(show, added, now);
+      streams(show, added, now, playerAvailable);
       for (const r of report.run.recovery.filter(r => r.show === id)) {
         r.unresolved = entries.filter(e => windows(e, now, config).due && !e.tracklist).length;
       }
@@ -212,7 +216,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
   await report.step("youtube-refresh", () => refreshVideos(snapshot, client, report, observed));
   report.changes(before, episodes);
   const changed = original !== JSON.stringify(shows.shows) || report.run.changes.length > 0;
-  if (changed) shows.updatedAt = shows.checkedAt = iso(now);
+  if (changed) shows.updatedAt = iso(now);
   return { changed };
 }
 

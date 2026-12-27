@@ -434,6 +434,47 @@ test("an ended schedule alone cannot establish replay availability", () => {
   assert.equal(videoItem("resonation", raw, later(1)).playable, true);
 });
 
+test("a show can have an extra after activation and before its first regular slot", () => {
+  const { show, entries, accept } = setup("abgt");
+  assert.equal(show.firstSlot, "2026-12-25");
+  accept(event("Group Therapy Extra Special", "2026-12-19T19:00:00Z", "12345678901"),
+    event("Group Therapy Extra Festival", "2026-12-22T19:00:00Z", "12345678902"));
+  assert.deepEqual(entries.filter(e => e.extra).map(e => e.date), ["2026-12-22"]);
+});
+
+test("the roster keeps premiere dates and manual edits do not advance the schedule check", async () => {
+  const { validateSnapshot } = await import("./snapshot.mjs");
+  const { snapshot, run } = fixture();
+  const { previous } = await run(start);
+  const { shows } = snapshot;
+  assert.ok(!("checkedAt" in shows));
+  for (const show of shows.shows) {
+    assert.equal(show.debut, TranceShows.shows[show.id].debut);
+    assert.equal("finale" in show, show.category === "archive");
+    assert.ok(!("cadence" in show || "player" in show || "finalNumber" in show));
+  }
+  shows.updatedAt = iso(later(12));
+  snapshot.monitoring = previous;
+  validateSnapshot(snapshot);
+  assert.throws(() => validateSnapshot(snapshot, { scheduleAt: shows.updatedAt }), /Missing prepared slots/);
+  delete shows.shows.find(s => s.id === "asot").debut;
+  assert.throws(() => validateSnapshot(snapshot), /show debut/);
+});
+
+test("a failed GDJB check preserves existing links without copying them to new slots", async () => {
+  const { snapshot, run } = fixture();
+  const slots = () => snapshot.episodes.filter(e => e.show === "gdjb");
+  const page = url => url.endsWith("/gdjb.html")
+    ? new Response('<p class="gdjb-live-schedule">Global DJ Broadcast</p>') : empty(url);
+  await run(start, page);
+  assert.ok(slots().every(e => e.streams?.gdjb));
+  await run(later(5));
+  assert.ok(slots()[1].streams.gdjb);
+  assert.ok(!slots()[2].streams);
+  await run(later(5), page);
+  assert.ok(slots()[2].streams.gdjb);
+});
+
 test("collection leaves all seven archive registrations alone and rejects invalid rosters", async () => {
   const { validateSnapshot } = await import("./snapshot.mjs");
   const { snapshot, run } = fixture();
@@ -446,7 +487,7 @@ test("collection leaves all seven archive registrations alone and rejects invali
   assert.ok(!snapshot.episodes.some(e => closed.some(s => s.id === e.show)));
   validateSnapshot(snapshot);
   const efl = closed.find(s => s.id === "efl");
-  assert.equal(efl.finalNumber, 120);
+  assert.equal(TranceShows.shows.efl.finalNumber, 120);
   assert.throws(() => validateSnapshot({ ...snapshot,
     episodes: [...snapshot.episodes, { show: "efl", number: 121 }] }), /Beyond finale/);
   efl.firstSlot = "2027-01-01";
@@ -494,9 +535,12 @@ test("GDJB player needs both a live schedule and show identity, never confirms a
     [marker + 'Markus Schulz <audio id="gdjb-audio"></audio>', true],
     [marker, false], ["Global DJ Broadcast", false],
   ]) {
-    const show = { id: "gdjb" }, report = new Monitor({}, start);
-    assert.deepEqual(await gdjb(fakeClient(() => new Response(html)), show, report), []);
-    assert.equal(!!show.player, ok);
+    const { show, entries, report } = setup("gdjb");
+    const events = await gdjb(fakeClient(() => new Response(html)), report);
+    assert.deepEqual(events, ok ? [] : undefined);
+    streams(show, entries, start, !!events);
+    assert.equal(!!entries[0].streams?.gdjb, ok);
+    assert.equal(entries[0].status, "EXPECTED");
     assert.equal(report.failed.size, ok ? 0 : 1);
   }
 });

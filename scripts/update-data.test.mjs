@@ -172,7 +172,7 @@ async function snapshotFixture(t) {
     tracklist: [{ artist: "DJ", title: "First" }] }));
   episodes.push({ ...episodes[3], date: "2025-01-02" });
   for (const e of episodes) e.id = e.show + "-" + e.date;
-  const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes };
+  const snapshot = { shows: { shows, updatedAt }, episodes };
   for (const [name, data] of Object.entries(snapshot)) await save(name, data);
   const read = async name => name === "episodes" ? readEpisodes(directory) : JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
   const run = (time, fetchImpl) => updateData({ directory, fetchImpl, env: {}, apiKey: "fixture", pause: async () => {}, now: new Date("2025-01-" + time + "Z") });

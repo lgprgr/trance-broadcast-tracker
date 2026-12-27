@@ -762,6 +762,16 @@ footer a:hover {
   text-align: right;
 }
 
+@media (min-width: 801px) {
+  .episode-summary span:has(br) {
+    grid-area: 1 / -4 / 3 / -3;
+    align-self: start;
+    line-height: 1.55;
+  }
+
+  .episode-summary:has(br) small { grid-column-end: -4; }
+}
+
 .pending span {
   color: var(--accent);
 }
@@ -1291,9 +1301,18 @@ td:nth-child(2) {
   .service .toggle-face { flex-direction: column; gap: 1px; font-size: 9px; }
   .spotify-settings { width: 18px; }
 }
-.recording-menu p { margin: 0 0 7px; }
-.recording-menu a { display: block; font-size: 13px; padding: 9px; color: var(--accent); }
-.recording-menu a:hover { background: #ffffff12; }
+.recording-menu a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--accent);
+}
+.recording-menu a:is(:hover, :focus-visible) { background: #ffffff12; }
+@media (pointer: coarse) {
+  .recording-menu a { padding: 10px 14px; }
+}
 button.audio-link { padding: 0; cursor: pointer; background: transparent; border: 0; }
 .audio-link.mixcloud { color: #aebeff; }
 .media-links .audio-link .fact-icon { width: 18px; height: 18px; color: inherit; }
@@ -1318,9 +1337,9 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
 }
 
 :is(#spotify-options, .recording-menu) {
-  padding: 12px;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 10px;
   background: #202122;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
 }
@@ -1335,8 +1354,6 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
 }
 
 #spotify-options {
-  padding: 3px;
-  border-radius: 10px;
   background: #1c2023;
   box-shadow: 0 4px 12px #0004;
 }

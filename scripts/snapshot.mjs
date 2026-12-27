@@ -132,9 +132,11 @@ function official(entry) {
     /^https:\/\/[\w./-]+$/.test(url);
 }
 
-export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes },
-    { repairSchedule = false, previous } = {}) {
-  assert.ok(instant(checkedAt) && instant(updatedAt), "Invalid snapshot timestamps");
+export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episodes, monitoring },
+    { repairSchedule = false, previous, scheduleAt = monitoring?.lastSave ?? checkedAt ?? updatedAt } = {}) {
+  // Manual edits change the data version without advancing the collection clock.
+  if (checkedAt != null && monitoring) assert.equal(checkedAt, monitoring.lastSave, "Incorrect published check time");
+  assert.ok(instant(scheduleAt) && instant(updatedAt), "Invalid snapshot timestamps");
   const registry = TranceShows.shows;
   const managed = shows.some(s => s.firstSlot);
   const expected = managed ? Object.keys(registry) : ["asot", "abgt", "fsoe", "gdjb"];
@@ -145,25 +147,24 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
   for (const show of shows) {
     if (!managed) break;
     const def = registry[show.id];
-    assert.ok(validDate(def.debut), "Missing or invalid show debut for " + show.id);
+    assert.ok(validDate(def.debut) && show.debut === def.debut, "Missing or invalid show debut for " + show.id);
     assert.ok(TranceShows.validColor(show.color), "Invalid show color for " + show.id);
     if (def.finale) {
       assert.ok(show.category === "archive" && !sources[show.id] &&
-        show.debut === def.debut && show.finale === def.finale &&
+        show.finale === def.finale &&
         show.name === def.name && show.host === def.host &&
-        Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut", "finale",
-          "finalNumber", "years"].includes(field)), "Invalid archive registration for " + show.id);
-      if (show.finalNumber != null) {
-        assert.ok(positive(show.finalNumber) && episodes.every(e =>
-          e.show !== show.id || e.number == null || e.number <= show.finalNumber), "Beyond finale of " + show.id);
+        Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut", "finale", "years"].includes(field)), "Invalid archive registration for " + show.id);
+      if (def.finalNumber != null) {
+        assert.ok(positive(def.finalNumber) && episodes.every(e =>
+          e.show !== show.id || e.number == null || e.number <= def.finalNumber), "Beyond finale of " + show.id);
       }
       continue;
     }
     assert.equal(show.category, def.podcast ? "podcast" : "broadcast", "Invalid show category");
     assert.ok(instant(show.activatedAt) && validDate(show.firstSlot) && text(show.rule) &&
       sources[show.id], "Invalid managed schedule");
-    assert.ok(!["occurrences", "latestEpisode", "nextEpisode", "announcement", "laterAnnouncements", "pendingBroadcasts"]
-      .some(field => field in show), "Episode stored in show configuration");
+    assert.ok(Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut",
+      "activatedAt", "firstSlot", "rule", "coverage", "years"].includes(field)), "Invalid active registration for " + show.id);
     const entries = episodes.filter(e => e.show === show.id);
     for (const e of entries) {
       if (e.status) checkOccurrence(e);
@@ -179,7 +180,7 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
       }
     }
     const pending = entries.filter(e => e.status && !e.tracklist && !e.extra && e.status !== "CANCELLED" &&
-      TranceSchedule.reference(e) > Date.parse(checkedAt));
+      TranceSchedule.reference(e) > Date.parse(scheduleAt));
     assert.ok(repairSchedule || pending.length >= settings.upcoming || show.rule !== JSON.stringify([
       registry[show.id].weekday(show.firstSlot), registry[show.id].slot ?? "date"]), "Missing prepared slots");
   }

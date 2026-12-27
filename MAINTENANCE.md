@@ -8,13 +8,27 @@ The repository is the database. A fresh clone contains the archive, schedule and
 
 | File under `data/` | Authority |
 | --- | --- |
-| `shows.json` | All 17 shows with ID, name, host, category and hex `color`. Active shows keep their rules, `firstSlot`, `activatedAt` and legacy `coverage`. Closed shows carry `debut` and `finale` without scheduled slots. Electric for Life also has `finalNumber: 120`. |
+| `shows.json` | The [show settings](#show-settings) for all 17 series and the archive version. |
 | `episodes_<id>.json` | One array per [registered show](shows.js), including a plain `[]` for archives awaiting a backfill. Keep each slot, replay, credit, timestamp and flag on the same record throughout its life. |
 | `monitoring.json` | Writer-owned runs, issues, video checkpoints and display digest. Never manufacture a successful check or clear a warning by hand. |
 
 Use the stable lowercase show ID in each filename. For example, all ASOT records belong in [episodes_asot.json](data/episodes_asot.json). The [file helpers](scripts/episode-files.mjs) combine the arrays in registry order for cross-show checks. A missing or unregistered file, a combined archive or a row belonging to another show blocks publication.
 
 Pages derives `episodeDigests` and each show’s `years` from the episode files. Leave both out of the editable roster. A year enters the index once, with the first uncancelled saved tracklist. Upcoming slots, pending lists and empty files contribute no circles. The index keeps disabled shows visible without loading their episodes.
+
+### Show settings
+
+| Field in `shows.json` | How it is maintained |
+| --- | --- |
+| `updatedAt` | Change once when a show setting or any episode changes. The browser and monitor use it to identify the data version. A check with no changes leaves it alone. |
+| `shows[].id`, `name`, `host`, `color`, `category` | Register the permanent file ID, official name, presenter, hex colour and type (broadcast, podcast or archive). |
+| `debut`, `finale` | First air date for every show. Add the last date only for a closed series. Match [shows.js](shows.js), even with no stored episodes. Electric for Life also has a fixed limit of 120 there to reject later numbers with plausible dates. |
+| `rule` | Snapshot of the regular weekday and local clock or date-only release. The writer pauses the show if the schedule in `shows.js` changes unexpectedly. All current schedules advance seven days. |
+| `activatedAt` | When collection began. Exclude older unmatched releases while allowing specials before the first regular slot. |
+| `firstSlot` | First regular date managed by the scheduler. Start here to rebuild missing weeks after an outage. Count moved episodes by their original dates. The 15-day limit applies separately to publisher checks. |
+| `coverage.date`, `coverage.number` | Last historical list before automation for ASOT, ABGT, FSOE and GDJB. Preserve this checkpoint through backfills. ASOT must still include 1308 on 2026-12-17, even as newer lists arrive. GDJB checks consecutive weeks by date alone. |
+
+Pages adds `checkedAt` from `monitoring.json` → `lastSave`. A manual edit cannot advance that clock. Live links belong to episodes under `streams`. A successful GDJB page check can supply a link without confirming a broadcast time.
 
 ### Shared episode format
 
@@ -31,13 +45,34 @@ All shows use the same optional fields. Readers supply `show` from the filename 
 
 This is an excerpt. A completed list also needs credits and citations where known. A scheduled slot can start with only its ID, date, status and expected clock.
 
-- Use `TranceShows.episodeId(show, date, rows)` on creation. The first ID ends with the date. Further entries that day use `-2`, `-3` and so on. Never renumber. A confirmed move changes `date` and keeps the first day in `originalDate`. Remove that optional field if it moves back. The ID stays fixed. Use the local air day or the UTC podcast release day even when exact times are unknown.
-- Only managed slots need `status` (`EXPECTED`, `CONFIRMED` or `CANCELLED`). Compare `expectedStart` with `announcedStart` and `actualStart`. `endsAt` is the announced end. Only `actualStart` and `actualEnd` establish elapsed airtime. Podcasts use `releasedAt`. Derive confirmation from the event, release, feed identity, recording or list. A generated title alone proves nothing.
-- Keep one full `title` with the guest and edition where known. Use the matched official page or feed first, then the official replay, then the generated series and number or day. Fresh YouTube API titles are temporary display data. Preserve the independent title or fallback in the archive. `number` supports matching and coverage. Omit it if unknown. `special` records publisher-identified exceptions, including reviewed historical editions. Length alone never sets it.
-- `streams` holds live destinations, for example `{"youtube":"Phbnp1Z82No"}`. `replays` holds independent provider entries. They may point to the same video. Keep each multipart upload in order with its own URL and optional positive whole `durationSeconds`. A replay can be partial.
-- `tracklistSource` is the designated publisher list. Keep other episode citations in `additionalSources` only when they add something. The site combines those with `resolution.sources` and removes duplicate URLs. An identification source alone cannot document a missing set, air date or episode title. A source link does not imply verification.
-- A `tracklist` is ordered. Each track needs `artist` and `title`. A `feature` applies to one play. Keep a show’s known prefixes in the [credit parsers](scripts/credits.mjs) when parsing requires them. Some publishers use structured headings or bracketed [feature text](scripts/gdjb.mjs) that needs no fixed list. Save only the actual feature on the play. Use `section` on the first track of a named set and `sectionEnd: true` on the last, including one-track sets. Leave both off when the boundary is unknown. The next track is outside that section unless another starts.
-- Review existing `feature` and boundary fields under the usual credit rules. Do not mark a whole series reviewed based on the parser vocabulary or assume that a missing value was checked. See [the backlog](MAIN_UPDATE_WORKFLOW.md#decisions-for-later) for field coverage.
+The writer runs twice daily and prepares two regular slots per active show. It checks for replays and the designated list for 15 days after airing or release. Archived shows use the same format and receive no scheduled imports. Historical corrections are separate. See [the publisher for each show](MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule).
+
+| Episode field | Where it comes from and what happens to it |
+| --- | --- |
+| `id` | `TranceShows.episodeId` assigns show and original day. Same-day additions get `-2`, `-3` and so on. The ID never changes. |
+| `date`, `originalDate` | Start with the scheduled day. Update to the confirmed local air day or UTC podcast day. Keep the original only while different. The displayed day determines the archive year. |
+| `number`, `specialNumber` | The publisher number helps match releases and check gaps. Omit if unknown. A historical identifier like TATW 349.5 is display-only. |
+| `title` | Save one full name from a matched page, feed or reviewed source. Fall back to the series and number or day. A current YouTube title can replace a generic fallback on screen. |
+| `special`, `extra` | Publisher wording, some unnumbered editions or a historical review can identify a special. Extra episodes sit outside the regular schedule. Both skip regular schedule comparisons and relax upper length and track-count warnings. |
+| `status`, `hidden` | Managed slots start as `EXPECTED`. A confirmed event clock gives `CONFIRMED`. Explicit cancellations give `CANCELLED`. Hide unsupported regular slots after 15 days. |
+| `expectedStart`, `announcedStart`, `endsAt` | Original weekly clock, publisher start and optional announced end. The actual start can supply a missing announced start. |
+| `actualStart`, `actualEnd` | The official stream supplies observed times. Only this pair determines unusual airtime below the track count. |
+| `releasedAt`, `guid` | A podcast feed supplies the UTC release instant. The hashed RSS item ID also identifies feed items for broadcasts. A released podcast can retain `EXPECTED`. |
+| `streams.youtube`, `streams.gdjb` | Live video ID or confirmed GDJB player URL for the calendar. The replay may differ. |
+| `replays.youtube` | Store the playable `videoId` and any historical `durationSeconds`. Newly fetched titles and durations expire outside Git. |
+| `replays.podcast` | Validate the feed audio URL and store `url`, hashed `guid` and `durationSeconds`. The GUID associates this file with the feed item. |
+| `replays.mixcloud[]`, `replays.archiveAudio[]`, `replays.soundcloud` | Reviewed archive links. Each ordered part stores `part`, `url` and optional `durationSeconds`. SoundCloud stores only `url`. |
+| `tracklist`, `tracklistSource` | Keep the ordered credits and designated publisher URL. Hold shorter lists and unsafe replacements. Preserve repeats and reviewed fields. |
+| `additionalSources[]` | Store extra episode evidence, such as a missing set or date. Combine with the official URL and track resolution links on screen, removing duplicates. |
+
+| Track field | Where it comes from and what happens to it |
+| --- | --- |
+| `artist`, `title` | Publisher credits, including remix or version. Keep unknowns as ID. These names determine which plays count together. |
+| `feature` | A designation for one play. Some shows need [known prefixes](scripts/credits.mjs). Others provide [structured text](scripts/gdjb.mjs). Missing values alone cannot establish review coverage. |
+| `section`, `sectionEnd` | Publisher headings or reviewed boundaries. Name the first track of a set and mark the last with `sectionEnd: true`. Both can occur on one track. Leave uncertain boundaries unset. |
+| `ytStartSeconds` | Explicit YouTube offset, including zero. The recording refresh updates unambiguous matches. Never estimate or manually verify times. |
+| `resolution` | Keep the prior ID under `original.artist` and `original.title`, supporting `sources[]` and the review time `checkedAt`. Protect the corrected credit. |
+| `manual[]`, `verified[]` | Used on tracks and episodes. Protect edited and accepted fields independently. See [review status](#review-status) and the [coverage backlog](MAIN_UPDATE_WORKFLOW.md#decisions-for-later). |
 
 ## Review status
 
@@ -174,7 +209,7 @@ Check the ASOT article and corresponding official recording first. Compare the d
 
 ## Validate an archive edit
 
-After an approved archive or schedule edit, including a replay-only correction, update `shows.json` in the disposable copy. Keep `checkedAt` unchanged because a manual edit does not check publishers. Run the checks there and again after transferring just the reviewed files.
+After an approved archive or schedule edit, including a replay-only correction, update `shows.json` in the disposable copy. Leave the monitoring report untouched. Run the checks there and again after transferring just the reviewed files.
 
 ```sh
 node --input-type=module <<'JS'

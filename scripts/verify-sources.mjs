@@ -38,10 +38,10 @@ async function sample(id, config) {
     } catch (error) { data.article = reason(error); }
   }
   if (id === "gdjb") {
-    const show = { id }, report = new Monitor({}, new Date());
-    await gdjb(client, show, report);
+    const report = new Monitor({}, new Date());
+    const events = await gdjb(client, report);
     const check = report.run.checks.at(-1);
-    data.player = show.player && !report.failed.size || [check.reason, check.status];
+    data.player = events ? true : [check.reason, check.status];
   }
   console.log(JSON.stringify(data));
 }
