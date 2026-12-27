@@ -22,7 +22,7 @@ Pages derives `episodeDigests` and each show’s `years` from the episode files.
 | --- | --- |
 | `updatedAt` | Change once when a show setting or any episode changes. The browser and monitor use it to identify the data version. A check with no changes leaves it alone. |
 | `shows[].id`, `name`, `host`, `color`, `category` | Register the permanent file ID, official name, presenter, hex colour and type (broadcast, podcast or archive). |
-| `debut`, `finale` | First air date for every show. Add the last date only for a closed series. Match [shows.js](shows.js), even with no stored episodes. Electric for Life also has a fixed limit of 120 there to reject later numbers with plausible dates. |
+| `debut`, `finale` | First air date for every show. Add the last date only for a closed series. Match [shows.js](shows.js), even with no stored episodes. The same date check applies to all series. |
 | `rule` | Snapshot of the regular weekday and local clock or date-only release. The writer pauses the show if the schedule in `shows.js` changes unexpectedly. All current schedules advance seven days. |
 | `activatedAt` | When collection began. Exclude older unmatched releases while allowing specials before the first regular slot. |
 | `firstSlot` | First regular date managed by the scheduler. Start here to rebuild missing weeks after an outage. Count moved episodes by their original dates. The 15-day limit applies separately to publisher checks. |

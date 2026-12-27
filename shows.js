@@ -74,7 +74,7 @@
     },
     efl: {
       name: "Electric for Life", host: "Gareth Emery", column: "emery", logo: "efl.jpg", artistLogo: "emery.png",
-      debut: "2014-11-22", finale: "2017-03-14", finalNumber: 120,
+      debut: "2014-11-22", finale: "2017-03-14",
     },
     perfecto: {
       debut: "2010-11-11",

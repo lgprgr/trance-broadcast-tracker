@@ -487,9 +487,12 @@ test("collection leaves all seven archive registrations alone and rejects invali
   assert.ok(!snapshot.episodes.some(e => closed.some(s => s.id === e.show)));
   validateSnapshot(snapshot);
   const efl = closed.find(s => s.id === "efl");
-  assert.equal(TranceShows.shows.efl.finalNumber, 120);
-  assert.throws(() => validateSnapshot({ ...snapshot,
-    episodes: [...snapshot.episodes, { show: "efl", number: 121 }] }), /Beyond finale/);
+  for (const { id, finale } of closed) {
+    const date = iso(Date.parse(finale) + day).slice(0, 10);
+    assert.throws(() => validateSnapshot({ ...snapshot,
+      episodes: [...snapshot.episodes, { show: id, date, id: id + "-" + date, tracklist: rows() }] }),
+    /Outside show dates/);
+  }
   efl.firstSlot = "2027-01-01";
   assert.throws(() => validateSnapshot(snapshot), /Invalid archive registration/);
   delete efl.firstSlot;

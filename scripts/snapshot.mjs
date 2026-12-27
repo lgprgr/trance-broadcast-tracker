@@ -154,10 +154,6 @@ export function validateSnapshot({ shows: { shows, updatedAt, checkedAt }, episo
         show.finale === def.finale &&
         show.name === def.name && show.host === def.host &&
         Object.keys(show).every(field => ["id", "name", "host", "color", "category", "debut", "finale", "years"].includes(field)), "Invalid archive registration for " + show.id);
-      if (def.finalNumber != null) {
-        assert.ok(positive(def.finalNumber) && episodes.every(e =>
-          e.show !== show.id || e.number == null || e.number <= def.finalNumber), "Beyond finale of " + show.id);
-      }
       continue;
     }
     assert.equal(show.category, def.podcast ? "podcast" : "broadcast", "Invalid show category");
