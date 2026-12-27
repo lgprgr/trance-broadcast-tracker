@@ -138,6 +138,29 @@ test("channel mentions and punctuation allow verification while contact details 
   assert.doesNotMatch(JSON.stringify(display), /@|astateoftrance|example|key=abc/);
 });
 
+test("ASOT suffixes keep editions and cannot bypass title screening or approve the archive", async () => {
+  const suffixes = [" [@astateoftrance]", " [@A State of Trance]", " (@A State of Trance )",
+    " [@astateoftrance  ]", " (@astateoftrance FOREVER Special)",
+    " [@unknown]", " [name@example.org]", " https://example.org [@astateoftrance]",
+    " token [@A State of Trance]", " [@astateoftrance.example]", " (@astateoftrance name@example.org)"];
+  const { run, snapshot } = fixture(suffixes.length);
+  for (const entry of snapshot.episodes) entry.show = "asot";
+  const before = structuredClone(snapshot);
+  const { progress, display, saved } = await run(start, ids => Response.json({ items: ids.map(id => {
+    const item = raw(id);
+    const n = Number(id.slice(3));
+    item.snippet.channelId = sources.asot.channel;
+    item.snippet.title = "A State of Trance Episode " + n + suffixes[n - 1];
+    return item;
+  }) }));
+  assert.equal(progress.verified, 5);
+  assert.equal(progress.rejected, suffixes.length - 5);
+  assert.equal(display.find(row => row.id === video(5)).title, "A State of Trance Episode 5 (FOREVER Special)");
+  assert.doesNotMatch(JSON.stringify(display), /@|example|token|astateoftrance/i);
+  assert.equal(saved.issues.filter(i => i.reason === "title").length, suffixes.length - 5);
+  assert.deepEqual(snapshot, before);
+});
+
 test("missing, private, wrong-channel, mismatched, truncated and malformed responses stay isolated", async () => {
   const { run, snapshot } = fixture(10);
   const before = structuredClone(snapshot);

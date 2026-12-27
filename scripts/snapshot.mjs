@@ -73,6 +73,13 @@ function checkMedia(episode, key) {
     assert.ok(mediaAllowed(episode.show, episode.podcast.url) && /^[a-f0-9]{24}$/.test(episode.podcast.guid) &&
       positive(episode.podcast.durationSeconds), "Invalid podcast for " + key);
   }
+  if ("mixcloudDurations" in episode) {
+    const times = episode.mixcloudDurations;
+    assert.ok(episode.mixcloud && times && typeof times === "object" && !Array.isArray(times) &&
+      Object.keys(times).length === Object.keys(episode.mixcloud).length &&
+      Object.keys(episode.mixcloud).every(part => Object.hasOwn(times, part) && positive(times[part])),
+    "Invalid Mixcloud durations for " + key);
+  }
   if ("soundcloud" in episode) {
     assert.ok(text(episode.soundcloud) && /^https:\/\/soundcloud\.com\/alyandfila\/[\w-]+$/.test(episode.soundcloud),
       "Invalid SoundCloud link for " + key);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 export const details = ["number", "title", "guest", "edition", "special", "date", "status",
   "startsAt", "endsAt", "actualStart", "actualEnd", "releasedAt", "videoId", "streams", "guid",
-  "broadcast", "podcast", "mixcloud", "soundcloud", "archiveAudio", "hidden", "evidence"];
+  "broadcast", "podcast", "mixcloud", "mixcloudDurations", "soundcloud", "archiveAudio", "hidden", "evidence"];
 const scopes = ["episode", "tracklist", "timestamps", ...details];
 const credits = ["artist", "title", "label", "feature", "guest", "section"];
 const trackFields = [...credits, "startSeconds"];

@@ -131,6 +131,8 @@ The [operator view](https://lgprgr.github.io/trance-broadcast-tracker/monitoring
 | --- | --- |
 | Stale check or warning | Compare the latest [Actions run](https://github.com/lgprgr/trance-broadcast-tracker/actions), attempt, commit, monitoring export and Pages verification. A report can lag a failed writer. A collection health failure can coexist with a valid deployment. |
 | Check changed, archive did not | Normal for an unchanged run. Compare the stored slot, source, release boundary, 15-day deadline and item flags. Use a sanitized fixture for changed markup. Preserve the last good data. |
+| Repeated YouTube failures | Group by recording and [reason](MAIN_UPDATE_VERIFICATION.md#diagnose-a-video-refresh-failure). Compare the first report with the archive change. A refresh checkpoint and a permanent review flag answer different questions. |
+| Archive review backlog | [Count populated fields](../MAINTENANCE.md#count-open-fields-across-shows), list missing material separately and inspect [edition and credit differences](../MAINTENANCE.md#compare-editions-and-credits). |
 | Schedule warning | Compare actual and expected times in the show’s zone. Inspect `rule`, `firstSlot` and occupied original dates. Confirm a recurring change with the owner before migrating an anchor. |
 | Missing link or incorrect count | Check enabled services, recording identity, time bounds and host allowlists. Check the original positions in the matching show file and the selected year and shows. |
 | Blank or mixed site | Check the project-relative path, console, HTTP status, cache, staged asset list, per-show digests and manifest version. Retry in a clean tab against the deployed commit. |

@@ -174,6 +174,45 @@ test("2001 includes the pilot, the Friday run and the October move to Thursday",
   assert.equal(asotEpisode(24).tracklist[0].artist, "Sasha");
 });
 
+test("ASOT pilot and early partial replays retain their actual recording boundaries", () => {
+  const pilot = episodes.find(e => e.show === "asot" && e.date === "2001-05-18");
+  assert.deepEqual(pilot.mixcloudDurations, { "Part 1": 2862, "Part 2": 3473 });
+  assert.match(pilot.mixcloud["Part 2"], /episode-0-part-2-/);
+  assert.equal(asotEpisode(1).mixcloudDurations["Partial replay"], 3615);
+  assert.equal(asotEpisode(115).mixcloudDurations["Part 1"], 3473);
+  assert.equal(asotEpisode(1).tracklist[1].artist, "Mutiny");
+  assert.equal(asotEpisode(1).tracklist[1].title, "Secrets (Ian Wilkie's C-Bit Dub)");
+});
+
+test("ASOT supplements keep the radio order, guest transitions and chapter evidence", () => {
+  const opening = asotEpisode(933).tracklist.slice(0, 4);
+  assert.deepEqual(opening.map(t => t.startSeconds), [97, 278, 450, 636]);
+  assert.equal(opening[0].title, "Neptune (Club Mix)");
+  const contest = asotEpisode(1162).tracklist;
+  assert.equal(contest[17].guest, "ATARA");
+  assert.equal(contest[22].guest, "Maciej Celewski");
+  const takeover = asotEpisode(1240).tracklist;
+  assert.equal(takeover.length, 36);
+  assert.equal(takeover[14].startSeconds, 3243);
+  assert.equal(takeover[15].title, "Freezing Point");
+  assert.equal(takeover[15].guest, "Joris Voorn");
+  assert.equal(takeover[8].resolution.original.title, "ID");
+  assert.equal(takeover[8].title, "Jupiter");
+  const yearMix = asotEpisode(1205);
+  assert.match(yearMix.mixcloud["Full episode"], /1206-year-mix-2024/);
+  assert.equal(yearMix.mixcloudDurations["Full episode"], 7255);
+  assert.doesNotMatch(asotEpisode(1206).mixcloud["Full episode"], /year-mix/);
+  const unfiltered = asotEpisode(1262).tracklist;
+  assert.deepEqual(unfiltered.slice(29, 33).map(t => t.title),
+    ["Needed U", "Diskotek", "Plural", "Sonic Samba (Rising Star Remix)"]);
+  assert.equal(unfiltered.filter(t => t.title === "Plural").length, 1);
+  const countdown = asotEpisode(1309);
+  assert.equal(countdown.id, "asot-2026-12-24");
+  assert.equal(countdown.tracklist.length, 51);
+  assert.equal(countdown.tracklist[49].feature, "Tune of the Year");
+  assert.match(countdown.tracklist[50].title, /Christmas Version/);
+});
+
 test("2002–2005 preserve the broadcast breaks and the January 2005 airing of Year Mix 2004", () => {
   checkArchive(2002, 29, null, [], { recordings: 0, skipped: ["2002-06-20", "2002-07-25"] });
   checkArchive(2003, 79, null, [], { recordings: 0, skipped: ["2003-01-09"] });
@@ -192,7 +231,9 @@ test("2006–2009 include the replay, both ASOT 300 dates and the full anniversa
   checkArchive(2007, 282, null, ["2007-05-17"], { recordings: 0 });
   checkArchive(2008, 333, null, [], { recordings: 0 });
   checkArchive(2009, 385, null, [], { recordings: 0 });
-  assert.deepEqual(asotEpisode(282).tracklist, asotEpisode(274).tracklist);
+  // The same programme aired twice. Each airing can have its own review status.
+  const programme = n => asotEpisode(n).tracklist.map(({ verified, ...credit }) => credit);
+  assert.deepEqual(programme(282), programme(274));
   assert.equal(asotEpisode(300).tracklist.length, 39);
   const secondWeek = episodes.find(e => e.show === "asot" && e.date === "2007-05-17");
   assert.equal(secondWeek.tracklist.length, 75);

@@ -36,6 +36,21 @@ Keep [video refresh and expiry](../MAINTENANCE.md#youtube-video-refresh) separat
 
 Before changing collection, attribution or storage, review the [developer policies](https://developers.google.com/youtube/terms/developer-policies), [derived metrics guidance](https://developers.google.com/youtube/terms/derived-metrics-policy) and [branding requirements](https://developers.google.com/youtube/terms/branding-guidelines). Account for permanent Git history, public artifacts, archived evidence and the last static deployment during outages. Browser expiry alone cannot remove a published file. Do not assume automatic compliance.
 
+## Diagnose a video refresh failure
+
+Start with the latest saved writer run and the open `video-refresh` findings. Compare the show, recording reference, reason, observation count and first occurrence with the time of the archive edit. The same issue can appear on several runs. Count distinct recording references. A title failure that predates a backfill cannot have been caused by that edit.
+
+| Finding | Check first |
+| --- | --- |
+| `title` | Reproduce with a sanitized fixture through [videoItem](../scripts/providers.mjs) and the [refresh tests](../scripts/video-refresh.test.mjs). A missing or withheld title fails even when the recording exists. ASOT examples include bracketed channel mentions and a channel name containing spaces. Preserve edition text, reject contact details, URLs and secrets, and keep the general public title filter intact. |
+| `identity` or `conflict` | Check the video ID, channel, episode number and whether the upload is a clip, another part or another edition. Do not relabel a broadcast just to match an upload. |
+| `timestamp` | Inspect the reported positions against the current runtime. A shortened replay can invalidate previously correct starts. Check the exact cut before changing any times. |
+| `missing`, `visibility` or `unavailable` | Check availability and playability. Preserve the original ID for recovery. Confirm missing public details independently. |
+| `length`, `publication` or `layout` | Check the supplied duration, publication time and response shape. Keep source failures separate from per-video rejections. |
+| A short or long recording | Check the edition and runtime. A range warning can coexist with a passing refresh. Accept only the exact evidenced deviation through [review](../MAINTENANCE.md#verify-or-undo-a-warning). |
+
+After a parser correction, test normal and unsafe inputs and let the scheduled writer retry. Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
+
 ## Timeline and artwork
 
 These references establish the displayed ranges and identify the artwork. They are separate from the approved collection sources. Preserve the active shows’ original automation boundaries. A line can extend before the first stored tracklist.

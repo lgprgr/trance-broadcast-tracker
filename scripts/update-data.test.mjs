@@ -300,6 +300,22 @@ test("the snapshot gate accepts breaks, parts and moved broadcasts but rejects g
   }
 });
 
+test("Mixcloud runtimes match the exact replay parts and use positive whole seconds", async t => {
+  const { snapshot } = await snapshotFixture(t);
+  const row = snapshot.episodes[0];
+  const base = "https://www.mixcloud.com/ArminvanBuuren/";
+  row.mixcloudDurations = { "Part 1": 2862, "Part 2": 3473 };
+  assert.throws(() => validateSnapshot(snapshot), /Mixcloud durations/);
+  row.mixcloud = { "Part 1": base + "one/", "Part 2": base + "two/" };
+  row.verified = ["mixcloudDurations"];
+  validateSnapshot(snapshot);
+  for (const invalid of [null, [], {}, { "Part 1": 2862 }, { "Part 1": 2862, "Part 3": 3473 },
+    { ...row.mixcloudDurations, extra: 1 }, ...[0, -1, 0.5, "10"].map(v => ({ "Part 1": v, "Part 2": 3473 }))]) {
+    row.mixcloudDurations = invalid;
+    assert.throws(() => validateSnapshot(snapshot), /Mixcloud durations/);
+  }
+});
+
 test("the pre-push check rejects rewriting a historical list", async t => {
   const { directory, save, snapshot: { episodes } } = await snapshotFixture(t);
   const previous = join(directory, "previous");

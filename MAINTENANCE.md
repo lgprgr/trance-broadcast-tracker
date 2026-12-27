@@ -71,12 +71,74 @@ jq -c --arg show asot --arg year 2026 '
 ' data/episodes_asot.json
 ```
 
+### Count open fields across shows
+
+Run this read-only check from the repository root. Replace `asot` with a show ID. It counts populated reviewable fields on uncancelled records with a saved list. A whole episode approval covers details, a tracklist approval covers credits, and a timestamps approval covers start times. A map or recording object counts once. A manual change alone stays open. Do not count a whole scope again on top of the fields it covers.
+
+```sh
+node --input-type=module - asot <<'JS'
+import { readFileSync } from "node:fs";
+import { details } from "./scripts/review.mjs";
+import { creditFields } from "./scripts/decisions.mjs";
+const show = process.argv[2];
+const rows = JSON.parse(readFileSync("data/episodes_" + show + ".json"));
+const fields = {};
+let lists = 0, episodes = 0, tracks = 0, total = 0;
+function count(entry, item, keys, prefix) {
+  let open = 0;
+  for (const key of keys) {
+    const scope = item === entry ? "episode" : key === "startSeconds" ? "timestamps" : "tracklist";
+    if (item[key] == null || item[key] === "" || entry.verified?.includes(scope) ||
+        item.verified?.includes(key)) continue;
+    const name = prefix + key;
+    fields[name] = (fields[name] ?? 0) + 1;
+    open++;
+  }
+  return open;
+}
+for (const entry of rows) {
+  if (!entry.tracklist || entry.status === "CANCELLED") continue;
+  lists++;
+  let open = count(entry, entry, details, "episode.");
+  for (const track of entry.tracklist) {
+    const n = count(entry, track, creditFields, "track.");
+    if (n) tracks++;
+    open += n;
+  }
+  if (open) episodes++;
+  total += open;
+}
+console.log({ show, lists, episodes, tracks, total, fields });
+JS
+```
+
+Report missing episodes, absent lists, blank credits, missing replays and untimed plays separately. An ID in a saved artist or title is already an open field. A missing timestamp has no saved value to verify. Count zero seconds as a real time. A field count measures remaining review work, not errors. Monitoring groups several fields into one row and can show an edit in both Edits and Verified.
+
+### Compare editions and credits
+
+- Match the broadcast by date, publisher, edition and stable recording ID. Check renamed posts, reused numbers and separately dated parts. Distinguish a radio broadcast from a longer event stream, a rebroadcast, a preview or a guest set. A reliable secondary listing can support an authorized correction without becoming a scheduled source.
+- Compare ordered tracks around each gap. Check the preceding and following credits, handovers and repeats. A count match can hide a missing opener and a duplicated track. Keep countdowns in air order. Confirm a guest boundary separately from the guest’s name. Keep the host’s outro outside a guest set.
+- Check alternate spellings, initials, diacritics, featured artists and remix names against publisher and release credits. Keep aliases and distinct versions when the evidence supports them. A known artist does not identify an unknown mix. Preserve the original credit and sources on ID resolutions.
+- Check the timeline of the linked recording. Re-uploads and shortened editions can shift every chapter. Never copy offsets from a different cut or interpolate a gap. For multipart replays, the optional `mixcloudDurations` map uses the exact keys of `mixcloud` and positive whole seconds per upload. Review links and lengths separately. Partial recordings cannot establish the broadcast length.
+- Before transferring changes, match each previous play to its new position, including shifts after insertions. Check existing citations, resolutions, times and protected fields survived. Review the first open item and representative corrections in the desktop and phone previews. Recount open fields after the repeat import.
+
 ### Listening links and credits
 
 - Check [validation](scripts/snapshot.mjs), [recording tests](scripts/recordings.test.mjs) and the browser’s `replayLinks`, `renderTracklist` and `hasChapter`. Examples include ASOT 1308 for an article, ABGT 708 for explicit seconds and GDJB 2026-12-17 for podcast metadata.
 - A YouTube replay uses `broadcast.videoId`. Check the official channel, edition, length and any split parts. A `podcast` stores the approved enclosure URL, hashed GUID and duration. `mixcloud` and `archiveAudio` map part labels to verified URLs. Keep live players separate. Never store Spotify search URLs.
 - Store supplied `startSeconds` as increasing, nonnegative whole seconds. Zero is valid. Preserve gaps. Check the matching recording and duration. Never transfer offsets across editions or estimate missing times. Historical credits can be useful without a replay.
 - Reuse [credit parsers](scripts/credits.mjs), [GDJB sections](scripts/gdjb.mjs) and [feed parsers](scripts/parsers.mjs) for candidate extraction. [matchMixcloud](scripts/recordings.mjs) mutates a working array of ASOT/ABGT candidates. Inspect every match. Unnumbered Group Therapy specials require independent evidence.
+
+### ASOT review through December 24, 2026
+
+The review from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 covered 1,325 broadcasts including the 15 separately dated continuations. Start from the fields still open in the JSON. The first disputed credit is Moogwai’s “The Labyrinth” at pilot position 12. The cue and archive listings disagree on the part. Episode 1 still has open version credits at positions 9 and 12.
+
+Check the ASOT article and corresponding official recording first. Compare the dated sources in each entry, including CueNation and MiroPPB, for omitted sets, later identifications and guest boundaries. Keep the radio running order. Do not transfer cue times between edits. Verify `startSeconds` against chapters for the exact video ID. Leave times open when the chapter list runs past the recording, the recording is unavailable or a mix cannot be aligned.
+
+- [550](https://www.astateoftrance.com/episode-550/) includes studio takeovers. The London event sets alone do not cover the saved radio sequence. The [secondary listing](https://miroppb.com/ASOT/550) remains in sources. The replay is open.
+- [1205](https://www.astateoftrance.com/listen-now-asot-1205/) is the 2024 Year Mix. The publisher labelled its [Mixcloud upload](https://www.mixcloud.com/ArminvanBuuren/a-state-of-trance-episode-1206-year-mix-2024-armin-van-buuren/) 1206. Keep the separate regular upload with 1206.
+- [1240](https://www.astateoftrance.com/listen-now-a-state-of-joris-voorn/) continues into Joris Voorn’s set. For [1262](https://www.astateoftrance.com/listen-now-asot-1262/), CueNation and the [video chapters](https://www.youtube.com/watch?v=LrLdMMrDjQU) place “Needed U” before “Diskotek” and list “Plural” once. The published extra “5 Steve Allen” row is a duplicate.
+- 1309 uses the [CueNation countdown](https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1309.cue) and [dated archive](https://miroppb.com/ASOT/1309) while the official article is missing. Keep the closing Christmas track. Only one listing includes three personal top fives, so their status as separate plays remains open. Preserve the managed slot and compare any later official list before replacing the assisted order.
 
 ## Validate an archive edit
 
@@ -121,9 +183,13 @@ These are historical sources and exceptions. They do not authorize scheduled fal
 
 ## YouTube video refresh
 
+For permanent archive review, use the [open field count](#count-open-fields-across-shows). For video availability, use the latest saved writer report. Each recording has one checkpoint even if its episode has several links. A successful check advances the checkpoint without granting any archive flags. A reviewed recording still rotates. Changing review flags cannot clear a failed check.
+
 **Last run** counts successful checks from discovery and dedicated requests together. Rechecking the same video does not advance first-pass coverage. Monitoring estimates the remaining scheduled runs from the archive budget after retry slots. It shows the oldest and newest successful check times and the earliest target across all videos. Delayed runs, retries and new arrivals can change the estimate. Once every recording has passed, the panel estimates a rolling cycle. There is no reset.
 
 [Video maintenance](scripts/video-refresh.mjs) reuses discovery results and rotates through known IDs independently of the 15-day list window. The normal budget starts at 50 more IDs per run and scales with inventory. Newest unchecked entries go first, then oldest successes. Overdue entries get priority and retries have separate capacity. A failed check preserves the archive and never advances the success time. A valid but unusual runtime counts as a successful API check with a separate range warning. Repeated missing or private results hide the public YouTube and timestamp links after three observations. Keep the ID for retries. Recovery restores the links. A network error alone never removes a link.
+
+The regular 50-ID budget includes retries, normally up to ten reserved slots while new work remains. Discovery can add more checks. **Remaining** includes both never-attempted IDs and retries with no prior success. Group persistent failures by reason before checking individual episodes. See [refresh diagnostics](docs/MAIN_UPDATE_VERIFICATION.md#diagnose-a-video-refresh-failure).
 
 Publisher articles, feed names, independent guest and edition credits, dates, saved tracklists and timestamps survive video loss. YouTube-only display titles, guest names, editions and runtime may expire. Confirm missing labels independently using the review batch or backfill. The runtime refreshes automatically if the video returns. Never copy the API display file into permanent history.
 

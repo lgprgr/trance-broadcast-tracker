@@ -31,7 +31,12 @@ export function videoItem(id, raw, now) {
       !/^[\w-]{11}$/.test(raw.id) || typeof snippet.title !== "string") return;
   // Official uploads often end in a channel mention. Remove standalone
   // handles and punctuation before screening. Keep email and URL checks.
-  const title = publicTitle(snippet.title
+  // Older ASOT uploads used a bracketed channel name, sometimes with an
+  // edition inside the parentheses. Screen the remaining title as usual.
+  const name = id === "asot" ? snippet.title
+    .replace(/\s+(?:\[\s*@(?:astateoftrance|A State of Trance)\s*\]|\(\s*@A State of Trance\s*\))\s*$/i, "")
+    .replace(/\(\s*@astateoftrance\s+(?=[^()]+\)\s*$)/i, "(") : snippet.title;
+  const title = publicTitle(name
     .replace(/(^|\s)\(\s*@[\p{L}\d_.*-]{1,30}\s*\)/gu, "$1")
     .replace(/(^|\s)@[\p{L}\d_.*-]{0,30}(?=\s|$)/gu, "$1")
     .replace(/\?(?=[!\s)\]]|$)/g, ""));

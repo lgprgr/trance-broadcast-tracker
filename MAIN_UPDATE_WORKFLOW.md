@@ -10,7 +10,7 @@ Version 2.6 · December 26, 2026 · [Previous v2.5](https://github.com/lgprgr/tr
 2. Confirm the publisher, date, episode identity, title and number when available. A generic player provides a link. An individual event can confirm its clock. For podcasts use the feed’s UTC release day. Hold uncertain matches.
 3. Check replays and the one official list from the end of the broadcast or release until **just before 15 elapsed days**. Use actual end, announced end or scheduled duration in that order. Until podcast publication, use midnight UTC following the expected day.
 4. Add a valid official list to that same episode. Show tracklists for listed, uncancelled episodes. Preserve order, repeats, IDs, source URL and explicit seconds including zero and gaps. Hold shorter replacements, lost timestamps and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
-5. Link timed plays only to the corresponding YouTube replay. Podcast audio opens the full recording. Continue [video maintenance](MAINTENANCE.md#youtube-video-refresh) beyond 15 days, keeping refreshed titles and durations outside Git.
+5. Link timed plays only to the corresponding YouTube replay. Podcast audio opens the full recording. Continue [video maintenance](MAINTENANCE.md#youtube-video-refresh) beyond 15 days, keeping refreshed titles and durations outside Git. A passing recheck updates the recording checkpoint. Only a separate [archive review](MAINTENANCE.md#review-status) can accept a stored field.
 6. Save changed show files and update the schedule version. Compare the entire archive against the approved pre-collection files. Test before and after collection and validate the staged episode files before committing. Collection covers all active shows. The browser calculates [annual rankings](MAINTENANCE.md#browser-statistics) for the visitor’s enabled shows. A failed source can leave one episode pending. A failed snapshot check blocks publication.
 7. At staging, derive each show’s recorded years from its uncancelled tracklists. Verify each published file including the local artwork and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
 
@@ -51,7 +51,7 @@ The earlier workflow compared and merged two lists, followed up for 65 days and 
 
 Keep proposals here, separate from approved rules. Discuss them with the owner before implementation.
 
-- Whether to link CueNation, keep it manual or use a separate human or AI comparison.
+- Whether to link CueNation or expand its role beyond explicitly authorized [assisted comparisons](MAINTENANCE.md#compare-editions-and-credits).
 - Missing VONYC credits, the provisional FSOE clock and irregular Pure Trance Radio releases.
 - Whether late releases justify changing the 15-day limit.
 - Discuss any further changes to the review batch before extending it.
