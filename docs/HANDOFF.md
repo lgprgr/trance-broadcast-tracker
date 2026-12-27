@@ -1,5 +1,7 @@
 # Developer handoff
 
+[TBT logic review](TBT_LOGIC_REVIEW.md) compares the current workflow with proposals for uniform episode records and older replay checks. Treat the proposals as open for owner comments.
+
 [Owner preferences](../AGENTS.md) · [Approved workflow](../MAIN_UPDATE_WORKFLOW.md) · [Data and backfills](../MAINTENANCE.md) · [Actions](https://github.com/lgprgr/trance-broadcast-tracker/actions) · [Live site](https://lgprgr.github.io/trance-broadcast-tracker/)
 
 Use Git, Node.js 24 as in CI, Python 3 and `jq`. There is no package install, bundler or separate database. Record the starting commit, affected show and date, expected result and reproduction. Check current behavior before following historical advice.
