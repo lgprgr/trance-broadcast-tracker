@@ -372,7 +372,7 @@ h2 {
     linear-gradient(var(--toward), color-mix(in srgb, var(--accent) 16%, transparent), transparent),
     #1a1c21;
   transform: rotateY(var(--tilt));
-  transition: transform .2s, border-color .2s, box-shadow .2s;
+  transition: transform .2s, scale .2s, border-color .2s, box-shadow .2s;
   font-size: 11px;
   font-weight: 650;
   pointer-events: none;
@@ -406,7 +406,8 @@ h2 {
   background: linear-gradient(var(--toward), #ffffff04, transparent);
 }
 .show-turn:disabled .turn-face svg { background: transparent; color: inherit; }
-.show-turn:enabled:active .turn-face { transform: scale(.96); }
+/* A press can outlast hover. Keep it independent of the resting tilt. */
+.show-turn:enabled:active .turn-face { scale: .96; }
 @media (prefers-reduced-motion: reduce) {
   .turn-face { transition: none; }
 }
@@ -1383,7 +1384,7 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
   white-space: nowrap;
 }
 
-.info-button, .spotify-link, .chapter-link, .info-close {
+.info-button, .spotify-link, .info-close {
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -1448,7 +1449,7 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
 }
 
 @media (pointer: coarse) {
-  .info-button, .spotify-link, .chapter-link, .info-close { width: 44px; height: 44px; }
+  .info-button, .spotify-link, .info-close { width: 44px; height: 44px; }
 }
 
 .spotify-link {
@@ -1456,7 +1457,6 @@ button.audio-link { padding: 0; cursor: pointer; background: transparent; border
   color: #1ed760;
 }
 .show-spotify .spotify-link { display: inline-grid; }
-.chapter-link:is(:hover, :focus-visible) { background: #ff234025; }
 .spotify-link svg {
   width: 14px;
   height: 14px;
@@ -1597,7 +1597,7 @@ b[data-show], footer [data-show],
   margin-left: auto;
 }
 
-.merged-remixes :is(.info-button, .spotify-link, .chapter-link) {
+.merged-remixes :is(.info-button, .spotify-link) {
   width: 24px;
   height: 24px;
 }
@@ -1605,7 +1605,7 @@ b[data-show], footer [data-show],
 .merged-remixes svg { width: 12px; height: 12px; }
 
 @media (pointer: coarse) {
-  .merged-remixes :is(.info-button, .spotify-link, .chapter-link) {
+  .merged-remixes :is(.info-button, .spotify-link) {
     width: 32px;
     height: 32px;
   }

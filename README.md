@@ -6,7 +6,7 @@ Find the next trance radio show, revisit an episode and discover where a song wa
 
 ## Find an episode
 
-1. **Choose a year.** The timeline opens on your current year. If you only follow completed shows, it opens on their latest year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. A line shows when the series ran, including years awaiting backfill. Circles mark years with at least one saved tracklist. A bend connects shows from the same host.
+1. **Choose a year.** The timeline opens on your current year. If you only follow completed shows, it opens on their latest year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. Shows run from oldest to newest. A bend connects each successor to its predecessor, and the pair keeps the original show’s place. Lines cover the full run, including years awaiting backfill. Circles mark years with at least one saved tracklist.
 2. **Choose shows.** All shows start on. Use the logos under **Shows** beside the timeline to choose which shows count everywhere, including first plays and badges. Disabled shows keep their lines and circles in grey. Keep at least one on. The side arrows move between pairs of shows without changing what counts.
 3. **Listen.** Each day lists broadcasts in local time, then podcasts. **Upcoming** marks a future broadcast. **LIVE** follows its scheduled airtime and can differ from actual airtime. **Podcast** shows the expected UTC release date without a start time. Older years show the lineup.
 4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web. Use **Links** to choose which listening links appear. Hover or focus a service to see what it opens. Unavailable services stay grey and remember your choice.
@@ -19,7 +19,7 @@ Six broadcasts and four podcasts are active. The timeline also shows seven compl
 
 Open an episode and select **ⓘ** beside a track for labels, first plays and a Discogs search. For example, open ABGT 708 in 2026 and select a timestamp to hear that track in the replay.
 
-**Annual track rankings** count the selected year across all enabled shows. Select a total to see each episode and track position, or a show’s count for just that series. With remixes combined, “Alchemy” by Above & Beyond feat. Zoe Johnston has 3 plays on ASOT in 2012. Turn on ABGT for 10, then TATW for 15.
+**Annual track rankings** count the selected year across all enabled shows. Use Spotify beside a version to search for it. Select a total to see each episode, track position and available YouTube timestamp, or a show’s count for just that series. With remixes combined, “Alchemy” by Above & Beyond feat. Zoe Johnston has 3 plays on ASOT in 2012. Turn on ABGT for 10, then TATW for 15.
 
 Search by artist, title or version. Longer tables load as you scroll. Search always covers the full filtered year. **Merge remixes** groups versions by artist and base title. **Hide IDs** removes unidentified plays, which otherwise appear separately. **Minimum plays** starts at five or the highest available count if lower. Choose 1 for all plays. The menu stops at 10+, which includes every track with at least ten plays. In merged mode, show counts sit in two columns. Search and minimum plays keep the original ranks. Ties share a place and skip the next place.
 

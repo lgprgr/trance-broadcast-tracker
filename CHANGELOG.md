@@ -4,6 +4,7 @@
 
 ## On main since 20261218.2
 
+- Ordered timeline groups by first premiere, fixed calendar previews staying flat after a press or lost focus, and kept YouTube timestamps in expanded play histories and episode tracklists only.
 - Placed podcasts after the day’s broadcasts and simplified calendar labels to Upcoming, LIVE and Podcast.
 - Extended the timeline to the premieres of VONYC Sessions in 2006, Planet Perfecto in 2010 and Sun:Sets in 2013. Standardized circular show artwork and listening hints across the tracker.
 - Registered all 17 shows in one roster with shared colours and local artwork. Added five closed series without importing episodes. Monitoring shows coverage for all series and checks publishers for the ten active shows.

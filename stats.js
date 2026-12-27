@@ -34,26 +34,6 @@
       /^[\w-]{11}$/.test(video.videoId);
   }
 
-  function chapterKey(track, slot) {
-    return slot ? JSON.stringify([slot.show, slot.date, slot.number, slot.position, slot.id]) : trackKey(track);
-  }
-
-  // One pass per ranking view, independent of the number of songs displayed.
-  function rankingChapters(episodes, year, enabled) {
-    const chapters = new Map();
-    for (const episode of episodes) {
-      if (!episode.tracklist || episode.status === "CANCELLED" || !enabled[episode.show] || !episode.date.startsWith(year) || !episode.broadcast) continue;
-      episode.tracklist.forEach((track, index) => {
-        if (!hasChapter(episode, track)) return;
-        const slot = isIdTrack(track) ? { ...episode, position: index + 1 } : null;
-        const key = chapterKey(track, slot);
-        const previous = chapters.get(key);
-        if (!previous || previous.episode.date < episode.date) chapters.set(key, { episode, track });
-      });
-    }
-    return (artist, title, slot) => chapters.get(chapterKey({ artist, title }, slot));
-  }
-
   function baseTitle(title) {
     let result = String(title).trim();
     let previous;
@@ -278,6 +258,5 @@
     mergeRemixes,
     spotifySearch,
     hasChapter,
-    rankingChapters,
   };
 })(globalThis);

@@ -12,6 +12,14 @@ const episodes = readEpisodes("data").filter(e => e.tracklist && e.status !== "C
 const { updatedAt } = load("shows");
 const tracksFor = year => TranceStats.annual(episodes, String(year));
 
+test("timeline orders show families by first premiere, even without saved episodes", () => {
+  const { ids } = TranceTimeline.archive([], "2026");
+  assert.deepEqual(ids, [
+    "asot", "gdjb", "tatw", "abgt", "fsoe", "gep", "efl", "vonyc",
+    "cl", "prismatic", "cc", "resonation", "mi", "si", "ptr", "perfecto", "sunsets",
+  ]);
+});
+
 test("timeline marks each show once per broadcast year, including both shows at the handover", () => {
   const lastAired = Math.max(...episodes.map(e => Number(e.date.slice(0, 4))));
   const series = load("shows").shows.map(({ id }) => ({
@@ -19,7 +27,7 @@ test("timeline marks each show once per broadcast year, including both shows at 
   }));
   const { ids, years: axis, byYear } = TranceTimeline.archive(series, String(Math.max(lastAired, new Date(updatedAt).getUTCFullYear())));
   assert.equal(axis[0], "2001");
-  assert.deepEqual(ids.slice(0, 3), ["asot", "tatw", "abgt"]);
+  assert.deepEqual(ids, TranceTimeline.archive([], "2026").ids);
   for (const year of new Set(episodes.map(e => e.date.slice(0, 4)))) {
     assert.ok(axis.includes(year));
     const shows = episodes.filter(e => e.date.startsWith(year + "-")).map(e => e.show);
@@ -39,7 +47,7 @@ test("timeline retains disabled shows’ recorded years and rolls forward each J
   const rows = [{ id: "abgt", years }, { id: "efl", years: [] }];
   assert.equal(TranceTimeline.selectable("2026", { efl: true }), false);
   const { ids, years: axis, byYear } = TranceTimeline.archive(rows, "2026");
-  assert.deepEqual(ids, Object.keys(TranceShows.shows));
+  assert.deepEqual(new Set(ids), new Set(Object.keys(TranceShows.shows)));
   assert.deepEqual(byYear.get("2026"), new Set(["abgt"]));
   assert.equal(axis[0], "2001");
   assert.equal(axis.length, 27);
@@ -68,9 +76,9 @@ test("show premieres make empty historical years selectable without creating cov
 
 test("the full roster has local artwork, distinct colours and adjacent host handovers", () => {
   const roster = load("shows").shows;
-  const ids = Object.keys(TranceShows.shows);
+  const { ids } = TranceTimeline.archive([], "2026");
   assert.equal(ids.length, 17);
-  assert.deepEqual(roster.map(s => s.id), ids);
+  assert.deepEqual(roster.map(s => s.id), Object.keys(TranceShows.shows));
   assert.equal(new Set(roster.map(s => s.color.toLowerCase())).size, ids.length);
   for (const { id, name, host, color } of roster) {
     const show = TranceShows.shows[id];

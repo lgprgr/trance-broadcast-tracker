@@ -4,9 +4,22 @@
   const { shows } = root.TranceShows;
   const yearOf = date => date.slice(0, 4);
 
+  // A column takes its place at the first premiere. Keep its successors
+  // directly below it, even when other shows debuted between them.
+  function timelineOrder() {
+    const columns = new Map();
+    const ids = Object.keys(shows).sort((a, b) => shows[a].debut.localeCompare(shows[b].debut));
+    for (const id of ids) {
+      const { column } = shows[id];
+      if (!columns.has(column)) columns.set(column, []);
+      columns.get(column).push(id);
+    }
+    return [...columns.values()].flat();
+  }
+
   function archive(series, current) {
     // Keep every switch reachable even when its show file hasn't been loaded.
-    const ids = Object.keys(shows);
+    const ids = timelineOrder();
     const byYear = new Map();
     for (const { id, years } of series) {
       for (const year of years) {

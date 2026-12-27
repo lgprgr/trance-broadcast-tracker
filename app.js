@@ -389,7 +389,6 @@ const spotifyIcon = `<svg viewBox="0 0 24 24" aria-hidden="true">
     </svg>`;
 
 function spotifyLink(artist, title) {
-  if (TranceStats.isIdTrack({ artist, title }) || TranceStats.isAsotTheme({ title })) return "";
   const label = escapeHtml(mediaHint("spotify", `${artist} – ${title}`));
   const url = TranceStats.spotifySearch(artist, title, state.spotifyMode);
   return `<a class="spotify-link" data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" href="${escapeHtml(url)}" aria-label="${label}"
@@ -397,10 +396,10 @@ function spotifyLink(artist, title) {
     ${spotifyIcon}</a>`;
 }
 
-function trackActions(artist, title, grouped = false, recordLabel = "", chapter) {
-  const spotify = grouped ? "" : spotifyLink(artist, title);
-  const links = spotify + (chapter ? trackTimestamp(chapter.episode, chapter.track, true) : "");
-  if (TranceStats.isAsotTheme({ title }) || (!recordLabel && TranceStats.isIdTrack({ artist, title }))) return links;
+function trackActions(artist, title, grouped = false, recordLabel = "") {
+  const unidentified = TranceStats.isIdTrack({ artist, title });
+  if (TranceStats.isAsotTheme({ title }) || (unidentified && !recordLabel)) return "";
+  const spotify = grouped || unidentified ? "" : spotifyLink(artist, title);
   const label = escapeHtml(`Track information · ${artist} – ${title}`);
   return `<span class="track-actions"><button type="button" class="info-button" popovertarget="track-info"
     data-artist="${escapeHtml(artist)}" data-title="${escapeHtml(title)}" data-grouped="${grouped}"
@@ -408,7 +407,7 @@ function trackActions(artist, title, grouped = false, recordLabel = "", chapter)
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
       <circle cx="8" cy="8" r="6.6"/><path d="M8 7v4" stroke-linecap="round"/>
       <circle cx="8" cy="4.7" r="0.9" fill="currentColor" stroke="none"/>
-    </svg></button>${links}</span>`;
+    </svg></button>${spotify}</span>`;
 }
 
 // Use the same shapes and colours for compact markers and their explanations.
@@ -564,7 +563,7 @@ function setupSpotify() {
   });
 }
 
-function trackTimestamp(episode, track, compact = false) {
+function trackTimestamp(episode, track) {
   if (unavailableVideos.has(episode.broadcast?.videoId) || !TranceStats.hasChapter(episode, track)) return "";
   const seconds = track.startSeconds;
   const video = episode.broadcast;
@@ -574,9 +573,9 @@ function trackTimestamp(episode, track, compact = false) {
   const label = escapeHtml(mediaHint("youtube", episodeLabel(episode), {
     action: "Jump to track", detail: `${track.artist} – ${track.title} · ${time}`,
   }));
-  return `<a class="track-timestamp${compact ? " chapter-link" : ""}" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
+  return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
     target="_blank" rel="noopener noreferrer" aria-label="${label} (opens in a new tab)">
-    ${youtubeIcon(16, 12)}${compact ? "" : time}</a>`;
+    ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
 function trackBadges(track, previous, firstPlay) {
@@ -993,25 +992,24 @@ function toggleHistory(button, track, episodes) {
   button.setAttribute("aria-expanded", "true");
 }
 
-function tableTrack(track, chapterFor) {
+function tableTrack(track) {
   const title = TranceStats.displayTitle(track);
   const suffix = title.trim().slice(track.title.length).trim();
   const credit = suffix
     ? `${escapeHtml(track.title)} <span class="table-version">${escapeHtml(suffix)}</span>`
     : escapeHtml(title);
   const grouped = track.variants?.length > 1;
-  const chapter = grouped ? null : chapterFor(track.artist, title, track.occurrence);
-  return `<span class="table-track">${credit}${trackActions(track.artist, title, grouped, "", chapter)}</span>`;
+  return `<span class="table-track">${credit}${trackActions(track.artist, title, grouped)}</span>`;
 }
 
-function remixFrame(artist, variant, chapterFor) {
+function remixFrame(artist, variant) {
   // The heading already names the song. Keep the complete credit on both actions.
   const title = variant.title.trim();
   const suffix = title.slice(TranceStats.baseTitle(title).length).trim();
   const name = suffix.replace(/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/, "$1$2") || title;
   return `<span>
     <span class="remix-name" data-tip="${escapeHtml(title)}">${escapeHtml(name)}</span>
-    <span class="remix-tools">${trackActions(artist, variant.title, false, "", chapterFor(artist, variant.title))}<b>${variant.plays}</b></span>
+    <span class="remix-tools">${trackActions(artist, variant.title)}<b>${variant.plays}</b></span>
   </span>`;
 }
 
@@ -1065,7 +1063,6 @@ function renderStats(annualTracks, episodes) {
     return;
   }
 
-  const chapterFor = TranceStats.rankingChapters(episodes, state.year, enabled);
   body.onclick = event => {
     const button = event.target.closest("button[data-history]");
     if (button) toggleHistory(button, tracks[button.closest("tr").dataset.index], episodes);
@@ -1075,14 +1072,14 @@ function renderStats(annualTracks, episodes) {
     <tr data-index="${index}">
       <td><span class="track-number">${String(track.rank).padStart(2, "0")}</span></td>
       <td>
-        ${tableTrack(track, chapterFor)}
+        ${tableTrack(track)}
         <span class="table-artist">${escapeHtml(track.artist)}${track.occurrence
           ? ` · <b data-show="${track.occurrence.show}">${track.occurrence.show.toUpperCase()}</b> ${track.occurrence.number ?? (SHOWS[track.occurrence.show].dateBased ? track.occurrence.date : "Special")} · #${track.occurrence.position}`
           : ""}</span>
         ${
           state.mergeRemixes && track.variants?.length > 1
             ? `<span class="merged-remixes">${track.variants
-                .map(variant => remixFrame(track.artist, variant, chapterFor))
+                .map(variant => remixFrame(track.artist, variant))
                 .join("")}</span>`
             : ""
         }
@@ -1385,6 +1382,7 @@ async function boot() {
         if (!button.disabled && event.pointerType === "mouse") button.classList.add("pointer-over");
       };
       button.onpointerleave = button.onpointercancel = resetTilt;
+      window.addEventListener("blur", resetTilt);
       button.onclick = () => {
         resetTilt();
         slide(delta);

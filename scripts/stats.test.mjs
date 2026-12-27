@@ -257,20 +257,26 @@ test("the original version arriving after a remix receives the New version badge
   assert.equal(labels.get(original), "New version");
 });
 
-test("ranking jumps honor the exact version, enabled shows, year and individual IDs", () => {
+test("expanded play histories keep timestamps with the matching recording in both remix modes", () => {
   const song = { artist: "A", title: "Song (Mix)", startSeconds: 0 };
-  const unknown = { artist: "ID", title: "ID", startSeconds: 30 };
-  const first = { date: "2025-01-01", show: "asot", number: 1, tracklist: [song, unknown],
+  const first = { date: "2025-01-01", show: "asot", number: 1, tracklist: [song],
     broadcast: { durationSeconds: 60, videoId: "abcdefghijk" } };
-  const recent = { ...first, number: 2, date: "2025-02-01" };
-  const find = stats.rankingChapters([
-    recent, first, { ...first, date: "2026-01-01" }, { ...first, date: "2025-03-01", show: "abgt" },
-    { ...first, date: "2025-04-01", tracklist: [{ ...song, startSeconds: 60 }] },
-  ], "2025", { asot: true, abgt: false });
-  assert.equal(find("A", song.title).episode, recent);
-  assert.equal(find("A", "Song"), undefined);
-  assert.equal(find("ID", "ID"), undefined);
-  assert.equal(find("ID", "ID", { ...first, position: 2 }).episode, first);
+  const remix = { ...song, title: "Song (Club Remix)", startSeconds: 30 };
+  const second = { date: "2025-02-01", show: "abgt", number: 2, tracklist: [remix],
+    broadcast: { durationSeconds: 90, videoId: "lmnopqrstuv" } };
+  const episodes = [first, second, { ...first, date: "2026-01-01" }];
+  const rows = stats.annual(episodes, "2025");
+  for (const mergeRemixes of [false, true]) {
+    const filtered = stats.applyFilters(rows, { mergeRemixes });
+    assert.equal(filtered.length, mergeRemixes ? 1 : 2);
+    for (const [show, expected] of [["asot", first], ["abgt", second]]) {
+      const row = filtered.find(row => row.perShow[show]);
+      const plays = stats.playHistory(episodes, "2025", row, show);
+      assert.deepEqual(plays, [{ episode: expected, track: expected.tracklist[0], position: 1 }]);
+      assert.ok(stats.hasChapter(plays[0].episode, plays[0].track));
+    }
+  }
+  assert.equal(stats.hasChapter(first, { startSeconds: 60 }), false);
   assert.equal(stats.hasChapter(first, { startSeconds: -1 }), false);
   assert.equal(stats.hasChapter({ broadcast: { ...first.broadcast, videoId: "bad" } }, song), false);
 });
