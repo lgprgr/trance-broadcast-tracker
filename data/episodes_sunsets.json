@@ -1,22 +1,21 @@
 [
   {
-    "show": "sunsets",
     "id": "sunsets-2026-12-25",
-    "originalDate": "2026-12-25",
     "date": "2026-12-25",
     "number": 622,
-    "status": "EXPECTED",
     "title": "Chicane Presents Sun:Sets Vol 622 (Soundtrack Selection Special)",
+    "status": "EXPECTED",
     "special": true,
-    "edition": "Special",
     "guid": "7d24c1c713306344d4ec06d2",
     "releasedAt": "2026-12-25T10:00:00.000Z",
-    "evidence": true,
-    "podcast": {
-      "url": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
-      "guid": "7d24c1c713306344d4ec06d2",
-      "durationSeconds": 3634
+    "replays": {
+      "podcast": {
+        "url": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
+        "guid": "7d24c1c713306344d4ec06d2",
+        "durationSeconds": 3634
+      }
     },
+    "tracklistSource": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets",
     "tracklist": [
       {
         "artist": "Ludwig Gorgansson",
@@ -78,23 +77,16 @@
         "artist": "John Williams",
         "title": "Carol Of The Bells (From Home Alone)"
       }
-    ],
-    "tracklistSource": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ]
   },
   {
-    "show": "sunsets",
     "id": "sunsets-2027-01-01",
-    "originalDate": "2027-01-01",
     "date": "2027-01-01",
-    "number": null,
     "status": "EXPECTED"
   },
   {
-    "show": "sunsets",
     "id": "sunsets-2027-01-08",
-    "originalDate": "2027-01-08",
     "date": "2027-01-08",
-    "number": null,
     "status": "EXPECTED"
   }
 ]

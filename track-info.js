@@ -64,10 +64,6 @@
             byVersion.set(key, item);
           }
           if (date < item.first.date) item.first = episode;
-          if (!future && track.label && (!item.labelDate || date > item.labelDate)) {
-            item.label = track.label;
-            item.labelDate = date;
-          }
           if (seen.has(key)) continue;
           seen.add(key);
           if (annual) {
@@ -135,7 +131,7 @@
   // singles and the table's remix toggle never change a recording's rank.
   function create(episodes, tracks, year, selectedShows) {
     // Keep earlier plays for cross-year streaks and debuts. Later broadcasts
-    // must not change a closed year's final streaks or supply future labels.
+    // must not change a closed year's final streaks.
     function standings(merged) {
       const rows = applyFilters(tracks, { selectedShows, hideIds: true, mergeRemixes: merged });
       return new Map(ranked(rows).map(row => [trackKey(row, merged), row]));
@@ -179,10 +175,6 @@
     }
 
     function describe(track, grouped, episode) {
-      // An ID can have a published label, but never shares history with another ID.
-      if (episode && track.label && isIdTrack(track)) {
-        return { label: track.label, rankings: [], facts: [] };
-      }
       const key = trackKey(track);
       const row = grouped ? groups.get(trackKey(track, true)) : versions.get(key);
       if (!row) return null;
@@ -195,8 +187,7 @@
         " versions · Select a version for its details."]] };
 
       const item = playsByVersion.get(key);
-      const label = track.label || item?.label;
-      if (!item?.debuts) return { label, rankings, summary, facts: [] };
+      if (!item?.debuts) return { rankings, summary, facts: [] };
       const annual = [...item.debuts.values()].sort((a, b) => a.episode.date.localeCompare(b.episode.date));
       const first = annual[0].episode;
       const { streaks, comeback } = item;
@@ -222,7 +213,7 @@
       const number = debut.number ?? debut.specialNumber;
       const broadcast = debut.show.toUpperCase() + (number == null ? "" : " " + number);
       const firstPlay = { date: debut.date, broadcast };
-      return { label, rankings, summary, firstPlay, facts: facts.slice(0, limit) };
+      return { rankings, summary, firstPlay, facts: facts.slice(0, limit) };
     }
     describe.highlights = highlights;
     return describe;

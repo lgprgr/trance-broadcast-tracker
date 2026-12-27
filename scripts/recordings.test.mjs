@@ -19,7 +19,7 @@ test("catalog matches reject each invalid upload even when it is the only candid
   ]) {
     const episode = { show: "asot", number };
     assert.equal(matchMixcloud([episode], "asot", [item]), 0, item.url);
-    assert.equal(episode.mixcloud, undefined, item.url);
+    assert.equal(episode.replays, undefined, item.url);
   }
 });
 
@@ -28,10 +28,10 @@ test("conflicting uploads stay unlinked and a saved recording survives later mat
   const name = "A State of Trance Episode 123";
   const first = upload(name, "a"), other = upload(name, "b");
   assert.equal(matchMixcloud([episode], "asot", [first, other]), 0);
-  assert.equal(episode.mixcloud, undefined);
+  assert.equal(episode.replays, undefined);
   assert.equal(matchMixcloud([episode], "asot", [first]), 1);
   assert.equal(matchMixcloud([episode], "asot", [other]), 0);
-  assert.equal(episode.mixcloud["Full episode"], first.url);
+  assert.equal(episode.replays.mixcloud[0].url, first.url);
 });
 
 test("split shows keep their parts while separate broadcast dates get their own links", () => {
@@ -41,9 +41,9 @@ test("split shows keep their parts while separate broadcast dates get their own 
     upload("A State Of Trance Episode " + n + " – Part " + p, n + "-" + p)));
   assert.equal(matchMixcloud(rows, "asot", [items[0]]), 0);
   assert.equal(matchMixcloud(rows, "asot", items), 3);
-  assert.deepEqual(Object.keys(rows[0].mixcloud), ["Part 1", "Part 2"]);
-  assert.equal(rows[1].mixcloud["Full episode"], items[3].url);
-  assert.equal(rows[2].mixcloud["Full episode"], items[2].url);
+  assert.deepEqual(rows[0].replays.mixcloud.map(r => r.part), ["Part 1", "Part 2"]);
+  assert.equal(rows[1].replays.mixcloud[0].url, items[3].url);
+  assert.equal(rows[2].replays.mixcloud[0].url, items[2].url);
 });
 
 test("offline backfills skip protected episodes and never infer a special from an upload date", () => {
@@ -55,15 +55,15 @@ test("offline backfills skip protected episodes and never infer a special from a
     assert.equal(matchMixcloud([{ ...rows[1], ...fields }], "abgt", [item]), 0);
   }
   assert.equal(matchMixcloud(rows, "abgt", [special, item]), 1);
-  assert.equal(rows[0].mixcloud, undefined);
-  assert.equal(rows[1].mixcloud["Full episode"], item.url);
+  assert.equal(rows[0].replays, undefined);
+  assert.equal(rows[1].replays.mixcloud[0].url, item.url);
 });
 
 test("recordings stay attached to their actual series, episode and part", () => {
   const rows = readEpisodes("data");
   const seen = new Set();
   for (const e of rows) {
-    for (const url of Object.values(e.mixcloud ?? {})) {
+    for (const { url } of e.replays?.mixcloud ?? []) {
       const owners = { asot: ["ArminvanBuuren"], abgt: ["aboveandbeyond"], tatw: ["aboveandbeyond"],
         mi: ["rogershah", "rogershahpresentsmagicisland-m"] };
       assert.ok(owners[e.show]?.some(user => url.startsWith("https://www.mixcloud.com/" + user + "/")), url);
@@ -74,7 +74,7 @@ test("recordings stay attached to their actual series, episode and part", () => 
       seen.add(url);
     }
     if (e.show !== "tatw" || !e.number) continue;
-    const parts = Object.entries(e.archiveAudio);
+    const parts = e.replays.archiveAudio.map(r => [r.part, r.url]);
     assert.equal(parts.length, ({ 26: 2, 301: 6, 350: 5, 400: 5, 450: 5 })[e.number] ?? 1);
     for (const [i, [name, url]] of parts.entries()) {
       const part = parts.length === 1 ? "" : "." + (i + 1);

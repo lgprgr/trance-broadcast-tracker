@@ -45,7 +45,7 @@
 
   function broadcastEnd(start, announcement, id) {
     const end = Date.parse(announcement?.endsAt);
-    const duration = definition(id)?.slot?.durationMinutes ?? 120;
+    const duration = TranceShows.normalMinutes(id);
     return end > start && end <= start + day ? end : start + duration * 60000;
   }
 
@@ -62,9 +62,9 @@
     const regular = regularStart(show.id, date);
     // A moved broadcast replaces its nearest weekly slot. Keep subsequent
     // projections on their normal weekday, even after an off-day special.
-    const matches = item => Math.abs(Date.parse(item?.startsAt) - regular) < week / 2;
+    const matches = item => Math.abs(Date.parse(item?.announcedStart) - regular) < week / 2;
     const announcement = broadcasts(show).find(matches);
-    const start = announcement ? Date.parse(announcement.startsAt) : regular;
+    const start = announcement ? Date.parse(announcement.announcedStart) : regular;
     const end = broadcastEnd(start, announcement, show.id);
     return { start, end, announcement, live: now >= start && now < end, finished: now >= end };
   }
@@ -73,7 +73,7 @@
     if (definition(entry.show).podcast) {
       return entry.releasedAt ? Date.parse(entry.releasedAt) : Date.parse(entry.date) + day;
     }
-    const start = entry.startsAt || entry.expectedStart ? Date.parse(entry.startsAt ?? entry.expectedStart) :
+    const start = entry.announcedStart || entry.expectedStart ? Date.parse(entry.announcedStart ?? entry.expectedStart) :
       entry.date && !entry.extra ? regularStart(entry.show, entry.date) : NaN;
     return entry.actualEnd ? Date.parse(entry.actualEnd) : broadcastEnd(start, entry, entry.show);
   }
@@ -97,14 +97,14 @@
         continue;
       }
       const podcast = !!definition(show.id).podcast;
-      const start = podcast ? Date.parse(entry.date) : Date.parse(entry.startsAt ?? entry.expectedStart);
+      const start = podcast ? Date.parse(entry.date) : Date.parse(entry.announcedStart ?? entry.expectedStart);
       if (!Number.isFinite(start)) continue;
       upcoming.push({ ...cardTiming(start, now, zone, podcast), start, end, podcast,
         live: !podcast && now >= start,
         streams: entry.streams, title: entry.title,
         announcement: entry.status === "CONFIRMED" ? {
           title: entry.title ?? definition(show.id).name + (entry.number ? " " + entry.number : ""),
-          videoId: entry.videoId } : null });
+          videoId: entry.streams?.youtube } : null });
     }
     return { pending, upcoming: upcoming.sort((a, b) => a.start - b.start)[0] ?? null };
   }
@@ -119,12 +119,12 @@
     // blocked imports. Never invent later numbers by counting elapsed weeks.
     const dates = new Set([next.date]);
     for (const item of broadcasts(show)) {
-      const start = Date.parse(item.startsAt);
+      const start = Date.parse(item.announcedStart);
       if (item.specialTitle && now >= broadcastEnd(start, item, show.id)) {
         pending.push({ show: show.id, number: null, title: item.specialTitle,
-          date: broadcastDate(show.id, start), broadcast: item, pending: true });
+          date: broadcastDate(show.id, start), streams: { youtube: item.videoId }, pending: true });
       }
-      const n = Math.round((Date.parse(item.startsAt) - regularStart(show.id, next.date)) / week);
+      const n = Math.round((Date.parse(item.announcedStart) - regularStart(show.id, next.date)) / week);
       if (n >= 0) dates.add(new Date(first + n * week).toISOString().slice(0, 10));
     }
     for (const date of dates) {
@@ -136,8 +136,8 @@
       }
       const number = announcement?.number ?? (date === next.date ? next.number : null);
       if (!number || number < next.number || pending.some(row => row.number === number)) continue;
-      const broadcast = (number === next.number && next.broadcast) || announcement;
-      pending.push({ show: show.id, number, date: broadcastDate(show.id, start), broadcast, pending: true });
+      pending.push({ show: show.id, number, date: broadcastDate(show.id, start), pending: true,
+        ...(announcement && { title: announcement.title, streams: { youtube: announcement.videoId } }) });
     }
     const index = Math.max(0, Math.floor((now - first) / week) - 1);
     for (let i = index; i <= index + 3; i++) {
@@ -161,7 +161,7 @@
   function calendarShows(shows, episodes) {
     const pending = new Map(shows.map(s => [s.id, []]));
     for (const entry of episodes) {
-      if (entry.id && !entry.tracklist) pending.get(entry.show)?.push(entry);
+      if (entry.status && !entry.tracklist) pending.get(entry.show)?.push(entry);
     }
     return shows.map(show => ({ ...show, occurrences: pending.get(show.id) }));
   }

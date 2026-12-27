@@ -70,33 +70,33 @@ test("a checked finding reopens on changed evidence, escalation or recurrence af
 });
 
 test("only an unavailable recording can offer blank independent details, validated as one batch", () => {
-  const entry = { show: "abgt", number: 8, broadcast: { videoId }, guest: "Saved", date: "2012-12-29" };
+  const entry = { id: "abgt-2012-12-29", show: "abgt", number: 8, replays: { youtube: { videoId } }, date: "2012-12-29" };
   const report = new Monitor({}, now);
   report.issue("video-refresh", "abgt", "youtube-refresh", entry, { reason: "missing", ref }, true);
   const snapshot = { episodes: [entry], monitoring: report.finish("saved") };
   const issue = snapshot.monitoring.issues[0];
   const presentation = { ...issue };
   choices(entry, presentation);
-  assert.deepEqual(presentation.missing, ["title", "edition"]);
-  for (const other of [{ reason: "timestamp" }, { ref: digest("replacement") }, { code: "source" }]) {
+  assert.deepEqual(presentation.missing, ["title"]);
+  for (const other of [{ reason: "conflict" }, { ref: digest("replacement") }, { code: "source" }]) {
     const stale = { ...issue, ...other };
     choices(entry, stale);
     assert.deepEqual(stale.missing, []);
   }
-  const save = (field, value) => ["save", "abgt-8", field, presentation.stamp, value];
+  const save = (field, value) => ["save", "abgt-2012-12-29", field, presentation.stamp, value];
   const title = save("title", "Documented show name");
-  for (const bad of [save("guest", "Different"), save("number", "12"), save("edition", " "),
-    save("edition", "<script>"), save("edition", "https://example.org"), save("edition", "a\nb")]) {
+  for (const bad of [save("artist", "Different"), save("number", "12"), save("title", " "),
+    save("title", "<script>"), save("title", "https://example.org"), save("title", "a\nb")]) {
     assert.throws(() => reviewed(snapshot, title, bad));
     assert.ok(!entry.title && !entry.manual);
   }
-  reviewed(snapshot, title, save("edition", "Special"), ["verify", "abgt-8", "guest", presentation.record]);
-  assert.deepEqual(entry.manual, ["title", "edition"]);
-  assert.deepEqual(entry.verified, ["guest"]);
-  assert.equal(entry.guest, "Saved");
+  reviewed(snapshot, title, ["verify", "abgt-2012-12-29", "date", presentation.record]);
+  assert.deepEqual(entry.manual, ["title"]);
+  assert.deepEqual(entry.verified, ["date"]);
+  assert.equal(entry.date, "2012-12-29");
   assert.equal(issue.level, "maintenance");
   assert.throws(() => reviewed(snapshot, title));
-  reviewed(snapshot, ["undo", "abgt-8", "guest", recordStamp(entry)]);
+  reviewed(snapshot, ["undo", "abgt-2012-12-29", "date", recordStamp(entry)]);
   assert.equal(entry.verified, undefined);
   assert.equal(entry.title, "Documented show name");
   assert.equal(reviews([entry]).edits.length, 1);
@@ -106,7 +106,7 @@ test("a documented ID stays separate from alerts and unrelated official correcti
   const url = sources.ptr.feed, report = new Monitor({}, now);
   const tracks = Array.from({ length: 20 }, (_, i) => ({ artist: "DJ " + i, title: "Track " + i }));
   tracks[4] = { artist: "ID", title: "ID" };
-  const entry = { show: "ptr", number: 3, date: "2026-12-17", tracklist: structuredClone(tracks), tracklistSource: url };
+  const entry = { id: "ptr-2026-12-17", show: "ptr", number: 3, date: "2026-12-17", tracklist: structuredClone(tracks), tracklistSource: url };
   const resolved = { artist: "Artist", title: "Identified", resolution: {
     original: tracks[4], checkedAt: now.toISOString(), sources: ["https://example.org/evidence"] } };
   entry.tracklist[4] = resolved;
@@ -114,7 +114,7 @@ test("a documented ID stays separate from alerts and unrelated official correcti
   const { edits, verified } = reviews([entry]);
   assert.equal(verified.length, 0);
   assert.equal(edits[0].position, 5);
-  const mark = ["verify", "ptr-3", "track.5.artist", edits[0].record];
+  const mark = ["verify", "ptr-2026-12-17", "track.5.artist", edits[0].record];
   assert.throws(() => reviewed(snapshot, [...mark.slice(0, 3), "stale"]));
   reviewed(snapshot, mark);
   tracks[8].title = "Updated";
@@ -126,7 +126,7 @@ test("a documented ID stays separate from alerts and unrelated official correcti
   const current = reviews([entry]);
   assert.deepEqual(current.verified[0].options, ["artist"]);
   validateReport({ ...report.finish("saved"), edits: current.edits, reviewed: current.verified });
-  reviewed(snapshot, ["undo", "ptr-3", "track.5.artist", current.verified[0].record]);
+  reviewed(snapshot, ["undo", "ptr-2026-12-17", "track.5.artist", current.verified[0].record]);
   assert.deepEqual(entry.tracklist[4].resolution, resolved.resolution);
   saveTracklist(entry, { url, tracks: [...tracks].reverse() }, report);
   assert.equal(report.issues.size, 1);
@@ -134,7 +134,7 @@ test("a documented ID stays separate from alerts and unrelated official correcti
 
 test("a publisher marathon or Top 1000 explains excess length, never a short recording", () => {
   for (const suffix of ["Marathon", "TOP1000"]) {
-    const report = new Monitor({}, now), entry = { show: "asot", number: 10 };
+    const report = new Monitor({}, now), entry = { id: "asot-2001-08-17", show: "asot", number: 10 };
     const { edition } = classify("asot", { title: "A State of Trance 10 " + suffix, provider: "youtube" });
     checkRange(report, entry, "youtube", 4 * 3600, ref);
     assert.equal(report.issues.size, 1);
@@ -146,16 +146,16 @@ test("a publisher marathon or Top 1000 explains excess length, never a short rec
 });
 
 test("a warning can protect one track field, without accepting the warning or locking the list", () => {
-  const entry = { show: "asot", number: 2, tracklist: [{ artist: "Artist", title: "Title", startSeconds: 0 }] };
+  const entry = { id: "asot-2001-06-08", show: "asot", number: 2, tracklist: [{ artist: "Artist", title: "Title", ytStartSeconds: 0 }] };
   const report = new Monitor({}, now);
   checkRange(report, entry, "tracks", 1, ref);
   const snapshot = { episodes: [entry], monitoring: report.finish("saved") };
   const issue = { ...snapshot.monitoring.issues[0] };
   choices(entry, issue);
-  const row = ["verify", issue.episode, "track.1.startSeconds", issue.record];
-  assert.throws(() => reviewed(snapshot, [...row.slice(0, 2), "track.1.guest", issue.record]));
+  const row = ["verify", issue.episode, "track.1.artist", issue.record];
+  assert.throws(() => reviewed(snapshot, [...row.slice(0, 2), "track.1.ytStartSeconds", issue.record]));
   reviewed(snapshot, row);
-  assert.deepEqual(entry.tracklist[0].verified, ["startSeconds"]);
+  assert.deepEqual(entry.tracklist[0].verified, ["artist"]);
   assert.equal(entry.verified, undefined);
   assert.equal(snapshot.monitoring.issues[0].level, "warning");
   assert.throws(() => reviewed(snapshot, [...row.slice(0, 2), "track.1.title", issue.record]));

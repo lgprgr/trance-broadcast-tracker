@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { sources, iso, mediaAllowed } from "./config.mjs";
 import { gdjbEpisode } from "./gdjb.mjs";
-import { cleanHtml, decodeHtml, splitCredit, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./credits.mjs";
+import { sectionBoundaries, cleanHtml, decodeHtml, splitCredit, parseABGTTracklist, parseTracklist, fsoeEpisode } from "./credits.mjs";
 import { SourceError } from "./request.mjs";
 
 export const digest = value => createHash("sha256").update(value).digest("hex").slice(0, 24);
@@ -18,13 +18,13 @@ const clock = /^\[?\(?(?:(?:\d{1,3}:)?\d{1,3}:[0-5]\d)\)?\]?(?:\s+|$)/;
 function untimed(line) {
   const match = line.match(clock);
   if (!match) return { text: line };
-  return { text: line.slice(match[0].length), startSeconds: seconds(match[0].replace(/[^\d:]/g, "")) };
+  return { text: line.slice(match[0].length), ytStartSeconds: seconds(match[0].replace(/[^\d:]/g, "")) };
 }
 function identified(value) {
-  const label = value.match(/\s+\[([^\]]+)\]\s*$/);
-  const pair = splitCredit((label ? value.slice(0, label.index) : value).trim());
+  const suffix = value.match(/\s+\[([^\]]+)\]\s*$/);
+  const pair = splitCredit((suffix ? value.slice(0, suffix.index) : value).trim());
   if (!pair) throw new SourceError("credit");
-  return { ...pair, ...(label && { label: label[1] }) };
+  return pair;
 }
 
 export function checkedList(tracks) {
@@ -35,10 +35,10 @@ export function checkedList(tracks) {
     throw new SourceError("credit");
   }
   let previous = -1;
-  for (const { startSeconds } of tracks) {
-    if (startSeconds == null) continue;
-    if (!Number.isSafeInteger(startSeconds) || startSeconds <= previous) throw new SourceError("duplicate");
-    previous = startSeconds;
+  for (const { ytStartSeconds } of tracks) {
+    if (ytStartSeconds == null) continue;
+    if (!Number.isSafeInteger(ytStartSeconds) || ytStartSeconds <= previous) throw new SourceError("duplicate");
+    previous = ytStartSeconds;
   }
   const half = tracks.length / 2;
   if (Number.isInteger(half) && tracks.slice(0, half).every((t, i) =>
@@ -64,23 +64,27 @@ export function parseNotes(id, raw) {
       sequence = undefined;
       continue;
     }
+    if (/^(?:Above & Beyond|Final 30|End of Guest Mix)\s*:?$/i.test(line)) {
+      guest = sequence = undefined;
+      continue;
+    }
     const before = untimed(line);
     const index = before.text.match(/^(\d{1,3})(?:[.)]\s*|\s+)(?=\S)/);
     const parsed = untimed(index ? before.text.slice(index[0].length).trim() : before.text);
-    const startSeconds = before.startSeconds ?? parsed.startSeconds;
+    const ytStartSeconds = before.ytStartSeconds ?? parsed.ytStartSeconds;
     line = parsed.text.replace(/^\s*[-–—]\s+/, "");
     if (index) {
       if (sequence != null && +index[1] !== sequence + 1) throw new SourceError("numbering");
       sequence = +index[1];
-    } else if (startSeconds == null && !/^[^:]+ [-–—] .+/.test(line)) continue;
-    if (startSeconds != null && startSeconds <= lastTime) throw new SourceError("duplicate");
-    if (startSeconds != null) lastTime = startSeconds;
+    } else if (ytStartSeconds == null && !/^[^:]+ [-–—] .+/.test(line)) continue;
+    if (ytStartSeconds != null && ytStartSeconds <= lastTime) throw new SourceError("duplicate");
+    if (ytStartSeconds != null) lastTime = ytStartSeconds;
     if (/^(?:intro|outro)$/i.test(line)) continue;
-    if (!index && startSeconds == null && /https?:|^follow |subscribe/i.test(line)) continue;
-    tracks.push({ ...identified(line), ...(guest && { guest }), ...(startSeconds != null && { startSeconds }) });
+    if (!index && ytStartSeconds == null && /https?:|^follow |subscribe/i.test(line)) continue;
+    tracks.push({ ...identified(line), ...(guest && { section: "Guest Mix · " + guest }), ...(ytStartSeconds != null && { ytStartSeconds }) });
   }
   if (!tracks.length && !/track\s*list|playlist|^\d+[.:]/im.test(raw)) return;
-  return checkedList(tracks);
+  return checkedList(sectionBoundaries(tracks));
 }
 
 export function numberOf(id, title) {
@@ -144,7 +148,7 @@ export function rssTracks(id, item, info = {}) {
     if (!/tracklist|^\d+\.\s/im.test(text)) return;
     return checkedList(gdjbEpisode(item.date, item.reference, item.title, item.notes).tracklist);
   }
-  return parseNotes(id, item.notes);
+  return parseNotes(id, item.notes)?.map(({ ytStartSeconds, ...credit }) => credit);
 }
 
 export function articleLinks(id, html) {

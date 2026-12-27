@@ -72,12 +72,12 @@ function showLabel(series) {
 }
 const amount = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
 const changes = new Map();
-const names = { episode: "All episode details", date: "Episode date", number: "Episode number", title: "Title", edition: "Edition", special: "Special",
-  guest: "Guest", startsAt: "Announced start", endsAt: "Announced end", actualStart: "Actual start", actualEnd: "Actual end",
-  releasedAt: "Release", broadcast: "YouTube replay", podcast: "Audio replay", tracklist: "Tracklist credits",
-  timestamps: "All timestamps", artist: "Artist", label: "Label", startSeconds: "Timestamp", section: "Section", feature: "Feature" };
-Object.assign(names, { streams: "Live links", videoId: "Video ID", hidden: "Visibility", status: "Confirmation",
-  evidence: "Source confirmed", guid: "Podcast ID", tracklistSource: "Tracklist source", originalDate: "Original date" });
+const names = { episode: "All episode details", date: "Episode date", number: "Episode number", title: "Title", special: "Special",
+  announcedStart: "Announced start", endsAt: "Announced end", actualStart: "Actual start", actualEnd: "Actual end",
+  releasedAt: "Release", youtube: "YouTube replay", podcast: "Audio replay", tracklist: "Tracklist credits",
+  artist: "Artist", sectionEnd: "Section end", section: "Section", feature: "Feature" };
+Object.assign(names, { streams: "Live links", hidden: "Visibility", status: "Confirmation",
+  mixcloud: "Mixcloud", archiveAudio: "Archive audio", soundcloud: "SoundCloud", guid: "Podcast ID", tracklistSource: "Tracklist source", originalDate: "Original date" });
 const human = key => names[key] ?? key;
 const part = (name, ...children) => {
   const el = node(name);
@@ -156,18 +156,18 @@ const detail = title => part("details", node("summary", title));
 function fieldValue(row, name) {
   if (name === "episode") return "All details and replays";
   if (name === "tracklist") return amount(row.tracklist.length, "track");
-  if (name === "timestamps") return amount(row.tracklist.filter(t => t.startSeconds != null).length, "time");
-  if (name === "broadcast") return row.broadcast.videoId;
-  if (name === "podcast") return new URL(row.podcast.url).hostname;
-  if (name === "startSeconds") return row.startSeconds + " seconds";
-  if (["releasedAt","startsAt","endsAt","actualStart","actualEnd"].includes(name)) return time(row[name]);
+  if (name === "youtube") return row.replays.youtube.videoId;
+  if (name === "streams") return Object.values(row.streams).join(", ");
+  if (Array.isArray(row.replays?.[name])) return row.replays[name].map(r => r.part).join(", ");
+  if (row.replays?.[name]) return new URL(row.replays[name].url).hostname;
+  if (["releasedAt","announcedStart","endsAt","actualStart","actualEnd"].includes(name)) return time(row[name]);
   return String(row[name]);
 }
 async function episodeIndex(id) {
   if (!archives.has(id)) {
     const url = "./data/" + TranceShows.episodeFile(id) + "?v=" + encodeURIComponent(data.record);
     archives.set(id, get(url).then(rows => new Map(TranceShows.checkedEpisodes(id, rows)
-      .map(e => [e.id ?? e.show + "-" + (e.number ?? e.date), e]))));
+      .map(e => [e.id, e]))));
   }
   return archives.get(id);
 }
@@ -208,14 +208,14 @@ async function savedFields(target, i) {
       const affected = new Set(i.code === "source" ? [] : i.positions);
       const focus = detail("Affected tracks · " + affected.size);
       const selected = node("ol"), order = node("ol");
-      const list = detail(affected.size ? "Other credits and timestamps" :
-        "Inspect " + amount(entry.tracklist.length, "credit") + " and timestamps");
+      const list = detail(affected.size ? "Other credits" :
+        "Inspect " + amount(entry.tracklist.length, "credit"));
       if (entry.tracklistSource) list.append(sourceLink(
         entry.tracklistSource.endsWith(".xml") ? published(entry.show)?.officialLink : entry.tracklistSource,
         "Open tracklist source ↗"));
       for (const [index, track] of entry.tracklist.entries()) {
         const title = track.artist + " – " + track.title +
-          (track.startSeconds != null ? " · " + track.startSeconds + "s" : "");
+          (track.ytStartSeconds != null ? " · " + track.ytStartSeconds + "s" : "");
         const row = detail(title);
         const options = data.creditFields.filter(k => track[k] != null && track[k] !== "");
         row.ontoggle = () => {
@@ -279,7 +279,7 @@ function controls(box, i) {
     fields.ontoggle = () => {
       if (fields.open && !target.childElementCount) savedFields(target, i);
     };
-    if (!i.code || i.code === "protected" || i.reason === "timestamp") fields.open = true;
+    if (!i.code || i.code === "protected") fields.open = true;
     box.append(fields);
   }
 }
@@ -516,7 +516,7 @@ const reasons = {
   "no-identity": "No number or named special", "no-slot": "No matching slot", competing: "Competing matches",
   date: "Dates disagree", number: "Number conflicts with recording", missing: "Video missing",
   visibility: "Video is private or hidden", unavailable: "Video cannot play", title: "Title unavailable",
-  length: "Runtime unavailable", publication: "No publication date", timestamp: "Timestamp beyond recording",
+  length: "Runtime unavailable", publication: "No publication date",
 };
 function describe(i) {
   const issue = (title, actual, expected, action) => ({ title, actual, expected, action });
@@ -537,7 +537,6 @@ function describe(i) {
     case "source": {
       if (i.operation === "gdjb-player" && i.reason === "layout")
         return issue("Live schedule unreadable", i.status ? "Page opened · HTTP " + i.status : "Format not recognized", "Recognizable live schedule", "Check the player layout. The podcast is checked separately.");
-      if (i.reason === "timestamp") return issue("Publisher timestamps", why, "Before the recording ends", "Check the indicated publisher positions against the replay.");
       if (i.notesNumber) return issue("Episode numbers differ", "Tracklist #" + i.notesNumber,
         i.number ? "Episode #" + i.number : "Matching number", "Compare the published episode and its notes.");
       return issue(operation(i.operation), [why, i.status && "HTTP " + i.status].filter(Boolean).join(" · ") || "Unavailable",
@@ -617,7 +616,7 @@ function ticketCells(i) {
     const video = data.videos.get(i.videoId);
     const hint = i.videoId && i.code === "ambiguous" ?
       sourceLink("https://www.youtube.com/watch?v=" + i.videoId, "Video " + i.videoId + " ↗") : i.reason === "long" ?
-      video?.edition ?? video?.title?.match(/\b(?:marathon|top\s*\d+)\b/i)?.[0] : null;
+      video?.title?.match(/\b(?:marathon|top\s*\d+)\b/i)?.[0] : null;
     return [subject, stack(node("span",info.title,style), category(i) + (i.level === "maintenance" ? " · Error" : "")),
       stack(info.actual,hint), info.expected, time(i.first,true), stack(time(i.last,true),amount(i.count,"observation"))];
   }
@@ -712,11 +711,11 @@ function reference() {
           "Compare the recording or tracklist. Acceptance is saved under verified.",
           stack("YouTube runtime · temporary","Podcast · podcast.durationSeconds")],
         ["Limits","Schedule drift in " + l.consecutive + " consecutive shows or " + l.misses + " of " + l.sampleSize + ".",
-          "Check the fixed slot against announced and actual times.","Episode · startsAt, endsAt, actualStart, actualEnd, releasedAt"],
+          "Check the fixed slot against announced and actual times.","Episode · announcedStart, endsAt, actualStart, actualEnd, releasedAt"],
         ["Sources","Publisher unreadable or replay unavailable. Repeated failures escalate after " + l.failures + " checks.",
           "Try the publisher link. Keep saved data.","Monitoring · issues"],
-        ["Matching","Conflicting identity, order, timestamps or protected fields.",
-          "Compare the episode or credit. Check the track’s startSeconds.","Episode or track · verified"],
+        ["Matching","Conflicting identity, order or protected fields.",
+          "Compare the episode or credit. Check the track’s ytStartSeconds.","Episode or track · verified"],
         ["Missing","Unconfirmed after a day or missing credits after " + l.collectionDays + " days.",
           "Check for a delay, then backfill if needed.","Episode · date, tracklist, tracklistSource"],
         ["System","Missed runs, overdue API checks, validation or deployment failures.",

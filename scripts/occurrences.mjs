@@ -1,18 +1,25 @@
 import { sources, day, iso, dateOf, addDays, settings, windows, gdjbPlayer } from "./config.mjs";
-import { numberOf, digest } from "./parsers.mjs";
+import { numberOf } from "./parsers.mjs";
 import "../stats.js";
-import { details, detailLocked } from "./review.mjs";
+import { details, detailLocked, detail, providers } from "./review.mjs";
 import { isDeepStrictEqual } from "node:util";
 
 const definition = id => TranceShows.shows[id];
 const { reference, regularStart, broadcastDate, broadcasts } = TranceSchedule;
 const eligible = (entry, now) => entry.status !== "CANCELLED" && reference(entry) > +now;
-export const key = e => e.id ?? e.show + "-" + (e.number ?? e.date);
+export const key = e => e.id;
 const rule = id => JSON.stringify([definition(id).weekday("9999-12-31"), definition(id).slot ?? "date"]);
 const episode = (show, date) => ({
-  show, id: show + "-" + date, originalDate: date, date, number: null, status: "EXPECTED",
+  show, id: show + "-" + date, date, status: "EXPECTED",
   ...(!definition(show).podcast && { expectedStart: iso(regularStart(show, date)) }),
 });
+
+function move(entry, date) {
+  const original = entry.originalDate ?? entry.date;
+  if (original && original !== date) entry.originalDate = original;
+  else delete entry.originalDate;
+  entry.date = date;
+}
 
 function firstDate(id, now) {
   let date = definition(id).podcast ? dateOf(now) : broadcastDate(id, +now);
@@ -39,19 +46,20 @@ export function prepare(show, archive, now, config = settings) {
     // sequence numbers as episode identities.
     for (const event of broadcasts(show)) {
       const original = addDays(show.firstSlot,
-        Math.round((Date.parse(event.startsAt) - regularStart(id, show.firstSlot)) / (7 * day)) * 7);
-      if (history.some(e => e.broadcast?.videoId === event.videoId)) continue;
+        Math.round((Date.parse(event.announcedStart) - regularStart(id, show.firstSlot)) / (7 * day)) * 7);
+      if (history.some(e => e.replays?.youtube?.videoId === event.videoId)) continue;
       const entry = episode(id, original);
       if (history.some(e => e.id === entry.id)) {
-        delete entry.originalDate;
         delete entry.expectedStart;
-        entry.id = id + "-extra-" + digest(event.videoId);
+        entry.date = broadcastDate(id, Date.parse(event.announcedStart));
+        entry.id = TranceShows.episodeId(id, entry.date, history);
         entry.extra = true;
       }
       Object.assign(entry, { status: "CONFIRMED", title: event.specialTitle ?? event.title,
-        date: broadcastDate(id, Date.parse(event.startsAt)), number: event.number ?? null,
-        startsAt: event.startsAt, videoId: event.videoId, ...(event.specialTitle && { special: true }),
+        ...(event.number && { number: event.number }),
+        announcedStart: event.announcedStart, ...(event.specialTitle && { special: true }),
         ...(event.endsAt && { endsAt: event.endsAt }), streams: { youtube: event.videoId } });
+      move(entry, broadcastDate(id, Date.parse(event.announcedStart)));
       archive.push(entry);
       history.push(entry);
     }
@@ -68,6 +76,8 @@ export function prepare(show, archive, now, config = settings) {
     let entry = occupied.get(date);
     if (!entry) {
       entry = episode(id, date);
+      entry.id = TranceShows.episodeId(id, date, history);
+      history.push(entry);
       added.push(entry);
       archive.push(entry);
     }
@@ -95,7 +105,6 @@ export function classify(id, item) {
   const cancelled = /\b(?:cancelled|canceled|not airing)\b/i.test(title);
   if (!number && !edition && id !== "gdjb" && !cancelled && !dedicated) return { ambiguous: true };
   return { number, special: !!edition || !number && id !== "gdjb", edition,
-    guest: title.match(/\b(?:guest mix by|guest[: ]+|with Above & Beyond and)\s*([^|()[\]]{2,80})/i)?.[1].trim(),
     extra: /\b(?:bonus|extra|additional)\b/i.test(title), cancelled };
 }
 
@@ -118,11 +127,11 @@ function plan(show, entries, item, now, config, display) {
   if (podcast && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10)) return;
   const live = !podcast && item.provider === sources[id].details;
   const direct = entries.find(e => item.provider === "youtube" ?
-    item.external === e.videoId || item.external === e.broadcast?.videoId :
-    item.provider === "rss" && (item.external === e.guid || item.external === e.podcast?.guid ||
-      id === "gdjb" && item.reference !== sources.gdjb.feed && e.sources?.includes(item.reference)));
+    item.external === e.streams?.youtube || item.external === e.replays?.youtube?.videoId :
+    item.provider === "rss" && (item.external === e.guid || item.external === e.replays?.podcast?.guid ||
+      id === "gdjb" && item.reference !== sources.gdjb.feed && (e.tracklistSource === item.reference || e.additionalSources?.includes(item.reference))));
   const numbered = info.number && entries.find(e => e.number === info.number && e.status !== "CANCELLED");
-  const titleOf = e => detailLocked(e, "title") ? e.title : display?.get(e.videoId)?.title ?? e.title;
+  const titleOf = e => detailLocked(e, "title") ? e.title : display?.get(e.streams?.youtube)?.title ?? e.title;
   const named = info.special && entries.find(e => e.special && titleOf(e) &&
     TranceStats.normalize(titleOf(e)) === TranceStats.normalize(item.title) &&
     (!date || !e.date || Math.abs(Date.parse(date) - Date.parse(e.date)) <= 7 * day));
@@ -134,7 +143,7 @@ function plan(show, entries, item, now, config, display) {
   if (entry?.status === "CANCELLED") return;
   if (!entry && !date && item.published && Date.parse(item.published) < Date.parse(show.activatedAt)) return;
   if (!entry && date && date < show.firstSlot && date < show.activatedAt.slice(0, 10) &&
-      !entries.some(e => e.date === date && !e.id)) return;
+      !entries.some(e => e.date === date && !e.status)) return;
   if (!entry && date && Date.parse(date) < +now - (config.collectionDays + 1) * day) return;
   if (info.ambiguous && !direct) return ambiguous([entry, numbered].filter(Boolean), "no-identity");
   if (entry && numbered && entry !== numbered) return ambiguous([entry, numbered], "number");
@@ -153,10 +162,9 @@ function plan(show, entries, item, now, config, display) {
     if (!info.special || !podcast && !live && item.provider !== "rss") return ambiguous([], "no-slot");
     if (item.published && Date.parse(item.published) < Date.parse(show.activatedAt) && !item.scheduled &&
         (!date || date < show.firstSlot)) return;
-    entry = { id: id + "-extra-" + digest(item.external), show: id, extra: true,
-      status: "EXPECTED", number: null, special: true, ...(date && { date }) };
-    // An upload date alone never establishes when an extra broadcast aired.
-    if (!podcast && !item.scheduled && !item.actualStart) delete entry.date;
+    if (!date || !podcast && !item.scheduled && !item.actualStart) return ambiguous([], "no-slot");
+    entry = { id: TranceShows.episodeId(id, date, entries), show: id, extra: true,
+      status: "EXPECTED", special: true, date };
   }
   const w = windows(entry, now, config);
   if (w.due && !w.open) return;
@@ -167,11 +175,11 @@ function plan(show, entries, item, now, config, display) {
   if (!direct && !numbered && !named && entry.date && date && !podcast && item.provider === "youtube" &&
       !item.scheduled && !item.actualStart && entry.date !== date) return ambiguous([entry]);
   if (item.provider === "rss") {
-    const verified = entry.guid ?? entry.podcast?.guid;
-    const post = id === "gdjb" && entry.sources?.find(u => u.startsWith("https://gdjb.podbean.com/e/"));
+    const verified = entry.guid ?? entry.replays?.podcast?.guid;
+    const post = id === "gdjb" && [entry.tracklistSource, ...entry.additionalSources ?? []].find(u => u?.startsWith("https://gdjb.podbean.com/e/"));
     if (verified && item.external !== verified || post && item.reference !== post) return ambiguous([entry]);
   }
-  if (!direct && entry.videoId && item.provider === "youtube" && !numbered && !named) return ambiguous([entry]);
+  if (!direct && entry.streams?.youtube && item.provider === "youtube" && !numbered && !named) return ambiguous([entry]);
   if (info.cancelled && item.provider !== sources[id].details) return;
   return { entry, item, info, date, live, direct: !!direct };
 }
@@ -187,7 +195,7 @@ export function matchItems(show, entries, items, now, report, config = settings)
     if (candidate?.ambiguous) flag(candidate);
     else if (candidate) plans.push(candidate);
   }
-  for (const group of Map.groupBy(plans, p => key(p.entry)).values()) {
+  for (const group of Map.groupBy(plans, p => entries.includes(p.entry) ? key(p.entry) : p.item.external).values()) {
     const choice = group.find(p => p.direct) ?? group[0];
     const distinct = group.filter(p => p.item.external !== choice.item.external);
     if (distinct.length && !choice.direct) {
@@ -206,17 +214,21 @@ export function matchItems(show, entries, items, now, report, config = settings)
       flag(choice);
       continue;
     }
-    if (!entries.includes(entry)) entries.push(entry);
+    if (!entries.includes(entry)) {
+      entry.id = TranceShows.episodeId(show.id, entry.date, entries);
+      entries.push(entry);
+    }
     report.matched(show.id, item, entry);
     const before = entry.verified || entry.manual ? structuredClone(entry) : null;
     if (info.cancelled) {
-      if (entry.id && !detailLocked(entry, "status")) entry.status = "CANCELLED";
-      else if (entry.id) report.issue("protected", show.id, "episode", entry);
+      if (entry.status && !detailLocked(entry, "status")) entry.status = "CANCELLED";
+      else if (entry.status) report.issue("protected", show.id, "episode", entry);
       continue;
     }
-    if (entry.id) {
+    if (entry.status) {
       if (info.number && (!entry.number || choice.direct)) entry.number = info.number;
-      if (item.provider === "rss" && report.videoTitles.has(entry) && !report.videoTitles.get(entry) &&
+      if (item.provider === "rss" && report.videoTitles.has(entry) &&
+          (!report.videoTitles.get(entry) || report.videoTitles.get(entry) === TranceShows.defaultTitle(entry)) &&
           !detailLocked(entry, "title") && item.title !== "(title withheld)") report.videoTitles.set(entry, item.title);
       if (live || !entry.title || definition(show.id).podcast && item.provider === "rss") {
         // Keep the original independent title for storage. In-memory matching
@@ -225,20 +237,14 @@ export function matchItems(show, entries, items, now, report, config = settings)
         if (item.title !== "(title withheld)") entry.title = item.title;
       }
       if (info.special) entry.special = true;
-      if (item.provider !== "youtube") {
-        if (info.edition) entry.edition = info.edition;
-        if (info.guest) entry.guest = info.guest;
-      }
-      if (date && !entry.date && (definition(show.id).podcast || item.scheduled || item.actualStart)) entry.date = date;
-      if (item.provider === "youtube" && !live && !entry.videoId) entry.videoId = item.external;
+
       if (live) {
-        if (item.provider === "youtube" && (item.scheduled || item.actualStart || !entry.videoId)) {
-          entry.videoId = item.external;
-          if (entry.streams?.youtube) entry.streams.youtube = item.external;
+        if (item.provider === "youtube" && (item.scheduled || item.actualStart)) {
+          (entry.streams ??= {}).youtube = item.external;
         }
         if (item.scheduled) {
-          if (entry.startsAt !== item.scheduled) delete entry.endsAt;
-          entry.startsAt = item.scheduled;
+          if (entry.announcedStart !== item.scheduled) delete entry.endsAt;
+          entry.announcedStart = item.scheduled;
           entry.status = "CONFIRMED";
         }
         if (item.scheduledEnd && item.scheduled && Date.parse(item.scheduledEnd) > Date.parse(item.scheduled)) {
@@ -246,25 +252,29 @@ export function matchItems(show, entries, items, now, report, config = settings)
         }
         if (item.actualStart) {
           entry.actualStart = item.actualStart;
-          entry.startsAt ??= item.actualStart;
+          entry.announcedStart ??= item.actualStart;
           entry.status = "CONFIRMED";
         }
         if (item.actualEnd) entry.actualEnd = item.actualEnd;
-        if (item.scheduled || item.actualStart) entry.date = date;
+        if (item.scheduled || item.actualStart) move(entry, date);
       }
       if (item.provider === "rss") entry.guid = item.external;
       if (definition(show.id).podcast && item.provider === "rss" && item.published) {
         entry.releasedAt = item.published;
-        entry.date = entry.releasedAt.slice(0, 10);
+        move(entry, entry.releasedAt.slice(0, 10));
       }
-      entry.evidence = true;
     }
     if (before) {
-      const changed = details.filter(field => detailLocked(before, field) && !isDeepStrictEqual(before[field], entry[field]));
-      const identityConflict = changed.some(f => ["number", "videoId", "guid", "streams"].includes(f));
+      const changed = details.filter(field => detailLocked(before, field) && !isDeepStrictEqual(detail(before, field), detail(entry, field)));
+      const identityConflict = changed.some(f => ["number", "guid", "streams"].includes(f));
       for (const field of identityConflict ? details : changed) {
+        if (providers.includes(field)) continue;
         if (field in before) entry[field] = before[field];
         else delete entry[field];
+      }
+      if (identityConflict || changed.includes("date")) {
+        if (before.originalDate) entry.originalDate = before.originalDate;
+        else delete entry.originalDate;
       }
       const manual = changed.filter(f => before.manual?.includes(f) || before.manual?.includes("episode"));
       if (manual.length) report.event(show.id, "episode", entry, "adapted", { fields: manual });
@@ -281,10 +291,10 @@ export function matchItems(show, entries, items, now, report, config = settings)
 
 export function streams(show, entries, now) {
   for (const entry of entries) {
-    if (!entry.id || detailLocked(entry, "streams") || !eligible(entry, now)) continue;
+    if (!entry.status || detailLocked(entry, "streams") || !eligible(entry, now)) continue;
     for (const provider of sources[show.id].streams) {
       const destination = provider === "gdjb" && show.player ? gdjbPlayer :
-        provider === "youtube" && entry.videoId && entry.status === "CONFIRMED" ? entry.videoId : null;
+        provider === "youtube" && entry.streams?.youtube && entry.status === "CONFIRMED" ? entry.streams?.youtube : null;
       if (destination) (entry.streams ??= {})[provider] = destination;
     }
   }
@@ -293,16 +303,17 @@ export function streams(show, entries, now) {
 // Compare each regular slot once. No observation means unknown, never
 // a good result and never a delay. Keep the last ten completed slots.
 export function scheduleCheck(id, entries, now, config = settings) {
-  const { podcast, slot } = definition(id);
-  const recent = entries.filter(e => e.originalDate && !e.extra && !e.special &&
+  const { podcast } = definition(id);
+  const recent = entries.filter(e => e.status && !e.extra && !e.special &&
     e.status !== "CANCELLED" && reference(e) <= +now)
-    .sort((a, b) => a.originalDate.localeCompare(b.originalDate)).slice(-config.sample);
+    .sort((a, b) => (a.originalDate ?? a.date).localeCompare(b.originalDate ?? b.date)).slice(-config.sample);
   let checked = 0, missed = 0, streak = 0, example;
   for (const e of recent) {
-    const start = podcast ? Date.parse(e.originalDate) : regularStart(id, e.originalDate);
+    const original = e.originalDate ?? e.date;
+    const start = podcast ? Date.parse(original) : Date.parse(e.expectedStart) || regularStart(id, original);
     const observations = podcast ? [["release", start, e.releasedAt?.slice(0, 10)]] : [
-      ["start", start, e.actualStart ?? e.startsAt],
-      ["end", start + (slot.durationMinutes ?? 120) * 60000, e.actualEnd ?? e.endsAt],
+      ["start", start, e.actualStart ?? e.announcedStart],
+      ["end", start + TranceShows.normalMinutes(id) * 60000, e.actualEnd ?? e.endsAt],
     ];
     if (observations.some(([, , value]) => value)) checked++;
     const miss = observations.find(([, expected, value]) => value &&
@@ -311,7 +322,7 @@ export function scheduleCheck(id, entries, now, config = settings) {
     if (miss) {
       missed++;
       const [part, expected, observed] = miss;
-      example = { part, date: e.originalDate, expected: podcast ? e.originalDate : iso(expected), observed };
+      example = { part, date: original, expected: podcast ? original : iso(expected), observed };
     }
   }
   return { checked, missed, streak, sample: recent.length,

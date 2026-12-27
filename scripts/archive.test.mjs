@@ -10,6 +10,18 @@ import { earlyAsotDate } from "./update-data.mjs";
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const episodes = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
 const { updatedAt } = load("shows");
+const links = e => [e.tracklistSource, ...e.additionalSources ?? [],
+  ...e.tracklist.flatMap(t => t.resolution?.sources ?? [])].filter(Boolean);
+const mix = (e, part) => e.replays.mixcloud.find(r => r.part === part);
+const sections = tracks => {
+  let name;
+  return tracks.map(t => {
+    if (t.section) name = t.section.split(" · ").at(-1);
+    const current = name;
+    if (t.sectionEnd) name = undefined;
+    return current;
+  });
+};
 const tracksFor = year => TranceStats.annual(episodes, String(year));
 
 test("timeline orders show families by first premiere, even without saved episodes", () => {
@@ -125,23 +137,23 @@ function checkArchive(year, asot, abgt, specials, { moved = {}, extra = [], unli
     assert.deepEqual(rows.map(row => row.date), dates.sort());
     let number = show === "asot" ? asot : abgt;
     for (const row of rows) {
-      assert.equal(row.number, specials.includes(row.date) ? null : number++);
-      if (!row.broadcast) {
+      assert.equal(row.number, specials.includes(row.date) ? undefined : number++);
+      if (!row.replays?.youtube) {
         assert.ok(recordings != null || unlinked.includes(row.number ?? row.date), "Missing recording for " + row.date);
-        assert.ok(row.sources?.some(url => /^https:\/\/(?:cuenation\.com|miroppb\.com|tranceattack\.net|www\.mixesdb\.com|www\.astateoftrance\.com|music\.apple\.com)\//.test(url)));
+        assert.ok(links(row)?.some(url => /^https:\/\/(?:cuenation\.com|miroppb\.com|tranceattack\.net|www\.mixesdb\.com|www\.astateoftrance\.com|music\.apple\.com)\//.test(url)));
       } else {
-        assert.match(row.broadcast.videoId, /^[\w-]{11}$/);
-        assert.ok(!videos.has(row.broadcast.videoId));
-        videos.add(row.broadcast.videoId);
-        assert.ok(row.broadcast.durationSeconds > 0 && row.broadcast.chaptersChecked);
+        assert.match(row.replays?.youtube.videoId, /^[\w-]{11}$/);
+        assert.ok(!videos.has(row.replays?.youtube.videoId));
+        videos.add(row.replays?.youtube.videoId);
+        assert.ok(row.replays?.youtube.durationSeconds > 0);
       }
       let last = -1;
       for (const track of row.tracklist) {
         assert.ok(!("spotifyUrl" in track));
-        if (track.startSeconds == null) continue;
-        assert.ok(Number.isInteger(track.startSeconds) && last < track.startSeconds &&
-          track.startSeconds < row.broadcast.durationSeconds, row.date + " " + track.title);
-        last = track.startSeconds;
+        if (track.ytStartSeconds == null) continue;
+        assert.ok(Number.isInteger(track.ytStartSeconds) && last < track.ytStartSeconds &&
+          track.ytStartSeconds < row.replays?.youtube.durationSeconds, row.date + " " + track.title);
+        last = track.ytStartSeconds;
       }
     }
   }
@@ -176,32 +188,32 @@ test("2001 includes the pilot, the Friday run and the October move to Thursday",
 
 test("ASOT pilot and early partial replays retain their actual recording boundaries", () => {
   const pilot = episodes.find(e => e.show === "asot" && e.date === "2001-05-18");
-  assert.deepEqual(pilot.mixcloudDurations, { "Part 1": 2862, "Part 2": 3473 });
-  assert.match(pilot.mixcloud["Part 2"], /episode-0-part-2-/);
-  assert.equal(asotEpisode(1).mixcloudDurations["Partial replay"], 3615);
-  assert.equal(asotEpisode(115).mixcloudDurations["Part 1"], 3473);
+  assert.deepEqual(pilot.replays.mixcloud.map(r => r.durationSeconds), [2862, 3473]);
+  assert.match(mix(pilot, "Part 2").url, /episode-0-part-2-/);
+  assert.equal(mix(asotEpisode(1), "Partial replay").durationSeconds, 3615);
+  assert.equal(mix(asotEpisode(115), "Part 1").durationSeconds, 3473);
   assert.equal(asotEpisode(1).tracklist[1].artist, "Mutiny");
   assert.equal(asotEpisode(1).tracklist[1].title, "Secrets (Ian Wilkie's C-Bit Dub)");
 });
 
 test("ASOT supplements keep the radio order, guest transitions and chapter evidence", () => {
   const opening = asotEpisode(933).tracklist.slice(0, 4);
-  assert.deepEqual(opening.map(t => t.startSeconds), [97, 278, 450, 636]);
+  assert.deepEqual(opening.map(t => t.ytStartSeconds), [97, 278, 450, 636]);
   assert.equal(opening[0].title, "Neptune (Club Mix)");
   const contest = asotEpisode(1162).tracklist;
-  assert.equal(contest[17].guest, "ATARA");
-  assert.equal(contest[22].guest, "Maciej Celewski");
+  assert.equal(sections(contest)[17], "ATARA");
+  assert.equal(sections(contest)[22], "Maciej Celewski");
   const takeover = asotEpisode(1240).tracklist;
   assert.equal(takeover.length, 36);
-  assert.equal(takeover[14].startSeconds, 3243);
+  assert.equal(takeover[14].ytStartSeconds, 3243);
   assert.equal(takeover[15].title, "Freezing Point");
-  assert.equal(takeover[15].guest, "Joris Voorn");
+  assert.equal(sections(takeover)[15], "Joris Voorn");
   assert.equal(takeover[8].resolution.original.title, "ID");
   assert.equal(takeover[8].title, "Jupiter");
   const yearMix = asotEpisode(1205);
-  assert.match(yearMix.mixcloud["Full episode"], /1206-year-mix-2024/);
-  assert.equal(yearMix.mixcloudDurations["Full episode"], 7255);
-  assert.doesNotMatch(asotEpisode(1206).mixcloud["Full episode"], /year-mix/);
+  assert.match(mix(yearMix, "Full episode").url, /1206-year-mix-2024/);
+  assert.equal(mix(yearMix, "Full episode").durationSeconds, 7255);
+  assert.doesNotMatch(mix(asotEpisode(1206), "Full episode").url, /year-mix/);
   const unfiltered = asotEpisode(1262).tracklist;
   assert.deepEqual(unfiltered.slice(29, 33).map(t => t.title),
     ["Needed U", "Diskotek", "Plural", "Sonic Samba (Rising Star Remix)"]);
@@ -222,7 +234,7 @@ test("2002–2005 preserve the broadcast breaks and the January 2005 airing of Y
   });
   assert.equal(asotEpisode(137).tracklist.length, 19);
   assert.equal(asotEpisode(169).tracklist.at(-1).artist, "Fractal Structure");
-  assert.equal(asotEpisode(182).title, "Year Mix 2004");
+  assert.equal(asotEpisode(182).title, "ASOT 182 · Year Mix 2004");
   assert.equal(asotEpisode(182).date, "2005-01-06");
 });
 
@@ -238,7 +250,7 @@ test("2006–2009 include the replay, both ASOT 300 dates and the full anniversa
   const secondWeek = episodes.find(e => e.show === "asot" && e.date === "2007-05-17");
   assert.equal(secondWeek.tracklist.length, 75);
   assert.equal(asotEpisode(400).tracklist.length, 871);
-  assert.equal(asotEpisode(409).sources[0], "https://www.astateoftrance.com/episode-408-2/");
+  assert.equal(links(asotEpisode(409))[0], "https://www.astateoftrance.com/episode-408-2/");
   assert.equal(asotEpisode(437).date, "2009-12-31");
 });
 
@@ -270,7 +282,7 @@ test("2015 includes three ASOT 700 parts, consecutive ABGT 149 and 150, and Best
   checkArchive(2015, 696, 111, ["2015-02-05", "2015-02-12", "2015-12-25"],
     { extra: ["2015-09-26"], recordings: 26 });
   const sydney = episodes.find(e => e.show === "abgt" && e.number === 150);
-  assert.equal(sydney.tracklist.filter(t => t.startSeconds != null).length, 27);
+  assert.equal(sydney.tracklist.filter(t => t.ytStartSeconds != null).length, 27);
 });
 
 test("2016 includes Wembley, three ASOT 750 shows and the Saturday ABGT 200", () => {
@@ -283,7 +295,7 @@ test("2016 includes Wembley, three ASOT 750 shows and the Saturday ABGT 200", ()
   });
   const show = episodes.find(e => e.show === "abgt" && e.number === 163);
   assert.equal(show.date, "2016-01-08");
-  assert.equal(show.tracklist.at(-1).guest, "Thomas Schwartz & Fausto Fanizza");
+  assert.equal(sections(show.tracklist).at(-1), "Thomas Schwartz & Fausto Fanizza");
 });
 
 test("2017 keeps both ABGT 249 and 250 in one week and both year-end specials", () => {
@@ -297,7 +309,7 @@ test("2018 includes both Journey shows and counts the timed list for ABGT 269 on
   ], { moved: { "2018-09-28": "2018-09-29" }, unlinked: [301, 302, 303] });
   const show = episodes.find(e => e.show === "abgt" && e.number === 269);
   assert.equal(show.tracklist.length, 30);
-  assert.equal(show.tracklist.at(-1).guest, "Shane 54");
+  assert.equal(sections(show.tracklist).at(-1), "Shane 54");
   assert.equal(episodes.find(e => e.number === 873 && e.show === "asot").tracklist.length, 44);
 });
 
@@ -312,11 +324,11 @@ test("2020 covers 53 Thursdays, all three ASOT 950 parts and the Thames broadcas
   checkArchive(2020, 947, 362, ["2020-01-30", "2020-02-06"], {
     moved: { "2020-09-25": "2020-09-26" },
   });
-  const parts = episodes.filter(e => e.show === "asot" && /Episode 950 /.test(e.broadcast?.title))
+  const parts = episodes.filter(e => e.show === "asot" && /\b950 /.test(e.title))
     .sort((a, b) => a.date.localeCompare(b.date));
-  assert.deepEqual(parts.map(e => e.broadcast.videoId), ["zPFsHaIHQLM", "_Ce4jBiEVDU", "lMl8Nz2Ssjo"]);
+  assert.deepEqual(parts.map(e => e.replays?.youtube.videoId), ["zPFsHaIHQLM", "_Ce4jBiEVDU", "lMl8Nz2Ssjo"]);
   const thames = episodes.find(e => e.show === "abgt" && e.number === 400);
-  assert.equal(thames.tracklist.filter(t => t.startSeconds != null).length, 70);
+  assert.equal(thames.tracklist.filter(t => t.ytStartSeconds != null).length, 70);
 });
 
 test("2021 keeps the ABGT 450 concert and counts only the final 50 for ASOT 1000", () => {
@@ -332,8 +344,8 @@ test("2022 includes the Weekenders, Journey specials, ABGT 500 and Grafix guest 
     "2022-04-15", "2022-05-20", "2022-07-22", "2022-09-09",
     "2022-09-30", "2022-10-07", "2022-12-23", "2022-12-30",
   ], { moved: { "2022-10-14": "2022-10-15" } });
-  const guest = episodes.find(e => e.show === "abgt" && e.number === 506)
-    .tracklist.filter(t => t.guest === "GRAFIX");
+  const guest = sections(episodes.find(e => e.show === "abgt" && e.number === 506)
+    .tracklist).filter(name => name === "GRAFIX");
   assert.equal(guest.length, 28);
 });
 
@@ -345,7 +357,7 @@ test("2024 includes both Journey specials, the Saturday 600 concert and the Dece
   checkArchive(2024, 1154, 560, ["2024-10-11", "2024-10-18", "2024-12-27"],
     { extra: ["2024-10-19"], unlinked: [599] });
   const missing = episodes.find(e => e.show === "abgt" && e.number === 599);
-  assert.ok(missing.sources.some(url => url.includes("/group-therapy-599-dj-mix/")));
+  assert.ok(links(missing).some(url => url.includes("/group-therapy-599-dj-mix/")));
   const episode = episodes.find(e => e.show === "abgt" && e.number === 580);
   assert.equal(episode.tracklist.length, 27, "the repeated chapter list must count only once");
 });
@@ -368,21 +380,21 @@ const tatw = episodes.filter(e => e.show === "tatw").sort((a, b) =>
   a.date.localeCompare(b.date) || a.number - b.number);
 
 test("TATW has all 450 broadcasts in air order and two independently dated specials", () => {
-  const numbered = tatw.filter(e => e.number !== null);
+  const numbered = tatw.filter(e => e.number != null);
   assert.deepEqual(numbered.map(e => e.number), Array.from({ length: 450 }, (_, i) => i + 1));
-  assert.deepEqual(tatw.filter(e => e.number === null).map(e => [e.specialNumber, e.date]), [
+  assert.deepEqual(tatw.filter(e => e.number == null).map(e => [e.specialNumber, e.date]), [
     ["169.5", "2007-06-26"], ["349.5", "2010-12-10"],
   ]);
   assert.equal(numbered[0].date, "2004-01-13");
   assert.equal(numbered[0].tracklist[4].feature, "Record of the Week");
-  assert.ok(numbered[5].tracklist.some(t => t.guest === "Pulser"));
-  assert.ok(numbered[74].tracklist.some(t => t.guest === "Oliver Prime"));
+  assert.ok(sections(numbered[5].tracklist).includes("Pulser"));
+  assert.ok(sections(numbered[74].tracklist).includes("Oliver Prime"));
   assert.equal(numbered[300].tracklist.length, 100);
   assert.equal(numbered[399].tracklist.length, 96);
-  assert.equal(tatw.filter(e => e.mixcloud).length, 56);
+  assert.equal(tatw.filter(e => e.replays?.mixcloud).length, 56);
   for (const e of tatw) {
-    assert.ok(e.sources.length);
-    for (const url of Object.values(e.mixcloud ?? {})) {
+    assert.ok(links(e).length);
+    for (const url of (e.replays?.mixcloud ?? []).map(r => r.url)) {
       assert.match(url, /^https:\/\/www\.mixcloud\.com\/aboveandbeyond\/[\w-]+\/$/);
     }
     for (const t of e.tracklist) {
@@ -424,7 +436,7 @@ test("the Bangalore handover keeps TATW guests and ABGT 001 in separate columns 
   assert.equal(debut.number, 1);
   assert.equal(debut.date, last.date);
   assert.equal(last.date, "2012-11-10");
-  assert.deepEqual([...new Set(last.tracklist.map(t => t.guest))],
+  assert.deepEqual([...new Set(sections(last.tracklist))],
     ["Praveen Achary", "Pearl", "Jody Wisternoff", "Andrew Bayer", "Norin & Rad", "Mat Zo"]);
   assert.equal(last.tracklist.length, 71);
   assert.equal(debut.tracklist[0].title, "Wayfarer");
@@ -543,7 +555,7 @@ test("multipart ASOT displays one number while keeping each dated tracklist dist
       .sort(([a], [b]) => a.date.localeCompare(b.date));
     assert.deepEqual(series.map(([, label]) => label.part), number === 300 ? [1, 2] : [1, 2, 3]);
     assert.equal(series[0][0].number, number);
-    assert.ok(series.slice(1).every(([entry]) => entry.number === null));
+    assert.ok(series.slice(1).every(([entry]) => entry.number == null));
     assert.equal(new Set(series.map(([entry]) => entry.number ?? entry.date)).size, series.length);
   }
 });
@@ -565,7 +577,7 @@ test("year navigation follows enabled shows and respects archive limits and gaps
 
 test("historical GDJB retains unique sources and annual play counts in both remix modes", () => {
   const history = episodes.filter(e => e.show === "gdjb" && e.date < "2025");
-  const sources = history.flatMap(e => e.sources);
+  const sources = history.flatMap(e => links(e));
   assert.equal(new Set(sources).size, sources.length);
   assert.equal(new Set(history.map(e => e.date)).size, history.length);
   assert.equal(history.map(e => e.date).sort()[0], "2002-03-26");
@@ -613,13 +625,13 @@ test("FSOE continues in 2026 with a complete Wednesday run and consistent annual
   for (const [i, e] of initial.entries()) {
     assert.equal(e.number, 944 + i);
     assert.equal(e.date, new Date(Date.UTC(2026, 0, 7 + i * 7)).toISOString().slice(0, 10));
-    assert.ok(e.sources.length && e.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
+    assert.ok(links(e).length && e.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
   }
   assert.equal(initial.slice(0, 48).flatMap(e => e.tracklist).length, 1227);
   // Keep the original last positions of 992 and 993 while allowing additions.
   assert.equal(initial[48].tracklist[26].title, "Mega Space");
   assert.equal(initial[49].tracklist[25].title, "Lumora");
-  assert.ok(initial.filter(e => e.broadcast?.videoId).length >= 49);
+  assert.ok(initial.filter(e => e.replays?.youtube?.videoId).length >= 49);
   for (const mergeRemixes of [true, false]) {
     const tracks = TranceStats.applyFilters(tracksFor("2026"), { selectedShows: { fsoe: true }, mergeRemixes });
     assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), entries.flatMap(e => e.tracklist).length);
@@ -634,8 +646,8 @@ test("FSOE has one numbered broadcast per episode through 943 and reconciles eve
   for (const [index, entry] of regular.entries()) {
     assert.equal(entry.number, index + 1);
     if (index) assert.ok(entry.date > regular[index - 1].date);
-    assert.ok(entry.sources.length && entry.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
-    if (entry.soundcloud) assert.ok(entry.soundcloud.startsWith("https://soundcloud.com/alyandfila/"));
+    assert.ok(links(entry).length && entry.tracklist.every(t => !/^(intro|outro)$/i.test(t.title)));
+    if (entry.replays?.soundcloud?.url) assert.ok(entry.replays?.soundcloud?.url.startsWith("https://soundcloud.com/alyandfila/"));
   }
   for (const [year, count, plays] of [
     ["2006", 11, 208],
@@ -675,13 +687,13 @@ test("Magic Island is closed with complete numbering and separate plays for both
   assert.deepEqual(rows.filter(e => e.number).map(e => e.number), Array.from({ length: 658 }, (_, i) => i + 1));
   assert.equal(rows[0].date, "2008-05-02");
   assert.equal(rows.at(-1).date, "2020-12-25");
-  assert.deepEqual(rows.slice(199, 201).map(e => [e.date, e.number]), [["2012-03-09", 200], ["2012-03-16", null]]);
+  assert.deepEqual(rows.slice(199, 201).map(e => [e.date, e.number]), [["2012-03-09", 200], ["2012-03-16", undefined]]);
   assert.equal(new Set(rows.map(e => e.date)).size, rows.length);
   assert.equal(load("shows").shows.find(s => s.id === "mi").category, "archive");
   assert.ok(!TranceShows.available("2021").includes("mi"));
   for (const row of rows) {
-    assert.ok(row.sources.length && row.tracklist.every(t => !/^Magic Island$/i.test(t.artist)));
-    assert.equal(Boolean(row.mixcloud?.["Hour 1"]), Boolean(row.mixcloud?.["Hour 2"]), row.date);
+    assert.ok(links(row).length && row.tracklist.every(t => !/^Magic Island$/i.test(t.artist)));
+    assert.equal(Boolean(row.replays?.mixcloud?.some(r => r.part === "Hour 1")), Boolean(row.replays?.mixcloud?.some(r => r.part === "Hour 2")), row.date);
   }
   for (const [year, count, plays] of [
     ["2008", 35, 622],
@@ -721,4 +733,24 @@ test("2012 Alchemy totals and episode histories follow every enabled show, inclu
     assert.ok(history.every(play => selectedShows[play.episode.show]));
     assert.equal(TranceStats.playHistory(episodes, "2012", row, id).length, row.perShow[id]);
   }
+});
+
+test("show files use unique stable IDs, explicit section boundaries and one title per saved list", () => {
+  const ids = new Set();
+  for (const show of Object.keys(TranceShows.shows)) {
+    for (const row of load("episodes_" + show)) {
+      assert.ok(!("show" in row));
+      assert.ok(row.id.startsWith(show + "-" + (row.originalDate ?? row.date)));
+      assert.ok(!ids.has(row.id));
+      ids.add(row.id);
+      if (row.tracklist) assert.ok(row.title?.trim(), row.id);
+      if (row.additionalSources) {
+        assert.equal(row.additionalSources.length, new Set(row.additionalSources).size);
+        assert.ok(!row.additionalSources.includes(row.tracklistSource));
+      }
+    }
+  }
+  assert.ok(ids.has("tatw-2010-12-10-2"));
+  assert.ok(asotEpisode(1162).tracklist[21].sectionEnd);
+  assert.ok(asotEpisode(1162).tracklist[22].section);
 });

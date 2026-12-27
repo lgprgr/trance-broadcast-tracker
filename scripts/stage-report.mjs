@@ -63,12 +63,12 @@ report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id,
   const saved = files[TranceShows.episodeFile(id)].filter(e => e.tracklist && e.status !== "CANCELLED");
   const credits = saved.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
   const summary = { id, category, color, savedTracklists: saved.length, savedCredits: credits.length,
-    savedTimes: credits.filter(t => t.startSeconds != null).length };
+    savedTimes: credits.filter(t => t.ytStartSeconds != null).length };
   if (category === "archive") return { ...summary, scheduled: 0, waiting: 0 };
   const future = open.filter(e => TranceSchedule.reference(e) > asOf).sort((a, b) =>
     TranceSchedule.reference(a) - TranceSchedule.reference(b));
   const first = future[0];
-  const next = category === "podcast" ? first?.date : first?.startsAt ?? first?.expectedStart;
+  const next = category === "podcast" ? first?.date : first?.announcedStart ?? first?.expectedStart;
   const [minTracks, maxTracks] = trackRange(id);
   return { ...summary, ...directories[id], minutes: minutesFor(id), minTracks, maxTracks,
     scheduleStart: future.find(e => !e.extra)?.expectedStart,

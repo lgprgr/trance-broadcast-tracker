@@ -13,18 +13,17 @@ import { youtube, gdjb, podcast, replay, articles, primary } from "./providers.m
 import { updateSnapshot } from "./snapshot-files.mjs";
 
 // Keep the publisher order. A reviewed credit may survive at its own position.
-const publishedFields = ({ manual, verified, resolution, ...fields }) => fields;
+const publishedFields = ({ manual, verified, resolution, ytStartSeconds, ...fields }) => fields;
 export function saveTracklist(entry, { url, tracks }, report) {
   const existing = entry.tracklist;
   checkCount(entry, tracks, url, report);
-  const timed = list => list.filter(t => t.startSeconds != null).length;
   const candidate = preserveTracks(entry, tracks);
-  const partial = existing && (tracks.length < existing.length || candidate && timed(candidate) < timed(existing));
+  const partial = existing && tracks.length < existing.length;
   let unsafe = !candidate || existing && !entry.tracklistSource;
   if (!unsafe && candidate !== tracks) {
     try {
       checkedList(candidate);
-      if (candidate.some(t => t.startSeconds >= entry.broadcast?.durationSeconds)) unsafe = true;
+      if (candidate.some(t => t.ytStartSeconds >= entry.replays?.youtube?.durationSeconds)) unsafe = true;
     } catch {
       unsafe = true;
     }
@@ -36,7 +35,7 @@ export function saveTracklist(entry, { url, tracks }, report) {
       .filter(f => !isDeepStrictEqual(saved[f], proposed[f]));
     if (!fields.length) return;
     const manual = fields.every(f => assisted(row, f) ||
-      entry.manual?.includes(f === "startSeconds" ? "timestamps" : "tracklist"));
+      entry.manual?.includes("tracklist"));
     (manual ? adapted : positions).push(i + 1);
   });
   if (adapted.length) report.event(entry.show, "tracklist", entry, "adapted", { positions: adapted });
@@ -49,6 +48,10 @@ export function saveTracklist(entry, { url, tracks }, report) {
   if (unsafe || partial || entry.tracklistSource === url && isDeepStrictEqual(existing, candidate)) return;
   entry.tracklist = candidate;
   entry.tracklistSource = url;
+  if (entry.additionalSources?.includes(url)) {
+    entry.additionalSources = entry.additionalSources.filter(u => u !== url);
+    if (!entry.additionalSources.length) delete entry.additionalSources;
+  }
 }
 
 function deadlines(entry, report, now, config) {
@@ -56,11 +59,11 @@ function deadlines(entry, report, now, config) {
   const { due, open, age } = windows(entry, now, config);
   const expired = due && !open;
   const podcast = TranceShows.shows[show].podcast;
-  const confirmed = podcast ? entry.releasedAt : entry.actualStart || entry.startsAt ||
+  const confirmed = podcast ? entry.releasedAt : entry.actualStart || entry.announcedStart ||
     (show === "gdjb" && entry.guid);
-  const evidence = confirmed || entry.evidence || entry.tracklist || entry.broadcast || entry.podcast;
+  const supported = confirmed || entry.guid || entry.streams?.youtube || entry.tracklist || entry.replays;
   if (!detailLocked(entry, "hidden")) {
-    if (expired && !evidence && !entry.extra) entry.hidden = true;
+    if (expired && !supported && !entry.extra) entry.hidden = true;
     else delete entry.hidden;
   }
   if (entry.status === "CANCELLED" || expired) {
@@ -68,7 +71,7 @@ function deadlines(entry, report, now, config) {
       if (issue.episode === key(entry) && (issue.code === "source" || entry.status === "CANCELLED")) report.resolve(issue.key);
     }
   }
-  if (!entry.id) return;
+  if (!entry.status) return;
   function finding(code, needed) {
     const id = [code, show, "deadline", key(entry)].join("/");
     if (!needed) report.resolve(id);
@@ -77,8 +80,8 @@ function deadlines(entry, report, now, config) {
   // Allow a day for late releases. An unconfirmed slot is one issue,
   // even if there is no tracklist either.
   finding("unconfirmed", open && age >= 1 && !confirmed && !entry.extra);
-  finding("missing-evidence", expired && !evidence);
-  finding("missing-list", expired && !!evidence && !entry.tracklist);
+  finding("missing-evidence", expired && !supported);
+  finding("missing-list", expired && !!supported && !entry.tracklist);
 }
 
 function context(show, archive, now, report, config) {
@@ -89,7 +92,7 @@ function context(show, archive, now, report, config) {
     return;
   }
   report.resolve("rule/" + id + "/schedule");
-  const entries = archive.filter(e => e.show === id && (e.id ||
+  const entries = archive.filter(e => e.show === id && (e.status ||
     +now - Date.parse(e.date) < (config.collectionDays + 2) * day));
   const restored = result.added.filter(e => windows(e, now, config).due);
   if (report.gap || restored.length) {
@@ -119,7 +122,6 @@ export async function collect(snapshot, client, report, now, config = settings) 
     if (issue.code === "range") applyVerification(issue, episodes.find(e => key(e) === issue.episode));
   }
   const before = new Map(episodes
-    .filter(e => e.id || +now - Date.parse(e.date) < (config.collectionDays + 2) * day)
     .map(e => [key(e), structuredClone(e)]));
   let contexts, videos;
   const observed = new Map();
@@ -154,7 +156,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
     for (const { show, entries } of contexts) {
       streams(show, entries, now);
       for (const entry of entries) {
-        if (!entry.id || entry.tracklist) continue;
+        if (!entry.status || entry.tracklist) continue;
         if (entry.status === "CANCELLED" || TranceSchedule.reference(entry) <= +now || !sources[show.id].streams.length) continue;
         report.event(show.id, "streams", entry, entry.streams ? "accepted" : "pending");
       }
@@ -178,7 +180,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
       const { id } = show;
       const links = sources[id].index ? await articles(client, id, report) : null;
       for (const e of entries) {
-        if (windows(e, now, config).open && (e.id || e.tracklistSource)) {
+        if (windows(e, now, config).open && e.status) {
           const list = await primary(client, e, matches.get(e) ?? [], links, report);
           if (list) saveTracklist(e, list, report);
         }
@@ -199,12 +201,16 @@ export async function collect(snapshot, client, report, now, config = settings) 
   // API titles may be used for matching, but never replace an independent
   // episode name in the permanent snapshot.
   for (const [entry, title] of report.videoTitles) {
-    if (title) entry.title = title;
-    else delete entry.title;
+    if (title && title !== entry.show.toUpperCase() + " " + (entry.originalDate ?? entry.date)) entry.title = title;
+    else entry.title = TranceShows.defaultTitle(entry);
   }
   report.videoTitles.clear();
+  for (const entry of episodes) {
+    if (entry.status && entry.tracklist && !entry.title && !detailLocked(entry, "title"))
+      entry.title = TranceShows.defaultTitle(entry);
+  }
   await report.step("youtube-refresh", () => refreshVideos(snapshot, client, report, observed));
-  report.changes(before, contexts.flatMap(c => c.entries));
+  report.changes(before, episodes);
   const changed = original !== JSON.stringify(shows.shows) || report.run.changes.length > 0;
   if (changed) shows.updatedAt = shows.checkedAt = iso(now);
   return { changed };

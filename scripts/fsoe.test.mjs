@@ -14,7 +14,7 @@ test("FSOE verifies the official slug and keeps featured credits", () => {
   assert.equal(articleLinks("fsoe", '<a href="' + new URL(link).pathname + '">').get(next.number), link);
   const episodes = [fsoeEpisode(next, article, link)];
   assert.equal(episodes[0].tracklist.length, 11);
-  assert.deepEqual(episodes[0].tracklist[0], { artist: "A & B", title: "One (Club Mix)", label: "UV", feature: "Wonder of the Week" });
+  assert.deepEqual(episodes[0].tracklist[0], { artist: "A & B", title: "One (Club Mix)", feature: "Wonder of the Week" });
   assert.equal(fsoeEpisode({ ...next, number: 995 }, article, link), null);
   assert.equal(fsoeEpisode(next, article.replace(/<div>.*?<\/div>/g, ""), link), null);
 });

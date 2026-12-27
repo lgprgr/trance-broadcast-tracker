@@ -1,4 +1,4 @@
-import { creditTime } from "./credits.mjs";
+import { creditTime, sectionBoundaries } from "./credits.mjs";
 
 function decode(value) {
   const entities = { amp: "&", apos: "'", quot: '"', lt: "<", gt: ">", nbsp: " ", ndash: "–", rsquo: "’" };
@@ -40,8 +40,7 @@ export function gdjbEpisode(date, url, title, description) {
     const artist = pair?.[1] ?? "ID";
     const name = pair?.[2] ?? "ID";
     const track = { artist, title: name };
-    if (parsed.startSeconds != null) track.startSeconds = parsed.startSeconds;
-    if (guest) track.guest = guest;
+    if (guest) track.section = "Guest Mix · " + guest;
     if (feature) track.feature = feature.replace("Deeper Shdaes", "Deeper Shades");
     tracklist.push(track);
   }
@@ -50,5 +49,5 @@ export function gdjbEpisode(date, url, title, description) {
     .replace(/^Marksu Schulz /, "Markus Schulz ").replace(/^Markus Schulz Year in Review/, "Year in Review")
     .replace(/ (Part \d)$/, " · $1").replace(/ \([A-Z][a-z]{2} \d{1,2} 20\d\d\)$/, "");
   if (!subtitle.trim()) throw Error("Missing GDJB title");
-  return { show: "gdjb", number: null, date, title: subtitle, sources: [url], tracklist };
+  return { show: "gdjb", date, title: subtitle, tracklistSource: url, tracklist: sectionBoundaries(tracklist) };
 }

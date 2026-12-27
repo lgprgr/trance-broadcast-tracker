@@ -2,15 +2,14 @@ import { digest } from "./parsers.mjs";
 import { key } from "./occurrences.mjs";
 
 export function minutesFor(show) {
-  const def = TranceShows.shows[show];
-  return def.podcast ? def.durationMinutes : def.slot.durationMinutes ?? 120;
+  return TranceShows.normalMinutes(show);
 }
 
 export const trackRange = show => minutesFor(show) === 60 ? [8, 30] : [15, 60];
 
 // Special editions may run long. A long file or list alone proves nothing.
 export function extended(entry, tolerance, edition) {
-  const scheduled = Date.parse(entry.endsAt) - Date.parse(entry.startsAt);
+  const scheduled = Date.parse(entry.endsAt) - Date.parse(entry.announcedStart);
   return !!(entry.special || entry.extra || edition ||
     scheduled > (minutesFor(entry.show) + tolerance) * 60000);
 }

@@ -13,9 +13,9 @@ import { collect } from "./main-update.mjs";
 const start = new Date("2026-12-20T17:17:00Z");
 const at = days => new Date(+start + day * days);
 const video = n => "abc" + String(n).padStart(8, "0");
-const episode = n => ({ show: "abgt", number: n, date: iso(at(n - 3000)).slice(0, 10),
-  tracklist: [{ artist: "Original", title: "Original", startSeconds: 42 }],
-  broadcast: { videoId: video(n), title: "Curated", durationSeconds: 7000 } });
+const episode = n => ({ id: "abgt-" + iso(at(n - 3000)).slice(0, 10), show: "abgt", number: n, date: iso(at(n - 3000)).slice(0, 10),
+  tracklist: [{ artist: "Original", title: "Original", ytStartSeconds: 42 }],
+  title: "Curated", replays: { youtube: { videoId: video(n), durationSeconds: 7000 } } });
 const raw = id => ({ id, snippet: { channelId: sources.abgt.channel, title: "Group Therapy " + Number(id.slice(3)) + " with Guest",
   publishedAt: iso(at(-20)), description: "Unpublished diagnostic marker" },
   status: { privacyStatus: "public", uploadStatus: "processed" }, contentDetails: { duration: "PT2H" } });
@@ -32,7 +32,7 @@ function fixture(total, config = settings) {
       assert.equal(opts.headers["X-Goog-Api-Key"], "test-value");
       const ids = u.searchParams.get("id").split(",");
       assert.ok(ids.length <= 50 && new Set(ids).size === ids.length);
-      assert.doesNotMatch(u.searchParams.get("fields"), /description/);
+      assert.match(u.searchParams.get("fields"), /description/);
       calls.push(ids);
       return provide(ids);
     }, "test-value", async () => {});
@@ -70,8 +70,8 @@ test("1,643 unsorted IDs rotate newest first in 33 runs, across restarts and rep
 test("new arrivals, replacement IDs, active reads, duplicates and manual recordings share one pass", async () => {
   const { run, snapshot } = fixture(55);
   const active = video(55);
-  snapshot.episodes.at(-1).videoId = active;
-  snapshot.episodes.at(-2).manual = ["broadcast"];
+  snapshot.episodes.at(-1).streams = { youtube: active };
+  snapshot.episodes.at(-2).manual = ["youtube"];
   snapshot.episodes[0].status = "CANCELLED";
   const first = await run(start, ok, new Map([[active, raw(active)]]));
   assert.equal(first.progress.total, 54);
@@ -79,8 +79,8 @@ test("new arrivals, replacement IDs, active reads, duplicates and manual recordi
   assert.equal(first.progress.verified, 51);
   assert.ok(!first.calls.flat().includes(active));
   assert.ok(!first.display.some(d => d.id === video(54)));
-  snapshot.episodes.at(-1).broadcast.videoId = video(56);
-  delete snapshot.episodes.at(-1).videoId;
+  snapshot.episodes.at(-1).replays.youtube.videoId = video(56);
+  delete snapshot.episodes.at(-1).streams;
   snapshot.episodes.at(-1).number = 56;
   snapshot.episodes.push(episode(57));
   const second = await run(at(0.5));
@@ -164,7 +164,7 @@ test("ASOT suffixes keep editions and cannot bypass title screening or approve t
 test("missing, private, wrong-channel, mismatched, truncated and malformed responses stay isolated", async () => {
   const { run, snapshot } = fixture(10);
   const before = structuredClone(snapshot);
-  snapshot.episodes[4].tracklist[0].startSeconds = 6700;
+  snapshot.episodes[4].tracklist[0].ytStartSeconds = 6700;
   const broken = ids => Response.json({ items: ids.filter(id => id !== video(1)).map(id => {
     const v = raw(id);
     if (id === video(2)) v.status.privacyStatus = "private";
@@ -179,13 +179,13 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
   }) });
   for (const t of [0, 0.5, 1]) {
     const result = await run(at(t), broken);
-    assert.equal(result.display.length, 1);
-    assert.equal(result.progress.rejected, 9);
+    assert.equal(result.display.length, 2);
+    assert.equal(result.progress.rejected, 8);
     const problems = result.saved.issues.filter(i => i.code === "video-refresh");
-    assert.deepEqual(problems.find(i => i.reason === "timestamp").positions, [1]);
+    assert.equal(snapshot.episodes[4].tracklist[0].ytStartSeconds, undefined);
     assert.deepEqual(problems.map(i => i.reason).sort(),
-      ["missing", "visibility", "identity", "conflict", "timestamp", "title", "layout", "length", "publication"].sort());
-    if (t === 1) assert.ok(result.saved.issues.every(i => i.level === "maintenance"));
+      ["missing", "visibility", "identity", "conflict", "title", "layout", "length", "publication"].sort());
+    if (t === 1) assert.ok(problems.every(i => i.level === "maintenance"));
   }
   const invalid = await run(at(1.5), () => ok([video(999)]));
   assert.equal(invalid.progress.verified, 0);
@@ -233,7 +233,7 @@ test("the main collector shares the current lookup and keeps API presentation ou
   }
   function itemTitle(n) { return "Group Therapy 709 with Guest ExclusiveTitle" + n; }
   assert.equal(count, 3);
-  assert.equal(snapshot.episodes.find(e => e.tracklist).broadcast.videoId, videoId);
+  assert.equal(snapshot.episodes.find(e => e.tracklist).replays.youtube.videoId, videoId);
   assert.equal(snapshot.episodes.find(e => e.tracklist).tracklist.length, 12);
 });
 
@@ -246,6 +246,9 @@ test("display files are optional, integrity checked, allowlisted and time limite
   await writeFile(path, JSON.stringify(display));
   assert.deepEqual(readDisplay(dir, saved.videoDigest, at(27)), display);
   assert.deepEqual(readDisplay(dir, saved.videoDigest, at(28)), []);
+  const previous = [{ ...display[0], guest: "Guest" }];
+  await writeFile(path, JSON.stringify(previous));
+  assert.deepEqual(readDisplay(dir, displayDigest(previous), start), display);
   const corrupted = [{ ...display[0], token: "secret" }];
   await writeFile(path, JSON.stringify(corrupted));
   assert.equal(readDisplay(dir, saved.videoDigest, start), undefined);
@@ -289,7 +292,7 @@ test("short replay is a successful check, acceptance applies only to that record
     ...raw(id), snippet: { ...raw(id).snippet, title: "Group Therapy 300" },
   })) }));
   assert.ok(changed.saved.issues.some(i => i.reason === "conflict" && i.level === "warning"));
-  entry.broadcast.videoId = video(2);
+  entry.replays.youtube.videoId = video(2);
   entry.number = 2;
   const replaced = await run(at(2.5), shortened);
   assert.equal(replaced.saved.issues.length, 1);
@@ -300,7 +303,7 @@ test("short replay is a successful check, acceptance applies only to that record
 
 test("a disappeared video loses its temporary overlay while all saved details and credits survive", async () => {
   const { snapshot, run } = fixture(1);
-  Object.assign(snapshot.episodes[0], { title: "Official programme", edition: "Anniversary", guest: "Guest", special: true });
+  Object.assign(snapshot.episodes[0], { title: "Official programme Anniversary with Guest", special: true });
   const prior = structuredClone(snapshot);
   assert.equal((await run(start)).display.length, 1);
   for (const t of [0.5, 1, 1.5]) {
@@ -314,4 +317,35 @@ test("a disappeared video loses its temporary overlay while all saved details an
   assert.equal(recovered.saved.issues.length, 0);
   assert.equal(recovered.display.length, 1);
   assert.deepEqual(snapshot, prior);
+});
+
+test("a routine recheck updates explicit replay offsets without edits to reviewed credits", async () => {
+  const { snapshot, run } = fixture(1);
+  const entry = snapshot.episodes[0];
+  entry.verified = ["episode", "tracklist"];
+  entry.streams = { youtube: video(2) };
+  entry.tracklist.push({ artist: "DJ", title: "Again" }, { artist: "DJ", title: "Again" },
+    { artist: "B", title: "Outro", ytStartSeconds: 360 });
+  const source = ids => Response.json({ items: ids.map(id => {
+    const item = raw(id);
+    item.snippet.title = "Group Therapy 1";
+    item.snippet.description = id === video(1)
+      ? "00:00 Original - Original\n01:05 DJ - Again\n02:00 B - Other"
+      : "04:00 Original - Original\n05:00 B - Outro";
+    return item;
+  }) });
+  const original = structuredClone(entry);
+  const { progress, saved } = await run(start, source);
+  assert.equal(progress.verified, 2);
+  original.tracklist[0].ytStartSeconds = 0;
+  assert.deepEqual(entry, original);
+  assert.doesNotMatch(JSON.stringify(saved), /Original - Original|DJ - Again/);
+  await run(at(1), ids => Response.json({ items: ids.map(id => {
+    const item = raw(id);
+    item.snippet.description = "09:00 Original - Original";
+    return item;
+  }) }));
+  assert.deepEqual(entry, original);
+  await run(at(2));
+  assert.deepEqual(entry, original);
 });

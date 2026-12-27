@@ -64,13 +64,13 @@ export function videoItem(id, raw, now) {
 }
 
 // A missing ID in a complete response is different from a failed request.
-// The maintenance pass needs no descriptions and never runs a search.
+// The maintenance pass reads explicit chapter lines without running a search.
 export const videoLimit = 50;
 export async function readVideos(client, batch, info, observed, maintenance = false) {
   if (!batch.length || batch.length > videoLimit) throw new SourceError("layout");
   const videos = await api(client, "videos", {
     part: "snippet,contentDetails,status,liveStreamingDetails", id: batch.join(","),
-    ...(maintenance && { fields: "items(id,snippet(channelId,title,publishedAt,liveBroadcastContent)," +
+    ...(maintenance && { fields: "items(id,snippet(channelId,title,description,publishedAt,liveBroadcastContent)," +
       "contentDetails(duration,regionRestriction),status(privacyStatus,uploadStatus),liveStreamingDetails)" }),
   }, info);
   const found = new Map();
@@ -100,12 +100,12 @@ export async function youtube(client, shows, report, now, config, observed = new
     for (const entry of entries) {
       const w = windows(entry, now, config);
       if (entry.status === "CANCELLED" || w.due && !w.open) {
-        expired.add(entry.videoId);
-        expired.add(entry.broadcast?.videoId);
+        expired.add(entry.streams?.youtube);
+        expired.add(entry.replays?.youtube?.videoId);
         continue;
       }
-      add(id, entry.videoId);
-      add(id, entry.broadcast?.videoId);
+      add(id, entry.streams?.youtube);
+      add(id, entry.replays?.youtube?.videoId);
     }
     for (const upcoming of source.details === "youtube" ? [true, false] : [false]) {
       await report.check(id, upcoming ? "youtube-upcoming" : "youtube-recent", null, async info => {
@@ -199,22 +199,23 @@ export async function replay(client, entry, item, report) {
   if (!sources[show].replays.includes(item.provider)) return;
   if (item.provider === "rss" && item.durationSeconds > 0)
     checkRange(report, entry, "rss", item.durationSeconds, item.external);
-  if (detailLocked(entry, item.provider === "youtube" ? "broadcast" : "podcast")) return;
+  if (detailLocked(entry, item.provider === "youtube" ? "youtube" : "podcast")) return;
   await report.check(show, item.provider + "-replay", entry, async info => {
     if (item.provider === "youtube") {
       if (!item.playable) return;
-      if (entry.broadcast?.videoId === item.external) return true;
-      entry.broadcast = { videoId: item.external };
+      if (entry.replays?.youtube?.videoId === item.external) return true;
+      for (const track of entry.tracklist ?? []) delete track.ytStartSeconds;
+      (entry.replays ??= {}).youtube = { videoId: item.external };
     } else {
       if (!item.audio) throw new SourceError("media");
-      if (entry.podcast?.guid && entry.podcast.guid !== item.external) throw new SourceError("identity");
-      if (entry.podcast?.url === item.audio) {
-        entry.podcast.durationSeconds = item.durationSeconds;
+      if (entry.replays?.podcast?.guid && entry.replays.podcast.guid !== item.external) throw new SourceError("identity");
+      if (entry.replays?.podcast?.url === item.audio) {
+        entry.replays.podcast.durationSeconds = item.durationSeconds;
         return true;
       }
       const { status, retries } = await client.audio(show, item.audio);
       Object.assign(info, { status, retries });
-      entry.podcast = { url: item.audio, guid: item.external, durationSeconds: item.durationSeconds };
+      (entry.replays ??= {}).podcast = { url: item.audio, guid: item.external, durationSeconds: item.durationSeconds };
     }
     return true;
   });
@@ -241,38 +242,31 @@ export async function primary(client, entry, matches, links, report, now = repor
     let url = item?.reference, tracks;
     if (provider === "article") {
       const prefix = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-" + number + "-";
-      const saved = entry.tracklistSource ?? entry.sources?.find(u => id === "asot" ?
-        /^https:\/\/www\.astateoftrance\.com\/[\w/-]+$/.test(u) : u.startsWith(prefix) && /^[\w-]+$/.test(u.slice(prefix.length)));
+      const saved = entry.tracklistSource;
       url = saved ?? links.get(number) ?? (id === "asot" ? asotUrl(number) : prefix + "with-aly-fila");
       const html = await body(client, url, info);
-      tracks = articleTracks(entry, html, url);
       // Keep the publisher's independent article name if a video goes away.
       // Never archive a title from the temporary YouTube display.
       const title = publicTitle(cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ??
         html.match(/<title>(.*?)<\/title>/is)?.[1] ?? ""));
       const details = classify(id, { title, provider: "article" });
-      if (entry.id && details?.number === number) {
+      if (entry.status && details?.number === number) {
         if (!detailLocked(entry, "title")) {
           if (report.videoTitles.has(entry)) report.videoTitles.set(entry, title);
           else entry.title = title;
         }
-        for (const field of ["guest", "edition", "special"]) {
-          if (details[field] && !detailLocked(entry, field)) entry[field] = details[field];
-        }
+        if (details.special && !detailLocked(entry, "special")) entry.special = true;
       }
+      tracks = articleTracks(entry, html, url);
     } else tracks = provider === "rss" ? rssTracks(id, item, info) : parseNotes(id, item.notes);
     if (!tracks) return;
-    const duration = matches.find(m => m.provider === "youtube" && m.playable)?.durationSeconds ??
-      entry.broadcast?.durationSeconds;
-    if (duration) {
-      const positions = tracks.flatMap((t, i) => t.startSeconds >= duration ? [i + 1] : []);
-      if (positions.length) {
-        info.positions = positions;
-        throw new SourceError("timestamp");
-      }
+    const video = matches.find(m => m.provider === "youtube" && m.playable);
+    for (const track of tracks) {
+      if (!video || video.external !== entry.replays?.youtube?.videoId ||
+          track.ytStartSeconds >= video?.durationSeconds) delete track.ytStartSeconds;
     }
     info.accepted = tracks.length;
-    info.timed = tracks.filter(t => t.startSeconds != null).length;
+    info.timed = tracks.filter(t => t.ytStartSeconds != null).length;
     return { url, tracks };
   }, !entry.tracklistSource);
 }

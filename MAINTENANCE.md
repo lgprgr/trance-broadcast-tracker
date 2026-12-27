@@ -16,6 +16,29 @@ Use the stable lowercase show ID in each filename. For example, all ASOT records
 
 Pages derives `episodeDigests` and each show’s `years` from the episode files. Leave both out of the editable roster. A year enters the index once, with the first uncancelled saved tracklist. Upcoming slots, pending lists and empty files contribute no circles. The index keeps disabled shows visible without loading their episodes.
 
+### Shared episode format
+
+All shows use the same optional fields. Readers supply `show` from the filename in memory. Writers omit it. A broadcast, a podcast and a closed archive can all use the same minimum record.
+
+```json
+{
+  "id": "asot-2001-06-01",
+  "date": "2001-06-01",
+  "number": 1,
+  "title": "ASOT 1"
+}
+```
+
+This is an excerpt. A completed list also needs credits and citations where known. A scheduled slot can start with only its ID, date, status and expected clock.
+
+- Use `TranceShows.episodeId(show, date, rows)` on creation. The first ID ends with the date. Further entries that day use `-2`, `-3` and so on. Never renumber. A confirmed move changes `date` and keeps the first day in `originalDate`. Remove that optional field if it moves back. The ID stays fixed. Use the local air day or the UTC podcast release day even when exact times are unknown.
+- Only managed slots need `status` (`EXPECTED`, `CONFIRMED` or `CANCELLED`). Compare `expectedStart` with `announcedStart` and `actualStart`. `endsAt` is the announced end. Only `actualStart` and `actualEnd` establish elapsed airtime. Podcasts use `releasedAt`. Derive confirmation from the event, release, feed identity, recording or list. A generated title alone proves nothing.
+- Keep one full `title` with the guest and edition where known. Use the matched official page or feed first, then the official replay, then the generated series and number or day. Fresh YouTube API titles are temporary display data. Preserve the independent title or fallback in the archive. `number` supports matching and coverage. Omit it if unknown. `special` records publisher-identified exceptions, including reviewed historical editions. Length alone never sets it.
+- `streams` holds live destinations, for example `{"youtube":"Phbnp1Z82No"}`. `replays` holds independent provider entries. They may point to the same video. Keep each multipart upload in order with its own URL and optional positive whole `durationSeconds`. A replay can be partial.
+- `tracklistSource` is the designated publisher list. Keep other episode citations in `additionalSources` only when they add something. The site combines those with `resolution.sources` and removes duplicate URLs. An identification source alone cannot document a missing set, air date or episode title. A source link does not imply verification.
+- A `tracklist` is ordered. Each track needs `artist` and `title`. A `feature` applies to one play. Keep a show’s known prefixes in the [credit parsers](scripts/credits.mjs) when parsing requires them. Some publishers use structured headings or bracketed [feature text](scripts/gdjb.mjs) that needs no fixed list. Save only the actual feature on the play. Use `section` on the first track of a named set and `sectionEnd: true` on the last, including one-track sets. Leave both off when the boundary is unknown. The next track is outside that section unless another starts.
+- Review existing `feature` and boundary fields under the usual credit rules. Do not mark a whole series reviewed based on the parser vocabulary or assume that a missing value was checked. See [the backlog](MAIN_UPDATE_WORKFLOW.md#decisions-for-later) for field coverage.
+
 ## Review status
 
 Use the same two states for all episodes. **Unverified** is the default. **Verified** means a person or an authorized agent explicitly listed the item in `verified`. Automatic checks never grant it. Do not infer verification from age, a source, a successful API check, a legacy correction or a `resolution`. Retire old `review` objects and blanket manual locks. Keep evidence and every prior correction.
@@ -24,13 +47,15 @@ Use the same two states for all episodes. **Unverified** is the default. **Verif
 
 | Where | Example | Meaning |
 | --- | --- | --- |
-| Episode | `"verified": ["guest", "date"]` | Only those details are accepted. The start time may still update. |
-| Episode | `"verified": ["episode"]` | All episode details and replays are accepted. Credits and times are separate. |
-| Episode | `"verified": ["tracklist", "timestamps"]` | All ordered credits and all times. Use either scope alone for a partial review. |
-| Track | `"manual": ["artist"], "verified": ["artist", "startSeconds"]` | Corrected and confirmed artist plus one confirmed timestamp. Other credits remain open. |
+| Episode | `"verified": ["title", "date"]` | Only those details are accepted. The start time may still update. |
+| Episode | `"verified": ["episode"]` | All episode details and replays are accepted. Credits remain separate. |
+| Episode | `"verified": ["tracklist"]` | All ordered credits, including features and sections. |
+| Track | `"manual": ["artist"], "verified": ["artist"]` | Corrected and confirmed artist. Other credits remain open. |
 | Episode | `"verified": ["youtube-short:…"]` | Only the specified short recording is accepted. Use the exact flag from Monitoring. |
 
-Use each field once. Omit empty arrays. [Allowed fields and protections](scripts/review.mjs) include individual track `artist`, `title`, `label`, `guest`, `feature`, `section` and `startSeconds`. Whole-list credit and timing approvals are independent. For an assisted ID match, keep the original credit, citations and check date under `resolution`. List the edited fields under `manual`. Add `verified` for fields explicitly accepted by the owner or authorized agent. Older documented ID resolutions retain their credit and appear in Edits without gaining verification. When the official list changes, retain protected values only at their supported positions. Hold the list and warn if the match, order or timing is unsafe. Keep the 15-day collection limit and the historical source boundary. Neither implies verification.
+When merging reviewed details into a full title, carry verification only if it covers the full result. Retain edit protection on partial approvals. For example, a confirmed guest cannot establish an unrelated venue in the replay title.
+
+Use each field once. Omit empty arrays. [Allowed fields and protections](scripts/review.mjs) include individual track `artist`, `title`, `feature`, `section` and `sectionEnd`. Replay scopes use provider names under `replays`. YouTube times are outside review. For an assisted ID match, keep the original credit, citations and check date under `resolution`. List the edited fields under `manual`. Add `verified` for fields explicitly accepted by the owner or authorized agent. Older documented ID resolutions retain their credit and appear in Edits without gaining verification. When the official list changes, retain protected values only at their supported positions. Hold the list and warn if the match or order is unsafe. Keep the 15-day collection limit and the historical source boundary. Neither implies verification.
 
 ### Verify or undo a warning
 
@@ -43,7 +68,7 @@ In [Findings](https://lgprgr.github.io/trance-broadcast-tracker/monitoring.html#
 | Review saved fields | Protects the selected values on an episode or track in its show file. Expand a credit to verify one field. This leaves the warning itself open unless you accept it separately. |
 | Edits | Shows corrections and original ID evidence. Select verified fields here too. Expected differences are logged quietly. Unsafe matches still warn. |
 | Undo | Removes the selected acceptance. A manual change and its evidence remain. |
-| Save missing episode details | Only for a missing, private or unplayable YouTube video. Fill blank title, guest or edition from independent evidence. These become public `manual` fields. Leave unknowns blank. This does not restore a recording or suppress an alert. |
+| Save missing episode details | Only for a missing, private or unplayable YouTube video. Fill a missing or generated title from independent evidence. It becomes a public `manual` field. Leave unknowns blank. This does not restore a recording or suppress an alert. |
 
 Select across pages, choose **Copy changes**, then open [Update episode data](https://github.com/lgprgr/trance-broadcast-tracker/actions/workflows/update-data.yml). Choose **Run workflow** on `main`, paste into **Review batch** and confirm once. The page cannot write. Selections survive tab changes within Monitoring until you clear or reload. Only repository writers can submit. A stale or invalid selection rejects the entire batch. Refresh after deployment.
 
@@ -53,42 +78,43 @@ An authorized agent can apply the batch in a disposable copy or use the exact de
 
 1. Agree the show, dates, missing fields and allowed evidence. Start from current `main` in a [disposable copy](docs/HANDOFF.md#check-and-preview). Record the baseline commit. Work in small show/year batches. Keep research downloads and scratch files outside Git.
 2. Compare the publisher’s index with all entries in the show’s file. Include hidden slots, alternate parts, cancellations and skipped weeks. The query below lists existing work. A missing episode requires an independent coverage check. Review [known exceptions](#archive-notes) before assuming a gap.
-3. Match by `id` for managed entries and by `show` plus `number ?? date` for legacy entries. Check the provider identity as well. Preserve the original local air date or podcast release day, even when uploaded later. A moved broadcast keeps its `originalDate` and ID. Use `number: null` for dated specials and GDJB. Keep `specialNumber` for display only.
-4. Fill gaps first. Compare sources manually when authorized. Check title, edition, guest boundaries, artist, version and label. Preserve order, genuine repeats, partial IDs, features and previous citations. Document conflicts separately. Keep unresolved credits as `ID`. A resolved ID retains `resolution.original` with artist and title, `resolution.sources` and ISO `resolution.checkedAt`.
-5. Save historical evidence in `sources`. Reserve `tracklistSource` for the designated official list. Preserve existing evidence. For an approved manual list on a managed slot without an official list, retain citations and protect the reviewed tracklist. Update that same record in place, remove any pending-only `hidden` flag and check the two future slots. Never duplicate it.
+3. Match by immutable `id` and check the provider identity. Keep the local air date or UTC release day even when uploaded later. Use the [shared episode format](#shared-episode-format). Keep `specialNumber` for display only.
+4. Fill gaps first. Compare sources manually when authorized. Check title, edition, guest boundaries, artist and version. Preserve order, genuine repeats, partial IDs, features and previous citations. Document conflicts separately. Keep unresolved credits as `ID`. A resolved ID retains `resolution.original` with artist and title, `resolution.sources` and ISO `resolution.checkedAt`.
+5. Save episode citations in `additionalSources` and identification evidence under `resolution.sources`. Reserve `tracklistSource` for the designated official list. Preserve existing evidence. For an approved manual list on a managed slot without an official list, retain citations and protect the reviewed tracklist. Update that same record in place, remove any pending-only `hidden` flag and check the two future slots. Never duplicate it.
 6. [Validate the edit](#validate-an-archive-edit). Compare changed keys, credited positions, replay IDs and unresolved counts against the baseline. Repeat the import in the copy and require no duplicate or unrelated changes. Update [coverage tests](scripts/archive.test.mjs) from verified evidence. Keep accepted changes and their tests together. Report reviewed ranges, exceptions and the next unreviewed item so work can resume.
 
 For example, find work for ASOT in 2026. Each result lists only the unverified scopes. Within each scope, skip individual verified fields and preserve manual edits.
 
 ```sh
-jq -c --arg show asot --arg year 2026 '
+jq -c --arg year 2026 '
   .[]
-  | select(.show == $show and ((.date // .originalDate // "") | startswith($year)))
-  | . as $e | ["episode","tracklist","timestamps"]
+  | select(.date | startswith($year))
+  | . as $e | ["episode","tracklist"]
   | map(. as $scope | select((($e.verified // []) | index($scope)) == null))
   | select(length > 0)
-  | {key: ($e.id // $e.number // $e.date), date: $e.date, archived: ($e.tracklist != null), check: .}
+  | {key: $e.id, date: $e.date, archived: ($e.tracklist != null), check: .}
 ' data/episodes_asot.json
 ```
 
 ### Count open fields across shows
 
-Run this read-only check from the repository root. Replace `asot` with a show ID. It counts populated reviewable fields on uncancelled records with a saved list. A whole episode approval covers details, a tracklist approval covers credits, and a timestamps approval covers start times. A map or recording object counts once. A manual change alone stays open. Do not count a whole scope again on top of the fields it covers.
+Run this read-only check from the repository root. Replace `asot` with a show ID. It counts populated reviewable fields on uncancelled records with a saved list. A whole episode approval covers details, and a tracklist approval covers credits. YouTube times are excluded. A map or recording object counts once. A manual change alone stays open. Do not count a whole scope again on top of the fields it covers.
 
 ```sh
 node --input-type=module - asot <<'JS'
 import { readFileSync } from "node:fs";
-import { details } from "./scripts/review.mjs";
+import { details, detail } from "./scripts/review.mjs";
 import { creditFields } from "./scripts/decisions.mjs";
 const show = process.argv[2];
 const rows = JSON.parse(readFileSync("data/episodes_" + show + ".json"));
 const fields = {};
 let lists = 0, episodes = 0, tracks = 0, total = 0;
+const reviewedLists = Object.fromEntries(creditFields.map(field => [field, 0]));
 function count(entry, item, keys, prefix) {
   let open = 0;
   for (const key of keys) {
-    const scope = item === entry ? "episode" : key === "startSeconds" ? "timestamps" : "tracklist";
-    if (item[key] == null || item[key] === "" || entry.verified?.includes(scope) ||
+    const scope = item === entry ? "episode" : "tracklist";
+    if (detail(item, key) == null || detail(item, key) === "" || entry.verified?.includes(scope) ||
         item.verified?.includes(key)) continue;
     const name = prefix + key;
     fields[name] = (fields[name] ?? 0) + 1;
@@ -99,6 +125,10 @@ function count(entry, item, keys, prefix) {
 for (const entry of rows) {
   if (!entry.tracklist || entry.status === "CANCELLED") continue;
   lists++;
+  for (const field of creditFields) {
+    if (entry.verified?.includes("tracklist") || entry.tracklist.every(t => t.verified?.includes(field)))
+      reviewedLists[field]++;
+  }
   let open = count(entry, entry, details, "episode.");
   for (const track of entry.tracklist) {
     const n = count(entry, track, creditFields, "track.");
@@ -108,32 +138,34 @@ for (const entry of rows) {
   if (open) episodes++;
   total += open;
 }
-console.log({ show, lists, episodes, tracks, total, fields });
+console.log({ show, lists, episodes, tracks, total, fields, reviewedLists });
 JS
 ```
 
-Report missing episodes, absent lists, blank credits, missing replays and untimed plays separately. An ID in a saved artist or title is already an open field. A missing timestamp has no saved value to verify. Count zero seconds as a real time. A field count measures remaining review work, not errors. Monitoring groups several fields into one row and can show an edit in both Edits and Verified.
+`reviewedLists` counts lists with explicit coverage of each credit field, including rows where it was intentionally absent. Run the same query per series before planning a feature review. A nonzero count of accepted features alone cannot establish coverage of the rest of the list.
+
+Report missing episodes, absent lists, blank credits, and missing replays separately. An ID in a saved artist or title is already an open field. The field count measures remaining review work. YouTube times stay outside this count. Monitoring groups several fields into one row and can show an edit in both Edits and Verified.
 
 ### Compare editions and credits
 
 - Match the broadcast by date, publisher, edition and stable recording ID. Check renamed posts, reused numbers and separately dated parts. Distinguish a radio broadcast from a longer event stream, a rebroadcast, a preview or a guest set. A reliable secondary listing can support an authorized correction without becoming a scheduled source.
 - Compare ordered tracks around each gap. Check the preceding and following credits, handovers and repeats. A count match can hide a missing opener and a duplicated track. Keep countdowns in air order. Confirm a guest boundary separately from the guest’s name. Keep the host’s outro outside a guest set.
 - Check alternate spellings, initials, diacritics, featured artists and remix names against publisher and release credits. Keep aliases and distinct versions when the evidence supports them. A known artist does not identify an unknown mix. Preserve the original credit and sources on ID resolutions.
-- Check the timeline of the linked recording. Re-uploads and shortened editions can shift every chapter. Never copy offsets from a different cut or interpolate a gap. For multipart replays, the optional `mixcloudDurations` map uses the exact keys of `mixcloud` and positive whole seconds per upload. Review links and lengths separately. Partial recordings cannot establish the broadcast length.
-- Before transferring changes, match each previous play to its new position, including shifts after insertions. Check existing citations, resolutions, times and protected fields survived. Review the first open item and representative corrections in the desktop and phone previews. Recount open fields after the repeat import.
+- Preserve replay links and part lengths together. Partial recordings cannot establish the broadcast length. Never transfer chapter offsets between recordings.
+- Before transferring changes, match each previous play to its new position, including shifts after insertions. Check existing citations, resolutions and protected fields survived. Review the first open item and representative corrections in the desktop and phone previews. Recount open fields after the repeat import.
 
 ### Listening links and credits
 
 - Check [validation](scripts/snapshot.mjs), [recording tests](scripts/recordings.test.mjs) and the browser’s `replayLinks`, `renderTracklist` and `hasChapter`. Examples include ASOT 1308 for an article, ABGT 708 for explicit seconds and GDJB 2026-12-17 for podcast metadata.
-- A YouTube replay uses `broadcast.videoId`. Check the official channel, edition, length and any split parts. A `podcast` stores the approved enclosure URL, hashed GUID and duration. `mixcloud` and `archiveAudio` map part labels to verified URLs. Keep live players separate. Never store Spotify search URLs.
-- Store supplied `startSeconds` as increasing, nonnegative whole seconds. Zero is valid. Preserve gaps. Check the matching recording and duration. Never transfer offsets across editions or estimate missing times. Historical credits can be useful without a replay.
+- `replays.youtube` stores `videoId` and an optional historical `durationSeconds`. `replays.podcast` stores `url`, a hashed `guid` and `durationSeconds`. `replays.soundcloud` stores `url`. `replays.mixcloud` and `replays.archiveAudio` are arrays such as `[{"part":"Part 1","url":"https://example.org/one","durationSeconds":2862}]`. Use approved provider URLs. Never store Spotify search URLs.
+- Only YouTube descriptions supply `ytStartSeconds`. Zero is valid. The normal refresh reads explicit offsets on the matching playable video. It updates unambiguous credits without changing the list. Absent or ambiguous descriptions leave usable times alone. Replacement videos lose old offsets. Skip all manual and assisted timestamp review.
 - Reuse [credit parsers](scripts/credits.mjs), [GDJB sections](scripts/gdjb.mjs) and [feed parsers](scripts/parsers.mjs) for candidate extraction. [matchMixcloud](scripts/recordings.mjs) mutates a working array of ASOT/ABGT candidates. Inspect every match. Unnumbered Group Therapy specials require independent evidence.
 
 ### ASOT review through December 24, 2026
 
 The review from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 covered 1,325 broadcasts including the 15 separately dated continuations. Start from the fields still open in the JSON. The first disputed credit is Moogwai’s “The Labyrinth” at pilot position 12. The cue and archive listings disagree on the part. Episode 1 still has open version credits at positions 9 and 12.
 
-Check the ASOT article and corresponding official recording first. Compare the dated sources in each entry, including CueNation and MiroPPB, for omitted sets, later identifications and guest boundaries. Keep the radio running order. Do not transfer cue times between edits. Verify `startSeconds` against chapters for the exact video ID. Leave times open when the chapter list runs past the recording, the recording is unavailable or a mix cannot be aligned.
+Check the ASOT article and corresponding official recording first. Compare the dated sources in each entry, including CueNation and MiroPPB, for omitted sets, later identifications and guest boundaries. Keep the radio running order. Leave chapter updates to the YouTube refresh.
 
 - [550](https://www.astateoftrance.com/episode-550/) includes studio takeovers. The London event sets alone do not cover the saved radio sequence. The [secondary listing](https://miroppb.com/ASOT/550) remains in sources. The replay is open.
 - [1205](https://www.astateoftrance.com/listen-now-asot-1205/) is the 2024 Year Mix. The publisher labelled its [Mixcloud upload](https://www.mixcloud.com/ArminvanBuuren/a-state-of-trance-episode-1206-year-mix-2024-armin-van-buuren/) 1206. Keep the separate regular upload with 1206.
@@ -165,7 +197,7 @@ The browser calculates [annual rankings](README.md#find-a-track) for the selecte
 
 - [TranceStats.annual](stats.js) counts tracklists by stored year for enabled shows. Exclude cancellations, pending slots and standard ASOT themes. Count repeats, IDs and named Year Mix pieces. Keep theme positions intact for timestamps. FSOE station intros and outros are removed during parsing.
 - Match the exact normalized artist and title, preserving symbol-only titles. An ID belongs to its original episode and one-based position. Check that per-show counts sum to each row and histories reconcile in both remix modes. Search and minimum plays only limit the displayed rows.
-- Use the full enabled history for first appearances, labels, streaks and [badges](README.md#what-the-badges-mean), even for series that ended before the selected year. A correction to an earlier year can change later debuts. Moving the two visible cards leaves the selection unchanged.
+- Use the full enabled history for first appearances, streaks and [badges](README.md#what-the-badges-mean), even for series that ended before the selected year. A correction to an earlier year can change later debuts. Moving the two visible cards leaves the selection unchanged.
 
 ## Archive notes
 
@@ -191,8 +223,8 @@ For permanent archive review, use the [open field count](#count-open-fields-acro
 
 The regular 50-ID budget includes retries, normally up to ten reserved slots while new work remains. Discovery can add more checks. **Remaining** includes both never-attempted IDs and retries with no prior success. Group persistent failures by reason before checking individual episodes. See [refresh diagnostics](docs/MAIN_UPDATE_VERIFICATION.md#diagnose-a-video-refresh-failure).
 
-Publisher articles, feed names, independent guest and edition credits, dates, saved tracklists and timestamps survive video loss. YouTube-only display titles, guest names, editions and runtime may expire. Confirm missing labels independently using the review batch or backfill. The runtime refreshes automatically if the video returns. Never copy the API display file into permanent history.
+Independent titles, dates, saved tracklists and timestamps survive video loss. YouTube-only display titles and runtime may expire. Confirm missing titles independently using the review batch or backfill. The runtime refreshes automatically if the video returns. Never copy the API display file into permanent history.
 
 - Checkpoints in `monitoring.json` store the recording digest and first-seen, attempted and successful times. Pages strips these. The [restore action](.github/actions/restore-video-display/action.yml) uses the exact writer run and attempt, a two-day artifact and a matching digest.
-- Refreshed titles, guest labels and durations stay in ignored `data/video-display.json`. Treat artifacts and staged files as public. Target 21 days. Drop display entries after 28 days. Missing or invalid files fall back to the saved archive. A stalled deployment can leave old JSON reachable even after the browser hides it. Check the writer, artifact and Pages separately.
+- Refreshed titles and durations stay in ignored `data/video-display.json`. Treat artifacts and staged files as public. Target 21 days. Drop display entries after 28 days. Missing or invalid files fall back to the saved archive. A stalled deployment can leave old JSON reachable even after the browser hides it. Check the writer, artifact and Pages separately.
 - Retain the [source and retention cautions](docs/MAIN_UPDATE_VERIFICATION.md#youtube-data-and-retention). Rehearse with fresh, missing and expired display data. Check the digest, visible fallback and absence of temporary values from Git.

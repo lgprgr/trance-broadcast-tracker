@@ -258,12 +258,12 @@ test("the original version arriving after a remix receives the New version badge
 });
 
 test("expanded play histories keep timestamps with the matching recording in both remix modes", () => {
-  const song = { artist: "A", title: "Song (Mix)", startSeconds: 0 };
+  const song = { artist: "A", title: "Song (Mix)", ytStartSeconds: 0 };
   const first = { date: "2025-01-01", show: "asot", number: 1, tracklist: [song],
-    broadcast: { durationSeconds: 60, videoId: "abcdefghijk" } };
-  const remix = { ...song, title: "Song (Club Remix)", startSeconds: 30 };
+    replays: { youtube: { durationSeconds: 60, videoId: "abcdefghijk" } } };
+  const remix = { ...song, title: "Song (Club Remix)", ytStartSeconds: 30 };
   const second = { date: "2025-02-01", show: "abgt", number: 2, tracklist: [remix],
-    broadcast: { durationSeconds: 90, videoId: "lmnopqrstuv" } };
+    replays: { youtube: { durationSeconds: 90, videoId: "lmnopqrstuv" } } };
   const episodes = [first, second, { ...first, date: "2026-01-01" }];
   const rows = stats.annual(episodes, "2025");
   for (const mergeRemixes of [false, true]) {
@@ -276,9 +276,9 @@ test("expanded play histories keep timestamps with the matching recording in bot
       assert.ok(stats.hasChapter(plays[0].episode, plays[0].track));
     }
   }
-  assert.equal(stats.hasChapter(first, { startSeconds: 60 }), false);
-  assert.equal(stats.hasChapter(first, { startSeconds: -1 }), false);
-  assert.equal(stats.hasChapter({ broadcast: { ...first.broadcast, videoId: "bad" } }, song), false);
+  assert.equal(stats.hasChapter(first, { ytStartSeconds: 60 }), false);
+  assert.equal(stats.hasChapter(first, { ytStartSeconds: -1 }), false);
+  assert.equal(stats.hasChapter({ replays: { youtube: { ...first.replays.youtube, videoId: "bad" } } }, song), false);
 });
 
 test("a disabled series cannot supply a first play, remix debut, or annual count", () => {

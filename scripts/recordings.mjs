@@ -10,11 +10,11 @@ export function matchMixcloud(episodes, show, uploads) {
   const rows = episodes.filter(e => e.show === show);
   const numbered = new Map(rows.filter(e => e.number).map(e => [e.number, e]));
   const specials = rows.filter(e => !e.number);
-  const byTitle = new Map(specials.map(e => [e.title, e]));
+  const byTitle = new Map(specials.map(e => [e.title?.split(" · ", 2).join(" · "), e]));
   const groups = new Map();
   for (const { name, url, audio_length } of uploads) {
     if (typeof name !== "string" || typeof url !== "string" || !url.startsWith("https://www.mixcloud.com/" + account + "/") ||
-        !/^https:\/\/www\.mixcloud\.com\/\w+\/(?:[\w-]|%[A-F0-9]{2})+\/$/.test(url) || !(audio_length >= 900)) continue;
+        !/^https:\/\/www\.mixcloud\.com\/\w+\/(?:[\w-]|%[A-F0-9]{2})+\/$/.test(url) || !Number.isSafeInteger(audio_length) || audio_length < 900) continue;
     let episode, part;
     if (show === "asot") {
       const match = name.match(/^(?:A State of Trance\s+)+(?:Episode )?(\d+)\b(?!\.\d)/i);
@@ -33,17 +33,16 @@ export function matchMixcloud(episodes, show, uploads) {
       const match = name.match(/^(?:Group Therapy #?|Above & Beyond - #?ABGT #|#)(\d+)\b(?!\.\d)/i);
       if (match) episode = numbered.get(Number(match[1]));
     }
-    if (!episode || episode.mixcloud || detailLocked(episode, "mixcloud") || episode.status === "CANCELLED") continue;
+    if (!episode || episode.replays?.mixcloud || detailLocked(episode, "mixcloud") || episode.status === "CANCELLED") continue;
     if (!groups.has(episode)) groups.set(episode, new Map());
-    groups.get(episode).set(url, part || 0);
+    groups.get(episode).set(url, { n: part || 0, durationSeconds: audio_length });
   }
   let added = 0;
   for (const [episode, group] of groups) {
-    const parts = [...group].sort((a, b) => a[1] - b[1]);
-    if (parts.length === 1 && !parts[0][1]) episode.mixcloud = { "Full episode": parts[0][0] };
-    else if (parts.length > 1 && parts.every(([, n], i) => n === i + 1)) {
-      episode.mixcloud = Object.fromEntries(parts.map(([url, n]) => ["Part " + n, url]));
-    } else continue; // Ambiguous, incomplete or conflicting uploads need review.
+    const parts = [...group].sort((a, b) => a[1].n - b[1].n);
+    if (parts.length === 1 ? parts[0][1].n : !parts.every(([, { n }], i) => n === i + 1)) continue; // Ambiguous, incomplete or conflicting uploads need review.
+    (episode.replays ??= {}).mixcloud = parts.map(([url, { n, durationSeconds }]) =>
+      ({ part: n ? "Part " + n : "Full episode", url, durationSeconds }));
     added++;
   }
   return added;

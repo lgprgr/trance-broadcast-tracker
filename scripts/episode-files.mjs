@@ -28,7 +28,7 @@ export const readEpisodes = directory => parseEpisodes(readEpisodeFiles(director
 
 export function splitEpisodes(episodes) {
   const files = Object.fromEntries(episodeFiles.map(file => [file, []]));
-  for (const row of episodes) files[TranceShows.episodeFile(row.show)].push(row);
+  for (const { show, ...row } of episodes) files[TranceShows.episodeFile(show)].push(row);
   return files;
 }
 

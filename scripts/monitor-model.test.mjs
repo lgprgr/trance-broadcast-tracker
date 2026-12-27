@@ -110,18 +110,17 @@ test("categories distinguish missing data, identity conflicts and actual system 
   assert.equal(category({code:"deployment"}),"System");
 });
 
-test("invalid publisher times identify the proposed positions without exposing source text",async () => {
+test("out-of-range times are omitted without exposing source text",async () => {
   const report = new Monitor({},new Date(now));
-  const entry = { show:"vonyc",number:1 };
+  const entry = { id:"vonyc-2026-12-27",show:"vonyc",number:1,replays:{youtube:{videoId:"abcdefghijk"}} };
   const result = await primary(null,entry,[{
-    provider:"youtube",playable:true,durationSeconds:180,published:new Date(now-5000).toISOString(),
+    external:"abcdefghijk",provider:"youtube",playable:true,durationSeconds:180,published:new Date(now-5000).toISOString(),
     notes:"00:00 Artist - First\n03:00 Artist - Second\n04:00 Someone - Third",
   }],null,report);
-  assert.equal(result,undefined);
+  assert.deepEqual(result.tracks.map(t => t.ytStartSeconds), [0, undefined, undefined]);
   const summary = report.finish("no-change");
   validateReport(summary);
-  assert.equal(summary.issues[0].reason,"timestamp");
-  assert.deepEqual(summary.issues[0].positions,[2,3]);
+  assert.equal(summary.issues.length, 0);
   assert.doesNotMatch(JSON.stringify(summary),/Artist|Someone|Third/);
 });
 

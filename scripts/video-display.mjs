@@ -17,9 +17,15 @@ export function readDisplay(directory, expected, now) {
     const seen = new Set();
     for (const row of rows) {
       const { id, title, durationSeconds, expires } = row;
-      if (Object.keys(row).some(k => !["id", "title", "durationSeconds", "expires", "guest", "edition"].includes(k)) ||
+      // Accept the previous writer's digest-matched display file during rollover.
+      // Discard its two redundant text fragments before serving or saving it.
+      for (const field of ["guest", "edition"]) {
+        if (!(field in row)) continue;
+        if (typeof row[field] !== "string" || !title?.includes(row[field])) return;
+        delete row[field];
+      }
+      if (Object.keys(row).some(k => !["id", "title", "durationSeconds", "expires"].includes(k)) ||
           typeof id !== "string" || !/^[\w-]{11}$/.test(id) || seen.has(id) ||
-          [row.guest, row.edition].some(s => s !== undefined && (typeof s !== "string" || !title.includes(s))) ||
           !title || title !== publicTitle(title) || !Number.isSafeInteger(expires) ||
           expires > +now + settings.refreshExpiryDays * day ||
           durationSeconds !== undefined && (!Number.isSafeInteger(durationSeconds) || durationSeconds <= 0)) return;

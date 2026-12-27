@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import "../stats.js";
 import "../track-info.js";
 
-const song = { artist: "Artist", title: "Song", label: "Anjunabeats" };
+const song = { artist: "Artist", title: "Song" };
 const remix = { ...song, title: "Song (DJ Remix)" };
 const episode = (show, number, tracklist, date = "2026-01-02") => ({ show, number, tracklist, date });
 function make(episodes, shows = { one: true }) {
@@ -13,7 +13,7 @@ function make(episodes, shows = { one: true }) {
 
 test("ASOT themes keep their chapter positions without counting as plays or streaks", () => {
   const track = title => ({ artist: "Armin van Buuren", title });
-  const intro = { ...track("A State of Trance (Intro)"), startSeconds: 0 };
+  const intro = { ...track("A State of Trance (Intro)"), ytStartSeconds: 0 };
   const outro = track("A State of Trance (Outro)");
   const mix = track("The Road Ahead (A State of Trance Year Mix 2024 Intro)");
   const episodes = [1, 2, 3].map(n => episode("asot", n, [
@@ -31,20 +31,14 @@ test("ASOT themes keep their chapter positions without counting as plays or stre
     assert.deepEqual(describe.highlights(theme, false, episodes[2]).markers, []);
     assert.equal(TranceStats.firstPlays(episodes).has(theme), false);
   }
-  assert.equal(episodes[0].tracklist[0].startSeconds, 0);
+  assert.equal(episodes[0].tracklist[0].ytStartSeconds, 0);
 });
 
-test("episode popovers keep each published label, even for adjacent unidentified plays", () => {
-  const ids = ["Anjunadeep", "Anjunabeats"].map(label => ({ artist: "ID", title: "ID", label }));
+test("adjacent unidentified plays never share history", () => {
+  const ids = Array.from({ length: 2 }, () => ({ artist: "ID", title: "ID" }));
   const first = episode("one", 1, [song, ...ids]);
-  const later = episode("one", 2, [{ ...song, label: "Another label" }], "2026-01-09");
-  const describe = make([first, later]);
-  assert.equal(describe(song, false, first).label, song.label);
-  assert.equal(describe(later.tracklist[0], false, later).label, "Another label");
-  for (const id of ids) {
-    assert.deepEqual(describe(id, false, first), { label: id.label, rankings: [], facts: [] });
-    assert.equal(describe(id, false), null);
-  }
+  const describe = make([first]);
+  for (const id of ids) assert.equal(describe(id, false, first), null);
 });
 
 test("annual standings share tied positions and keep remix group facts separate", () => {
@@ -120,7 +114,6 @@ test("an archived year keeps its closing streak and cannot inherit a later label
   ];
   const tracks = TranceStats.annual(episodes, "2025");
   const describe = TranceInfo.create(episodes, tracks, "2025", { one: true });
-  assert.equal(describe(track, false).label, undefined);
   assert.match(describe.highlights(track, false).markers[0][1], /3 straight ONE episodes \(10–12\)/);
   assert.match(make(episodes)(song, false).facts[0][1], /4 straight/);
 });
@@ -210,15 +203,13 @@ test("January completes a December streak without changing December standings", 
   assert.match(read(song, false, eps[1]).facts[0][1], /148–150/);
 });
 
-test("disabling a show removes its plays, trophy and earlier label from the episode panel", () => {
-  const current = episode("one", 1, [{ ...song, label: undefined }]);
+test("disabling a show removes its plays and trophy from the episode panel", () => {
+  const current = episode("one", 1, [{ ...song }]);
   const episodes = [current, episode("two", 1, [song, song], "2026-01-01")];
   const both = make(episodes, { one: true, two: true });
   const single = make(episodes, { one: true, two: false });
   assert.equal(both.highlights(song, false, current).markers[0][0], "ranks");
-  assert.equal(both(current.tracklist[0], false).label, song.label);
   assert.equal(both(song, false).summary, "2026 · 3 plays · ONE 1 · TWO 2");
   assert.deepEqual(single.highlights(song, false, current).markers, []);
-  assert.equal(single(current.tracklist[0], false).label, undefined);
   assert.equal(single(song, false).summary, "2026 · 1 play on ONE");
 });

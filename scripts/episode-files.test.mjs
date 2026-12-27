@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { changedFiles, episodeFiles, readEpisodeFiles, readEpisodes, splitEpisodes } from "./episode-files.mjs";
 
-const sample = [{ show: "asot", number: 1 }, { show: "tatw", number: 450 },
-  { show: "asot", id: "asot-2027-01-07" }, { show: "mi", number: 658 }];
+const sample = [{ show: "asot", id: "asot-2001-06-01", number: 1 }, { show: "tatw", id: "tatw-2012-11-10", number: 450 },
+  { show: "asot", id: "asot-2027-01-07" }, { show: "mi", id: "mi-2020-12-25", number: 658 }];
 
 test("one file per registered series preserves order and rejects missing, misplaced and unknown records", t => {
   const directory = mkdtempSync(join(tmpdir(), "tracker-series-"));
@@ -50,7 +50,7 @@ test("a browser refresh reuses verified shows and never accepts a partially upda
   const first = manifest(files);
   const saved = await load(first);
   assert.deepEqual(requests.splice(0), episodeFiles);
-  files["episodes_asot.json"].push({ show: "asot", number: 2 });
+  files["episodes_asot.json"].push({ id: "asot-2001-06-08", number: 2 });
   const next = manifest(files);
   const partial = structuredClone(next);
   partial.episodeDigests.tatw = "0".repeat(64);
@@ -91,7 +91,7 @@ test("disabled shows are fetched only when enabled and only if their file change
   assert.deepEqual(requests.splice(0), ["episodes_tatw.json"]);
   await load(manifest(files), single);
   await load(manifest(files), pair);
-  files["episodes_tatw.json"].push({ show: "tatw", number: 449 });
+  files["episodes_tatw.json"].push({ id: "tatw-2012-11-02", number: 449 });
   await load(manifest(files), single);
   assert.deepEqual(requests, []);
   assert.equal((await load(manifest(files), pair)).length, 4);

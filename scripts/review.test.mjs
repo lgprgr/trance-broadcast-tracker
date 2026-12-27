@@ -12,13 +12,13 @@ import { applyBatch } from "./apply-review.mjs";
 
 const now = new Date("2026-12-22T12:00Z");
 const rows = n => Array.from({ length: n }, (_, i) =>
-  ({ artist: "Artist " + i, title: "Title " + i, startSeconds: i * 60 }));
+  ({ artist: "Artist " + i, title: "Title " + i, ytStartSeconds: i * 60 }));
 const videoId = "XnM_GFbNhD4";
 const ref = digest(videoId);
 
 test("all ten shows have inclusive 15-minute margins and soft track-count limits", () => {
   for (const show of Object.keys(sources)) {
-    const entry = { show, number: 1 };
+    const entry = { show, id: show + "-2026-12-25", number: 1 };
     const report = new Monitor({}, now);
     const hour = ["prismatic", "resonation", "perfecto", "sunsets"].includes(show);
     const minutes = hour ? 60 : 120;
@@ -47,8 +47,8 @@ test("all ten shows have inclusive 15-minute margins and soft track-count limits
 });
 
 test("an official extended slot and a named special relax only the upper limits", () => {
-  for (const fields of [{ special: true }, { startsAt: "2026-12-24T18:00Z", endsAt: "2026-12-24T21:00Z" }]) {
-    const entry = { show: "asot", number: 1, ...fields };
+  for (const fields of [{ special: true }, { announcedStart: "2026-12-24T18:00Z", endsAt: "2026-12-24T21:00Z" }]) {
+    const entry = { id: "asot-2001-06-01", show: "asot", number: 1, ...fields };
     const report = new Monitor({}, now);
     checkRange(report, entry, "youtube", 180 * 60, ref);
     checkCount(entry, rows(75), "official", report);
@@ -59,26 +59,26 @@ test("an official extended slot and a named special relax only the upper limits"
   }
 });
 
-test("individual credits and times stay put while unprotected fields and tracks update", () => {
+test("individual credits stay put while unprotected fields and tracks update", () => {
   const report = new Monitor({}, now);
   const url = sources.resonation.feed;
-  const entry = { show: "resonation", number: 1, tracklist: rows(12), tracklistSource: url };
+  const entry = { id: "resonation-2026-12-23", show: "resonation", number: 1, tracklist: rows(12), tracklistSource: url };
   Object.assign(entry.tracklist[1], { artist: "Correct artist", manual: ["artist"] });
-  Object.assign(entry.tracklist[3], { startSeconds: 181, verified: ["startSeconds"] });
+  Object.assign(entry.tracklist[3], { feature: "Classic", verified: ["feature"] });
   const initial = structuredClone(entry);
   const next = rows(12);
-  next[1].label = "Publisher";
+  next[1].feature = "Publisher";
   next[2].title = "Updated";
-  next[3].label = "Label";
+  next[3].feature = "Pick";
   saveTracklist(entry, { url, tracks: next }, report);
   assert.deepEqual([...report.issues.values()][0].positions, [4]);
   assert.deepEqual(report.run.checks.at(-1).positions, [2]);
   validateReport(report.finish("saved"));
-  assert.equal(entry.tracklist[1].label, "Publisher");
+  assert.equal(entry.tracklist[1].feature, "Publisher");
   assert.equal(entry.tracklist[1].artist, "Correct artist");
   assert.equal(entry.tracklist[2].title, "Updated");
-  assert.equal(entry.tracklist[3].startSeconds, 181);
-  assert.equal(entry.tracklist[3].label, "Label");
+  assert.equal(entry.tracklist[3].ytStartSeconds, 180);
+  assert.equal(entry.tracklist[3].feature, "Classic");
   checkProtection(initial, entry, "fixture");
   const wrong = structuredClone(entry);
   wrong.tracklist[1].artist = "Wrong";
@@ -91,7 +91,7 @@ test("individual credits and times stay put while unprotected fields and tracks 
   saveTracklist(entry, { url, tracks: ambiguous }, report);
   assert.deepEqual(entry, saved);
   const invalid = rows(12);
-  invalid[4].startSeconds = 181;
+  invalid[4].ytStartSeconds = 180;
   saveTracklist(entry, { url, tracks: invalid }, report);
   assert.deepEqual(entry, saved);
   const same = entry.tracklist.map(({ manual, verified, ...t }) => t);
@@ -99,17 +99,15 @@ test("individual credits and times stay put while unprotected fields and tracks 
   assert.equal(report.issues.size, 0);
 });
 
-test("verified credits still allow new times, verified times still allow new labels", () => {
-  for (const field of ["tracklist", "timestamps"]) {
-    const report = new Monitor({}, now), url = sources.ptr.feed;
-    const entry = { show: "ptr", number: 1, tracklist: rows(15), tracklistSource: url, verified: [field] };
-    const next = rows(15);
-    next[0].label = "Official";
-    next[2].startSeconds++;
-    saveTracklist(entry, { url, tracks: next }, report);
-    assert.equal(entry.tracklist[0].label, field === "timestamps" ? "Official" : undefined);
-    assert.equal(entry.tracklist[2].startSeconds, field === "timestamps" ? 120 : 121);
-  }
+test("verified credits still allow changed YouTube times", () => {
+  const report = new Monitor({}, now), url = "https://www.youtube.com/watch?v=" + videoId;
+  const entry = { id: "abgt-2012-11-10", show: "abgt", number: 1, tracklist: rows(15), tracklistSource: url, verified: ["tracklist"] };
+  const next = rows(15);
+  next[0].feature = "Flashback";
+  next[2].ytStartSeconds++;
+  saveTracklist(entry, { url, tracks: next }, report);
+  assert.equal(entry.tracklist[0].feature, undefined);
+  assert.equal(entry.tracklist[2].ytStartSeconds, 121);
 });
 
 test("one corrected detail does not freeze the slot, verified fields are explicit", () => {
@@ -117,23 +115,23 @@ test("one corrected detail does not freeze the slot, verified fields are explici
   const entries = [];
   prepare(show, entries, now);
   const entry = entries[0];
-  Object.assign(entry, { guest: "Corrected", manual: ["guest"] });
+  Object.assign(entry, { title: "Corrected", manual: ["title"] });
   const published = entry.date + "T15:00:00.000Z";
   const item = { provider: "rss", title: "Pure Trance Radio 500 Guest Mix by Typo", published, external: ref };
   matchItems(show, entries, [item], now, report);
-  assert.equal(entry.guest, "Corrected");
+  assert.equal(entry.title, "Corrected");
   assert.equal(entry.releasedAt, published);
   assert.equal(entry.number, 500);
   assert.ok(!entry.verified);
   assert.equal(report.issues.size, 0);
-  assert.deepEqual(report.run.checks.at(-1).fields, ["guest"]);
+  assert.deepEqual(report.run.checks.at(-1).fields, ["title"]);
   for (const bad of [{ verified: ["review"] }, { manual: true }, { review: { episode: "new" } },
     { verified: ["title", "title"] }, { manual: ["youtube-short:" + ref] }])
     assert.throws(() => validateFlags(bad, "sample"));
 });
 
 test("one request can verify and undo distinct warnings, with no partial saves on stale input", () => {
-  const first = { show: "fsoe", number: 920, broadcast: { videoId }, verified: ["date"] };
+  const first = { id: "fsoe-2025-07-16", show: "fsoe", number: 920, replays: { youtube: { videoId } }, verified: ["date"] };
   const second = { show: "perfecto", id: "perfecto-2026-12-24", guid: ref, verified: ["rss-long:" + ref] };
   const report = new Monitor({}, now);
   checkRange(report, first, "youtube", 69 * 60, ref);
@@ -144,13 +142,13 @@ test("one request can verify and undo distinct warnings, with no partial saves o
   const snapshot = { episodes: [first, second], shows: { shows: [] }, monitoring };
   const [verify, undo] = monitoring.issues.map(i => [i.level === "verified" ? "undo" : "verify", i.episode, verification(i), i.first]);
   for (const bad of [[verify, verify], [verify, [...undo.slice(0, 3), "stale"]], [verify, ["edit", "title"]],
-    [verify, ["verify", "fsoe-920", "episode", verify[3]]], []]) {
+    [verify, ["verify", "fsoe-2025-07-16", "episode", verify[3]]], []]) {
     assert.throws(() => applyBatch(snapshot, JSON.stringify(bad)));
     assert.deepEqual(first.verified, ["date"]);
   }
-  first.broadcast.videoId = "another0000";
+  first.replays.youtube.videoId = "another0000";
   assert.throws(() => applyBatch(snapshot, JSON.stringify([verify])));
-  first.broadcast.videoId = videoId;
+  first.replays.youtube.videoId = videoId;
   const batch = JSON.stringify([verify, undo]);
   assert.equal(applyBatch(snapshot, batch), 2);
   assert.throws(() => applyBatch(snapshot, batch));

@@ -94,10 +94,36 @@
     return "episodes_" + id + ".json";
   }
 
+  function episodeId(show, date, rows) {
+    const base = show + "-" + date;
+    let id = base, suffix = 1;
+    while (rows.some(row => row.id === id)) id = base + "-" + ++suffix;
+    return id;
+  }
+
+  const toleranceMinutes = 15;
+  function normalMinutes(show) {
+    return shows[show].slot?.durationMinutes ?? shows[show].durationMinutes ?? 120;
+  }
+
+  function unusualDuration({ show, actualStart, actualEnd }) {
+    const minutes = (Date.parse(actualEnd) - Date.parse(actualStart)) / 60000;
+    if (!(minutes > 0) || Math.abs(minutes - normalMinutes(show)) <= toleranceMinutes) return "";
+    const step = minutes < 45 ? 5 : 15;
+    const rounded = Math.max(step, Math.round(minutes / step) * step);
+    const hours = Math.floor(rounded / 60);
+    const remainder = rounded % 60;
+    return (hours ? hours + "h" : "") + (remainder ? remainder + "m" : "");
+  }
+
+  function defaultTitle({ show, number, date }) {
+    return show.toUpperCase() + " " + (number ?? date);
+  }
+
   function checkedEpisodes(id, rows) {
-    if (!Array.isArray(rows) || !rows.every(row => row?.show === id))
+    if (!Array.isArray(rows) || !rows.every(row => row?.id?.startsWith(id + "-") && !("show" in row)))
       throw Error("Invalid records in " + episodeFile(id));
-    return rows;
+    return rows.map(row => ({ show: id, ...row }));
   }
 
   // Staged alongside the file digests so disabled shows need no download.
@@ -122,9 +148,10 @@
         if (episodeDigests && !/^[a-f0-9]{64}$/.test(digest)) throw Error("Missing episode digest");
         const version = digest || updatedAt;
         if (version && saved[id]?.version === version) return saved[id];
-        const rows = checkedEpisodes(id, await read(episodeFile(id), version));
+        const file = await read(episodeFile(id), version);
+        const rows = checkedEpisodes(id, file);
         if (digest) {
-          const bytes = new TextEncoder().encode(JSON.stringify(rows));
+          const bytes = new TextEncoder().encode(JSON.stringify(file));
           const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
           if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== digest)
             throw Error("Episode data is still updating.");
@@ -209,7 +236,7 @@
     const series = new Set();
     for (const episode of episodes) {
       if (episode.show !== "asot" || episode.number != null) continue;
-      const match = episode.title?.match(/^ASOT (\d+) · Part (\d+)$/i);
+      const match = episode.title?.match(/^ASOT (\d+) · Part (\d+)(?: · |$)/i);
       if (!match) continue;
       series.add(+match[1]);
       parts.set(episode, { number: +match[1], part: +match[2] });
@@ -247,6 +274,6 @@
     return { top: ids, counts, lines };
   }
 
-  root.TranceShows = { shows, episodeFile, checkedEpisodes, recordedYears, validColor, archiveLoader, showLabel, available,
+  root.TranceShows = { shows, episodeFile, episodeId, toleranceMinutes, normalMinutes, unusualDuration, defaultTitle, checkedEpisodes, recordedYears, validColor, archiveLoader, showLabel, available,
     preferences, openingYear, timelineOrder, calendar, windowFor, multipartLabels };
 })(globalThis);

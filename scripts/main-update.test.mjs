@@ -6,7 +6,7 @@ import { prepare, matchItems, streams, scheduleCheck, classify } from "./occurre
 import { Monitor, validateReport, publicTitle } from "./monitor.mjs";
 import { requests, SourceError } from "./request.mjs";
 import { parseFeed, rssTracks, parseNotes, articleTracks } from "./parsers.mjs";
-import { youtube, videoItem, gdjb } from "./providers.mjs";
+import { youtube, videoItem, gdjb, primary } from "./providers.mjs";
 import { collect, saveTracklist } from "./main-update.mjs";
 
 const start = new Date("2026-12-20T15:00:00Z");
@@ -15,7 +15,7 @@ const fakeClient = fn => requests(fn, "fixture-secret", async () => {});
 const empty = async url => url.includes("youtube.googleapis.com") ? Response.json({ items: [] }) :
   new Response(null, { status: 404 });
 const rows = (n = 12, timed = false) => Array.from({ length: n }, (_, i) =>
-  ({ artist: "Artist", title: "Song " + i, ...(timed && { startSeconds: i * 60 }) }));
+  ({ artist: "Artist", title: "Song " + i, ...(timed && { ytStartSeconds: i * 60 }) }));
 const titles = {
   asot: "A State Of Trance", abgt: "Group Therapy", fsoe: "Future Sound of Egypt",
   gdjb: "Global DJ Broadcast", vonyc: "VONYC Sessions", resonation: "Resonation Radio",
@@ -40,8 +40,8 @@ test("ten active series, empty activation, exact two regular slots and no invent
     assert.equal(prepare(show, entries, start).added.length, 0);
     assert.equal(prepare(show, entries, new Date(TranceSchedule.reference(entries[0]))).added.length, 1);
     for (const e of entries) {
-      assert.equal(e.number, null);
-      assert.ok(!e.title && !e.streams && !e.broadcast);
+      assert.equal(e.number, undefined);
+      assert.ok(!e.title && !e.streams && !e.replays?.youtube);
       assert.equal(e.status, "EXPECTED");
     }
     assert.equal(sources[id].streams.length, TranceShows.shows[id].podcast ? 0 : 1);
@@ -84,7 +84,7 @@ test("Friday podcasts have no visitor-dependent time, can arrive early, and do n
   assert.equal(entry.releasedAt, released);
   assert.equal(entry.date, "2026-12-24");
   assert.equal(prepare(show, entries, later(4)).added.length, 1);
-  assert.equal(entries[1].number, null);
+  assert.equal(entries[1].number, undefined);
   accept(event("PRISMATIC by Tiësto 051", undefined, "12345678901", { published: iso(start) }));
   assert.equal(entry.releasedAt, released);
   assert.equal(entry.status, "EXPECTED");
@@ -97,7 +97,7 @@ test("late podcast claims its prepared date, with a skipped release still pendin
   const item = { provider: "rss", external: "guid", title: "Pure Trance Radio 498",
     published: "2027-01-01T11:00:00Z" };
   matchItems(show, entries, [item], later(13), new Monitor({}, later(13)));
-  assert.equal(entries[0].number, null);
+  assert.equal(entries[0].number, undefined);
   assert.equal(entries[1].number, 498);
   assert.equal(entries[1].originalDate, "2026-12-31");
   assert.equal(entries[1].date, "2027-01-01");
@@ -127,8 +127,7 @@ test("replacement and two distinct extras remain chronological, an ambiguous ite
   assert.equal(TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], +start, "UTC").upcoming.title, extra.title);
   const undated = event("Group Therapy Countdown Special", undefined, "12345678904", { upcoming: true });
   accept(undated);
-  assert.equal(entries.at(-1).date, undefined);
-  assert.ok(Number.isNaN(TranceSchedule.reference(entries.at(-1))));
+  assert.equal(entries.length, 4); // Wait for a date before creating an ID.
   accept({ ...undated, scheduled: "2026-12-21T18:00:00Z" });
   assert.equal(entries.length, 5);
   assert.equal(TranceSchedule.calendar(TranceSchedule.calendarShows([show], entries)[0], +start, "UTC").upcoming.title, undated.title);
@@ -170,15 +169,15 @@ test("feed structure, channel, contents and media are independently checked", ()
   assert.ok(!parseFeed("perfecto", xml.replace("traffic.libsyn.com", "example.org")).items[0].audio);
 });
 
-test("official descriptions and articles retain only their supplied times, including zero", () => {
+test("only YouTube descriptions contribute times, including zero", () => {
   const lines = rows().map((t, i) => i + ":00 Artist - " + t.title);
-  assert.equal(parseNotes("abgt", lines.join("\n"))[0].startSeconds, 0);
-  assert.equal(parseNotes("resonation", lines.join("<br>"))[1].startSeconds, 60);
+  assert.equal(parseNotes("abgt", lines.join("\n"))[0].ytStartSeconds, 0);
+  assert.equal(parseNotes("resonation", lines.join("<br>"))[1].ytStartSeconds, 60);
   const html = lines.map(line => "<li>" + line + "</li>").join("");
-  assert.equal(articleTracks({ show: "asot", number: 1308 }, "<title>ASOT 1308</title><ol>" + html + "</ol>")[1].startSeconds, 60);
+  assert.equal(articleTracks({ show: "asot", number: 1308 }, "<title>ASOT 1308</title><ol>" + html + "</ol>")[1].ytStartSeconds, undefined);
   const url = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-994-with-aly-fila";
   assert.equal(articleTracks({ show: "fsoe", number: 994 }, '<link rel="canonical" href="' +
-    url + '"><div class="article__content rte">' + html + '</div>', url)[1].startSeconds, 60);
+    url + '"><div class="article__content rte">' + html + '</div>', url)[1].ytStartSeconds, undefined);
 });
 
 
@@ -204,7 +203,7 @@ test("missed checks recover regular slots and keep expired events out of collect
   const at = n => new Date(reference + n * day);
   const confirmed = find("abgt");
   Object.assign(confirmed, { title: "Group Therapy 709", status: "CONFIRMED",
-    videoId: "12345678901", startsAt: confirmed.expectedStart });
+    streams: { youtube: "12345678901" }, announcedStart: confirmed.expectedStart });
   const before = await run(new Date(+at(15) - 1));
   assert.ok(!entry.hidden);
   assert.ok(before.report.run.checks.some(c => c.episode === entry.id && c.operation === "youtube-replay"));
@@ -233,7 +232,7 @@ test("batched metadata is reused, owner is mandatory and early or undated live u
   const { show, entries, report } = setup("resonation");
   const raw = video(show.id, "abcdefghijk", "Resonation Radio 317", iso(start),
     { scheduledStartTime: entries[0].expectedStart });
-  entries[0].videoId = raw.id;
+  entries[0].streams = { youtube: raw.id };
   const urls = [];
   const client = fakeClient(async (url, options) => {
     urls.push(url);
@@ -272,6 +271,7 @@ test("RSS first, then YouTube and a replacement yield one play history, official
     if (videoId && url.includes("youtube.googleapis.com")) {
       const raw = video("resonation", videoId, title, published,
         { scheduledStartTime: published, actualEndTime: "2026-12-23T20:00:00Z" });
+      raw.snippet.description = rows().map((t, i) => i + ":00 Artist - " + t.title).join("\n");
       if (url.includes("/videos?")) return Response.json({ items: [raw] });
       if (url.includes(sources.resonation.channel)) return Response.json({
         items: [{ id: { videoId }, snippet: raw.snippet }] });
@@ -281,20 +281,20 @@ test("RSS first, then YouTube and a replacement yield one play history, official
   await run(later(4), request);
   const entry = snapshot.episodes.find(e => e.tracklist);
   assert.equal(entry.number, number);
-  assert.equal(entry.podcast.url, audio);
+  assert.equal(entry.replays.podcast.url, audio);
   assert.equal(entry.tracklistSource, sources.resonation.feed);
-  assert.equal(entry.tracklist[1].startSeconds, 60);
+  assert.equal(entry.tracklist[1].ytStartSeconds, undefined);
   assert.ok(!TranceStats.hasChapter(entry, entry.tracklist[1]));
   videoId = "abcdefghijk";
   await run(later(5), request);
   assert.ok(TranceStats.hasChapter(entry, entry.tracklist[1]));
-  assert.equal(entry.broadcast.videoId, videoId);
+  assert.equal(entry.replays.youtube.videoId, videoId);
   videoId = "b1234567890";
   feedUnavailable = true;
   await run(later(6), request);
-  assert.equal(entry.broadcast.videoId, videoId);
-  assert.equal(entry.podcast.url, audio);
-  assert.equal(entry.tracklist[1].startSeconds, 60);
+  assert.equal(entry.replays.youtube.videoId, videoId);
+  assert.equal(entry.replays.podcast.url, audio);
+  assert.equal(entry.tracklist[1].ytStartSeconds, 60);
   assert.equal(snapshot.episodes.filter(e => e.tracklist).length, 1);
   const row = { ...entry.tracklist[0], perShow: { resonation: 1 } };
   assert.equal(TranceStats.playHistory(snapshot.episodes, "2026", row).length, 1);
@@ -365,8 +365,7 @@ test("an assigned replay ID changes without reviving an old stream or a second o
   assert.ok(first.streams.youtube);
   const other = event(title, first.expectedStart, "abc12345678");
   matchItems(show, entries, [other], later(4), new Monitor({}, later(4)));
-  assert.equal(first.videoId, other.external);
-  assert.equal(first.streams.youtube, first.videoId);
+  assert.equal(first.streams.youtube, other.external);
   assert.equal(entries.length, 2);
 });
 
@@ -483,7 +482,7 @@ test("a completed replacement video and its unavailable announcement share one r
   const matches = matchItems(show, entries, [replacement, stream], later(5), new Monitor({}, later(5)));
   assert.equal(matches.length, 1);
   assert.equal(matches[0].entry, first);
-  assert.equal(first.videoId, stream.external);
+  assert.equal(first.streams.youtube, stream.external);
   assert.equal(matches[0].item.external, replacement.external);
   assert.equal(entries.length, 2);
 });
@@ -531,7 +530,7 @@ test("broadcast drift counts episodes, prefers actual times and accepts a 15-min
   prepare(show, entries, later(98));
   const since = entries.slice(0, 10);
   const at = (e, minutes) => iso(Date.parse(e.expectedStart) + minutes * 60000);
-  const observed = since.map(e => ({ ...e, startsAt: at(e, 60), actualStart: at(e, -15), actualEnd: at(e, 135) }));
+  const observed = since.map(e => ({ ...e, announcedStart: at(e, 60), actualStart: at(e, -15), actualEnd: at(e, 135) }));
   const check = (list = observed) => scheduleCheck("asot", list, later(98));
   assert.equal(check().missed, 0);
   const recent = observed.slice(-3);
@@ -547,7 +546,7 @@ test("broadcast drift counts episodes, prefers actual times and accepts a 15-min
   assert.equal(check().part, "end");
   assert.equal(check([...recent, { ...since.at(-1), special: true }]).sample, 3);
   assert.equal(check([...recent, { ...since.at(-1), status: "CANCELLED" }]).sample, 3);
-  assert.equal(check([{ ...since[0], startsAt: at(since[0], 16) }]).missed, 1);
+  assert.equal(check([{ ...since[0], announcedStart: at(since[0], 16) }]).missed, 1);
   assert.equal(check(since).checked, 0);
   assert.equal(scheduleCheck("asot", recent, start).sample, 0);
 });
@@ -574,17 +573,17 @@ test("the podcast feed owns the release date even when a video is published firs
   const clip = event(title, undefined, "12345678901", { published: "2026-12-24T12:00:00Z" });
   const accept = item => matchItems(show, entries, [item], later(6), new Monitor({}, later(6)));
   assert.equal(accept(clip).length, 0);
-  assert.ok(!entries[0].releasedAt && !entries[0].videoId && !entries[0].number);
+  assert.ok(!entries[0].releasedAt && !entries[0].streams && !entries[0].number);
   const item = { title: "Episode 051", published: "2026-12-25T10:00:00Z", provider: "rss", external: "feed-51" };
   accept(item);
-  accept(clip);
+  assert.equal(accept(clip)[0].item.external, clip.external);
   assert.equal(entries[0].title, item.title);
-  assert.equal(entries[0].videoId, clip.external);
+  assert.equal(entries[0].streams, undefined);
   assert.equal(entries[0].releasedAt, item.published);
   accept({ ...item, published: "2026-12-26T11:33:00Z" });
   assert.equal(entries[0].date, "2026-12-26");
   assert.equal(entries[0].originalDate, "2026-12-25");
-  assert.ok(!entries[0].startsAt);
+  assert.ok(!entries[0].announcedStart);
 });
 
 test("complete lists replace a single source as a unit and protected scopes keep the saved version", () => {
@@ -592,20 +591,20 @@ test("complete lists replace a single source as a unit and protected scopes keep
   assert.ok(!("review" in e || "verified" in e || "manual" in e));
   const save = tracks => saveTracklist(e, { tracks, url: sources.resonation.feed }, report);
   save(rows());
-  assert.ok(e.tracklist.every(t => t.startSeconds == null));
+  assert.ok(e.tracklist.every(t => t.ytStartSeconds == null));
   const revised = rows(12, true);
-  delete revised[3].startSeconds;
+  delete revised[3].ytStartSeconds;
   revised[6].title = "New name";
   save(revised);
   assert.deepEqual(e.tracklist, revised);
   assert.equal(e.tracklistSource, sources.resonation.feed);
-  assert.equal(e.tracklist[0].startSeconds, 0);
-  assert.equal(e.tracklist[3].startSeconds, undefined);
-  save(rows());
+  assert.equal(e.tracklist[0].ytStartSeconds, 0);
+  assert.equal(e.tracklist[3].ytStartSeconds, undefined);
+  save(rows(10));
   assert.deepEqual(e.tracklist, revised);
   assert.equal([...report.issues.values()][0].reason, "fragment");
-  for (const scope of ["tracklist", "timestamps"]) {
-    e.verified = [scope];
+  {
+    e.verified = ["tracklist"];
     save(rows(14, true));
     assert.deepEqual(e.tracklist, revised);
     assert.equal([...report.issues.values()][0].reason, "manual");
@@ -647,7 +646,7 @@ test("a missing confirmation appears after one day and resolves when an official
   const first = await check(1);
   assert.equal(first.length, 1);
   assert.equal((await check(2))[0].first, first[0].first);
-  entry.startsAt = entry.expectedStart;
+  entry.announcedStart = entry.expectedStart;
   assert.deepEqual(await check(3), []);
 });
 
@@ -717,9 +716,9 @@ test("all ten shows import only the configured official list, then repeat withou
     const { primary } = sources[e.show];
     assert.equal(e.tracklist.length, 12, e.show);
     assert.equal(e.tracklist[0].artist, primary, e.show);
-    assert.equal(e.tracklist[0].startSeconds, primary === "youtube" ? 0 : undefined, e.show);
-    assert.equal(!!e.broadcast, !!sources[e.show].channel);
-    assert.equal(!!e.podcast, !!sources[e.show].feed);
+    assert.equal(e.tracklist[0].ytStartSeconds, primary === "youtube" ? 0 : undefined, e.show);
+    assert.equal(!!e.replays?.youtube, !!sources[e.show].channel);
+    assert.equal(!!e.replays?.podcast, !!sources[e.show].feed);
   }
   validateSnapshot(snapshot);
   assert.equal((await run(later(6), request)).result.changed, false);
@@ -746,11 +745,55 @@ test("one missing YouTube credential yields a single alert and recovers on the n
 });
 
 test("a published video description cannot supply timed links for another recording", () => {
-  const e = { broadcast: { videoId: "12345678901", durationSeconds: 3600 },
+  const e = { replays: { youtube: { videoId: "12345678901", durationSeconds: 3600 } },
     tracklistSource: "https://www.youtube.com/watch?v=abcdefghijk" };
-  const t = { startSeconds: 0 };
+  const t = { ytStartSeconds: 0 };
   assert.equal(TranceStats.hasChapter(e, t), false);
-  e.broadcast.videoId = "abcdefghijk";
+  e.replays.youtube.videoId = "abcdefghijk";
   assert.ok(TranceStats.hasChapter(e, t));
-  assert.equal(TranceStats.hasChapter(e, { startSeconds: 3600 }), false);
+  assert.equal(TranceStats.hasChapter(e, { ytStartSeconds: 3600 }), false);
+});
+
+test("same-day extras get stable IDs and a returned slot drops its original date", () => {
+  const { entries, accept } = setup("asot");
+  const first = entries[0], original = first.date;
+  assert.equal(first.originalDate, undefined);
+  const show = event("ASOT 1309", first.expectedStart);
+  accept(show);
+  accept({ ...show, scheduled: "2026-12-25T19:00:00Z" });
+  assert.equal(first.originalDate, original);
+  assert.equal(first.id, "asot-" + original);
+  accept(show);
+  assert.equal(first.date, original);
+  assert.equal(first.originalDate, undefined);
+  const extra = event("ASOT Extra Special", first.expectedStart, "extra000001");
+  accept(extra);
+  accept(extra);
+  assert.equal(entries.length, 3);
+  assert.equal(entries[2].id, first.id + "-2");
+  assert.equal(entries[2].special, true);
+  assert.equal(TranceShows.episodeId("asot", original, entries), first.id + "-3");
+});
+
+test("guest sections end before the host returns, including single-track sets", () => {
+  const tracks = parseNotes("abgt", [
+    "00:00 Artist - Opener", "Guest Mix by Fresh", "60:00 DJ - First",
+    "75:00 DJ - Last", "Above & Beyond:", "90:00 Host - Return",
+    "Guest Mix: Guest Two", "100:00 DJ - Solo", "Final 30", "110:00 Host - Close",
+  ].join("\n"));
+  assert.deepEqual(tracks.map(t => t.section), [undefined, "Guest Mix · Fresh", undefined,
+    undefined, "Guest Mix · Guest Two", undefined]);
+  assert.deepEqual(tracks.map(t => !!t.sectionEnd), [false, false, true, false, true, false]);
+});
+
+test("the matched publisher page supplies the full title and special status even with a replay", async () => {
+  const { entries: [entry], report, accept } = setup("asot");
+  const title = "ASOT 1309 Christmas Special with Guest";
+  accept(event("ASOT 1309", entry.expectedStart));
+  const article = "<title>" + title + "</title><ol><li>Artist - Song</li></ol>";
+  const client = fakeClient(async () => new Response(article));
+  const list = await primary(client, entry, [], new Map(), report);
+  assert.equal(list.tracks.length, 1);
+  assert.equal(report.videoTitles.get(entry), title);
+  assert.equal(entry.special, true);
 });

@@ -719,20 +719,6 @@ footer a:hover {
   top: calc(50% - 17px);
 }
 
-.episode-cell .youtube-link:has(.runtime) {
-  width: 46px;
-  align-content: center;
-  gap: 3px;
-}
-
-.runtime {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1;
-  font-weight: 550;
-  white-space: nowrap;
-}
-
 .episode-summary,
 .episode-gap {
   display: grid;

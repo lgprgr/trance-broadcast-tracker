@@ -3,7 +3,7 @@
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
 import { verification } from "./ranges.mjs";
-import { detailLocked } from "./review.mjs";
+import { detailLocked, creditFields, details, detail } from "./review.mjs";
 
 export function evidence(issue) {
   const { first, key, reason, status, ref, candidates, fields, positions, tracks, proposed, notesNumber,
@@ -17,30 +17,22 @@ export function canAcknowledge(issue) {
     "missing-evidence", "shift", "protected", "gap", "video-refresh"].includes(issue.code);
 }
 
-const textFields = ["title", "guest", "edition"];
-const values = ["date", "number", ...textFields, "special", "startsAt", "endsAt", "actualStart",
-  "actualEnd", "releasedAt", "broadcast", "podcast"];
-export const creditFields = ["artist", "title", "label", "guest", "feature", "section", "startSeconds"];
-
+export { creditFields };
 export function recordFields(item, track = false) {
-  const fields = (track ? creditFields : values).filter(k => item[k] != null && item[k] !== "");
+  const fields = (track ? creditFields : details).filter(k => detail(item, k) != null && detail(item, k) !== "");
   if (!track && item.verified?.includes("episode")) fields.push("episode");
-  if (item.tracklist) {
-    fields.push("tracklist");
-    if (item.tracklist.some(t => t.startSeconds != null)) fields.push("timestamps");
-  }
+  if (item.tracklist) fields.push("tracklist");
   return fields;
 }
 
 export const recordStamp = item => digest(JSON.stringify(item));
 export const recording = (entry, ref) =>
-  [entry?.broadcast?.videoId, entry?.videoId].find(id => id && digest(id) === ref);
+  [entry?.replays?.youtube?.videoId, entry?.streams?.youtube].find(id => id && digest(id) === ref);
 
 export function missingFields(entry, issue) {
   if (issue.code !== "video-refresh" || !["missing", "visibility", "unavailable"].includes(issue.reason) ||
       !recording(entry, issue.ref)) return [];
-  return textFields.filter(field => !entry[field] && !detailLocked(entry, field) &&
-    !(field === "title" && entry.broadcast?.title));
+  return (!entry.title || entry.title === TranceShows.defaultTitle(entry)) && !detailLocked(entry, "title") ? ["title"] : [];
 }
 
 export function choices(entry, issue) {

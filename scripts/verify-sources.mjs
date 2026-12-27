@@ -7,7 +7,7 @@ import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks } from ".
 
 const client = requests();
 const get = async url => (await client.get(url)).text;
-const counts = tracks => [tracks?.length ?? 0, tracks?.filter(t => t.startSeconds != null).length ?? 0];
+const counts = tracks => [tracks?.length ?? 0, tracks?.filter(t => t.ytStartSeconds != null).length ?? 0];
 const reason = error => error instanceof SourceError ? [error.code, error.status] : ["parser"];
 
 async function sample(id, config) {

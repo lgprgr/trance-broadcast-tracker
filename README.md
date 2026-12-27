@@ -9,7 +9,7 @@ Find the next trance radio show, revisit an episode and discover where a song wa
 1. **Choose a year.** The timeline opens on your current year. If you only follow completed shows, it opens on their latest year. Select a year or use the arrow keys, Home, End and Enter. On a phone, swipe the timeline. Shows run from oldest to newest. A bend connects each successor to its predecessor, and the pair keeps the original show’s place. Lines cover the full run, including years awaiting backfill. Circles mark years with at least one saved tracklist.
 2. **Choose shows.** All shows start on. Use the logos under **Shows** beside the timeline to choose which shows count everywhere, including first plays and badges. Disabled shows keep their lines and circles in grey. Keep at least one on. The side arrows move between pairs of shows without changing what counts.
 3. **Listen.** Each day lists broadcasts in local time, then podcasts. Beside **Upcoming**, an open circle means the usual weekly time and a filled grey circle means the broadcaster confirmed the time. Cards show an **HH:MM** countdown in the show colour for the last 24 hours and turn red for the final hour. **LIVE** follows scheduled airtime and can differ from actual airtime. **Podcast** cards highlight the expected UTC release day without a countdown. Years without upcoming episodes follow the timeline order.
-4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web. Use **Links** to choose which listening links appear. Hover or focus a service to see what it opens. Unavailable services stay grey and remember your choice.
+4. **Open an episode.** Rows line up by week. Replay icons open recordings or a choice of parts. When confirmed airtime is more than 15 minutes above or below the usual slot, the episode shows its approximate length beside the track count. Partial replays do not set that length. A YouTube time jumps to the track when available. Spotify searches the complete artist and version. Use its menu to switch between App and Web. Use **Links** to choose which listening links appear. Hover or focus a service to see what it opens. Unavailable services stay grey and remember your choice.
 
 This browser remembers your shows, ranking filters, stream switches and Spotify choice in local storage. There’s no account or settings cookie. If storage is blocked, changes last for the open page. Search text and the year you browse are temporary.
 
@@ -17,7 +17,7 @@ Six broadcasts and four podcasts are active. The timeline also shows seven compl
 
 ## Find a track
 
-Open an episode and select **ⓘ** beside a track for labels, first plays and a Discogs search. For example, open ABGT 708 in 2026 and select a timestamp to hear that track in the replay.
+Open an episode and select **ⓘ** beside a track for first plays and a Discogs search. For example, open ABGT 708 in 2026 and select a timestamp to hear that track in the replay.
 
 **Annual track rankings** count the selected year across all enabled shows. Use Spotify beside a version to search for it. Select a total to see each episode, track position and available YouTube timestamp, or a show’s count for just that series. With remixes combined, “Alchemy” by Above & Beyond feat. Zoe Johnston has 3 plays on ASOT in 2012. Turn on ABGT for 10, then TATW for 15.
 
@@ -28,7 +28,7 @@ Search by artist, title or version. Longer tables load as you scroll. Search alw
 | Highlight | Meaning |
 | --- | --- |
 | New | First recorded song, remix, version or appearance on that show. Earlier years of enabled shows count, including completed series. |
-| Amber label | A published feature or guest segment for that play. |
+| Amber label | A published feature or the start of a guest section. |
 | Flame | At least three consecutive episodes on one show, or consecutive scheduled weeks for GDJB. |
 | Trophy | Top three with at least three plays. The table follows the remix setting. Episodes consider both standings and show a flame first during a streak. |
 | Classic | Five full years since the first recorded play of the exact version across enabled shows. |
@@ -40,7 +40,7 @@ GitHub checks all active shows at **00:00 and 12:00 UTC**. Runs can be delayed. 
 
 Your browser uses its clock to show upcoming and live broadcasts and move ended shows to the episode list between updates. Podcasts with only a release day keep that date across time zones.
 
-Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection continues for 15 days. Later corrections are reviewed separately. Unavailable timestamps stay blank.
+Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection continues for 15 days. Later corrections are reviewed separately. YouTube timestamps can update with the recording. Unavailable timestamps stay blank.
 
 ## Run locally
 

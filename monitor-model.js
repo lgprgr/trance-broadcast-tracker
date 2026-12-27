@@ -10,8 +10,8 @@ export function activity(run) {
     shifts: count(c => c.operation === "schedule" && c.outcome === "warning"),
     schedules: count(c => c.operation === "schedule"),
     matches: run.checks ? new Set(matched.map(c => c.episode)).size : null,
-    details: changed(run, "title", "date", "number", "startsAt", "endsAt", "actualStart", "actualEnd",
-      "releasedAt", "guest", "edition", "special", "status"),
+    details: changed(run, "title", "date", "number", "announcedStart", "endsAt", "actualStart", "actualEnd",
+      "releasedAt", "special", "status"),
     streams: count(c => c.operation === "streams"),
     streamChanges: changed(run, "streams"),
     replays: count(c => c.operation.endsWith("-replay")),
@@ -66,7 +66,7 @@ const categories = {
 };
 export function category(issue) {
   if (["source","video-refresh"].includes(issue.code) &&
-      ["identity","conflict","timestamp","fragment","duplicate","numbering"].includes(issue.reason)) return "Matching";
+      ["identity","conflict","fragment","duplicate","numbering"].includes(issue.reason)) return "Matching";
   return categories[issue.code] ?? "System";
 }
 

@@ -25,12 +25,11 @@
   }
 
   function hasChapter(episode, track) {
-    const seconds = track.startSeconds;
-    const video = episode.broadcast;
+    const seconds = track.ytStartSeconds;
+    const video = episode.replays?.youtube;
     if (episode.tracklistSource?.startsWith("https://www.youtube.com/watch?v=") &&
         !episode.tracklistSource.endsWith("=" + video?.videoId)) return false;
-    return Number.isSafeInteger(seconds) && seconds >= 0 && video && (video.durationSeconds == null ? !!episode.tracklistSource ||
-      ["verified", "manual"].some(k => episode[k]?.includes("timestamps") || track[k]?.includes("startSeconds")) : seconds < video.durationSeconds) &&
+    return Number.isSafeInteger(seconds) && seconds >= 0 && video && (video.durationSeconds == null || seconds < video.durationSeconds) &&
       /^[\w-]{11}$/.test(video.videoId);
   }
 

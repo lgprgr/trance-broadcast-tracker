@@ -44,10 +44,11 @@ Start with the latest saved writer run and the open `video-refresh` findings. Co
 | --- | --- |
 | `title` | Reproduce with a sanitized fixture through [videoItem](../scripts/providers.mjs) and the [refresh tests](../scripts/video-refresh.test.mjs). A missing or withheld title fails even when the recording exists. ASOT examples include bracketed channel mentions and a channel name containing spaces. Preserve edition text, reject contact details, URLs and secrets, and keep the general public title filter intact. |
 | `identity` or `conflict` | Check the video ID, channel, episode number and whether the upload is a clip, another part or another edition. Do not relabel a broadcast just to match an upload. |
-| `timestamp` | Inspect the reported positions against the current runtime. A shortened replay can invalidate previously correct starts. Check the exact cut before changing any times. |
 | `missing`, `visibility` or `unavailable` | Check availability and playability. Preserve the original ID for recovery. Confirm missing public details independently. |
 | `length`, `publication` or `layout` | Check the supplied duration, publication time and response shape. Keep source failures separate from per-video rejections. |
 | A short or long recording | Check the edition and runtime. A range warning can coexist with a passing refresh. Accept only the exact evidenced deviation through [review](../MAINTENANCE.md#verify-or-undo-a-warning). |
+
+The refresh reads [publisher chapter lines](https://support.google.com/youtube/answer/9884579?hl=en) in the video description. Keep descriptions out of logs, Git and display files. An absent list or an unmatched track leaves that offset alone. Neither requires a review decision. An offset outside a shortened video is dropped.
 
 After a parser correction, test normal and unsafe inputs and let the scheduled writer retry. Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
 

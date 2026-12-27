@@ -1,5 +1,5 @@
 import { day, sources } from "./config.mjs";
-import { digest, numberOf } from "./parsers.mjs";
+import { digest, numberOf, parseNotes } from "./parsers.mjs";
 import { checkRange } from "./ranges.mjs";
 import { detailLocked } from "./review.mjs";
 import { classify, excerpt, key } from "./occurrences.mjs";
@@ -13,7 +13,7 @@ function knownVideos(snapshot, previous, now) {
   const jobs = new Map();
   for (const entry of snapshot.episodes) {
     if (entry.status === "CANCELLED" || !sources[entry.show]?.channel) continue;
-    for (const id of [entry.broadcast?.videoId, entry.videoId]) {
+    for (const id of [entry.replays?.youtube?.videoId, entry.streams?.youtube]) {
       if (!id || jobs.has(id)) continue;
       const ref = digest(id);
       const [, since, attempted, verified] = saved.get(ref) ?? [ref, +now, 0, 0];
@@ -44,6 +44,45 @@ function plan(jobs, observed, now, config) {
   return [...selected, ...retries.slice(0, Math.max(retryCount, normal - selected.length))];
 }
 
+// Chapter times belong to one recording. A description can cover only part
+// of a show or contain extra intros. Never align by row number or change credits.
+function refreshChapters(entry, item) {
+  const tracks = entry.tracklist;
+  if (!tracks?.length || !item.notes) return;
+  let chapters;
+  try {
+    chapters = parseNotes(entry.show, item.notes);
+  } catch {
+    return; // No usable publisher list. This does not prevent a metadata refresh.
+  }
+  if (!chapters) return;
+  const unique = rows => {
+    const map = new Map();
+    for (const row of rows) {
+      if (TranceStats.isIdTrack(row)) continue;
+      const key = TranceStats.trackKey(row);
+      map.set(key, map.has(key) ? null : row);
+    }
+    return map;
+  };
+  const incoming = unique(chapters);
+  const changes = new Map();
+  for (const [key, track] of unique(tracks)) {
+    const seconds = incoming.get(key)?.ytStartSeconds;
+    if (track && seconds != null && seconds < item.durationSeconds &&
+        seconds < (entry.replays.youtube.durationSeconds ?? Infinity)) changes.set(track, seconds);
+  }
+  // A partial list must not move a chapter past an unchanged neighbour.
+  let last = -1;
+  for (const track of tracks) {
+    const time = changes.get(track) ?? track.ytStartSeconds;
+    if (time == null || time >= item.durationSeconds) continue;
+    if (time <= last) return;
+    last = time;
+  }
+  for (const [track, seconds] of changes) track.ytStartSeconds = seconds;
+}
+
 function verify(job, raw, now) {
   const { entry, id } = job;
   if (!raw) return { reason: "missing" };
@@ -61,10 +100,12 @@ function verify(job, raw, now) {
   if (!item.published) return { reason: "publication" };
   const number = numberOf(entry.show, item.title);
   if (excerpt.test(item.title) || number && entry.number && number !== entry.number) return { reason: "conflict" };
-  if (entry.broadcast?.videoId === id) {
+  if (entry.replays?.youtube?.videoId === id) {
     if (!item.playable) return { reason: "unavailable" };
-    const positions = entry.tracklist?.flatMap((t, i) => t.startSeconds >= item.durationSeconds ? [i + 1] : []);
-    if (positions?.length) return { reason: "timestamp", positions };
+    refreshChapters(entry, item);
+    for (const t of entry.tracklist ?? []) {
+      if (t.ytStartSeconds >= item.durationSeconds) delete t.ytStartSeconds;
+    }
   }
   return { item };
 }
@@ -96,14 +137,14 @@ export async function refreshVideos(snapshot, client, report, observed) {
     const raw = observed.get(id);
     let display = report.display?.get(id);
     if (raw !== undefined) {
-      const { item, reason, positions } = verify(job, raw, now);
+      const { item, reason } = verify(job, raw, now);
       job.attempted = +now;
       if (item) {
         job.verified = +now;
         summary.verified++;
-        const { guest, edition } = classify(entry.show, item) ?? {};
+        const { edition } = classify(entry.show, item) ?? {};
         if (item.playable) checkRange(report, entry, "youtube", item.durationSeconds, ref, edition);
-        display = { id, title: item.title, ...(guest && { guest }), ...(edition && { edition }),
+        display = { id, title: item.title,
           ...(item.playable && { durationSeconds: item.durationSeconds }),
           expires: +now + config.refreshExpiryDays * day };
         report.resolve(issue);
@@ -112,11 +153,11 @@ export async function refreshVideos(snapshot, client, report, observed) {
         summary.rejected++;
         if (report.issues.has(issue) && report.issues.get(issue).reason !== reason) report.resolve(issue);
         const count = (report.issues.get(issue)?.count ?? 0) + 1;
-        report.issue("video-refresh", entry.show, "youtube-refresh", entry, { ref, reason, ...(positions && { positions }) },
+        report.issue("video-refresh", entry.show, "youtube-refresh", entry, { ref, reason },
           count >= config.failures);
       }
     }
-    if (display && !detailLocked(entry, "broadcast") && !detailLocked(entry, "title") && display.expires > +now &&
+    if (display && !detailLocked(entry, "youtube") && !detailLocked(entry, "title") && display.expires > +now &&
         display.expires <= job.verified + config.refreshExpiryDays * day) report.videoDisplay.push(display);
     const age = (+now - (job.verified || job.since)) / day;
     if (!job.verified) summary.remaining++;

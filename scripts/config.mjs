@@ -3,10 +3,10 @@ import "../schedule.js";
 
 export const day = 86400000;
 export const settings = {
-  version: 6, upcoming: 2, collectionDays: 15,
+  version: 7, upcoming: 2, collectionDays: 15,
   // Leave two days for expiry of the Actions artifact that carries the file.
   refreshBatch: 50, refreshDays: 21, refreshExpiryDays: 28,
-  failures: 3, toleranceMinutes: 15, consecutive: 3, misses: 5, sample: 10,
+  failures: 3, toleranceMinutes: TranceShows.toleranceMinutes, consecutive: 3, misses: 5, sample: 10,
   historyDays: 90, utcHours: [0, 12], minute: 0,
 };
 export const gdjbPlayer = "https://www.markusschulz.com/gdjb.html";

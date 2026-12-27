@@ -11,7 +11,7 @@ const instant = offset => new Date(start + offset * minute).toISOString();
 const show = () => ({ id: "abgt", latestEpisode: { number: 707, date: "2026-12-11" },
   nextEpisode: { number: 708, date: "2026-12-18" } });
 const stream = { title: "Group Therapy 708 with Above & Beyond and Guest",
-  videoId: "abcdefghijk", number: 708, startsAt: instant(0) };
+  videoId: "abcdefghijk", number: 708, announcedStart: instant(0) };
 
 test("cards sort by displayed date, then airtime, with same-day podcasts last", () => {
   const entries = [
@@ -43,7 +43,7 @@ test("an announced late broadcast stays ahead of a date-only podcast while live"
   const now = Date.parse("2026-12-24T22:59:30Z");
   const card = entry => calendar({ id: entry.show, occurrences: [entry] }, now, "Europe/Berlin").upcoming;
   const asot = card({ show: "asot", date: "2026-12-24", status: "CONFIRMED",
-    expectedStart: "2026-12-24T19:00Z", startsAt: "2026-12-24T22:59Z" });
+    expectedStart: "2026-12-24T19:00Z", announcedStart: "2026-12-24T22:59Z" });
   const ptr = card({ show: "ptr", date: "2026-12-24" });
   assert.equal(asot.live, true);
   assert.equal(ptr.live, false);
@@ -74,7 +74,7 @@ test("announced broadcasts use their confirmed start, even without video metadat
   const at = ms => calendar({ id: entry.show, occurrences: [entry] }, start + ms, zone).upcoming;
   assert.equal(at(-1).announcement, null);
   entry.status = "CONFIRMED";
-  entry.startsAt = instant(30);
+  entry.announcedStart = instant(30);
   assert.ok(at(-1).announcement);
   assert.equal(at(-30 * minute - 1).finalHour, false);
   assert.equal(at(-30 * minute).finalHour, true);
@@ -130,19 +130,19 @@ test("weekly slot shows LIVE for exactly two hours without any announcement", ()
 
 test("announcement overrides the habitual day, early end restores regular weekday", () => {
   const s = show();
-  s.announcement = { ...stream, startsAt: instant(24 * 60) };
+  s.announcement = { ...stream, announcedStart: instant(24 * 60) };
   assert.equal(calendar(s, start, zone).upcoming.date, "2026-12-19");
   assert.equal(calendar(s, start + 180 * minute, zone).pending.length, 0);
   s.announcement.endsAt = instant(1500);
   const result = calendar(s, start + 1500 * minute, zone);
   assert.equal(result.pending[0].date, "2026-12-19");
-  assert.equal(result.pending[0].broadcast.videoId, stream.videoId);
+  assert.equal(result.pending[0].streams.youtube, stream.videoId);
   assert.equal(result.upcoming.date, "2026-12-25");
 });
 
 test("an announced longer show stays live until its own end", () => {
   const s = show();
-  s.announcement = { ...stream, startsAt: instant(30), endsAt: instant(210) };
+  s.announcement = { ...stream, announcedStart: instant(30), endsAt: instant(210) };
   const at = offset => calendar(s, start + offset * minute, zone);
   assert.equal(at(0).upcoming.live, false);
   assert.equal(at(30).upcoming.live, true);
@@ -159,4 +159,19 @@ test("GDJB follows Eastern noon without inferring numbers", () => {
   const { pending, upcoming } = calendar(sample, +now, zone);
   assert.equal(upcoming.start, Date.parse("2026-12-31T17:00:00Z"));
   assert.deepEqual(pending, [{ show: "gdjb", number: null, date: "2026-12-24", pending: true }]);
+});
+
+test("only confirmed airtime changes the duration shown on an episode", () => {
+  const length = (show, minutes) => TranceShows.unusualDuration({ show, actualStart: instant(0), actualEnd: instant(minutes) });
+  assert.equal(length("resonation", 45), "");
+  assert.equal(length("resonation", 75), "");
+  assert.equal(length("resonation", 31), "30m");
+  assert.equal(length("resonation", 120), "2h");
+  assert.equal(length("asot", 60), "1h");
+  assert.equal(length("asot", 105), "");
+  assert.equal(length("asot", 135), "");
+  assert.equal(length("asot", 243), "4h");
+  assert.equal(length("asot", 268), "4h30m");
+  assert.equal(TranceShows.unusualDuration({ show: "asot", expectedStart: instant(0), actualEnd: instant(240),
+    replays: { youtube: { videoId: "abcdefghijk", durationSeconds: 14500 } } }), "");
 });

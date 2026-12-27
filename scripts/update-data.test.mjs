@@ -77,12 +77,12 @@ test("ASOT parses both hours of a numbered paragraph tracklist", () => {
   assert.deepEqual(parseTracklist(
     "<p>1. Artist &#8211; Title [Label]</p><p>Hour 2</p><p>1. ID-ID</p>",
   ), [
-    { artist: "Artist", title: "Title", label: "Label" },
-    { artist: "ID", title: "ID", label: "" },
+    { artist: "Artist", title: "Title" },
+    { artist: "ID", title: "ID" },
   ]);
 });
 
-test("parseTracklist extracts numbered tracks and labels", () => {
+test("parseTracklist extracts numbered tracks without publisher suffixes", () => {
   const html = `
     <ol>
       <li>1. TUNE OF THE WEEK: Artist – Track Name [Label]</li>
@@ -91,8 +91,8 @@ test("parseTracklist extracts numbered tracks and labels", () => {
   `;
 
   assert.deepEqual(parseTracklist(html), [
-    { artist: "Artist", title: "Track Name", label: "Label", feature: "Tune of the Week" },
-    { artist: "Other Artist", title: "Other Track", label: "" },
+    { artist: "Artist", title: "Track Name", feature: "Tune of the Week" },
+    { artist: "Other Artist", title: "Other Track" },
   ]);
 });
 
@@ -106,18 +106,16 @@ Tracklist:
 `;
 
   assert.deepEqual(parseABGTTracklist(description), [
-    { artist: "Artist", title: "Track", label: "Label" },
+    { artist: "Artist", title: "Track" },
     {
       artist: "Another Artist",
       title: "Another Track",
-      label: "Another Label",
       feature: "Record of the Week",
     },
     {
       artist: "Jaytech",
       title: "Makes You Wonder",
-      guest: "JAYTECH",
-      label: "Anjunabeats",
+      section: "Guest Mix · JAYTECH", sectionEnd: true,
     },
   ]);
 });
@@ -131,9 +129,9 @@ Encore
 `;
 
   assert.deepEqual(parseABGTTracklist(description), [
-    { artist: "Artist", title: "Track", label: "Label" },
-    { artist: "Another Artist", title: "Another Track", label: "" },
-    { artist: "Hour Artist", title: "Hour Track", label: "" },
+    { artist: "Artist", title: "Track" },
+    { artist: "Another Artist", title: "Another Track" },
+    { artist: "Hour Artist", title: "Hour Track" },
   ]);
 });
 
@@ -145,7 +143,7 @@ test("parseTracklist handles WordPress list items without visible numbering", ()
   `;
 
   assert.deepEqual(parseTracklist(html), [
-    { artist: "Artist", title: "Track", label: "Label" },
+    { artist: "Artist", title: "Track" },
   ]);
 });
 
@@ -169,10 +167,11 @@ async function snapshotFixture(t) {
     nextEpisode: { number: number && number + 1, date: next },
   }));
   shows[0].announcement = { videoId: "evidence001", title: "ASOT 1207", number: 1207,
-    startsAt: "2025-01-09T19:00:00.000Z" };
+    announcedStart: "2025-01-09T19:00:00.000Z" };
   const episodes = shows.map(s => ({ show: s.id, ...s.latestEpisode,
     tracklist: [{ artist: "DJ", title: "First" }] }));
   episodes.push({ ...episodes[3], date: "2025-01-02" });
+  for (const e of episodes) e.id = e.show + "-" + e.date;
   const snapshot = { shows: { shows, updatedAt, checkedAt: updatedAt }, episodes };
   for (const [name, data] of Object.entries(snapshot)) await save(name, data);
   const read = async name => name === "episodes" ? readEpisodes(directory) : JSON.parse(await readFile(join(directory, name + ".json"), "utf8"));
@@ -251,8 +250,8 @@ test("a stale schedule stops before requests, and failed promotion restores all 
   const { save, read, run, snapshot } = await snapshotFixture(t);
   const { episodes, shows } = snapshot;
   const enriched = { ...episodes[0], number: 1207, date: "2025-01-09",
-    broadcast: { videoId: "abcdefghijk", durationSeconds: 7000 },
-    tracklist: [{ artist: "Artist", title: "Verified", startSeconds: 60 }] };
+    id: "asot-2025-01-09", replays: { youtube: { videoId: "abcdefghijk", durationSeconds: 7000 } },
+    tracklist: [{ artist: "Artist", title: "Verified", ytStartSeconds: 60 }] };
   await save("episodes", [...episodes, enriched]);
   const request = t.mock.fn(published);
   await assert.rejects(run("10T23:00", request), /Schedule disagrees.*asot/);
@@ -275,24 +274,25 @@ test("the snapshot gate accepts breaks, parts and moved broadcasts but rejects g
   const { snapshot } = await snapshotFixture(t);
   const [asot] = snapshot.shows.shows;
   asot.announcement = { videoId: "abcdefghijk", title: "ASOT 1207", number: 1207,
-    startsAt: "2025-01-08T19:00:00Z", endsAt: "2025-01-08T21:00:00Z" };
+    announcedStart: "2025-01-08T19:00:00Z", endsAt: "2025-01-08T21:00:00Z" };
   const { episodes } = snapshot;
   episodes.push({ ...episodes[0], number: null, date: "2024-12-26", title: "ASOT 1205 · Part 2" },
     { ...episodes[0], number: 1205, date: "2024-12-19" }, { ...episodes[0], number: 1204, date: "2024-12-12" });
+  for (const e of episodes) e.id = e.show + "-" + e.date;
   validateSnapshot(snapshot);
   for (const [mutate, error] of [
     [(_, rows) => rows.splice(-2, 1), /Missing asot 1205/],
-    [(_, rows) => rows.at(-2).date = rows[0].date, /Duplicate air date.*asot 1205/],
+    [(_, rows) => rows.at(-2).date = rows[0].date, /Invalid or duplicate episode ID/],
     [s => s.nextEpisode.date = "2025-01-10", /anchor.*asot/],
     [s => delete s.announcement.title, /title.*asot/],
-    [s => delete s.announcement.startsAt, /start.*asot/],
-    [s => s.announcement.endsAt = s.announcement.startsAt, /end.*asot/],
+    [s => delete s.announcement.announcedStart, /start.*asot/],
+    [s => s.announcement.endsAt = s.announcement.announcedStart, /end.*asot/],
     [s => s.announcement.videoId = "x", /video ID.*asot/],
     [s => s.pendingBroadcasts = {}, /pendingBroadcasts.*asot/],
     [s => s.laterAnnouncements = [{ ...s.announcement, number: "1208" }], /number.*asot/],
-    [(_, rows) => rows[2].sources = {}, /sources.*fsoe 892/],
-    [(_, rows) => rows[2].broadcast = { videoId: "abcdefghijk", durationSeconds: -1 }, /duration.*fsoe 892/],
-    [(_, rows) => rows[1].mixcloud = ["invalid"], /mixcloud.*abgt 609/],
+    [(_, rows) => rows[2].additionalSources = {}, /sources.*fsoe-/],
+    [(_, rows) => rows[2].replays = { youtube: { videoId: "abcdefghijk", durationSeconds: -1 } }, /video.*fsoe-/],
+    [(_, rows) => rows[1].replays = { mixcloud: ["invalid"] }, /mixcloud.*abgt-/],
   ]) {
     const copy = structuredClone(snapshot);
     mutate(copy.shows.shows[0], copy.episodes);
@@ -304,15 +304,15 @@ test("Mixcloud runtimes match the exact replay parts and use positive whole seco
   const { snapshot } = await snapshotFixture(t);
   const row = snapshot.episodes[0];
   const base = "https://www.mixcloud.com/ArminvanBuuren/";
-  row.mixcloudDurations = { "Part 1": 2862, "Part 2": 3473 };
-  assert.throws(() => validateSnapshot(snapshot), /Mixcloud durations/);
-  row.mixcloud = { "Part 1": base + "one/", "Part 2": base + "two/" };
-  row.verified = ["mixcloudDurations"];
+  const one = { part: "Part 1", url: base + "one/", durationSeconds: 2862 };
+  const two = { part: "Part 2", url: base + "two/", durationSeconds: 3473 };
+  row.replays = { mixcloud: [one, two] };
+  row.verified = ["mixcloud"];
   validateSnapshot(snapshot);
-  for (const invalid of [null, [], {}, { "Part 1": 2862 }, { "Part 1": 2862, "Part 3": 3473 },
-    { ...row.mixcloudDurations, extra: 1 }, ...[0, -1, 0.5, "10"].map(v => ({ "Part 1": v, "Part 2": 3473 }))]) {
-    row.mixcloudDurations = invalid;
-    assert.throws(() => validateSnapshot(snapshot), /Mixcloud durations/);
+  for (const invalid of [null, [], {}, [one, one], [one, { part: "Part 2" }],
+    ...[0, -1, 0.5, "10"].map(durationSeconds => [{ ...one, durationSeconds }])]) {
+    row.replays.mixcloud = invalid;
+    assert.throws(() => validateSnapshot(snapshot), /Invalid mixcloud/);
   }
 });
 
@@ -328,7 +328,7 @@ test("the pre-push check rejects rewriting a historical list", async t => {
   }
   const tracks = episodes[2].tracklist;
   tracks[0].title = "Replacement";
-  assert.match((await check()).stderr, /Changed historical list fsoe-892/);
+  assert.match((await check()).stderr, /Changed historical list fsoe-2025-01-01/);
 });
 
 test("ASOT article extraction keeps the full search credit without storing a Spotify URL", async () => {
@@ -339,7 +339,7 @@ test("ASOT article extraction keeps the full search credit without storing a Spo
       '<iframe src="https://open.spotify.com/embed/album/abc"></iframe>');
   }, { airDate: "2026-12-10" });
   assert.equal(requests.length, 1);
-  assert.deepEqual(episode.sources, requests);
+  assert.deepEqual([episode.tracklistSource], requests);
   assert.equal(episode.tracklist[0].title, "Song (Club Mix)");
   assert.ok(!("spotifyUrl" in episode.tracklist[0]));
   const custom = "https://www.astateoftrance.com/listen-now-1307-special/";
@@ -410,5 +410,5 @@ test("only the ASOT article list supplies credits, including genuine repeated pl
   const tracks = parseTracklist(html, 1309);
   assert.equal(tracks.length, 12);
   assert.deepEqual(tracks[0], tracks[1]);
-  assert.deepEqual(tracks[2], { artist: "ID", title: "ID", label: "" });
+  assert.deepEqual(tracks[2], { artist: "ID", title: "ID" });
 });

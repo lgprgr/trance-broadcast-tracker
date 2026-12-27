@@ -7,7 +7,7 @@ import { SourceError } from "./request.mjs";
 
 const reasons = new Set(["api-key", "http", "empty", "oversize", "timeout", "offline", "rate-limit",
   "fragment", "credit", "duplicate", "numbering", "layout", "publisher", "xml", "xml-timeout", "media", "conflict",
-  "unconfirmed", "manual", "identity", "parser", "timestamp"]);
+  "unconfirmed", "manual", "identity", "parser"]);
 export function publicTitle(value) {
   if (typeof value !== "string" || /https?:|www\.|[?=@<>\\]|token|cookie|secret|authorization|bearer|password|api[ _-]?key|[a-z0-9_-]{26}/i.test(value)) {
     return "(title withheld)";
@@ -142,15 +142,15 @@ export class Monitor {
         .filter(k => JSON.stringify(prior?.[k]) !== JSON.stringify(entry[k]));
       if (!fields.length) continue;
       this.run[prior ? "updated" : "created"]++;
-      if (entry.broadcast?.videoId && entry.broadcast.videoId !== prior?.broadcast?.videoId) this.run.replays++;
-      if (entry.podcast?.url && entry.podcast.url !== prior?.podcast?.url) this.run.replays++;
+      if (entry.replays?.youtube?.videoId && entry.replays.youtube.videoId !== prior?.replays?.youtube?.videoId) this.run.replays++;
+      if (entry.replays?.podcast?.url && entry.replays.podcast.url !== prior?.replays?.podcast?.url) this.run.replays++;
       if (fields.includes("tracklist")) this.run.tracks++;
-      const times = e => e?.tracklist?.map(t => t.startSeconds ?? null) ?? [];
+      const times = e => e?.tracklist?.map(t => t.ytStartSeconds ?? null) ?? [];
       if ([...times(prior), ...times(entry)].some(n => n !== null) &&
           JSON.stringify(times(prior)) !== JSON.stringify(times(entry))) this.run.times++;
-      const allowed = ["title", "date", "number", "startsAt", "endsAt", "actualStart", "actualEnd",
-        "streams", "releasedAt", "status", "hidden", "videoId", "broadcast", "podcast", "tracklist",
-        "tracklistSource", "sources", "verified", "manual", "guest", "edition", "special", "evidence", "originalDate"];
+      const allowed = ["title", "date", "number", "announcedStart", "endsAt", "actualStart", "actualEnd",
+        "streams", "releasedAt", "status", "hidden", "replays", "tracklist",
+        "tracklistSource", "additionalSources", "verified", "manual", "special", "originalDate"];
       this.run.changes.push({ show: entry.show, episode: key(entry), action: prior ? "updated" : "created",
         fields: allowed.filter(k => fields.includes(k)), tracks: entry.tracklist?.length ?? 0,
         timed: times(entry).filter(n => n !== null).length });
