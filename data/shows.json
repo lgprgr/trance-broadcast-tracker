@@ -1,158 +1,755 @@
 {
-  "updatedAt": "2026-12-27T19:17:16.671Z",
+  "updatedAt": "2026-12-28T03:07:49.955Z",
+  "settings": {
+    "upcoming": 2,
+    "collectionDays": 30,
+    "toleranceMinutes": 15,
+    "failures": 3,
+    "consecutive": 3,
+    "misses": 5,
+    "sample": 10,
+    "historyDays": 90,
+    "replayBudgets": {
+      "youtube": 100,
+      "mixcloud": 50,
+      "soundcloud": 10,
+      "podcastPage": 20,
+      "archiveAudio": 15,
+      "podcast": 10
+    }
+  },
   "shows": [
     {
       "id": "asot",
       "name": "A State of Trance",
+      "shortName": null,
       "host": "Armin van Buuren",
-      "rule": "[4,{\"zone\":\"Europe/Amsterdam\",\"hour\":20}]",
       "category": "broadcast",
       "color": "#63d9ff",
-      "debut": "2001-05-18"
+      "logo": "asot.png",
+      "artistLogo": "armin.png",
+      "column": "armin",
+      "debut": "2001-05-18",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 4,
+        "earlierWeekdays": [],
+        "zone": "Europe/Amsterdam",
+        "hour": 20,
+        "minute": 0,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UCu5jfQcpRLm9xhmlSd5S8xw",
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": "https://www.astateoftrance.com/category/episodes/",
+        "player": null,
+        "primary": "article",
+        "details": "youtube",
+        "streams": [
+          "youtube"
+        ],
+        "replays": [
+          "youtube"
+        ]
+      },
+      "features": [
+        "Progressive Pick",
+        "Tune of the Week",
+        "Trending Track",
+        "Future Favorite",
+        "Service for Dreamers",
+        "Exclusive Premiere",
+        "Tune of the Year",
+        "ASOT Radio Classic",
+        "Old Skool Classic"
+      ],
+      "featureAliases": {}
     },
     {
       "id": "tatw",
       "name": "Trance Around the World",
+      "shortName": null,
       "host": "Above & Beyond",
       "category": "archive",
+      "color": "#c6adff",
+      "logo": "tatw.jpg",
+      "artistLogo": "above-beyond.svg",
+      "column": "above-beyond",
       "debut": "2004-01-13",
       "finale": "2012-11-10",
-      "color": "#c6adff"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": 5,
+        "earlierWeekdays": [
+          {
+            "before": "2007-06-29",
+            "weekday": 2
+          }
+        ],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "abgt",
       "name": "Group Therapy",
+      "shortName": null,
       "host": "Above & Beyond",
-      "rule": "[5,{\"zone\":\"Europe/London\",\"hour\":19}]",
       "category": "broadcast",
       "color": "#ac92ff",
-      "debut": "2012-11-10"
+      "logo": "abgt.jpg",
+      "artistLogo": "above-beyond.svg",
+      "column": "above-beyond",
+      "debut": "2012-11-10",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 5,
+        "earlierWeekdays": [],
+        "zone": "Europe/London",
+        "hour": 19,
+        "minute": 0,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UCVE-ybBDg3UHSUylEVdPAsw",
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": "youtube",
+        "details": "youtube",
+        "streams": [
+          "youtube"
+        ],
+        "replays": [
+          "youtube"
+        ]
+      },
+      "features": [
+        "First Play",
+        "Record of the Week",
+        "Push the Button",
+        "Flashback"
+      ],
+      "featureAliases": {}
     },
     {
       "id": "fsoe",
       "name": "Future Sound of Egypt",
+      "shortName": null,
       "host": "Aly & Fila",
-      "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":22,\"provisional\":true}]",
       "category": "broadcast",
       "color": "#ff8ebf",
-      "debut": "2006-02-28"
+      "logo": "fsoe.svg",
+      "artistLogo": "aly-fila.png",
+      "column": "aly-fila",
+      "debut": "2006-02-28",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 3,
+        "earlierWeekdays": [
+          {
+            "before": "2008-04-01",
+            "weekday": 2
+          },
+          {
+            "before": "2017-06-14",
+            "weekday": 1
+          }
+        ],
+        "zone": "Europe/Amsterdam",
+        "hour": 22,
+        "minute": 0,
+        "provisional": true
+      },
+      "sources": {
+        "channel": "UCNVeD_tHABqF-fvbe20ZsPA",
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": "https://futuresoundofegypt.com/blogs/blog/tagged/fsoe",
+        "player": null,
+        "primary": "article",
+        "details": "youtube",
+        "streams": [
+          "youtube"
+        ],
+        "replays": [
+          "youtube"
+        ]
+      },
+      "features": [
+        "Wonder of the Week"
+      ],
+      "featureAliases": {
+        "WOTW": "Wonder of the Week"
+      }
     },
     {
       "id": "gdjb",
       "name": "Global DJ Broadcast",
+      "shortName": null,
       "host": "Markus Schulz",
-      "rule": "[4,{\"zone\":\"America/New_York\",\"hour\":12}]",
       "category": "broadcast",
       "color": "#ffae67",
-      "debut": "2002-03-26"
+      "logo": "gdjb.jpg",
+      "artistLogo": "markus.png",
+      "column": "markus",
+      "debut": "2002-03-26",
+      "finale": null,
+      "dateBased": true,
+      "firstWeeklyDate": "2025-01-02",
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 4,
+        "earlierWeekdays": [
+          {
+            "before": "2005-03-01",
+            "weekday": 1
+          }
+        ],
+        "zone": "America/New_York",
+        "hour": 12,
+        "minute": 0,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": "https://feed.podbean.com/gdjb/feed.xml",
+        "media": "mcdn.podbean.com",
+        "page": "https://gdjb.podbean.com/",
+        "index": null,
+        "player": "https://www.markusschulz.com/gdjb.html",
+        "primary": "rss",
+        "details": "gdjb",
+        "streams": [
+          "gdjb"
+        ],
+        "replays": [
+          "rss"
+        ]
+      },
+      "features": [
+        "Global Selection",
+        "Classic of the Week",
+        "World Premiere",
+        "Deeper Shades",
+        "Hall of Fame",
+        "In Bloom",
+        "Sound from the Rabbithole",
+        "A Moment of Sunrise",
+        "Mashup of the Week"
+      ],
+      "featureAliases": {
+        "Deeper Shdaes": "Deeper Shades"
+      }
     },
     {
       "id": "mi",
       "name": "Magic Island · Music for Balearic People",
+      "shortName": "Magic Island",
       "host": "Roger Shah",
       "category": "archive",
+      "color": "#ffe372",
+      "logo": "mi.svg",
+      "artistLogo": "roger-shah.svg",
+      "column": "roger-shah",
       "debut": "2008-05-02",
       "finale": "2020-12-25",
-      "color": "#ffe372"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": 5,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "vonyc",
       "name": "VONYC Sessions",
+      "shortName": null,
       "host": "Paul van Dyk",
-      "rule": "[0,{\"zone\":\"Europe/Berlin\",\"hour\":20}]",
       "category": "broadcast",
       "color": "#ff8383",
-      "debut": "2006-08-31"
+      "logo": "vonyc.jpg",
+      "artistLogo": "pvd.png",
+      "column": "pvd",
+      "debut": "2006-08-31",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 0,
+        "earlierWeekdays": [],
+        "zone": "Europe/Berlin",
+        "hour": 20,
+        "minute": 0,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UCodQo76JWa75exuuEpucVeA",
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": "youtube",
+        "details": "youtube",
+        "streams": [
+          "youtube"
+        ],
+        "replays": [
+          "youtube"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "cc",
       "name": "Corsten’s Countdown",
+      "shortName": null,
       "host": "Ferry Corsten",
       "category": "archive",
+      "color": "#96c5ff",
+      "logo": "cc.jpg",
+      "artistLogo": "ferry.svg",
+      "column": "ferry",
       "debut": "2007-07-04",
       "finale": "2020-11-25",
-      "color": "#96c5ff"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": null,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "resonation",
       "name": "Resonation Radio",
+      "shortName": null,
       "host": "Ferry Corsten",
-      "rule": "[3,{\"zone\":\"Europe/Amsterdam\",\"hour\":20,\"durationMinutes\":60}]",
       "category": "broadcast",
       "color": "#70aaff",
-      "debut": "2020-12-02"
+      "logo": "resonation.jpg",
+      "artistLogo": "ferry.svg",
+      "column": "ferry",
+      "debut": "2020-12-02",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 60,
+      "schedule": {
+        "weekday": 3,
+        "earlierWeekdays": [],
+        "zone": "Europe/Amsterdam",
+        "hour": 20,
+        "minute": 0,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UCjNKLcXS79kibFItBzaOf8A",
+        "feed": "https://corstenscountdown.radiopush.net/podcast.xml",
+        "media": "corstenscountdown.radiopush.net",
+        "page": "https://radiopush.co/show/resonation-radio/",
+        "index": null,
+        "player": null,
+        "primary": "rss",
+        "details": "youtube",
+        "streams": [
+          "youtube"
+        ],
+        "replays": [
+          "youtube",
+          "rss"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "cl",
       "name": "Club Life",
+      "shortName": null,
       "host": "Tiësto",
       "category": "archive",
+      "color": "#b0e887",
+      "logo": "cl.jpg",
+      "artistLogo": "tiesto.png",
+      "column": "tiesto",
       "debut": "2007-04-06",
       "finale": "2025-12-31",
-      "color": "#b0e887"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": null,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "prismatic",
       "name": "PRISMATIC",
+      "shortName": null,
       "host": "Tiësto",
-      "rule": "[5,\"date\"]",
       "category": "podcast",
       "color": "#82dc64",
-      "debut": "2026-01-09"
+      "logo": "prismatic.jpg",
+      "artistLogo": "tiesto.png",
+      "column": "tiesto",
+      "debut": "2026-01-09",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 60,
+      "schedule": {
+        "weekday": 5,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UCPk3RMMXAfLhMJPFpQhye9g",
+        "feed": "https://feeds.acast.com/public/shows/593eded1acfa040562f3480b",
+        "media": "sphinx.acast.com",
+        "page": "https://shows.acast.com/clublife-by-tiesto",
+        "index": null,
+        "player": null,
+        "primary": "youtube",
+        "details": "rss",
+        "streams": [],
+        "replays": [
+          "youtube",
+          "rss"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "si",
       "name": "Solaris International",
+      "shortName": null,
       "host": "Solarstone",
       "category": "archive",
+      "color": "#86e9cc",
+      "logo": "si.jpg",
+      "artistLogo": "solarstone.png",
+      "column": "solarstone",
       "debut": "2008-07-17",
       "finale": "2015-08-28",
-      "color": "#86e9cc"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": null,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "ptr",
       "name": "Pure Trance Radio",
+      "shortName": null,
       "host": "Solarstone",
-      "rule": "[4,\"date\"]",
       "category": "podcast",
       "color": "#40dbc1",
-      "debut": "2015-09-04"
+      "logo": "ptr.jpg",
+      "artistLogo": "solarstone.png",
+      "column": "solarstone",
+      "debut": "2015-09-04",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 120,
+      "schedule": {
+        "weekday": 4,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": true
+      },
+      "sources": {
+        "channel": "UCd38kQ8vm-KWq3GFkjQ1VXA",
+        "feed": "https://feed.podbean.com/richve/feed.xml",
+        "media": "mcdn.podbean.com",
+        "page": "https://richve.podbean.com/",
+        "index": null,
+        "player": null,
+        "primary": "rss",
+        "details": "rss",
+        "streams": [],
+        "replays": [
+          "youtube",
+          "rss"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "gep",
       "name": "The Gareth Emery Podcast",
+      "shortName": null,
       "host": "Gareth Emery",
       "category": "archive",
+      "color": "#f9a1fa",
+      "logo": "gep.jpg",
+      "artistLogo": "emery.png",
+      "column": "emery",
       "debut": "2006-03-16",
       "finale": "2014-11-10",
-      "color": "#f9a1fa"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": null,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "efl",
       "name": "Electric for Life",
+      "shortName": null,
       "host": "Gareth Emery",
       "category": "archive",
+      "color": "#dc83ee",
+      "logo": "efl.jpg",
+      "artistLogo": "emery.png",
+      "column": "emery",
       "debut": "2014-11-22",
       "finale": "2017-03-14",
-      "color": "#dc83ee"
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": null,
+      "schedule": {
+        "weekday": null,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": null,
+        "media": null,
+        "page": null,
+        "index": null,
+        "player": null,
+        "primary": null,
+        "details": null,
+        "streams": [],
+        "replays": []
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "perfecto",
       "name": "Planet Perfecto",
+      "shortName": null,
       "host": "Paul Oakenfold",
-      "rule": "[4,\"date\"]",
       "category": "podcast",
       "color": "#d0d967",
-      "debut": "2010-11-11"
+      "logo": "perfecto.jpg",
+      "artistLogo": "oakenfold.png",
+      "column": "oakenfold",
+      "debut": "2010-11-11",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 60,
+      "schedule": {
+        "weekday": 4,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": "UC3J9EIm0n-NU1RBPlsWIT7g",
+        "feed": "https://rss.libsyn.com/shows/18681/destinations/13439.xml",
+        "media": "traffic.libsyn.com",
+        "page": "https://oakenfold.libsyn.com/",
+        "index": null,
+        "player": null,
+        "primary": "rss",
+        "details": "rss",
+        "streams": [],
+        "replays": [
+          "youtube",
+          "rss"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     },
     {
       "id": "sunsets",
       "name": "Sun:Sets",
+      "shortName": null,
       "host": "Chicane",
-      "rule": "[5,\"date\"]",
       "category": "podcast",
       "color": "#ff9473",
-      "debut": "2013-11-13"
+      "logo": "sunsets.jpg",
+      "artistLogo": "chicane.png",
+      "column": "chicane",
+      "debut": "2013-11-13",
+      "finale": null,
+      "dateBased": false,
+      "firstWeeklyDate": null,
+      "durationMinutes": 60,
+      "schedule": {
+        "weekday": 5,
+        "earlierWeekdays": [],
+        "zone": null,
+        "hour": null,
+        "minute": null,
+        "provisional": false
+      },
+      "sources": {
+        "channel": null,
+        "feed": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets",
+        "media": "audio.thisisdistorted.com",
+        "page": "https://podcasts.apple.com/us/podcast/chicane-presents-sun-sets/id745185047",
+        "index": null,
+        "player": null,
+        "primary": "rss",
+        "details": "rss",
+        "streams": [],
+        "replays": [
+          "rss"
+        ]
+      },
+      "features": [],
+      "featureAliases": {}
     }
   ]
 }

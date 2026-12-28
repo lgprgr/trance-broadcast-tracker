@@ -4,12 +4,6 @@ on:
   schedule:
     - cron: "0 0,12 * * *"
   workflow_dispatch:
-    inputs:
-      review_batch:
-        description: Review batch (optional, paste from Monitoring)
-        type: string
-        required: false
-
 concurrency:
   group: tracker-data-${{ github.ref }}
   cancel-in-progress: false
@@ -22,6 +16,7 @@ jobs:
       actions: read
     outputs:
       published: ${{ steps.commit.outputs.published }}
+      revision: ${{ steps.commit.outputs.revision }}
       degraded: ${{ steps.collect.outputs.degraded }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
@@ -38,11 +33,6 @@ jobs:
       - uses: ./.github/actions/restore-video-display
         with:
           token: ${{ github.token }}
-      - name: Apply confirmed monitoring decisions
-        if: github.event_name == 'workflow_dispatch' && inputs.review_batch != ''
-        env:
-          REVIEW_BATCH: ${{ inputs.review_batch }}
-        run: node scripts/apply-review.mjs
       - name: Preserve the approved archive for the unattended comparison
         run: |
           mkdir "$RUNNER_TEMP/previous"
@@ -76,6 +66,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update episode data"
           git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "published=true" >> "$GITHUB_OUTPUT"
       - name: Record publication outcome
         if: always()
@@ -89,10 +80,22 @@ jobs:
             echo "Writer outcome $RESULT. Proposed changes remain unverified." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  # Pushes made with GITHUB_TOKEN don't trigger the Pages push workflow.
-  deploy:
+  replays:
     needs: update
     if: needs.update.outputs.published == 'true'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/check-replays.yml
+    with:
+      revision: ${{ needs.update.outputs.revision }}
+    secrets:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+  # A checker outage must not hold a valid calendar update hostage.
+  deploy:
+    needs: [update, replays]
+    if: always() && !cancelled() && needs.update.outputs.published == 'true'
     permissions:
       contents: read
       actions: read

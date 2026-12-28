@@ -2,70 +2,180 @@
   {
     "id": "perfecto-2026-12-24",
     "date": "2026-12-24",
+    "originalDate": null,
     "number": 843,
     "title": "Planet Perfecto Podcast 843 ft. Paul Oakenfold",
-    "status": "EXPECTED",
-    "guid": "358babd799c6bec1f8cb8051",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
     "releasedAt": "2026-12-24T08:00:00.000Z",
-    "replays": {
-      "podcast": {
-        "url": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_843.mp3?dest-id=13439",
-        "guid": "358babd799c6bec1f8cb8051",
+    "guid": "358babd799c6bec1f8cb8051",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_843.mp3?dest-id=13439",
+        "part": null,
         "durationSeconds": 3480
       }
-    },
-    "tracklistSource": "https://rss.libsyn.com/shows/18681/destinations/13439.xml",
+    ],
+    "tracklistSource": [
+      "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
+    ],
     "tracklist": [
       {
         "artist": "Paul Oakenfold",
-        "title": "Radio 1 Essential Mix, Live from Gatecrasher, Lotherton Hall - Jun 19, 1999"
+        "title": "Radio 1 Essential Mix, Live from Gatecrasher, Lotherton Hall - Jun 19, 1999",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Planet Perfecto feat Grace",
-        "title": "Not Over Yet '99 (Breeder's It Is Now Remix)"
+        "title": "Not Over Yet '99 (Breeder's It Is Now Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Space Manoeuvres",
-        "title": "Stage One (Tilt 'Apollo 11' Remix)"
+        "title": "Stage One (Tilt 'Apollo 11' Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ambassador",
-        "title": "The Fade (Fade Mix)"
+        "title": "The Fade (Fade Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Mara",
-        "title": "One (Hamel Implant Remix)"
+        "title": "One (Hamel Implant Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "The Space Brothers",
-        "title": "Forgiven (I Feel Your Love) (Origin Mix)"
+        "title": "Forgiven (I Feel Your Love) (Origin Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Mauro Picotto",
-        "title": "Lizard (Gonna Get You) (Megavoices Mix - Tall Paul Edit)"
+        "title": "Lizard (Gonna Get You) (Megavoices Mix - Tall Paul Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Jon Vesta",
-        "title": "Gull"
+        "title": "Gull",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Tekknova",
-        "title": "Last Trip To Paradise"
+        "title": "Last Trip To Paradise",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Art of Trance",
-        "title": "Madagascar (Ferry Corsten Remix)"
+        "title": "Madagascar (Ferry Corsten Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       }
-    ]
+    ],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "perfecto-2026-12-31",
     "date": "2026-12-31",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "perfecto-2027-01-07",
     "date": "2027-01-07",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   }
 ]

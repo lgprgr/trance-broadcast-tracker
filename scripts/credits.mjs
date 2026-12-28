@@ -1,3 +1,4 @@
+import "../shows.js";
 import "../stats.js";
 
 export function creditTime(value) {
@@ -6,16 +7,13 @@ export function creditTime(value) {
   return { text: match[4], ytStartSeconds: +(match[1] ?? 0) * 3600 + +match[2] * 60 + +match[3] };
 }
 
-const ASOT_FEATURES = [
-  "Progressive Pick", "Tune of the Week", "Trending Track",
-  "Future Favorite", "Service for Dreamers", "Exclusive Premiere",
-];
-const ABGT_FEATURES = ["First Play", "Record of the Week", "Push the Button", "Flashback"];
+const ASOT_FEATURES = TranceShows.shows.asot.features;
+const ABGT_FEATURES = TranceShows.shows.abgt.features;
 
 // Show features belong to a particular play, never to the song identity.
 function readFeature(line, features) {
   const guest = features === ABGT_FEATURES && line.match(/^GUEST MIX:\s*([^:]+):\s*/i);
-  if (guest) return { text: line.slice(guest[0].length), section: "Guest Mix · " + guest[1].trim() };
+  if (guest) return { text: line.slice(guest[0].length), sectionStart: "Guest Mix · " + guest[1].trim() };
   const feature = features.find(name => line.toLowerCase().startsWith(name.toLowerCase() + ":"));
   return feature ? { text: line.slice(feature.length + 1).trim(), feature } : { text: line };
 }
@@ -116,7 +114,7 @@ export function parseTracklist(html, number) {
       }
       const pair = splitCredit(text.replace(/\s*\[[^\]]+\]\s*$/, "").trim());
       if (!pair) return [];
-      tracks.push({ ...pair, ...feature, ...(segment && { section: segment }) });
+      tracks.push({ ...pair, ...feature, ...(segment && { sectionStart: segment }) });
     }
     if (heading) return [];
     const part = tracks.slice(start);
@@ -139,8 +137,8 @@ export function splitCredit(text) {
 export function sectionBoundaries(tracks) {
   let active;
   for (const [i, track] of tracks.entries()) {
-    const name = track.section;
-    if (name === active) delete track.section;
+    const name = track.sectionStart;
+    if (name === active) delete track.sectionStart;
     else if (active) tracks[i - 1].sectionEnd = true;
     active = name;
   }
@@ -174,7 +172,7 @@ export function parseABGTTracklist(description, timed = false) {
     const suffix = TranceStats.baseTitle(text) === text && text.match(/\(([^()]*)\)\s*$/);
     const pair = splitCredit(suffix?.[1].trim() ? text.slice(0, suffix.index).trim() : text);
     if (!pair) return [];
-    tracks.push({ ...pair, ...(section && { section }), ...feature, ...(timed && { ytStartSeconds: seconds }) });
+    tracks.push({ ...pair, ...(section && { sectionStart: section }), ...feature, ...(timed && { ytStartSeconds: seconds }) });
   }
   return sectionBoundaries(tracks);
 }
@@ -263,7 +261,7 @@ export function earlyAsotDate(number) {
 }
 
 export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, tracklistSource } = {}) {
-  const page = await asotPage(number, fetchImpl, asotArticle(tracklistSource) ? tracklistSource : undefined);
+  const page = await asotPage(number, fetchImpl, tracklistSource?.find(asotArticle));
   if (!page) return null;
   const { html, source } = page;
   const tracklist = parseTracklist(html, number);
@@ -280,7 +278,7 @@ export async function fetchASOTEpisode(number, fetchImpl = fetch, { airDate, tra
     show: "asot",
     number,
     date: airDate ?? previousThursday(publishedMatch[1]),
-    tracklistSource: source,
+    tracklistSource: [source],
     tracklist,
   };
 }
@@ -298,9 +296,11 @@ export function fsoeEpisode({ number, date }, html, url) {
     if (!text || /^(?:(?:FSOE(?: -)? )?(?:Intro|Outro)$|Listen Live|Spotify|https?:|<div)/i.test(text)) continue;
     const parsed = creditTime(text);
     text = parsed.text;
-    const feature = /[\[(]?(?:wonder of the week|WOTW)[\])]?$/i;
-    const wonder = feature.test(text);
-    text = text.replace(feature, "").trim()
+    const names = TranceShows.shows.fsoe;
+    const wonder = [...names.features, ...Object.keys(names.featureAliases)].find(name =>
+      text.replace(/[\])]$/, "").toLowerCase().endsWith(name.toLowerCase()));
+    if (wonder) text = text.replace(/[\])]$/, "").slice(0, -wonder.length).replace(/[\[(]$/, "");
+    text = text.trim()
       .replace(/UV\[\]$/, "[UV]").replace(/\[([^\[\]]+)\)$/, "[$1]")
       .replace(/\[(FSOE|Fables)$/i, "[$1]").replace(/\]\s*[-/]?\s*(Black Hole|FSOE)$/i, "]");
     const suffix = text.match(/\s*\[([^\]]+)\](?: : \(Kontor\))?$/) ??
@@ -309,11 +309,11 @@ export function fsoeEpisode({ number, date }, html, url) {
     const parts = text.match(/^(.+?)\s+-\s+(.+)$/) ?? text.match(/^(.+?)-\s+(.+)$/);
     if (!parts && text !== "ID") throw new Error("Unrecognized FSOE credit: " + text.slice(0, 90));
     const track = { artist: parts?.[1] ?? "ID", title: parts?.[2] ?? "ID" };
-    if (wonder) track.feature = "Wonder of the Week";
+    if (wonder) track.feature = names.featureAliases[wonder] ?? wonder;
     tracklist.push(track);
   }
   if (!tracklist.some(t => !TranceStats.isIdTrack(t))) return null;
   const title = cleanHtml(html.match(/property="og:title" content="([^"]+)/i)?.[1] ?? "")
     .split(/with Aly & Fila\s*[:–-]\s*/i)[1]?.split(" | ")[0]?.trim();
-  return { show: "fsoe", number, date, ...(title && { title }), tracklistSource: url, tracklist };
+  return { show: "fsoe", number, date, ...(title && { title }), tracklistSource: [url], tracklist };
 }

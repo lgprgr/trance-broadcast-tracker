@@ -1,3 +1,4 @@
+import { replay, stream } from "../shows.js";
 import { day, sources, windows } from "./config.mjs";
 import { digest, numberOf, parseNotes } from "./parsers.mjs";
 import { checkRange } from "./ranges.mjs";
@@ -13,7 +14,7 @@ function knownVideos(snapshot, previous, now, config) {
   const jobs = new Map();
   for (const entry of snapshot.episodes) {
     if (!sources[entry.show]?.channel || !windows(entry, now, config).active) continue;
-    for (const id of [entry.replays?.youtube?.videoId, entry.streams?.youtube]) {
+    for (const id of [replay(entry)?.target, stream(entry)]) {
       if (!id || jobs.has(id)) continue;
       const ref = digest(id);
       const [, since, attempted, verified] = saved.get(ref) ?? [ref, +now, 0, 0];
@@ -46,7 +47,7 @@ function plan(jobs, observed, now, config) {
 
 // Chapter times belong to one recording. A description can cover only part
 // of a show or contain extra intros. Never align by row number or change credits.
-function refreshChapters(entry, item) {
+export function refreshChapters(entry, item) {
   const tracks = entry.tracklist;
   if (!tracks?.length || !item.notes) return;
   let chapters;
@@ -70,7 +71,7 @@ function refreshChapters(entry, item) {
   for (const [key, track] of unique(tracks)) {
     const seconds = incoming.get(key)?.ytStartSeconds;
     if (track && seconds != null && seconds < item.durationSeconds &&
-        seconds < (entry.replays.youtube.durationSeconds ?? Infinity)) changes.set(track, seconds);
+        seconds < (replay(entry).durationSeconds ?? Infinity)) changes.set(track, seconds);
   }
   // A partial list must not move a chapter past an unchanged neighbour.
   let last = -1;
@@ -100,11 +101,11 @@ function verify(job, raw, now) {
   if (!item.published) return { reason: "publication" };
   const number = numberOf(entry.show, item.title);
   if (excerpt.test(item.title) || number && entry.number && number !== entry.number) return { reason: "conflict" };
-  if (entry.replays?.youtube?.videoId === id) {
+  if (replay(entry)?.target === id) {
     if (!item.playable) return { reason: "unavailable" };
     refreshChapters(entry, item);
     for (const t of entry.tracklist ?? []) {
-      if (t.ytStartSeconds >= item.durationSeconds) delete t.ytStartSeconds;
+      if (t.ytStartSeconds >= item.durationSeconds) t.ytStartSeconds = null;
     }
   }
   return { item };
@@ -157,8 +158,11 @@ export async function refreshVideos(snapshot, client, report, observed) {
           count >= config.failures);
       }
     }
-    if (display && !detailLocked(entry, "youtube") && !detailLocked(entry, "title") && display.expires > +now &&
-        display.expires <= job.verified + config.refreshExpiryDays * day) report.videoDisplay.push(display);
+    if (display && display.expires > +now && display.expires <= job.verified + config.refreshExpiryDays * day) {
+      if (detailLocked(entry, "title")) delete display.title;
+      if (detailLocked(entry, "youtube")) delete display.durationSeconds;
+      if (display.title || display.durationSeconds) report.videoDisplay.push(display);
+    }
     const age = (+now - (job.verified || job.since)) / day;
     if (!job.verified) summary.remaining++;
     if (age >= config.refreshDays) summary.overdue++;

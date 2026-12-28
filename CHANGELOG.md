@@ -2,6 +2,12 @@
 
 [Live tracker](https://lgprgr.github.io/trance-broadcast-tracker/) · [Changes since the latest dated tag](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261226...main) · [Full historical notes](https://github.com/lgprgr/trance-broadcast-tracker/blob/c5bf3e3ad857e40cfd5f38ca06bc10f4d378d7cc/CHANGELOG.md)
 
+## Since the last stable release
+
+- Unified the show roster and all episode, recording and credit records. Preserved historical sources and corrections. Added dated review scopes and carried over the owner’s ASOT approvals.
+- Kept recent collection and historical playback checks on one schedule. Added per-provider progress and searchable issues to read-only monitoring. Recordings can recover without changing saved credits.
+- Added the [field reference](docs/TBT_LOGIC_REVIEW.md) and [assisted review procedure](MAINTENANCE.md#review-status).
+
 ## [20261226](https://github.com/lgprgr/trance-broadcast-tracker/tree/20261226) · December 26, 2026
 
 [Compare with 20261218.2](https://github.com/lgprgr/trance-broadcast-tracker/compare/20261218.2...20261226)

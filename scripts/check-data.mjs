@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { validateSnapshot } from "./snapshot.mjs";
 import { checkEpisodeFiles, readEpisodes } from "./episode-files.mjs";
 
+import { readChecks } from "./check-replays.mjs";
 const directory = process.argv[2] ?? "data";
 const shows = JSON.parse(readFileSync(join(directory, "shows.json"), "utf8"));
 // Exercise the same per-show checks and digests as the browser.
 checkEpisodeFiles(directory);
+readChecks(directory);
 const load = TranceShows.archiveLoader(file => JSON.parse(readFileSync(join(directory, file), "utf8")));
 const archive = await load(shows);
 const previous = process.argv[3] && readEpisodes(process.argv[3]);

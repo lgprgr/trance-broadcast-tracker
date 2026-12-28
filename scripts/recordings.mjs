@@ -33,7 +33,7 @@ export function matchMixcloud(episodes, show, uploads) {
       const match = name.match(/^(?:Group Therapy #?|Above & Beyond - #?ABGT #|#)(\d+)\b(?!\.\d)/i);
       if (match) episode = numbered.get(Number(match[1]));
     }
-    if (!episode || episode.replays?.mixcloud || detailLocked(episode, "mixcloud") || episode.status === "CANCELLED") continue;
+    if (!episode || episode.replays?.some(r => r.provider === "mixcloud") || detailLocked(episode, "mixcloud") || episode.status === "CANCELLED") continue;
     if (!groups.has(episode)) groups.set(episode, new Map());
     groups.get(episode).set(url, { n: part || 0, durationSeconds: audio_length });
   }
@@ -41,8 +41,8 @@ export function matchMixcloud(episodes, show, uploads) {
   for (const [episode, group] of groups) {
     const parts = [...group].sort((a, b) => a[1].n - b[1].n);
     if (parts.length === 1 ? parts[0][1].n : !parts.every(([, { n }], i) => n === i + 1)) continue; // Ambiguous, incomplete or conflicting uploads need review.
-    (episode.replays ??= {}).mixcloud = parts.map(([url, { n, durationSeconds }]) =>
-      ({ part: n ? "Part " + n : "Full episode", url, durationSeconds }));
+    (episode.replays ??= []).push(...parts.map(([url, { n, durationSeconds }]) =>
+      ({ provider: "mixcloud", target: url, part: n ? "Part " + n : "Full episode", durationSeconds })));
     added++;
   }
   return added;

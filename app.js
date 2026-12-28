@@ -1,3 +1,8 @@
+import { roster, replay, stream, displayNumber, listed } from "./shows.js";
+import "./schedule.js";
+import "./stats.js";
+import "./track-info.js";
+import "./timeline.js";
 const SHOWS = TranceShows.shows;
 const preferencesKey = "tbt.preferences";
 let saved;
@@ -76,9 +81,10 @@ const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America
 
 // Presentation only. Never mutate the downloaded archive or timing evidence.
 let videoDisplay = new Map(), displayVersion, nextExpiry = Infinity;
-let unavailableVideos = new Set();
+let unavailableTargets = new Set();
 function protectedTitle(entry) {
-  return ["manual", "verified"].some(k => entry?.[k]?.some(f => ["episode", "title", "youtube"].includes(f)));
+  return ["title", "episode"].some(k => Object.hasOwn(entry.verified, k) ||
+    entry.resolutions.some(r => r.fields.includes(k)));
 }
 async function syncVideoDisplay(version) {
   if (version === displayVersion) return false;
@@ -102,8 +108,8 @@ async function syncVideoDisplay(version) {
 function upcomingEpisode(show, now = Date.now()) {
   const next = TranceSchedule.calendar(show, now, visitorZone).upcoming;
   const display = videoDisplay.get(next?.announcement?.videoId);
-  const entry = show.occurrences?.find(e => e.streams?.youtube === display?.id);
-  if (display && entry && !protectedTitle(entry) && (!entry.title || entry.title === TranceShows.defaultTitle(entry))) {
+  const entry = show.occurrences?.find(e => stream(e) === display?.id);
+  if (display?.title && entry && !protectedTitle(entry) && (!entry.title || entry.title === TranceShows.defaultTitle(entry))) {
     next.title = next.announcement.title = display.title;
   }
   return next;
@@ -151,7 +157,7 @@ function youtubeIcon(width, height) {
 
 function youtubeLink(video, subject, live = false, subtitle = "") {
   const icon = youtubeIcon(19, 14);
-  if (unavailableVideos.has(video?.videoId) || !/^[\w-]{11}$/.test(video?.videoId ?? "")) {
+  if (!/^[\w-]{11}$/.test(video?.target ?? "")) {
     return "";
   }
   const seconds = video.durationSeconds;
@@ -162,7 +168,9 @@ function youtubeLink(video, subject, live = false, subtitle = "") {
     action: live ? "Watch live" : "Play episode",
     detail: [live ? video.title : subtitle, exact].filter(Boolean).join(" · "),
   }));
-  return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${video.videoId}"
+  if (!live && unavailableTargets.has(video.target))
+    return disabledLink("youtube-link", label, icon);
+  return `<a class="youtube-link" href="https://www.youtube.com/watch?v=${video.target}"
     target="_blank" rel="noopener noreferrer" aria-label="${label} (opens in a new tab)">${icon}</a>`;
 }
 
@@ -548,22 +556,25 @@ function setupSpotify() {
 }
 
 function trackTimestamp(episode, track) {
-  if (unavailableVideos.has(episode.replays?.youtube?.videoId) || !TranceStats.hasChapter(episode, track)) return "";
-  const seconds = track.ytStartSeconds;
-  const video = episode.replays?.youtube;
+  const video = replay(episode);
+  if (!video || unavailableTargets.has(video.target)) return "";
+  const data = videoDisplay.get(video.target);
+  const seconds = data?.chapters?.find(([position]) => episode.tracklist[position] === track)?.[1] ?? track.ytStartSeconds;
+  if (!TranceStats.hasChapter(episode, { ytStartSeconds: seconds }) ||
+      data?.durationSeconds && seconds >= data.durationSeconds) return "";
   const pad = value => String(value).padStart(2, "0");
   const hours = Math.floor(seconds / 3600);
   const time = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
   const label = escapeHtml(mediaHint("youtube", episodeLabel(episode), {
     action: "Jump to track", detail: `${track.artist} – ${track.title} · ${time}`,
   }));
-  return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.videoId}&amp;t=${seconds}s"
+  return `<a class="track-timestamp" href="https://www.youtube.com/watch?v=${video.target}&amp;t=${seconds}s"
     target="_blank" rel="noopener noreferrer" aria-label="${label} (opens in a new tab)">
     ${youtubeIcon(16, 12)}${time}</a>`;
 }
 
 function trackBadges(track, firstPlay) {
-  const text = track.section ?? track.feature;
+  const text = track.sectionStart ?? track.feature;
   const feature = text ? `<span class="show-feature">${escapeHtml(text)}</span>` : "";
   const badge = ["Flashback", "ASOT Radio Classic", "Old Skool Classic"].includes(track.feature)
     ? "" : firstPlayBadge(firstPlay);
@@ -573,28 +584,28 @@ function trackBadges(track, firstPlay) {
 const services = {
   youtube: {
     name: "YouTube", action: "Watch live, play episodes or jump to tracks", icon: youtubeIcon(19, 14),
-    matches: e => e.replays?.youtube || e.streams?.youtube,
+    matches: e => replay(e) || stream(e),
   },
   spotify: { name: "Spotify", action: "Search for tracks and artists", icon: spotifyIcon },
   mixcloud: {
-    name: "Mixcloud", action: "Play episode", matches: e => e.replays?.mixcloud,
+    name: "Mixcloud", action: "Play episode", matches: e => replay(e, "mixcloud"),
     icon: '<svg width="22" height="16" viewBox="0 0 30 20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 16a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 1 4 4 0 1 1 0 8Z M23 6q4 5 0 10M26 3q6 8 0 16"/></svg>',
   },
   soundcloud: {
-    name: "SoundCloud", action: "Play episode", matches: e => e.replays?.soundcloud?.url,
+    name: "SoundCloud", action: "Play episode", matches: e => replay(e, "soundcloud"),
     icon: '<svg width="24" height="16" viewBox="0 0 32 18" fill="currentColor" aria-hidden="true"><path d="M13 4a8 8 0 0 1 14 5 4 4 0 1 1 1 8H13z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M1 12v2m3-5v7m3-9v9m3-12v12"/></svg>',
   },
   podbean: {
     name: "Podcast", action: "Play episode", icon: infoIcon("plays"),
-    matches: e => e.replays?.podcast || e.show === "gdjb" && (e.tracklistSource || e.additionalSources?.length),
+    matches: e => replay(e, "podcast") || replay(e, "podcastPage"),
   },
   live: {
-    name: "Radio", action: "Listen live", show: "gdjb", matches: e => e.streams?.gdjb,
+    name: "Radio", action: "Listen live", show: "gdjb", matches: e => stream(e, "gdjb"),
     icon: '<svg width="19" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 7a7 7 0 0 0 0 10M16 7a7 7 0 0 1 0 10M5 4a11 11 0 0 0 0 16M19 4a11 11 0 0 1 0 16"/></svg>',
   },
   archive: {
     name: "Audio archive", action: "Play episode", icon: infoIcon("plays"),
-    show: "tatw", matches: e => e.replays?.archiveAudio,
+    show: "tatw", matches: e => replay(e, "archiveAudio"),
   },
 };
 
@@ -605,7 +616,7 @@ function mediaHint(key, subject, { action, detail } = {}) {
 
 function episodeLabel(entry) {
   const show = SHOWS[entry.show];
-  const number = entry.number ?? entry.specialNumber;
+  const number = displayNumber(entry);
   return [show.shortName ?? show.name, number ? "Episode " + number : entry.date].join(" · ");
 }
 
@@ -727,15 +738,21 @@ const mixcloudUrl = /^https:\/\/www\.mixcloud\.com\/(?:aboveandbeyond|ArminvanBu
 const archiveUrl = /^https:\/\/cdn\.trancearoundtheworld\.co\.uk\/files\/tatw-\d{3}(?:\.\d+)?\.mp3$/;
 let recordingMenu = 0;
 
+function disabledLink(classes, label, icon) {
+  return '<span class="' + classes + ' passive" role="link" aria-disabled="true" aria-label="' +
+    label + ' · Unavailable" data-tip="Recording unavailable">' + icon + '</span>';
+}
+
 function audioLink(key, label, url) {
   const attrs = `class="audio-link ${key}" aria-label="${escapeHtml(label)}"`;
   const icon = services[key].icon;
-  if (!url) return "";
+  if (!url || !/^https:\/\//.test(url)) return "";
+  if (unavailableTargets.has(url)) return disabledLink("audio-link " + key, escapeHtml(label), icon);
   return `<a ${attrs} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${icon}</a>`;
 }
 
 function recordings(entry, key, links, pattern) {
-  const sets = (links ?? []).map(({ part, url }) => [part, url]).filter(([, url]) => pattern.test(url));
+  const sets = (links ?? []).map(({ part, target }) => [part, target]).filter(([, url]) => pattern.test(url));
   if (!sets.length) return "";
   const subject = episodeLabel(entry);
   if (sets.length === 1) {
@@ -748,47 +765,36 @@ function recordings(entry, key, links, pattern) {
   return `<button class="audio-link ${key}" type="button" popovertarget="${id}"
     aria-label="${label}">${services[key].icon}</button>
     <div class="recording-menu" popover id="${id}" role="group" aria-label="${label}">
-      ${sets.map(([part, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+      ${sets.map(([part, url]) => unavailableTargets.has(url) ? disabledLink("part", escapeHtml(part), escapeHtml(part)) : `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
         aria-label="${escapeHtml(mediaHint(key, subject, { detail: part }))}">${escapeHtml(part)} ↗</a>`).join("")}
     </div>`;
 }
 
 function replayLinks(entry, subtitle) {
   const subject = episodeLabel(entry);
-  const url = entry.replays?.podcast?.url;
-  const audio = /^https:\/\/(?:mcdn\.podbean\.com|corstenscountdown\.radiopush\.net|sphinx\.acast\.com|traffic\.libsyn\.com|audio\.thisisdistorted\.com)\/[\w./%+=-]+\.(?:mp3|m4a)(?:\?dest-id=13439)?$/i.test(url)
-    ? audioLink("podbean", mediaHint("podbean", subject), url) : "";
-  if (entry.show === "gdjb" && !entry.status && !audio) {
-    const podcast = [entry.tracklistSource, ...entry.additionalSources ?? []].find(url => /^https:\/\/gdjb\.podbean\.com\/e\/[\w-]+\/$/.test(url));
-    return audioLink("podbean", mediaHint("podbean", subject, { detail: "Podbean" }), podcast);
-  }
-  const video = entry.show === "tatw" ? "" : youtubeLink(entry.replays?.youtube, subject, false, subtitle);
-  const cloud = entry.show === "fsoe" && /^https:\/\/soundcloud\.com\/alyandfila\/[\w-]+$/.test(entry.replays?.soundcloud?.url)
-    ? audioLink("soundcloud", mediaHint("soundcloud", subject), entry.replays?.soundcloud?.url) : "";
-  return video + audio + cloud + recordings(entry, "mixcloud", entry.replays?.mixcloud, mixcloudUrl)
-    + recordings(entry, "archive", entry.replays?.archiveAudio, archiveUrl);
+  const links = entry.replays;
+  const video = replay(entry);
+  const audio = replay(entry, "podcast") ?? replay(entry, "podcastPage");
+  const cloud = replay(entry, "soundcloud");
+  const duration = videoDisplay.get(video?.target)?.durationSeconds;
+  return youtubeLink(video && { ...video, durationSeconds: duration ?? video.durationSeconds }, subject, false, subtitle)
+    + audioLink("podbean", mediaHint("podbean", subject), audio?.target)
+    + audioLink("soundcloud", mediaHint("soundcloud", subject), cloud?.target)
+    + recordings(entry, "mixcloud", links.filter(r => r.provider === "mixcloud"), mixcloudUrl)
+    + recordings(entry, "archive", links.filter(r => r.provider === "archiveAudio"), archiveUrl);
 }
 
 function upcomingLinks(show, next) {
-  if (show.occurrences) {
-    if (next.podcast) return "";
-    if (next.streams?.gdjb === "https://www.markusschulz.com/gdjb.html") {
-      return audioLink("live", mediaHint("live", TranceShows.showLabel(show.id)), next.streams.gdjb);
-    }
-    return next.streams?.youtube ? youtubeLink({ videoId: next.streams.youtube, title: next.title }, show.name, true) : "";
-  }
-  if (show.id === "fsoe") {
-    return youtubeLink(next.announcement, show.name, true) + audioLink("live", mediaHint("live", TranceShows.showLabel(show.id), { detail: "YouTube or Twitch" }), "https://fsoe.lnk.to/FSOERadioLive");
-  }
-  if (show.id === "gdjb") {
-    return audioLink("live", mediaHint("live", TranceShows.showLabel(show.id), { detail: "Thursdays at noon Eastern" }), "https://www.markusschulz.com/gdjb.html");
-  }
-  return youtubeLink(next.announcement, show.name, true);
+  if (next.podcast) return "";
+  const player = stream(next, "gdjb");
+  if (player && player === SHOWS[show.id].sources.player)
+    return audioLink("live", mediaHint("live", TranceShows.showLabel(show.id)), player);
+  return youtubeLink({ target: stream(next), title: next.title }, show.name, true);
 }
 
 function citations(episode) {
-  return [...new Set([episode.tracklistSource, ...episode.additionalSources ?? [],
-    ...episode.tracklist?.flatMap(t => t.resolution?.sources ?? []) ?? []].filter(Boolean))];
+  return [...new Set([...episode.tracklistSource, ...episode.resolutions.flatMap(r => r.sources),
+    ...episode.tracklist.flatMap(t => t.resolutions.flatMap(r => r.sources))])];
 }
 
 function renderTracklist(episode, badges) {
@@ -796,10 +802,8 @@ function renderTracklist(episode, badges) {
     const host = escapeHtml(new URL(url).hostname.replace(/^www\./, ""));
     return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + host + '</a>';
   });
-  const primary = episode.tracklistSource ? sources.shift() : "";
-  const credits = [primary && "Tracklist from " + primary, sources.length &&
-    (primary ? "Additional sources " : "Sources ") + sources.join(" · ")].filter(Boolean);
-  const note = credits.length ? '<p class="track-sources">' + credits.join(". ") + '. Coverage may be partial.</p>' : "";
+  const note = sources.length ? '<p class="track-sources">Sources · ' + sources.join(" · ") +
+    '. Coverage may be partial.</p>' : "";
   return note + episode.tracklist
     .map(
       (track, index) => `
@@ -817,10 +821,8 @@ function renderTracklist(episode, badges) {
     .join("");
 }
 
-function pendingEpisodes(shows, episodes) {
-  return shows.shows.flatMap(show => TranceSchedule.calendar(show, Date.now(), visitorZone).pending)
-    .filter(row => row.id || !episodes.some(entry => entry.show === row.show && entry.number === row.number &&
-      (row.number !== null || entry.date === row.date)));
+function pendingEpisodes(shows) {
+  return shows.shows.flatMap(show => TranceSchedule.calendar(show, Date.now(), visitorZone).pending);
 }
 
 function episodeSubtitle(entry) {
@@ -844,15 +846,12 @@ function episodeSubtitle(entry) {
 }
 
 function episodeButton(entry, showId, id, multipart) {
-  const video = entry.replays?.youtube;
-  const display = videoDisplay.get(video?.videoId);
-  if (display) {
-    const useTitle = !protectedTitle(entry) && (!entry.title || entry.title === TranceShows.defaultTitle(entry));
-    entry = { ...entry, ...(useTitle && { title: display.title }),
-      replays: { ...entry.replays, youtube: { ...video, durationSeconds: display.durationSeconds ?? video.durationSeconds } } };
-  }
-  const number = multipart?.number ?? entry.number ?? entry.specialNumber;
+  const display = videoDisplay.get(replay(entry)?.target);
+  if (display?.title && !protectedTitle(entry) && (!entry.title || entry.title === TranceShows.defaultTitle(entry)))
+    entry = { ...entry, title: display.title };
+  const number = multipart?.number ?? displayNumber(entry);
   let subtitle = episodeSubtitle(entry);
+  if (!entry.number && number) subtitle = subtitle.replace(/^[A-Z]+ \d+\.\d+ · /, "");
   if (multipart) {
     const full = episodeSubtitle({ ...entry, number });
     const detail = full.replace(/^\(?(?:part|pt\.?)\s*\d+\)?[\s·–—-]*/i, "")
@@ -862,7 +861,8 @@ function episodeButton(entry, showId, id, multipart) {
   const name = SHOWS[showId].dateBased ? showId.toUpperCase() : number ? `${showId.toUpperCase()} ${number}` :
     entry.special || subtitle ? "Special" : showId.toUpperCase();
   const duration = TranceShows.unusualDuration(entry);
-  const status = entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
+  const status = entry.status === "CANCELLED" ? "Cancelled" :
+    entry.status === "UNCONFIRMED" ? "Unconfirmed" : entry.pending ? "Tracklist pending" : `${entry.tracklist.length} tracks`;
   const content = `
     <strong>${escapeHtml(name)}</strong>
     ${subtitle ? `<small data-tip="${escapeHtml(entry.title ?? subtitle)}">${escapeHtml(subtitle)}</small>` : ""}
@@ -886,7 +886,7 @@ function noEpisodesMessage() {
 }
 
 function renderTracklists(shows, episodes) {
-  const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows, episodes)], state.pair.ids);
+  const { top, counts, lines } = TranceShows.calendar(state.year, [...episodes, ...pendingEpisodes(shows)], state.pair.ids);
   const parts = TranceShows.multipartLabels(episodes);
   const layout = top.length === 1 ? " single-show" : "";
   function heading(id) {
@@ -976,7 +976,7 @@ function toggleHistory(button, track, episodes) {
   const plays = TranceStats.playHistory(episodes, state.year, track, button.dataset.history);
   const list = plays.map(({ episode, track, position }) => `
     <li data-show="${escapeHtml(episode.show)}">
-      <strong>${episode.show.toUpperCase()} ${episode.number ?? episode.specialNumber ?? (SHOWS[episode.show].dateBased ? "" : "Special")}</strong>
+      <strong>${episode.show.toUpperCase()} ${displayNumber(episode) ?? (SHOWS[episode.show].dateBased ? "" : "Special")}</strong>
       <time datetime="${episode.date}">${formatDate(episode.date, episode.show)}</time>
       <span>#${position} · ${escapeHtml(track.title)}${trackActions(track.artist, track.title)} ${trackTimestamp(episode, track)}</span>
     </li>`).join("");
@@ -1152,7 +1152,7 @@ async function boot() {
   let loading = false;
   let requested = state.shows;
   let pendingKey, eventKey;
-  const pendingSignature = () => JSON.stringify(pendingEpisodes(shows, episodes));
+  const pendingSignature = () => JSON.stringify(pendingEpisodes(shows));
   const eventSignature = () => JSON.stringify(shows.shows.map(show => upcomingEpisode(show)));
 
   function renderYear() {
@@ -1171,10 +1171,10 @@ async function boot() {
       palette.textContent = latest.shows.map(({ id, color }) =>
         `[data-show="${id}"] { --accent: ${color}; }`).join("\n");
     }
-    const schedule = latest.shows.filter(show => enabled[show.id] && show.category !== "archive");
+    const schedule = latest.shows.filter(show => enabled[show.id]);
     manifest = latest;
     shows = { ...latest, shows: TranceSchedule.calendarShows(schedule, archive) };
-    episodes = archive.filter(e => e.tracklist && e.status !== "CANCELLED");
+    episodes = archive.filter(listed);
     state.shows = enabled;
     if (!TranceTimeline.selectable(state.year, enabled)) {
       state.year = TranceShows.openingYear(calendarYear, enabled);
@@ -1276,12 +1276,12 @@ async function boot() {
     loading = true;
     const selection = state.shows;
     try {
-      const latest = await fetchJson("./data/shows.json?t=" + Date.now());
+      const latest = manifest ? await fetchJson("./data/shows.json?t=" + Date.now()) : roster;
       if (latest.shows.length !== Object.keys(SHOWS).length ||
           new Set(latest.shows.map(s => s.id)).size !== latest.shows.length ||
           !latest.shows.every(show => Object.hasOwn(SHOWS, show.id) && TranceShows.validColor(show.color) &&
             (!latest.episodeDigests || Array.isArray(show.years) && show.years.every(y => /^\d{4}$/.test(y))) &&
-            (SHOWS[show.id].finale ? show.category === "archive" : show.rule && !show.occurrences))) {
+            (SHOWS[show.id].finale ? show.category === "archive" : show.schedule && !show.occurrences))) {
         throw new Error("A newer show calendar is available. Reload the tracker.");
       }
       if (selection !== requested) return;
@@ -1299,8 +1299,8 @@ async function boot() {
       if (selection !== requested) return;
       const refreshed = await syncVideoDisplay(latest.videoDigest);
       if (selection !== requested) return;
-      const linksChanged = JSON.stringify(latest.unavailableVideos) !== JSON.stringify(manifest?.unavailableVideos);
-      unavailableVideos = new Set(latest.unavailableVideos);
+      const linksChanged = JSON.stringify(latest.unavailableTargets) !== JSON.stringify(manifest?.unavailableTargets);
+      unavailableTargets = new Set(latest.unavailableTargets);
       if (changed) {
         applyArchive(latest, archive, selection);
       } else {

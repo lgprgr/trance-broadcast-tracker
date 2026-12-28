@@ -1,98 +1,95 @@
-// Absence means unverified. Manual records an edit, independent of acceptance.
-import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 
-export const providers = ["youtube", "podcast", "mixcloud", "soundcloud", "archiveAudio"];
-export const details = ["number", "title", "special", "date", "status", "announcedStart", "endsAt",
-  "actualStart", "actualEnd", "releasedAt", "streams", "guid", "hidden", ...providers];
-export const detail = (item, field) => providers.includes(field) ? item.replays?.[field] : item[field];
-const scopes = ["episode", "tracklist", ...details];
-export const creditFields = ["artist", "title", "feature", "section", "sectionEnd"];
-// An existing documented ID resolution is historical evidence of an edit.
-export const assisted = (item, field) => !!(item.manual?.includes(field) ||
-  item.resolution && ["artist", "title"].includes(field));
-export const locked = (item, field) => !!(item.verified?.includes(field) || assisted(item, field));
-export const detailLocked = (entry, field) => locked(entry, "episode") || locked(entry, field);
+export const providers = ["youtube", "podcast", "podcastPage", "mixcloud", "soundcloud", "archiveAudio"];
+export const details = ["number", "title", "special", "extra", "date", "originalDate", "status", "expectedStart",
+  "announcedStart", "announcedEnd", "actualStart", "actualEnd", "releasedAt", "streams", "guid",
+  "tracklistSource", "replays", ...providers];
+export const creditFields = ["artist", "title", "feature", "sectionStart", "sectionEnd"];
+const scopes = ["episode", "tracklist", ...details, ...creditFields.map(k => "tracklist." + k)];
+export const detail = (item, field) => providers.includes(field)
+  ? item.replays?.filter(r => r.provider === field) : item[field];
 
+// null is an explicit legacy approval with an unknown date. Absence means open.
+export const verified = (item, field) => Object.hasOwn(item.verified ?? {}, field);
+export const assisted = (item, field) => item.resolutions?.some(r => r.fields.includes(field)) ?? false;
+export const locked = (item, field) => verified(item, field) || assisted(item, field);
+export const detailLocked = (entry, field) => locked(entry, "episode") || locked(entry, field) ||
+  providers.includes(field) && locked(entry, "replays");
+export const creditLocked = (entry, track, field) => locked(entry, "tracklist") ||
+  locked(entry, "tracklist." + field) || locked(track, field);
+
+const validTime = s => typeof s === "string" && Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s.slice(0, 10);
 export function validateFlags(item, id, track = false) {
-  assert.ok(!("review" in item), "Obsolete review state for " + id);
-  for (const name of ["verified", "manual"]) {
-    if (!(name in item)) continue;
-    const values = item[name];
-    assert.ok(Array.isArray(values) && values.length && new Set(values).size === values.length &&
-      values.every(v => typeof v === "string" && ((track ? creditFields : scopes).includes(v) ||
-        !track && name === "verified" && /^(?:(?:youtube|rss)-(?:short|long)|tracks-(?:few|many)):[a-f0-9]{24}$/.test(v))),
-    "Invalid " + name + " fields for " + id);
-  }
+  const valid = k => (track ? creditFields : scopes).includes(k) ||
+    !track && /^(?:(?:youtube|rss)-(?:short|long)|tracks-(?:few|many)):[a-f0-9]{24}$/.test(k);
+  assert.ok(item.verified && Object.getPrototypeOf(item.verified) === Object.prototype &&
+    Object.entries(item.verified).every(([field, date]) => valid(field) &&
+      (date === null || /^\d{4}-\d\d-\d\d$/.test(date) && validTime(date))), "Invalid verified fields for " + id);
+  assert.ok(Array.isArray(item.resolutions) && item.resolutions.every(r =>
+    r && Object.keys(r).length === 4 && Array.isArray(r.fields) && r.fields.length && r.fields.every(valid) &&
+    Array.isArray(r.sources) && r.sources.every(url => /^https?:\/\//.test(url) && URL.canParse(url)) &&
+    (r.checkedAt === null ? r.original === null : validTime(r.checkedAt) && r.sources.length &&
+      (r.original === null || typeof r.original === "object" && r.fields.every(k => Object.hasOwn(r.original, k))))),
+  "Invalid resolution for " + id);
 }
 
-// A single publisher still owns the entire order. Never guess a new position
-// for a reviewed field. Require the same credit or a unique unchanged anchor.
-function aligned(old, next, index) {
-  const a = old[index], b = next[index];
+export function aligned(old, next, i) {
+  const a = old[i], b = next[i];
   if (!b) return false;
-  if (a.artist === b.artist && a.title === b.title) return true;
-  const source = a.resolution?.original;
-  if (source && source.artist === b.artist && source.title === b.title) {
-    // A documented ID resolution may still be an ID in the official list.
-    // Require the same position and intact neighbours before carrying it over.
-    return old.length === next.length && [index - 1, index + 1].every(i => {
-      if (!old[i]) return true;
-      const prior = old[i].resolution?.original ?? old[i];
-      return prior.artist === next[i].artist && prior.title === next[i].title;
-    });
-  }
-  return ["artist", "title"].some(field => {
-    const other = field === "artist" ? "title" : "artist";
-    if (!locked(a, other) || a[field] !== b[field] || a[field] === "ID") return false;
-    const matches = row => row[field] === a[field];
-    return old.filter(matches).length === 1 && next.filter(matches).length === 1;
+  const same = (a, b) => a.artist === b.artist && a.title === b.title;
+  if (same(a, b)) return true;
+  const matches = (a, b) => same(a, b) || a.resolutions?.some(r => r.original && same(r.original, b));
+  if (matches(a, b)) return old.length === next.length &&
+    [i - 1, i + 1].every(j => !old[j] || matches(old[j], next[j]));
+  return ["artist", "title"].some(k => {
+    if (a[k] === "ID" || a[k] !== b[k]) return false;
+    const match = row => row[k] === a[k];
+    return old.filter(match).length === 1 && next.filter(match).length === 1;
   });
 }
 
+const listScope = e => locked(e, "tracklist") || creditFields.some(k => locked(e, "tracklist." + k));
+
 export function preserveTracks(entry, incoming) {
-  const old = entry.tracklist;
-  const list = locked(entry, "tracklist");
-  if (list && incoming.length !== old?.length) return;
-  if (!old) return incoming;
+  const old = entry.tracklist ?? [];
+  if (listScope(entry) && incoming.length !== old.length) return;
   const result = incoming.slice();
   for (const [i, row] of old.entries()) {
-    if (!(list || row.manual || row.verified || row.resolution)) {
-      if (row.ytStartSeconds != null && incoming[i]?.ytStartSeconds == null && aligned(old, incoming, i))
-        result[i] = { ...incoming[i], ytStartSeconds: row.ytStartSeconds };
+    const keys = creditFields.filter(k => creditLocked(entry, row, k));
+    if (!keys.length && row.ytStartSeconds == null) continue;
+    if (!aligned(old, incoming, i)) {
+      if (keys.length) return;
       continue;
     }
-    if (!aligned(old, incoming, i)) return;
     const next = result[i] = { ...incoming[i] };
-    for (const field of creditFields) {
-      if (!locked(row, field) && !list) continue;
-      if (field in row) next[field] = row[field];
-      else delete next[field];
-    }
+    for (const k of keys) next[k] = row[k];
     if (row.ytStartSeconds != null && next.ytStartSeconds == null) next.ytStartSeconds = row.ytStartSeconds;
-    for (const field of ["manual", "verified", "resolution"]) if (field in row) next[field] = row[field];
+    next.verified = row.verified;
+    next.resolutions = row.resolutions;
   }
   return result;
 }
 
-// Validate the writer independently of the collection step, including slot promotion.
 export function checkProtection(before, after, id) {
-  for (const name of ["verified", "manual"]) assert.deepEqual(after[name], before[name], "Changed " + name + " flags " + id);
+  for (const k of ["verified","resolutions"]) assert.deepEqual(after[k], before[k], "Changed " + k + " " + id);
   for (const field of details) {
-    if (detailLocked(before, field)) assert.deepEqual(detail(after, field), detail(before, field), "Changed protected " + field + " " + id);
+    // An accepted title or episode cannot grant list approval, or vice versa.
+    if (detailLocked(before, field)) assert.deepEqual(detail(after, field), detail(before, field),
+      "Changed protected " + field + " " + id);
   }
-  if (!before.tracklist) return;
-  if (locked(before, "tracklist"))
-    assert.equal(after.tracklist?.length, before.tracklist.length, "Changed protected list " + id);
+  if (listScope(before))
+    assert.equal(after.tracklist.length, before.tracklist.length, "Changed protected list " + id);
+  for (const t of after.tracklist.slice(before.tracklist.length))
+    assert.ok(!Object.keys(t.verified).length && !t.resolutions.length, "Automation cannot grant approval");
   for (const [i, row] of before.tracklist.entries()) {
-    const next = after.tracklist?.[i];
+    const next = after.tracklist[i];
     assert.ok(next, "Shortened " + id);
-    for (const field of ["manual", "verified", "resolution"]) {
-      assert.ok(isDeepStrictEqual(next[field], row[field]), "Changed track evidence " + id);
-    }
-    for (const field of creditFields) {
-      if (locked(row, field) || locked(before, "tracklist"))
-        assert.equal(next[field], row[field], "Changed protected track " + id);
+    for (const k of ["verified","resolutions"])
+      assert.ok(isDeepStrictEqual(next[k], row[k]), "Changed track evidence " + id);
+    for (const k of creditFields) {
+      if (creditLocked(before, row, k)) assert.equal(next[k], row[k], "Changed protected track " + id);
     }
   }
 }

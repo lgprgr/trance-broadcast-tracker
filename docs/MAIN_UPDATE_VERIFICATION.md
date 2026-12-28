@@ -50,7 +50,16 @@ Start with the latest saved writer run and the open `video-refresh` findings. Co
 
 The refresh reads [publisher chapter lines](https://support.google.com/youtube/answer/9884579?hl=en) in the video description. Keep descriptions out of logs, Git and display files. An absent list or an unmatched track leaves that offset alone. Neither requires a review decision. An offset outside a shortened video is dropped.
 
-After a parser correction, test normal and unsafe inputs. The writer retries only within the shared [collection window](../schedule.js). Investigate older episodes during owner-triggered assisted reviews. Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
+After a parser correction, test normal and unsafe inputs. The main writer retries within the [collection window](../schedule.js). The archive checker takes over saved replay IDs at the same boundary. Independently verify permanent metadata in an [owner-triggered review](../MAINTENANCE.md#youtube-video-refresh). Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
+
+## Archive replay evidence
+
+Test a single saved target using its documented or public metadata endpoint. Keep response bodies outside the project. [Checker tests](../scripts/check-replays.test.mjs) cover paging, retry, expiry, per-part failures and recovery. See [budgets](../MAIN_UPDATE_WORKFLOW.md#replay-checks).
+
+- Compare the Mixcloud item key and positive length. Check that a SoundCloud oEmbed response identifies a track player. A valid player response cannot prove full playback in every region.
+- Compare Podbean episode pages by canonical URL and player marker. Use HEAD for direct audio. An inaccessible host or missing audio headers is inconclusive.
+- For YouTube use [videos.list](https://developers.google.com/youtube/v3/docs/videos/list) on saved IDs. An invalid or incomplete response shape must never disable a batch. Keep API key access in the two collection jobs. Confirm ID-only versus full metadata handling with sanitized fixtures.
+- Compare a failed link with the stored provider, part and target before proposing an assisted correction. A temporary outage leaves the previous state. Confirm later recovery against the same target. Do not grant permanent approval to clear a retry.
 
 ## Timeline and artwork
 

@@ -2,91 +2,230 @@
   {
     "id": "sunsets-2026-12-25",
     "date": "2026-12-25",
+    "originalDate": null,
     "number": 622,
     "title": "Chicane Presents Sun:Sets Vol 622 (Soundtrack Selection Special)",
-    "status": "EXPECTED",
     "special": true,
-    "guid": "7d24c1c713306344d4ec06d2",
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
     "releasedAt": "2026-12-25T10:00:00.000Z",
-    "replays": {
-      "podcast": {
-        "url": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
-        "guid": "7d24c1c713306344d4ec06d2",
+    "guid": "7d24c1c713306344d4ec06d2",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_622_Podcast-1796224616195069958-NDM0NDQtODcxOTk2NTk=.mp3",
+        "part": null,
         "durationSeconds": 3634
       }
-    },
-    "tracklistSource": "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets",
+    ],
+    "tracklistSource": [
+      "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ],
     "tracklist": [
       {
         "artist": "Ludwig Gorgansson",
-        "title": "Ithaca (Taken from The 2026 fin The Odyssey)"
+        "title": "Ithaca (Taken from The 2026 fin The Odyssey)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Tom Holkenborg",
-        "title": "Live Life (Taken from the Netflix Series White Lines)"
+        "title": "Live Life (Taken from the Netflix Series White Lines)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Hans Zimmer",
-        "title": "Final Ascent (Taken from the film No Time To Die)"
+        "title": "Final Ascent (Taken from the film No Time To Die)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Slow Motion Memory Fade",
-        "title": "Variation I  (Taken from the Amazon series Carrie)"
+        "title": "Variation I  (Taken from the Amazon series Carrie)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Haute & Freddy",
-        "title": "Do You Remember the Lilacs (Taken from the Amazon series Carrie)"
+        "title": "Do You Remember the Lilacs (Taken from the Amazon series Carrie)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Billy Boyd",
-        "title": "The Last Goodbye (Taken from The Hobbit: The Battle of the Five Armies)"
+        "title": "The Last Goodbye (Taken from The Hobbit: The Battle of the Five Armies)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Thomas Newman",
-        "title": "Curdle Cave (Taken From Lemony Snickets A Series of Unfortunate Events)"
+        "title": "Curdle Cave (Taken From Lemony Snickets A Series of Unfortunate Events)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Lena Raine",
-        "title": "In Love With a Ghost - Golden Ridge (Golden Feather Remix) (Taken from the game Celeste)"
+        "title": "In Love With a Ghost - Golden Ridge (Golden Feather Remix) (Taken from the game Celeste)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Craig Armstrong",
-        "title": "Glasgow Love Theme (From Love Actually)"
+        "title": "Glasgow Love Theme (From Love Actually)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "George FitzGerald & Lil Silva",
-        "title": "Roll Back (From the TV series Homecoming)"
+        "title": "Roll Back (From the TV series Homecoming)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Kite String Tangle",
-        "title": "Given the Chance  (From the TV Series Teen Wolf)"
+        "title": "Given the Chance  (From the TV Series Teen Wolf)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Hilde Skaar",
-        "title": "Omen (From the film Nr. 24)"
+        "title": "Omen (From the film Nr. 24)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Jon Hopkins",
-        "title": "Feel First Life  (From the TV series the New Pope)"
+        "title": "Feel First Life  (From the TV series the New Pope)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Daniel Pemberton",
-        "title": "Life is Reason (From the film Project Hail Mary)"
+        "title": "Life is Reason (From the film Project Hail Mary)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "John Williams",
-        "title": "Carol Of The Bells (From Home Alone)"
+        "title": "Carol Of The Bells (From Home Alone)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
       }
-    ]
+    ],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "sunsets-2027-01-01",
     "date": "2027-01-01",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "sunsets-2027-01-08",
     "date": "2027-01-08",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   }
 ]

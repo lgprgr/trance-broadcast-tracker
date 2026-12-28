@@ -1,3 +1,5 @@
+import { displayNumber, listed } from "./shows.js";
+import "./stats.js";
 (function (root) {
   const { applyFilters, ranked, trackKey, isIdTrack, isAsotTheme } = root.TranceStats;
 
@@ -37,7 +39,7 @@
     // show still matter, including series that have since ended.
     const byVersion = new Map();
     for (const id of Object.keys(selectedShows).filter(id => selectedShows[id])) {
-      const schedule = episodes.filter(e => e.show === id && e.tracklist && e.status !== "CANCELLED")
+      const schedule = episodes.filter(e => e.show === id && listed(e))
         .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
       const latest = Math.max(...schedule.filter(e => e.date.slice(0, 4) <= year).map(sequence).filter(Number.isInteger));
       const previous = new Map();
@@ -210,7 +212,7 @@
             : " both played it on " + first.date + ".")]);
       }
       const debut = item.first;
-      const number = debut.number ?? debut.specialNumber;
+      const number = displayNumber(debut);
       const broadcast = debut.show.toUpperCase() + (number == null ? "" : " " + number);
       const firstPlay = { date: debut.date, broadcast };
       return { rankings, summary, firstPlay, facts: facts.slice(0, limit) };

@@ -1,3 +1,4 @@
+import { roster } from "../shows.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ const at = days => new Date(+start + day * days);
 const video = n => "abc" + String(n).padStart(8, "0");
 const episode = n => ({ id: "abgt-" + iso(at(n - 3000)).slice(0, 10), show: "abgt", number: n, date: iso(at(n - 3000)).slice(0, 10),
   tracklist: [{ artist: "Original", title: "Original", ytStartSeconds: 42 }],
-  title: "Curated", replays: { youtube: { videoId: video(n), durationSeconds: 7000 } } });
+  title: "Curated", replays: [{ provider:"youtube", target: video(n), durationSeconds:7000 }] });
 const raw = id => ({ id, snippet: { channelId: sources.abgt.channel, title: "Group Therapy " + Number(id.slice(3)) + " with Guest",
   publishedAt: iso(at(-20)), description: "Unpublished diagnostic marker" },
   status: { privacyStatus: "public", uploadStatus: "processed" }, contentDetails: { duration: "PT2H" } });
@@ -85,19 +86,21 @@ test("1,643 unsorted IDs rotate newest first in 33 runs, across restarts and rep
   assert.deepEqual(snapshot, before);
 });
 
-test("new arrivals, replacement IDs, active reads, duplicates and manual recordings share one pass", async () => {
+test("new arrivals, replacement IDs, active reads, duplicates and approved recordings share one pass", async () => {
   const { run, snapshot } = fixture(55);
   const active = video(55);
-  snapshot.episodes.at(-1).streams = { youtube: active };
-  snapshot.episodes.at(-2).manual = ["youtube"];
+  snapshot.episodes.at(-1).streams = [{provider:"youtube",target:active}];
+  snapshot.episodes.at(-2).verified = { youtube: null };
   snapshot.episodes[0].status = "CANCELLED";
   const first = await run(start, ok, new Map([[active, raw(active)]]));
   assert.equal(first.progress.total, 54);
   assert.equal(first.progress.reused, 1);
   assert.equal(first.progress.verified, 51);
   assert.ok(!first.calls.flat().includes(active));
-  assert.ok(!first.display.some(d => d.id === video(54)));
-  snapshot.episodes.at(-1).replays.youtube.videoId = video(56);
+  const approvedReplay = first.display.find(d => d.id === video(54));
+  assert.ok(approvedReplay.title);
+  assert.equal(approvedReplay.durationSeconds, undefined);
+  snapshot.episodes.at(-1).replays[0].target = video(56);
   delete snapshot.episodes.at(-1).streams;
   snapshot.episodes.at(-1).number = 56;
   snapshot.episodes.push(episode(57));
@@ -200,7 +203,7 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
     assert.equal(result.display.length, 2);
     assert.equal(result.progress.rejected, 8);
     const problems = result.saved.issues.filter(i => i.code === "video-refresh");
-    assert.equal(snapshot.episodes[4].tracklist[0].ytStartSeconds, undefined);
+    assert.equal(snapshot.episodes[4].tracklist[0].ytStartSeconds, null);
     assert.deepEqual(problems.map(i => i.reason).sort(),
       ["missing", "visibility", "identity", "conflict", "title", "layout", "length", "publication"].sort());
     if (t === 1) assert.ok(problems.every(i => i.level === "maintenance"));
@@ -214,7 +217,7 @@ test("missing, private, wrong-channel, mismatched, truncated and malformed respo
 });
 
 test("the main collector shares the current lookup and keeps API presentation out of the stored snapshot", async () => {
-  const snapshot = { episodes: [], shows: { shows: [], updatedAt: iso(start) } };
+  const snapshot = { episodes: [], shows: { ...structuredClone(roster), updatedAt: iso(start) } };
   const videoId = video(709);
   const time = iso(new Date("2026-12-25T19:00Z"));
   let prior = {}, current = [], count = 0;
@@ -242,7 +245,7 @@ test("the main collector shares the current lookup and keeps API presentation ou
     current = report.videoDisplay;
     prior = report.finish(changed ? "saved" : "no-change", client.stats);
     validateReport(prior);
-    assert.doesNotMatch(JSON.stringify([snapshot, prior]), /ExclusiveTitle|with Guest|durationSeconds/);
+    assert.doesNotMatch(JSON.stringify([snapshot, prior]), /ExclusiveTitle|with Guest|"durationSeconds":\d/);
     assert.equal(current[0].title, itemTitle(days));
     assert.equal(current[0].durationSeconds, scheduled ? undefined : 7200);
     assert.equal(report.run.refresh.reused, 1);
@@ -251,8 +254,8 @@ test("the main collector shares the current lookup and keeps API presentation ou
   }
   function itemTitle(n) { return "Group Therapy 709 with Guest ExclusiveTitle" + n; }
   assert.equal(count, 3);
-  assert.equal(snapshot.episodes.find(e => e.tracklist).replays.youtube.videoId, videoId);
-  assert.equal(snapshot.episodes.find(e => e.tracklist).tracklist.length, 12);
+  assert.equal(snapshot.episodes.find(e => e.tracklist?.length).replays[0].target, videoId);
+  assert.equal(snapshot.episodes.find(e => e.tracklist?.length).tracklist.length, 12);
 });
 
 test("display files are optional, integrity checked, allowlisted and time limited", async t => {
@@ -299,7 +302,7 @@ test("short replay is a successful check, acceptance applies only to that record
   assert.equal(issue.reason, "short");
   assert.equal(issue.level, "warning");
   assert.doesNotMatch(JSON.stringify(first.saved), /durationSeconds|PT1H9M/);
-  entry.verified = ["youtube-short:" + issue.ref];
+  entry.verified = { ["youtube-short:" + issue.ref]: null };
   for (const t of [0.5, 1, 1.5]) {
     const next = await run(at(t), shortened);
     assert.equal(next.saved.runs.at(-1).status, "healthy");
@@ -310,7 +313,7 @@ test("short replay is a successful check, acceptance applies only to that record
     ...raw(id), snippet: { ...raw(id).snippet, title: "Group Therapy 300" },
   })) }));
   assert.ok(changed.saved.issues.some(i => i.reason === "conflict" && i.level === "warning"));
-  entry.replays.youtube.videoId = video(2);
+  entry.replays[0].target = video(2);
   entry.number = 2;
   const replaced = await run(at(2.5), shortened);
   assert.equal(replaced.saved.issues.length, 1);
@@ -340,8 +343,8 @@ test("a disappeared video loses its temporary overlay while all saved details an
 test("a routine recheck updates explicit replay offsets without edits to reviewed credits", async () => {
   const { snapshot, run } = fixture(1);
   const entry = snapshot.episodes[0];
-  entry.verified = ["episode", "tracklist"];
-  entry.streams = { youtube: video(2) };
+  entry.verified = { episode:null, tracklist:null };
+  entry.streams = [{provider:"youtube",target:video(2)}];
   entry.tracklist.push({ artist: "DJ", title: "Again" }, { artist: "DJ", title: "Again" },
     { artist: "B", title: "Outro", ytStartSeconds: 360 });
   const source = ids => Response.json({ items: ids.map(id => {

@@ -1,92 +1,35 @@
-// Host groups connect successor shows in the timeline and archive order.
+// One roster for the browser, collector, backfill tools and validation.
+export const roster = typeof window === "undefined"
+  ? JSON.parse(process.getBuiltinModule("fs").readFileSync(new URL("./data/shows.json", import.meta.url)))
+  : await loadRoster();
+
+async function loadRoster() {
+  for (;;) {
+    try {
+      const response = await fetch("./data/shows.json", { cache: "no-store", signal: AbortSignal.timeout(30000) });
+      if (response.ok) {
+        const manifest = await response.json();
+        if (manifest.settings && manifest.shows?.every(s => s.schedule && s.sources)) return manifest;
+      }
+    } catch { /* Retry temporary network and deployment failures. */ }
+    const message = document.getElementById("last-check");
+    if (message) message.textContent = "Calendar unavailable · retrying";
+    await new Promise(resolve => setTimeout(resolve, 30000));
+  }
+}
+
+export const replay = (entry, provider = "youtube") => entry.replays?.find(r => r.provider === provider);
+export const stream = (entry, provider = "youtube") => entry.streams?.find(r => r.provider === provider)?.target;
+export const listed = e => !!e.tracklist?.length && !["CANCELLED", "UNCONFIRMED"].includes(e.status);
+export const displayNumber = e => e.number ?? e.title?.match(/^[A-Z]+ (\d+\.\d+)\b/)?.[1];
+
 (function (root) {
-  const shows = {
-    asot: {
-      name: "A State of Trance", host: "Armin van Buuren", column: "armin",
-      slot: { zone: "Europe/Amsterdam", hour: 20 },
-      debut: "2001-05-18", weekday: () => 4,
-      logo: "asot.png", artistLogo: "armin.png",
-    },
-    tatw: {
-      name: "Trance Around the World", host: "Above & Beyond", column: "above-beyond",
-      debut: "2004-01-13", finale: "2012-11-10", weekday: date => date < "2007-06-29" ? 2 : 5,
-      logo: "tatw.jpg", artistLogo: "above-beyond.svg",
-    },
-    abgt: {
-      name: "Group Therapy", host: "Above & Beyond", column: "above-beyond",
-      slot: { zone: "Europe/London", hour: 19 },
-      debut: "2012-11-10", weekday: () => 5,
-      logo: "abgt.jpg", artistLogo: "above-beyond.svg",
-    },
-    fsoe: {
-      name: "Future Sound of Egypt", host: "Aly & Fila", column: "aly-fila",
-      slot: { zone: "Europe/Amsterdam", hour: 22, provisional: true },
-      debut: "2006-02-28", weekday: date => date < "2008-04-01" ? 2 : date < "2017-06-14" ? 1 : 3,
-      logo: "fsoe.svg", artistLogo: "aly-fila.png",
-    },
-    gdjb: {
-      name: "Global DJ Broadcast", host: "Markus Schulz", column: "markus",
-      slot: { zone: "America/New_York", hour: 12 },
-      debut: "2002-03-26", firstWeeklyDate: "2025-01-02", dateBased: true,
-      weekday: date => date < "2005-03-01" ? 1 : 4,
-      logo: "gdjb.jpg", artistLogo: "markus.png",
-    },
-    mi: {
-      name: "Magic Island · Music for Balearic People", shortName: "Magic Island", host: "Roger Shah", column: "roger-shah",
-      debut: "2008-05-02", finale: "2020-12-25", weekday: () => 5,
-      logo: "mi.svg", artistLogo: "roger-shah.svg",
-    },
-    vonyc: {
-      debut: "2006-08-31",
-      name: "VONYC Sessions", host: "Paul van Dyk", column: "pvd", logo: "vonyc.jpg", artistLogo: "pvd.png",
-      slot: { zone: "Europe/Berlin", hour: 20 }, weekday: () => 0,
-    },
-    cc: {
-      name: "Corsten’s Countdown", host: "Ferry Corsten", column: "ferry", logo: "cc.jpg", artistLogo: "ferry.svg",
-      debut: "2007-07-04", finale: "2020-11-25",
-    },
-    resonation: {
-      debut: "2020-12-02",
-      name: "Resonation Radio", host: "Ferry Corsten", column: "ferry", logo: "resonation.jpg", artistLogo: "ferry.svg",
-      slot: { zone: "Europe/Amsterdam", hour: 20, durationMinutes: 60 }, weekday: () => 3,
-    },
-    cl: {
-      name: "Club Life", host: "Tiësto", column: "tiesto", logo: "cl.jpg", artistLogo: "tiesto.png",
-      debut: "2007-04-06", finale: "2025-12-31",
-    },
-    prismatic: {
-      debut: "2026-01-09",
-      name: "PRISMATIC", host: "Tiësto", column: "tiesto", logo: "prismatic.jpg", artistLogo: "tiesto.png",
-      podcast: true, durationMinutes: 60, weekday: () => 5,
-    },
-    si: {
-      name: "Solaris International", host: "Solarstone", column: "solarstone", logo: "si.jpg", artistLogo: "solarstone.png",
-      debut: "2008-07-17", finale: "2015-08-28",
-    },
-    ptr: {
-      debut: "2015-09-04",
-      name: "Pure Trance Radio", host: "Solarstone", column: "solarstone", logo: "ptr.jpg", artistLogo: "solarstone.png",
-      podcast: true, durationMinutes: 120, weekday: () => 4, provisional: true,
-    },
-    gep: {
-      name: "The Gareth Emery Podcast", host: "Gareth Emery", column: "emery", logo: "gep.jpg", artistLogo: "emery.png",
-      debut: "2006-03-16", finale: "2014-11-10",
-    },
-    efl: {
-      name: "Electric for Life", host: "Gareth Emery", column: "emery", logo: "efl.jpg", artistLogo: "emery.png",
-      debut: "2014-11-22", finale: "2017-03-14",
-    },
-    perfecto: {
-      debut: "2010-11-11",
-      name: "Planet Perfecto", host: "Paul Oakenfold", column: "oakenfold", logo: "perfecto.jpg", artistLogo: "oakenfold.png",
-      podcast: true, durationMinutes: 60, weekday: () => 4,
-    },
-    sunsets: {
-      debut: "2013-11-13",
-      name: "Sun:Sets", host: "Chicane", column: "chicane", logo: "sunsets.jpg", artistLogo: "chicane.png",
-      podcast: true, durationMinutes: 60, weekday: () => 5,
-    },
-  };
+  const shows = Object.fromEntries(roster.shows.map(show => {
+    const { schedule } = show;
+    const weekday = date => schedule.earlierWeekdays.find(item => date < item.before)?.weekday ?? schedule.weekday;
+    return [show.id, { ...show, weekday, podcast: show.category === "podcast",
+      slot: show.category === "broadcast" ? schedule : null }];
+  }));
 
   // Include closed series in the archive, even though they have no schedule.
   function episodeFile(id) {
@@ -101,14 +44,14 @@
     return id;
   }
 
-  const toleranceMinutes = 15;
+  const { toleranceMinutes } = roster.settings;
   function normalMinutes(show) {
-    return shows[show].slot?.durationMinutes ?? shows[show].durationMinutes ?? 120;
+    return shows[show].durationMinutes;
   }
 
   function unusualDuration({ show, actualStart, actualEnd }) {
     const minutes = (Date.parse(actualEnd) - Date.parse(actualStart)) / 60000;
-    if (!(minutes > 0) || Math.abs(minutes - normalMinutes(show)) <= toleranceMinutes) return "";
+    if (!normalMinutes(show) || !(minutes > 0) || Math.abs(minutes - normalMinutes(show)) <= toleranceMinutes) return "";
     const step = minutes < 45 ? 5 : 15;
     const rounded = Math.max(step, Math.round(minutes / step) * step);
     const hours = Math.floor(rounded / 60);
@@ -128,7 +71,7 @@
 
   // Staged alongside the file digests so disabled shows need no download.
   function recordedYears(rows) {
-    return [...new Set(rows.filter(e => e.tracklist?.length && e.status !== "CANCELLED")
+    return [...new Set(rows.filter(listed)
       .map(e => e.date.slice(0, 4)))].sort();
   }
 

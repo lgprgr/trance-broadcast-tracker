@@ -1,7 +1,9 @@
+import { replay as savedReplay } from "../shows.js";
+import { credit } from "./model.mjs";
 import fs from "node:fs/promises";
 import { settings, sources, windows, iso } from "./config.mjs";
 import { key, prepare, matchItems, streams, scheduleCheck } from "./occurrences.mjs";
-import { preserveTracks, detailLocked, assisted } from "./review.mjs";
+import { preserveTracks, detailLocked, creditFields, aligned, verified } from "./review.mjs";
 import { applyVerification, checkCount } from "./ranges.mjs";
 import { checkedList } from "./parsers.mjs";
 import { isDeepStrictEqual } from "node:util";
@@ -10,63 +12,78 @@ import { requests } from "./request.mjs";
 import { refreshVideos } from "./video-refresh.mjs";
 import { readDisplay } from "./video-display.mjs";
 import { youtube, gdjb, podcast, replay, articles, primary } from "./providers.mjs";
+import { readChecks, completedCheck } from "./check-replays.mjs";
 import { updateSnapshot } from "./snapshot-files.mjs";
 
 // Keep the publisher order. A reviewed credit may survive at its own position.
-const publishedFields = ({ manual, verified, resolution, ytStartSeconds, ...fields }) => fields;
 export function saveTracklist(entry, { url, tracks }, report) {
-  const existing = entry.tracklist;
   checkCount(entry, tracks, url, report);
-  const candidate = preserveTracks(entry, tracks);
-  const partial = existing && tracks.length < existing.length;
-  let unsafe = !candidate || existing && !entry.tracklistSource;
-  if (!unsafe && candidate !== tracks) {
+  const existing = entry.tracklist ?? [];
+  const incoming = tracks.map(({ verified, resolutions, ...row }) => credit(row));
+  const candidate = preserveTracks(entry, incoming);
+  const partial = tracks.length < existing.length;
+  const fields = new Set(), positions = [];
+  let unsafe = false;
+  if (candidate && !partial) {
+    candidate.forEach((track, i) => {
+      for (const k of creditFields) {
+        const before = existing[i]?.[k];
+        if (verified(entry, "tracklist") || verified(entry, "tracklist." + k) || verified(existing[i] ?? {}, k)) continue;
+        const empty = before && (!incoming[i][k] || before !== "ID" && incoming[i][k] === "ID");
+        if (empty || track[k] !== incoming[i][k]) {
+          if (empty) {
+            if (!aligned(existing, incoming, i)) unsafe = true;
+            else track[k] = before;
+          }
+          fields.add(k);
+          if (positions.at(-1) !== i + 1) positions.push(i + 1);
+        }
+      }
+    });
     try {
       checkedList(candidate);
-      if (candidate.some(t => t.ytStartSeconds >= entry.replays?.youtube?.durationSeconds)) unsafe = true;
-    } catch {
-      unsafe = true;
-    }
+      let inSection = false;
+      for (const row of candidate) {
+        if (row.sectionStart) {
+          if (inSection) unsafe = true;
+          inSection = true;
+        }
+        if (row.sectionEnd) {
+          if (!inSection) unsafe = true;
+          inSection = false;
+        }
+      }
+      if (inSection || unsafe) { unsafe = true; fields.add("tracklist"); }
+      const seconds = savedReplay(entry)?.durationSeconds;
+      if (seconds && candidate.some(t => t.ytStartSeconds >= seconds)) { fields.add("ytStartSeconds"); unsafe = true; }
+    } catch { unsafe = true; fields.add("tracklist"); }
   }
-  const positions = [], adapted = [];
-  if (!unsafe) candidate.forEach((row, i) => {
-    const proposed = publishedFields(tracks[i]), saved = publishedFields(row);
-    const fields = [...new Set([...Object.keys(saved), ...Object.keys(proposed)])]
-      .filter(f => !isDeepStrictEqual(saved[f], proposed[f]));
-    if (!fields.length) return;
-    const manual = fields.every(f => assisted(row, f) ||
-      entry.manual?.includes("tracklist"));
-    (manual ? adapted : positions).push(i + 1);
-  });
-  if (adapted.length) report.event(entry.show, "tracklist", entry, "adapted", { positions: adapted });
-  if (partial || unsafe || positions.length) {
+  if (partial || !candidate || fields.size) {
     report.issue("protected", entry.show, "tracklist", entry, {
-      reason: partial ? "fragment" : "manual", ...(positions.length && { positions }),
-      tracks: existing?.length ?? 0, proposed: tracks.length,
+      reason: partial ? "fragment" : "conflict", fields: fields.size ? [...fields] : ["tracklist"],
+      positions, tracks: existing.length, proposed: tracks.length,
     });
+    if (!candidate || partial || unsafe) return;
   } else report.resolve("protected/" + entry.show + "/tracklist/" + key(entry));
-  if (unsafe || partial || entry.tracklistSource === url && isDeepStrictEqual(existing, candidate)) return;
-  entry.tracklist = candidate;
-  entry.tracklistSource = url;
-  if (entry.additionalSources?.includes(url)) {
-    entry.additionalSources = entry.additionalSources.filter(u => u !== url);
-    if (!entry.additionalSources.length) delete entry.additionalSources;
-  }
+  if (!isDeepStrictEqual(existing, candidate)) entry.tracklist = candidate;
+  if (!detailLocked(entry, "tracklistSource") && !(entry.tracklistSource ??= []).includes(url))
+    entry.tracklistSource.push(url);
 }
 
 function deadlines(entry, report, now, config) {
   const { show } = entry;
   const { due, open, age } = windows(entry, now, config);
   const expired = due && !open;
-  const podcast = TranceShows.shows[show].podcast;
-  const confirmed = podcast ? entry.releasedAt : entry.actualStart || entry.announcedStart ||
-    (show === "gdjb" && entry.guid);
-  const supported = confirmed || entry.guid || entry.streams?.youtube || entry.tracklist || entry.replays;
-  if (open && entry.hidden && !detailLocked(entry, "hidden")) delete entry.hidden;
-  if (entry.status === "CANCELLED" || expired) {
+  const supported = entry.status === "RELEASED" || entry.actualEnd || entry.actualStart ||
+    entry.releasedAt && Date.parse(entry.releasedAt) <= +now || entry.guid && !TranceShows.shows[show].podcast ||
+    entry.tracklist?.length || entry.replays?.length;
+  if (open && !detailLocked(entry, "status"))
+    entry.status = supported ? "RELEASED" : "UNCONFIRMED";
+  if (entry.status === "CANCELLED") {
     for (const issue of report.issues.values()) {
-      if (issue.episode === key(entry) && (issue.code === "source" || entry.status === "CANCELLED")) report.resolve(issue.key);
+      if (issue.episode === key(entry)) report.resolve(issue.key);
     }
+    return;
   }
   if (!entry.status) return;
   function finding(code, needed) {
@@ -76,21 +93,16 @@ function deadlines(entry, report, now, config) {
   }
   // Allow a day for late releases. An unconfirmed slot is one issue,
   // even if there is no tracklist either.
-  finding("unconfirmed", open && age >= 1 && !confirmed && !entry.extra);
+  finding("unconfirmed", open && age >= 1 && !supported);
   finding("missing-evidence", expired && !supported);
-  finding("missing-list", expired && !!supported && !entry.tracklist);
+  finding("missing-list", expired && !!supported && !entry.tracklist?.length);
 }
 
 function context(show, archive, now, report, config) {
   const { id } = show;
   const result = prepare(show, archive, now, config);
-  if (result.uncertain) {
-    report.issue("rule", id, "schedule", null, {}, true);
-    return;
-  }
-  report.resolve("rule/" + id + "/schedule");
   // Older slots still inform matching and schedule drift, but never receive updates.
-  const entries = archive.filter(e => e.show === id && (e.status || windows(e, now, config).active));
+  const entries = archive.filter(e => e.show === id);
   const restored = result.added.filter(e => windows(e, now, config).open);
   if (report.gap || restored.length) {
     report.run.recovery.push({ show: id, ...report.gap, restored: restored.length,
@@ -120,19 +132,7 @@ export async function collect(snapshot, client, report, now, config = settings) 
   let contexts, videos;
   const observed = new Map();
   await report.step("schedule", async () => {
-    // Only initial activation may create rows. Managed snapshots already have
-    // the full roster and closed shows never enter provider or schedule work.
-    if (!shows.shows.some(s => s.rule)) {
-      const roster = JSON.parse(await fs.readFile(new URL("../data/shows.json", import.meta.url), "utf8"));
-      for (const registration of roster.shows) {
-        const { id, name, host, category, color } = registration;
-        const row = shows.shows.find(s => s.id === id);
-        if (row) row.color = color;
-        else if (category === "archive") shows.shows.push(registration);
-        else shows.shows.push({ id, name, host, color });
-      }
-    }
-    contexts = shows.shows.filter(show => sources[show.id])
+    contexts = shows.shows.filter(show => show.category !== "archive" && sources[show.id])
       .map(show => context(show, episodes, now, report, config)).filter(Boolean);
     report.run.shows = contexts.length;
   });
@@ -154,9 +154,9 @@ export async function collect(snapshot, client, report, now, config = settings) 
     for (const { show, entries, playerAvailable } of contexts) {
       streams(show, entries, now, playerAvailable);
       for (const entry of entries) {
-        if (!entry.status || entry.tracklist) continue;
+        if (entry.tracklist?.length) continue;
         if (entry.status === "CANCELLED" || TranceSchedule.reference(entry) <= +now || !sources[show.id].streams.length) continue;
-        report.event(show.id, "streams", entry, entry.streams ? "accepted" : "pending");
+        report.event(show.id, "streams", entry, entry.streams?.length ? "accepted" : "pending");
       }
     }
   });
@@ -192,19 +192,20 @@ export async function collect(snapshot, client, report, now, config = settings) 
       entries.push(...added);
       streams(show, added, now, playerAvailable);
       for (const r of report.run.recovery.filter(r => r.show === id)) {
-        r.unresolved = entries.filter(e => windows(e, now, config).due && !e.tracklist).length;
+        r.unresolved = entries.filter(e => windows(e, now, config).due && !e.tracklist?.length).length;
       }
     }
   });
   // API titles may be used for matching, but never replace an independent
   // episode name in the permanent snapshot.
   for (const [entry, title] of report.videoTitles) {
+    if (detailLocked(entry, "title")) continue;
     if (title && title !== entry.show.toUpperCase() + " " + (entry.originalDate ?? entry.date)) entry.title = title;
     else entry.title = TranceShows.defaultTitle(entry);
   }
   report.videoTitles.clear();
   for (const entry of episodes) {
-    if (entry.status && entry.tracklist && !entry.title && windows(entry, now, config).active && !detailLocked(entry, "title"))
+    if (entry.status && entry.tracklist?.length && !entry.title && windows(entry, now, config).active && !detailLocked(entry, "title"))
       entry.title = TranceShows.defaultTitle(entry);
   }
   await report.step("youtube-refresh", () => refreshVideos(snapshot, client, report, observed));
@@ -221,6 +222,10 @@ export async function mainUpdate({ directory = "./data", now = new Date(), fetch
   try {
     const result = await updateSnapshot(directory, async snapshot => {
       report = new Monitor(snapshot.monitoring ?? {}, now, config, env);
+      const checks = readChecks(directory);
+      const records = new Map(snapshot.episodes.map(e => [e.id, e]));
+      for (const issue of report.issues.values())
+        if (completedCheck(issue, records.get(issue.episode), checks)) report.resolve(issue.key);
       const display = readDisplay(directory, snapshot.monitoring?.videoDigest, now);
       if (!display) report.issue("display", "workflow", "youtube-refresh");
       else report.resolve("display/workflow/youtube-refresh");

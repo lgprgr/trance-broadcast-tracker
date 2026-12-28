@@ -1,6 +1,6 @@
 # Developer handoff
 
-[TBT logic review](TBT_LOGIC_REVIEW.md) compares the current workflow with proposals for uniform episode records and older replay checks. Treat the proposals as open for owner comments.
+[TBT logic and fields](TBT_LOGIC_REVIEW.md) lists the current workflow, JSON fields and ownership.
 
 [Owner preferences](../AGENTS.md) · [Approved workflow](../MAIN_UPDATE_WORKFLOW.md) · [Data and backfills](../MAINTENANCE.md) · [Actions](https://github.com/lgprgr/trance-broadcast-tracker/actions) · [Live site](https://lgprgr.github.io/trance-broadcast-tracker/)
 
@@ -48,6 +48,7 @@ For an approved source investigation, start with [read-only samples](MAIN_UPDATE
   cd "$work" || exit 1
   npm run update-data
   result=$?
+  node scripts/check-replays.mjs || exit 1
   npm test && node scripts/check-data.mjs &&
     bash scripts/stage-data.sh "$(mktemp -d)" previous || exit 1
   exit "$result"
@@ -60,40 +61,18 @@ Inspect proposed changes, provider failures and stable IDs. Repeat with the same
 
 | Area | Start here |
 | --- | --- |
-| Schedule | [shows.js](../shows.js) defines shows and weekdays. [schedule.js](../schedule.js) handles local times, daylight saving, pending rows and end boundaries. [occurrences.mjs](../scripts/occurrences.mjs) owns slot creation, matching and drift checks. [Review](../scripts/review.mjs) protects specific fields and [ranges](../scripts/ranges.mjs) checks length and count. |
-| Sources | [config.mjs](../scripts/config.mjs) defines roles and thresholds. [providers.mjs](../scripts/providers.mjs) uses [bounded requests](../scripts/request.mjs), [parsers](../scripts/parsers.mjs) and [RSS XML](../scripts/rss.py). Treat all inputs as untrusted. |
+| Schedule | [shows.json](../data/shows.json) defines shows and weekdays. [schedule.js](../schedule.js) handles local times, daylight saving, pending rows and end boundaries. [occurrences.mjs](../scripts/occurrences.mjs) owns slot creation, matching and drift checks. [Review](../scripts/review.mjs) protects specific fields and [ranges](../scripts/ranges.mjs) checks length and count. |
+| Sources | [config.mjs](../scripts/config.mjs) reads the roster and adds publisher matching rules. [providers.mjs](../scripts/providers.mjs) uses [bounded requests](../scripts/request.mjs), [parsers](../scripts/parsers.mjs) and [RSS XML](../scripts/rss.py). Treat all inputs as untrusted. |
 | Write | [update-data.mjs](../scripts/update-data.mjs) runs [main-update.mjs](../scripts/main-update.mjs). [episode-files.mjs](../scripts/episode-files.mjs) reads one array per registered series. [snapshot-files.mjs](../scripts/snapshot-files.mjs) locks, stages changed files, checks the whole candidate and promotes it with backups. [snapshot.mjs](../scripts/snapshot.mjs) enforces the data contract. |
 | Read | [app.js](../app.js) checks the staged manifest every minute in a visible tab and on return. [shows.js](../shows.js) loads enabled series and reuses files with unchanged digests, even after toggling a series off and on. The browser keeps the last complete selection until every requested file passes its digest and ownership checks. Raw checkouts use `updatedAt` without digests and read every file to build the year index locally. `TranceSchedule.calendarShows` indexes unlisted slots in memory. Each tick checks their times. Display metadata refreshes independently. |
 
 ## Add a show
 
-1. Agree the name, host, stable lowercase ID, active or closed status, historical range, numbering, source roles, regular day and time zone. Decide how to handle extras, breaks, moved dates and the first live slot. Check representative official samples before enabling a source.
-2. Follow the [shared episode format](../MAINTENANCE.md#shared-episode-format) for every historical or new slot. Register the show in [shows.js](../shows.js). Give a successor the same `column` as its predecessor. Transitions in the same or consecutive calendar years form a bend. Supply local show and host logos under `marks/`, record their sources and set the six-digit hex `color` in [data/shows.json](../data/shows.json). Give related shows similar shades. Use `weekday(date)` with Sunday zero for known schedules. Tag show-specific footer links with `data-show`. New series default to enabled. Set an evidenced `debut` in both the registry and roster for every show, even when its episode file is empty. Use `dateBased` and `firstWeeklyDate` for weekly date-based streaks. Check GDJB-specific assumptions before reusing its logic.
-3. **Closed series** need an evidenced `debut` and `finale`. Add a matching roster entry with `id`, `name`, `host`, `color`, both dates and `category: "archive"`. Start with an empty array in the episode file. Bump `updatedAt`. Keep closed series out of active sources and the schedule. Use a [separate import](../MAINTENANCE.md#backfill-or-correct-data) for episodes. **Active series** need a broadcast `slot` with IANA zone, local hour, optional minute and duration, or `podcast: true` with `durationMinutes` for date-only releases. Configure `sources[id]`, alias, verified channel or feed, media host and one primary list. Check publisher identities, URL allowlists, parser and replay handling on both server and browser paths.
-4. Every series needs its own `data/episodes_<id>.json`, including closed shows. Seed the new active row **in the same candidate**. Validation checks the roster before collection. In the disposable copy after registering the new show, replace `newid` and the sample colour below. This prepares missing regular dates in the rolling window and the next two regular slots without a network call. Inspect the dates before proceeding. Keep existing rows intact.
-
-```sh
-node --input-type=module - newid <<'JS'
-import { readFileSync, writeFileSync } from "node:fs";
-import { sources } from "./scripts/config.mjs";
-import { prepare } from "./scripts/occurrences.mjs";
-const id = process.argv[2];
-const file = "data/shows.json";
-const data = JSON.parse(readFileSync(file, "utf8"));
-const def = TranceShows.shows[id];
-if (!def || def.finale || !sources[id] || data.shows.some(s => s.id === id)) throw Error("Check registration");
-const row = { id, name: def.name, host: def.host, color: "#8edef8" };
-const episodes = [];
-prepare(row, episodes, new Date());
-writeFileSync("data/" + TranceShows.episodeFile(id), JSON.stringify(episodes, null, 2) + "\n", { flag: "wx" });
-data.shows.push(row);
-data.updatedAt = new Date().toISOString();
-writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
-JS
-node scripts/check-data.mjs
-```
-
-5. Update the [source matrix](../MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule), active-count assertions and samples in `main-update.test.mjs` and `update-data.test.mjs`. Add fixtures for activation, identification, invalid responses, late releases, repeated runs and preserved existing shows. Test an empty year, first list, overlap, both replay types, disabled show, episode facts and monitor. An older tab may need a reload for a new registration.
+1. Agree the stable lowercase ID, name, host, dates, active or closed status, schedule, numbering and sources. Inspect official samples and the [field reference](TBT_LOGIC_REVIEW.md). Register the complete show in `data/shows.json` and supply local logos in `marks/`. Use the predecessor’s `column` for a handover. Use an evidenced `debut` for every series.
+2. Start `data/episodes_<id>.json` with `[]`. Closed series use `category: "archive"` and a confirmed `finale`. Leave their schedule and provider fields empty using the standard keys. A subsequent [historical import](../MAINTENANCE.md#backfill-or-correct-data) is separate.
+3. For an active show set `finale: null`, the weekly `schedule`, `durationMinutes` and official `sources`. A podcast needs its feed and day. A broadcast also needs an IANA zone, local hour and minute. Add its alias in [config.mjs](../scripts/config.mjs). Verify provider and media allowlists, feature names, parser and listening controls. Tag footer links with `data-show`.
+4. In a disposable copy, use [prepare](../scripts/occurrences.mjs) for the new show, then [splitEpisodes](../scripts/episode-files.mjs) to save that show’s records and advance `updatedAt`. Use the last saved run for validation. Never invent episode numbers, releases or approvals. The next writer checks all open dates.
+5. Update the [source matrix](../MAIN_UPDATE_WORKFLOW.md#sources-and-weekly-schedule), active-count assertions and parser fixtures. Check the first list, empty years, shared timeline, disabled show, late release, replay failure and recovery, repeated run and existing records. Reload older browser tabs for a registration change.
 
 ## Website and design
 
@@ -122,27 +101,26 @@ The [operator view](https://lgprgr.github.io/trance-broadcast-tracker/monitoring
 
 1. [monitor.mjs](../scripts/monitor.mjs) records steps, checks, changes, recoveries and 90 days of runs. Use a stable issue key, first/last times, once-per-run counts and explicit resolution on recovery. Limit evidence to allowed fields and reason codes. Test `validateReport` with old reports and invalid values.
 2. [stage-report.mjs](../scripts/stage-report.mjs) adds coverage and colours for all shows, limits publisher links and upcoming counts to active series, removes checkpoints and derives the published check time from `monitoring.json` → `lastSave`. Preserve the writer’s run ID and attempt. A later writer can confirm an earlier deployment. Keep historical reports readable when changing the config version.
-3. [monitoring.html](../monitoring.html) and [monitoring.js](../monitoring.js) present Overview, Runs, Findings and Reference. [monitor-model.js](../monitor-model.js) groups checks and estimates [refresh progress](../MAINTENANCE.md#youtube-video-refresh). Pages must copy and verify both scripts. Keep the browser zone primary, show original clocks in smaller text and preserve date-only podcast days. Runs show 10, 25, 50 or 100 reports per page. Old reports may lack details. Keep tabs, filters, numbered track positions and selections consistent across Open, Verified and Edits. Test delayed runs, recovery, desktop and mobile, local date changes and JSON export.
-   **Run workflow** opens GitHub for history or a manual update. **Diagnostics** downloads the latest run and current findings for troubleshooting. It excludes the archive, temporary titles and draft decisions. The live Actions lookup runs on Pages only. Human-facing publisher links in [monitor.mjs](../scripts/monitor.mjs) are independent of collection URLs. Test both when adding an active show. In Reference, Shows and Tracklists include all 17 series. Sources lists the ten active shows. Closed series have no timing checks or pending slots.
-4. Monitoring fetches the relevant show files on demand and checks the saved record before offering field choices. The browser prepares a [review batch](../MAINTENANCE.md#verify-or-undo-a-warning). Only a manual dispatch on main can run [apply-review.mjs](../scripts/apply-review.mjs) before normal collection. Pass the optional batch via the step environment, never interpolate it into shell code. Use [decisions.mjs](../scripts/decisions.mjs) for the offered scopes, evidence and record versions. Check current issue, first observation, flag and expected existing state. Allow independent text only for a missing full title on an unavailable recording. Reject duplicates and stale selections before writing. The approved snapshot becomes the comparison baseline. Only a successful writer publishes.
-5. Test a copied batch in the disposable checkout with `REVIEW_BATCH="$(cat /path/to/batch.json)" node scripts/apply-review.mjs`, stage and inspect the result, then test Undo. Check verified counts, retry, recovery, changed recordings and one rejected selection in a mixed batch. Keep raw batches, API keys and temporary display files out of logs and commits. Only the approved fields are public data.
+3. [monitoring.html](../monitoring.html) and [monitoring.js](../monitoring.js) display recent runs, searchable findings, per-show counts and archive replay progress. Bars count unique targets with a definite result. A retry can coexist with a previous result. Check the per-service last-run count, passive links, retries and overdue videos. Before the first real check the bars start empty.
+4. Search by episode ID, provider or reason. Use [assisted review](../MAINTENANCE.md#review-status) for corrections and evidence. The dashboard never submits edits. Test filtering, zero results, unavailable parts, recovery, and a stale or missing report on desktop and phone.
+5. [Check replay links](../.github/workflows/check-replays.yml) runs after the main save. It can commit only `data/replay_checks.json`. Confirm the producing revision, attempt and digest when diagnosing an artifact. [Staging](../scripts/stage-report.mjs) derives the public availability list and progress figures. It excludes checkpoint maps. If a failure prevents saving, inspect the replay job in Actions. Avoid retrying a stale saved revision against a newer branch.
 
 ## Troubleshooting
 
 | Symptom | First action |
 | --- | --- |
-| Stale check or warning | Compare the latest [Actions run](https://github.com/lgprgr/trance-broadcast-tracker/actions), attempt, commit, monitoring export and Pages verification. A report can lag a failed writer. A collection health failure can coexist with a valid deployment. |
+| Stale check or warning | Compare the latest [Actions run](https://github.com/lgprgr/trance-broadcast-tracker/actions), attempt, commit, published report and Pages verification. A report can lag a failed writer. A collection health failure can coexist with a valid deployment. |
 | Check changed, archive did not | Normal for an unchanged run. Compare the stored slot, source, release boundary, [collection window](../schedule.js) and item flags. Use a sanitized fixture for changed markup. Preserve the last good data. |
 | Repeated YouTube failures | Group by recording and [reason](MAIN_UPDATE_VERIFICATION.md#diagnose-a-video-refresh-failure). Compare the first report with the archive change. A refresh checkpoint and a permanent review flag answer different questions. |
 | Archive review backlog | [Count populated fields](../MAINTENANCE.md#count-open-fields-across-shows), list missing material separately and inspect [edition and credit differences](../MAINTENANCE.md#compare-editions-and-credits). |
-| Schedule warning | Compare actual and expected times in the show’s zone. Inspect `rule` and occupied original dates. Confirm a recurring change with the owner before updating the schedule. |
+| Schedule warning | Compare actual and expected times in the show’s zone. Inspect `schedule` and occupied original dates. Confirm a recurring change with the owner before updating the schedule. |
 | Missing link or incorrect count | Check enabled services, recording identity, time bounds and host allowlists. Check the original positions in the matching show file and the selected year and shows. |
 | Blank or mixed site | Check the project-relative path, console, HTTP status, cache, staged asset list, per-show digests and manifest version. Retry in a clean tab against the deployed commit. |
 | Interrupted local write | Exclude another writer. Preserve `data/.update-data`. Validate the current set and any complete `before` backup with `node scripts/check-data.mjs DIRECTORY`. Recover core files and matching report together before moving the lock aside. |
 
 ## Publish and recover
 
-- [Update episode data](../.github/workflows/update-data.yml) is the only scheduled writer. Manual runs also write to `main`. Leave Review batch blank for ordinary collection. Keep cron, [settings](../scripts/config.mjs) and monitor wording aligned. Only collection receives the restricted `YOUTUBE_API_KEY` Actions secret. The writer needs repository write access. Both workflows read Actions artifacts.
+- [Update episode data](../.github/workflows/update-data.yml) is the only scheduled writer. Manual runs also write to `main`. Keep cron, [settings](../scripts/config.mjs) and monitor wording aligned. Only the collector and the called replay checker receive the restricted `YOUTUBE_API_KEY` Actions secret. The writer needs repository write access. Pages reads both display artifacts without the API key.
 - Run all checks, review `git diff --cached --check` and the staged diff. Fetch again. Preserve newer bot data, reapply scoped edits and validate again. Never force a rejected push. Publish agreed work to `main` by default unless the owner requests otherwise. The writer calls [Pages](../.github/workflows/pages.yml) explicitly after saving.
 - Pages uses the GitHub Actions source and `github-pages` environment. It checks current `main`, stages assets, uploads and deploys in separate jobs. Confirm **Verify published files** and inspect the changed live paths. If only deployment failed, retry the current artifact or publish the latest validated commit via Pages. A deploy alone never collects episodes.
 - For regressions, revert the specific code change on current `main`. Restore only affected data records, preserve later imports and [validate](../MAINTENANCE.md#validate-an-archive-edit). For a requested release follow [stable versioning](../CHANGELOG.md#publish-a-stable-version).

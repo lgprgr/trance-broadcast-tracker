@@ -40,7 +40,9 @@ GitHub checks all active shows at **00:00 and 12:00 UTC**. Runs can be delayed. 
 
 Your browser uses its clock to show upcoming and live broadcasts and move ended shows to the episode list between updates. Podcasts with only a release day keep that date across time zones.
 
-Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection, including YouTube timestamp updates, continues for 30 days after broadcast or release. Later corrections are reviewed separately. Unavailable timestamps stay blank.
+Each active show uses [one official tracklist](MAIN_UPDATE_WORKFLOW.md). Missing credits can stay pending while other episodes arrive. Collection, including YouTube timestamp updates, continues for 30 days after broadcast or release. After that, the archive checker keeps testing saved replay links. A confirmed unavailable recording or part turns grey. Its episode, credits and play counts stay visible. The link returns when the recording works again. Historical corrections are reviewed separately.
+
+See [how the tracker works](docs/TBT_LOGIC_REVIEW.md) for the fields and maintenance rules.
 
 ## Run locally
 

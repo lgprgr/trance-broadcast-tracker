@@ -1934,3 +1934,6 @@ footer {
   .show-wheel.multiple .calendar-event-top > .card-status { grid-area: 1 / 2; align-self: end; }
   .show-wheel.multiple .calendar-event-date { grid-area: 1 / 2; margin-bottom: 20px; }
 }
+
+.passive[aria-disabled="true"] { opacity: .38; cursor: not-allowed; }
+.recording-menu .passive.part { display: block; padding: 5px 8px; }

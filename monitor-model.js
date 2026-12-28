@@ -10,7 +10,7 @@ export function activity(run) {
     shifts: count(c => c.operation === "schedule" && c.outcome === "warning"),
     schedules: count(c => c.operation === "schedule"),
     matches: run.checks ? new Set(matched.map(c => c.episode)).size : null,
-    details: changed(run, "title", "date", "number", "announcedStart", "endsAt", "actualStart", "actualEnd",
+    details: changed(run, "title", "date", "number", "announcedStart", "announcedEnd", "actualStart", "actualEnd",
       "releasedAt", "special", "status"),
     streams: count(c => c.operation === "streams"),
     streamChanges: changed(run, "streams"),
@@ -61,7 +61,7 @@ export function forecast(report, now) {
 
 const categories = {
   range: "Limits", shift: "Limits", source: "Sources", "video-refresh": "Sources",
-  "missing-list": "Missing", "missing-evidence": "Missing", unconfirmed: "Missing",
+  "missing-source": "Missing", "missing-list": "Missing", "missing-evidence": "Missing", unconfirmed: "Missing",
   ambiguous: "Matching", protected: "Matching",
 };
 export function category(issue) {

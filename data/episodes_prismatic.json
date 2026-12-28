@@ -2,138 +2,296 @@
   {
     "id": "prismatic-2026-12-25",
     "date": "2026-12-25",
+    "originalDate": null,
     "number": 51,
     "title": "Episode 051",
-    "status": "EXPECTED",
-    "guid": "950c240f5878fe5b81fe1cfa",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
     "releasedAt": "2026-12-25T15:00:00.000Z",
-    "replays": {
-      "youtube": {
-        "videoId": "S0V7ee-1cLw"
+    "guid": "950c240f5878fe5b81fe1cfa",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "S0V7ee-1cLw",
+        "part": null,
+        "durationSeconds": null
       },
-      "podcast": {
-        "url": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b2bc05d5b3ff3bf92a19426/media.mp3",
-        "guid": "950c240f5878fe5b81fe1cfa",
+      {
+        "provider": "podcast",
+        "target": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b2bc05d5b3ff3bf92a19426/media.mp3",
+        "part": null,
         "durationSeconds": 3621
       }
-    },
-    "tracklistSource": "https://www.youtube.com/watch?v=S0V7ee-1cLw",
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=S0V7ee-1cLw"
+    ],
     "tracklist": [
       {
         "artist": "Pagan & Kumi",
         "title": "Weightless",
-        "ytStartSeconds": 32
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 32,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "EMMRSN",
         "title": "Love Takes Me Higher",
-        "ytStartSeconds": 264
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 264,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Modeā",
         "title": "Sunshine (Sunrise Edits 01)",
-        "ytStartSeconds": 414
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 414,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "X CLUB. & KETTAMA",
         "title": "Heaven Knows",
-        "ytStartSeconds": 550
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 550,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Lynsey Moore, Kalou",
         "title": "Capture Me",
-        "ytStartSeconds": 702
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 702,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Andain vs. Rank 1",
         "title": "Beautiful Airwave (Virtual Vault Mashup)",
-        "ytStartSeconds": 951
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 951,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "S3PPA",
         "title": "THE MOMENT",
-        "ytStartSeconds": 1174
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1174,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Grace x Paul Oakenfold",
         "title": "Not Over Yet (Joe Hunt Remix)",
-        "ytStartSeconds": 1425
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1425,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Tiësto, The Chainsmokers",
         "title": "Split (Tomas Grey & Trenom Remix)",
-        "ytStartSeconds": 1554
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1554,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Dominica",
         "title": "Let You Go (Luch Rework)",
-        "ytStartSeconds": 1657
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1657,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Magnus, Yuma, JEWELS, SOMMA, LE YORA",
         "title": "EVERYTHING IN ITS RIGHT PLACE",
-        "ytStartSeconds": 1832
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1832,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Einmusik & RA:PHA",
         "title": "Losing My Mind",
-        "ytStartSeconds": 1987
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1987,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Rayan Woods",
         "title": "I Hope You Never",
-        "ytStartSeconds": 2171
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2171,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "BLOND:ISH, HAYLA",
         "title": "Be Free",
-        "ytStartSeconds": 2321
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2321,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "The Killers",
         "title": "Somebody Told Me (Solomun Remix)",
-        "ytStartSeconds": 2443
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2443,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Entasia",
         "title": "Believe In Love",
-        "ytStartSeconds": 2623
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2623,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Duke Dumont",
         "title": "Back 2 Basics (feat. EV)",
-        "ytStartSeconds": 2759
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2759,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Plastic Boy",
         "title": "Silver Bath (Daxson Remix)",
-        "ytStartSeconds": 2907
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2907,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ghost Jr",
         "title": "All Night Long",
-        "ytStartSeconds": 3095
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3095,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Deveraux",
         "title": "One Time",
-        "ytStartSeconds": 3285
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3285,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Don",
         "title": "Falling Back",
-        "ytStartSeconds": 3471
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3471,
+        "verified": {},
+        "resolutions": []
       }
-    ]
+    ],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "prismatic-2027-01-01",
     "date": "2027-01-01",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "prismatic-2027-01-08",
     "date": "2027-01-08",
-    "status": "EXPECTED"
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   }
 ]

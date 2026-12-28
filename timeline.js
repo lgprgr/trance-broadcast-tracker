@@ -1,3 +1,4 @@
+import "./shows.js";
 // Calendar years use the visitor's clock. Air dates are already stored in
 // broadcast-local YYYY-MM-DD form, so slicing them avoids timezone shifts.
 (function (root) {

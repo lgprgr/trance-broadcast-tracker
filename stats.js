@@ -1,3 +1,4 @@
+import { replay, listed } from "./shows.js";
 (function (root) {
   function normalize(value) {
     return String(value)
@@ -26,11 +27,11 @@
 
   function hasChapter(episode, track) {
     const seconds = track.ytStartSeconds;
-    const video = episode.replays?.youtube;
-    if (episode.tracklistSource?.startsWith("https://www.youtube.com/watch?v=") &&
-        !episode.tracklistSource.endsWith("=" + video?.videoId)) return false;
+    const video = replay(episode);
+    const links = episode.tracklistSource?.filter(u => u.startsWith("https://www.youtube.com/watch?v="));
+    if (links?.length && !links.some(u => u.endsWith("=" + video?.target))) return false;
     return Number.isSafeInteger(seconds) && seconds >= 0 && video && (video.durationSeconds == null || seconds < video.durationSeconds) &&
-      /^[\w-]{11}$/.test(video.videoId);
+      /^[\w-]{11}$/.test(video.target);
   }
 
   function baseTitle(title) {
@@ -56,7 +57,7 @@
     const versions = new Map(), tracks = [];
     for (const episode of episodes) {
       const { show, tracklist, date, number, id } = episode;
-      if (!tracklist || episode.status === "CANCELLED" || enabled && !enabled[show] || !date.startsWith(year)) continue;
+      if (!listed(episode) || enabled && !enabled[show] || !date.startsWith(year)) continue;
       for (const [index, track] of tracklist.entries()) {
         if (isAsotTheme(track)) continue;
         const key = isIdTrack(track) ? null : trackKey(track);
@@ -203,7 +204,7 @@
       trackKey({ artist: row.artist, title: variant.title })));
     const plays = [];
     for (const episode of episodes) {
-      if (!episode.tracklist || episode.status === "CANCELLED" || !episode.date.startsWith(year) || !row.perShow[episode.show] ||
+      if (!listed(episode) || !episode.date.startsWith(year) || !row.perShow[episode.show] ||
           (show && show !== episode.show)) continue;
       const slot = row.occurrence;
       if (slot && (episode.date !== slot.date || episode.number !== slot.number || episode.show !== slot.show || slot.id && episode.id !== slot.id)) continue;
@@ -219,7 +220,7 @@
     const badges = new WeakMap();
     const songs = new Set();
     const versions = new Map();
-    for (const episode of episodes.filter(e => (!enabled || enabled[e.show]) && e.tracklist && e.status !== "CANCELLED").sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const episode of episodes.filter(e => (!enabled || enabled[e.show]) && listed(e)).sort((a, b) => a.date.localeCompare(b.date))) {
       for (const track of episode.tracklist) {
         if (isIdTrack(track) || !normalize(track.artist) || !track.title.trim()) continue;
         if (isAsotTheme(track)) continue;

@@ -9,7 +9,7 @@ export const trackRange = show => minutesFor(show) === 60 ? [8, 30] : [15, 60];
 
 // Special editions may run long. A long file or list alone proves nothing.
 export function extended(entry, tolerance, edition) {
-  const scheduled = Date.parse(entry.endsAt) - Date.parse(entry.announcedStart);
+  const scheduled = Date.parse(entry.announcedEnd) - Date.parse(entry.announcedStart);
   return !!(entry.special || entry.extra || edition ||
     scheduled > (minutesFor(entry.show) + tolerance) * 60000);
 }
@@ -47,5 +47,5 @@ export function verification(issue) {
 // Derive current status from the owner record, even between scheduled checks.
 export function applyVerification(issue, entry) {
   const flag = verification(issue);
-  if (flag) issue.level = entry?.verified?.includes(flag) ? "verified" : "warning";
+  if (flag) issue.level = Object.hasOwn(entry?.verified ?? {}, flag) ? "verified" : "warning";
 }

@@ -41,6 +41,9 @@ jobs:
       - uses: ./.github/actions/restore-video-display
         with:
           token: ${{ github.token }}
+      - uses: ./.github/actions/restore-archive-display
+        with:
+          token: ${{ github.token }}
       - name: Stage public files
         run: |
           bash scripts/stage-data.sh public/data
@@ -56,7 +59,7 @@ jobs:
         id: hashes
         working-directory: public
         run: |
-          echo "checksums=$(sha256sum data/{shows,monitoring,video-display}.json data/episodes_*.json monitoring.{html,js} monitor-model.js index.html app.js shows.js stats.js track-info.js timeline.js styles.css marks/* | base64 -w0)" >> "$GITHUB_OUTPUT"
+          echo "checksums=$(sha256sum data/{shows,monitoring,video-display}.json data/episodes_*.json monitoring.{html,js} monitor-model.js index.html app.js shows.js schedule.js stats.js track-info.js timeline.js styles.css marks/* | base64 -w0)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.ARTIFACT_NAME }}

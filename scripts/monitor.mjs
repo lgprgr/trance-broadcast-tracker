@@ -1,5 +1,5 @@
+import { replay } from "../shows.js";
 import { day, iso, settings, sources, gdjbPlayer } from "./config.mjs";
-import { canAcknowledge, evidence as signature } from "./decisions.mjs";
 import { applyVerification } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { digest } from "./parsers.mjs";
@@ -17,17 +17,9 @@ export function publicTitle(value) {
 const runNumber = value => /^\d{1,18}$/.test(value) ? String(value) : "0";
 
 // Browsable publisher pages for people. Collection still uses the configured feeds.
-const podcastPages = {
-  gdjb: "https://gdjb.podbean.com/",
-  resonation: "https://radiopush.co/show/resonation-radio/",
-  prismatic: "https://shows.acast.com/clublife-by-tiesto",
-  ptr: "https://richve.podbean.com/",
-  perfecto: "https://oakenfold.libsyn.com/",
-  sunsets: "https://podcasts.apple.com/us/podcast/chicane-presents-sun-sets/id745185047",
-};
 export const directories = Object.fromEntries(Object.entries(sources).map(([id, s]) => {
   const videoLink = s.channel && "https://www.youtube.com/channel/" + s.channel;
-  const feedLink = podcastPages[id];
+  const feedLink = s.page;
   return [id, {
     officialLink: s.primary === "youtube" ? videoLink : s.index ?? feedLink,
     detailsLink: s.details === "youtube" ? videoLink : s.details === "gdjb" ? gdjbPlayer : feedLink,
@@ -87,7 +79,6 @@ export class Monitor {
     const issue = { key: id, code, show, operation, episode, first: old?.first ?? this.run.start,
       last: this.run.start, count, level: maintenance || code === "source" && count >= this.config.failures
         ? "maintenance" : "warning", ...evidence };
-    if (old?.level === "verified" && canAcknowledge(issue) && signature(issue) === signature(old)) issue.level = "verified";
     applyVerification(issue, entry);
     this.issues.set(id, issue);
   }
@@ -142,15 +133,15 @@ export class Monitor {
         .filter(k => JSON.stringify(prior?.[k]) !== JSON.stringify(entry[k]));
       if (!fields.length) continue;
       this.run[prior ? "updated" : "created"]++;
-      if (entry.replays?.youtube?.videoId && entry.replays.youtube.videoId !== prior?.replays?.youtube?.videoId) this.run.replays++;
-      if (entry.replays?.podcast?.url && entry.replays.podcast.url !== prior?.replays?.podcast?.url) this.run.replays++;
+      if (replay(entry)?.target && replay(entry).target !== (prior && replay(prior)?.target)) this.run.replays++;
+      if (replay(entry, "podcast")?.target && replay(entry, "podcast").target !== (prior && replay(prior, "podcast")?.target)) this.run.replays++;
       if (fields.includes("tracklist")) this.run.tracks++;
       const times = e => e?.tracklist?.map(t => t.ytStartSeconds ?? null) ?? [];
       if ([...times(prior), ...times(entry)].some(n => n !== null) &&
           JSON.stringify(times(prior)) !== JSON.stringify(times(entry))) this.run.times++;
-      const allowed = ["title", "date", "number", "announcedStart", "endsAt", "actualStart", "actualEnd",
-        "streams", "releasedAt", "status", "hidden", "replays", "tracklist",
-        "tracklistSource", "additionalSources", "verified", "manual", "special", "originalDate"];
+      const allowed = ["title", "date", "number", "announcedStart", "announcedEnd", "actualStart", "actualEnd",
+        "streams", "releasedAt", "status", "replays", "tracklist",
+        "tracklistSource", "verified", "resolutions", "special", "originalDate"];
       this.run.changes.push({ show: entry.show, episode: key(entry), action: prior ? "updated" : "created",
         fields: allowed.filter(k => fields.includes(k)), tracks: entry.tracklist?.length ?? 0,
         timed: times(entry).filter(n => n !== null).length });

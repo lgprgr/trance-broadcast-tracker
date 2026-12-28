@@ -4,7 +4,10 @@ import { createHash } from "node:crypto";
 import { directories, validateReport } from "./monitor.mjs";
 import { refreshWindow } from "../monitor-model.js";
 import { settings } from "./config.mjs";
-import { choices, reviews, recording, creditFields } from "./decisions.mjs";
+import { replay, stream, listed } from "../shows.js";
+import { readChecks, replayReport, linkKey, completedCheck } from "./check-replays.mjs";
+import { digest } from "./parsers.mjs";
+import { detailLocked } from "./review.mjs";
 import { applyVerification, minutesFor, trackRange } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { readDisplay, displayDigest, displayFile } from "./video-display.mjs";
@@ -30,37 +33,54 @@ validateReport(report);
 report.window = refreshWindow(report.videoChecks);
 delete report.videoChecks;
 const asOf = Math.max(Date.now(), Date.parse(report.lastSave) || 0);
-const display = readDisplay("data", report.videoDigest, asOf) ?? [];
+const checks = readChecks("data");
+const playback = replayReport(archive, checks, asOf);
+const disabled = new Set(playback.unavailable);
+const old = readDisplay("data", checks.videoDigest, asOf, "data/archive-display.json") ?? [];
+const byId = new Map(archive.map(entry => [replay(entry)?.target, entry]));
+const rows = new Map();
+for (const entry of archive) if (stream(entry)) byId.set(stream(entry), entry);
+const current = readDisplay("data", report.videoDigest, asOf) ?? [];
+for (const row of [...old, ...current]) {
+  const entry = byId.get(row.id);
+  if (!entry || disabled.has(row.id)) continue;
+  if (detailLocked(entry, "title")) delete row.title;
+  if (detailLocked(entry, "youtube")) delete row.durationSeconds;
+  if (row.chapters) {
+    const positions = new Map(entry.tracklist.map((t,i) => [digest(JSON.stringify([i,t.artist,t.title])),i]));
+    row.chapters = row.chapters.filter(([key]) => positions.has(key)).map(([key,s]) => [positions.get(key),s]);
+  }
+  if (row.title || row.durationSeconds || row.chapters?.length) rows.set(row.id, row);
+}
+
+const display = [...rows.values()];
 delete report.videoDigest;
 writeFileSync(displayFile(directory), JSON.stringify(display));
 if (display.length) manifest.videoDigest = displayDigest(display);
 if (report.lastSave) manifest.checkedAt = report.lastSave;
 const entries = new Map(archive.map(e => [key(e), e]));
+report.issues = report.issues.filter(i => !completedCheck(i, entries.get(i.episode), checks));
 for (const issue of report.issues) {
   const entry = entries.get(issue.episode);
   applyVerification(issue, entry);
-  choices(entry, issue);
   if (entry) Object.assign(issue, { date: entry.date, number: entry.number });
   if (issue.code === "ambiguous" && issue.operation === "youtube" && /^[\w-]{11}$/.test(issue.ref))
     issue.videoId = issue.ref;
   if (entry && (issue.code === "video-refresh" || issue.operation === "youtube" && issue.code === "range")) {
-    issue.videoId = recording(entry, issue.ref);
-    if (issue.videoId && issue.code === "video-refresh" && issue.level === "maintenance" &&
-        ["missing", "visibility"].includes(issue.reason)) (manifest.unavailableVideos ??= []).push(issue.videoId);
+    issue.videoId = [replay(entry)?.target, stream(entry)].find(id => id && digest(id) === issue.ref);
+    if (issue.videoId && issue.code === "video-refresh" && ["missing", "visibility", "identity"].includes(issue.reason) &&
+        !checks.checks[linkKey({ provider: "youtube", target: issue.videoId })]) disabled.add(issue.videoId);
   }
 }
-const { edits, verified } = reviews(archive);
+manifest.unavailableTargets = [...disabled].sort();
 report.record = manifest.updatedAt;
-report.creditFields = creditFields;
-report.edits = edits;
-report.reviewed = verified;
 report.limits = { historyDays: settings.historyDays, batch: settings.refreshBatch, refreshDays: settings.refreshDays,
   expiryDays: settings.refreshExpiryDays, tolerance: settings.toleranceMinutes, collectionDays: settings.collectionDays,
   failures: settings.failures, consecutive: settings.consecutive, misses: settings.misses, sampleSize: settings.sample };
 report.version = settings.version;
 report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id, category, color, occurrences = [] }) => {
-  const open = occurrences.filter(e => e.status !== "CANCELLED" && !e.hidden && !TranceSchedule.unsupported(e, asOf));
-  const saved = files[TranceShows.episodeFile(id)].filter(e => e.tracklist && e.status !== "CANCELLED");
+  const open = occurrences.filter(e => e.status !== "CANCELLED");
+  const saved = files[TranceShows.episodeFile(id)].filter(listed);
   const credits = saved.flatMap(e => e.tracklist).filter(t => !TranceStats.isAsotTheme(t));
   const summary = { id, category, color, savedTracklists: saved.length, savedCredits: credits.length,
     savedTimes: credits.filter(t => t.ytStartSeconds != null).length };
@@ -77,5 +97,8 @@ report.series = TranceSchedule.calendarShows(manifest.shows, archive).map(({ id,
     waiting: open.filter(e => TranceSchedule.reference(e) <= asOf).length };
 });
 validateReport(report);
+if (report.runs.at(-1)?.config >= 9 && checks.cutoff !== report.lastSave)
+  playback.issues.unshift({ episode: "workflow", reason: "no-result", checkedAt: report.lastSave });
+report.playback = { start: playback.start, providers: playback.providers, issues: playback.issues };
 writeFileSync(file, JSON.stringify(manifest) + "\n");
 writeFileSync(join(directory, "monitoring.json"), JSON.stringify(report) + "\n");

@@ -40,8 +40,8 @@ export function gdjbEpisode(date, url, title, description) {
     const artist = pair?.[1] ?? "ID";
     const name = pair?.[2] ?? "ID";
     const track = { artist, title: name };
-    if (guest) track.section = "Guest Mix · " + guest;
-    if (feature) track.feature = feature.replace("Deeper Shdaes", "Deeper Shades");
+    if (guest) track.sectionStart = "Guest Mix · " + guest;
+    if (feature) track.feature = TranceShows.shows.gdjb.featureAliases[feature] ?? feature;
     tracklist.push(track);
   }
   if (!tracklist.length) throw Error("Incomplete GDJB tracklist");
@@ -49,5 +49,5 @@ export function gdjbEpisode(date, url, title, description) {
     .replace(/^Marksu Schulz /, "Markus Schulz ").replace(/^Markus Schulz Year in Review/, "Year in Review")
     .replace(/ (Part \d)$/, " · $1").replace(/ \([A-Z][a-z]{2} \d{1,2} 20\d\d\)$/, "");
   if (!subtitle.trim()) throw Error("Missing GDJB title");
-  return { show: "gdjb", date, title: subtitle, tracklistSource: url, tracklist: sectionBoundaries(tracklist) };
+  return { show: "gdjb", date, title: subtitle, tracklistSource: [url], tracklist: sectionBoundaries(tracklist) };
 }

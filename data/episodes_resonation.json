@@ -2,117 +2,241 @@
   {
     "id": "resonation-2026-12-23",
     "date": "2026-12-23",
+    "originalDate": null,
     "number": 317,
     "title": "Resonation Radio 317",
-    "status": "CONFIRMED",
-    "expectedStart": "2026-12-23T19:00:00.000Z",
     "special": true,
-    "streams": {
-      "youtube": "KBhIG2q7mV0"
-    },
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-23T19:00:00.000Z",
+    "announcedStart": "2026-12-23T19:00:00.000Z",
+    "announcedEnd": null,
     "actualStart": "2026-12-23T19:00:28.000Z",
     "actualEnd": "2026-12-23T19:59:30.000Z",
+    "releasedAt": null,
     "guid": "9c954d0130c75d014a3e698a",
-    "announcedStart": "2026-12-23T19:00:00.000Z",
-    "replays": {
-      "youtube": {
-        "videoId": "KBhIG2q7mV0"
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "KBhIG2q7mV0"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "KBhIG2q7mV0",
+        "part": null,
+        "durationSeconds": null
       },
-      "podcast": {
-        "url": "https://corstenscountdown.radiopush.net/resonation-radio-317.m4a",
-        "guid": "9c954d0130c75d014a3e698a",
+      {
+        "provider": "podcast",
+        "target": "https://corstenscountdown.radiopush.net/resonation-radio-317.m4a",
+        "part": null,
         "durationSeconds": 3547
       }
-    },
-    "tracklistSource": "https://corstenscountdown.radiopush.net/podcast.xml",
+    ],
+    "tracklistSource": [
+      "https://corstenscountdown.radiopush.net/podcast.xml"
+    ],
     "tracklist": [
       {
         "artist": "Ferry Corsten",
         "title": "Connect (Intro Edit)",
-        "ytStartSeconds": 0
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 0,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Gouryella",
         "title": "Anahera",
-        "ytStartSeconds": 38
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 38,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten",
         "title": "Beautiful",
-        "ytStartSeconds": 284
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 284,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Aven",
         "title": "All I Wanna Do (Ferry Corsten Remix)",
-        "ytStartSeconds": 476
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 476,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten ft. Betsie Larkin",
         "title": "Made Of Love",
-        "ytStartSeconds": 744
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 744,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten ft. Simon LeBon",
         "title": "Fire (Ferry’s Flashover Mix)",
-        "ytStartSeconds": 1029
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1029,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Gouryella",
         "title": "Ligaya",
-        "ytStartSeconds": 1242
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1242,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Gouryella",
         "title": "Gouryella",
-        "ytStartSeconds": 1512
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1512,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten",
         "title": "Galaxia",
-        "ytStartSeconds": 1739
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1739,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "System F",
         "title": "Out Of The Blue",
-        "ytStartSeconds": 1991
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1991,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten",
         "title": "Sublime ft. The Thrillseekers",
-        "ytStartSeconds": 2265
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2265,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Gouryella ft. Saskia Lie Atjam",
         "title": "Marama (Moon & Stars)",
-        "ytStartSeconds": 2654
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2654,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Veracocha",
         "title": "Carte Blanche",
-        "ytStartSeconds": 2911
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2911,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "Ferry Corsten",
         "title": "Persiste",
-        "ytStartSeconds": 3148
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3148,
+        "verified": {},
+        "resolutions": []
       },
       {
         "artist": "William Orbit",
         "title": "Barber’s Adagio For Strings (Ferry Corsten Remix)",
-        "ytStartSeconds": 3355
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3355,
+        "verified": {},
+        "resolutions": []
       }
-    ]
+    ],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "resonation-2026-12-30",
     "date": "2026-12-30",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
     "status": "EXPECTED",
-    "expectedStart": "2026-12-30T19:00:00.000Z"
+    "expectedStart": "2026-12-30T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   },
   {
     "id": "resonation-2027-01-06",
     "date": "2027-01-06",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
     "status": "EXPECTED",
-    "expectedStart": "2027-01-06T19:00:00.000Z"
+    "expectedStart": "2027-01-06T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   }
 ]

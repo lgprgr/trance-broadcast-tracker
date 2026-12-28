@@ -1,22 +1,19 @@
-# Trance Broadcast Tracker · Main update workflow
+# TBT update workflow
 
-Version 2.8 · December 27, 2026 · [Previous v2.7](https://github.com/lgprgr/trance-broadcast-tracker/blob/1d0da2c/MAIN_UPDATE_WORKFLOW.md) · [Original v1.0](https://github.com/lgprgr/trance-broadcast-tracker/blob/f406170abb1d9ea0e045eca04275bfdcf2115c91/MAIN_UPDATE_WORKFLOW.md) · [Source checks](docs/MAIN_UPDATE_VERIFICATION.md) · [Operations](docs/HANDOFF.md)
-
-[Update episode data](.github/workflows/update-data.yml) runs at **00:00 and 12:00 UTC** for all ten active shows. Manual dispatch may first apply a confirmed [monitoring batch](MAINTENANCE.md#verify-or-undo-a-warning), then runs the same writer. [Pages](.github/workflows/pages.yml) publishes the validated snapshot. The other seven series have category `archive`. They have no scheduled requests or future slots.
+[Field reference](docs/TBT_LOGIC_REVIEW.md) · [Maintenance](MAINTENANCE.md) · [Run and publish](docs/HANDOFF.md) · [Source evidence](docs/MAIN_UPDATE_VERIFICATION.md)
 
 ## How an episode reaches the site
 
-1. Keep two upcoming regular slots per active show in its own file, for example `data/episodes_asot.json`. Give every closed series its own historical file. Store the full roster, colours, debut and finale dates and active schedule rules in `data/shows.json`. The browser uses its own clock to move a card from upcoming to live to pending, even between updates. Use local broadcast clocks with daylight saving or a date-only podcast release. Use the [shared episode format](MAINTENANCE.md#shared-episode-format) for all series. Preserve each original slot ID even after a move. Never infer numbers by counting weeks.
-2. Confirm the publisher, date, episode identity, title and number when available. A successful GDJB player check supplies links to upcoming episodes for that run. Keep existing links if a later check fails. An individual event can confirm its clock. For podcasts use the feed’s UTC release day. Prefer the official page or feed title, then the official replay title, then the generated fallback. Keep guest and edition in that title. Set the special flag from explicit publisher wording. Hold uncertain matches.
-3. Each run checks every uncancelled episode of an active show within **30 elapsed days** of its broadcast end or release, including earlier imports. Reconstruct missing regular slots only inside that window and no earlier than the debut. Count moved slots by original day. Change `collectionDays` once in [schedule.js](schedule.js) to tune the window. Use actual end, announced end or scheduled duration in that order. Until podcast publication, use midnight UTC following the expected day.
-4. Add a valid official list to that same episode. Show tracklists for listed, uncancelled episodes. Preserve order, repeats, IDs, and source URL. Hold shorter replacements and uncertain matches. Protect reviewed fields while updating the rest. A missing list never blocks later episodes.
-5. Take explicit chapter times only from the matching YouTube recording, including zero. Refresh them automatically with the recording. Exclude chapter offsets from assisted reviews. Podcast audio opens the full recording. Apply the same window to [video maintenance](MAINTENANCE.md#youtube-video-refresh). Keep refreshed titles and durations outside Git. Older episodes require a separate owner-triggered assisted review. A passing recheck updates the recording checkpoint. Only a separate [archive review](MAINTENANCE.md#review-status) can accept a stored field.
-6. Save changed show files and update the schedule version. Compare the entire archive against the approved pre-collection files. Test before and after collection and validate the staged episode files before committing. Collection covers all active shows. The browser calculates [annual rankings](MAINTENANCE.md#browser-statistics) for the visitor’s enabled shows. A failed source can leave one episode pending. A failed snapshot check blocks publication.
-7. At staging, derive each show’s recorded years from its uncancelled tracklists and the last check time from monitoring. Verify each published file including the local artwork and expose dated issues, recent runs and video progress through the [monitor](docs/HANDOFF.md#monitoring). Use the separate [review process](MAINTENANCE.md#review-status) for assisted corrections.
+1. [Update episode data](.github/workflows/update-data.yml) owns the only schedule, at 00:00 and 12:00 UTC. An ordinary manual dispatch follows the same path. It checks the current branch, restores temporary display data and saves the previous episode files for comparison.
+2. [Prepare](scripts/occurrences.mjs) fills missing regular dates still in the rolling window and keeps `settings.upcoming` future regular slots for each active show. Use `originalDate ?? date` to identify an occupied slot and keep its ID after any shift. Closed shows receive no new dates.
+3. Match official details by saved provider identity, episode number or a sufficiently clear date and edition. Reject competing candidates. Update announcements and streams before airtime. Only a publisher cancellation cancels a slot. An unsupported slot becomes unconfirmed after the expected end. A recorded release can still lack a list.
+4. [Collect](scripts/main-update.mjs) on every due slot until `settings.collectionDays` have elapsed, including completed lists. [One clock](schedule.js) uses broadcast end or podcast release. [windows](scripts/config.mjs) defines the exact boundary. The latest valid official values can replace open fields. Preserve nonempty values, reviewed fields, assisted corrections, source history and recording IDs. Hold shorter lists, ambiguous realignments, duplicate identities and broken sections for review. An unavailable source cannot erase anything.
+5. Validate and compare the candidate with the prior archive. Only eligible episodes can change. Save the run even if the archive is unchanged. A rejected snapshot stops both writers. The update commits only show settings, episode files and monitoring.
+6. Call [Check replay links](.github/workflows/check-replays.yml) on the exact saved revision. Only this job can write `data/replay_checks.json`. Both commits use normal pushes, so an intervening edit blocks a stale write. [Pages](.github/workflows/pages.yml) publishes current main after both jobs, including when only the checker failed. Owner pushes publish directly. Never dispatch collection to test a deployment.
 
 ## Sources and weekly schedule
 
-[shows.js](shows.js) defines the clocks. [config.mjs](scripts/config.mjs) defines channels, feeds, roles and thresholds. The first six rows have category `broadcast`. The final four are `podcast`.
+[shows.json](data/shows.json) owns the clocks, settings and endpoints. [config.mjs](scripts/config.mjs) attaches title patterns and refresh limits. The first six rows have category `broadcast`. The final four are `podcast`.
 
 | Show | Weekly slot | Details and live stream or release | Replays | Official tracklist |
 | --- | --- | --- | --- | --- |
@@ -33,26 +30,39 @@ Version 2.8 · December 27, 2026 · [Previous v2.7](https://github.com/lgprgr/tr
 
 ## Closed series
 
-Trance Around the World leads into Group Therapy, Corsten’s Countdown into Resonation Radio, Club Life into PRISMATIC and Solaris International into Pure Trance Radio. The Gareth Emery Podcast leads into Electric for Life, which ends at episode 120. Magic Island has its own line. See the [timeline evidence](docs/MAIN_UPDATE_VERIFICATION.md#timeline-and-artwork). Registering an archive does not import any episodes. Backfills require a [separate review](MAINTENANCE.md#backfill-or-correct-data).
+Use `debut` and `finale` as the historical limits. The timeline groups successors by `column`. Preserve the TATW/ABGT handover and the [documented transitions](docs/MAIN_UPDATE_VERIFICATION.md#timeline-and-artwork). An ended show can have an empty episode file. Its saved replay links still enter the checker.
+
+## Replay checks
+
+[Inventory](scripts/check-replays.mjs) takes the same cutoff as the saved update and skips cancelled episodes. One key per distinct `[provider, target]` keeps the first and second parts independent. The first attempt creates a result. Subsequent passes update it in place. Check only saved replay targets. Never search for substitutes, fetch recordings, follow tracklist citations or edit episode files in this job.
+
+| `settings.replayBudgets` key | Starting targets per run | Evidence |
+| --- | ---: | --- |
+| `youtube` | 100 | Batched ID lookup, up to 50 at once. Refresh eligible metadata and check access. |
+| `mixcloud` | 50 | Public item key and positive audio length. |
+| `soundcloud` | 10 | Public oEmbed response with a track player. |
+| `podcastPage` | 20 | Podbean episode canonical URL and player marker. |
+| `archiveAudio` | 15 | HEAD response with audio content type. |
+| `podcast` | 10 | HEAD on the publisher audio URL. |
+
+Tune these values in [shows.json](data/shows.json). At launch, two daily runs without failures cover 1,632 historical YouTube targets in 17 runs, 2,555 Mixcloud links in 52, 212 SoundCloud links in 22, 617 episode pages in 31 and 468 archive audio files in 32. These are planning estimates. HTTP providers run one request at a time per service with pacing. Slow responses, access limits and retries reduce throughput.
+
+Check oldest attempts first. Reserve about one fifth for retries when both queues have work and grow that share for large backlogs. Spare capacity returns to the other queue. YouTube grows above its starting budget as needed for the 21-day target. Temporary metadata expires after 28 days. See [YouTube video refresh](MAINTENANCE.md#youtube-video-refresh).
+
+A direct 404 or 410, a missing or private video or a demonstrated identity mismatch makes that link passive. A timeout, throttling, a blocked request or unreadable metadata retains the last state and queues a retry. Leave unknown targets usable. Pause a service on throttling, access blocks or repeated failures. A definite recovery clears the retry and restores playback. A successful availability check cannot certify credits, exact audio contents or global playback.
 
 ## Warnings and review
 
 - Compare actual start and end against the original clock, using announced values when necessary. Allow up to 15 minutes per boundary. Compare podcasts by release day. Warn after three consecutive mismatches or five in the last ten completed regular slots. Count each episode once. Missing observations break the streak. Exclude specials, extras and cancellations. Never adjust a weekly rule automatically.
 - [Recording and list ranges](scripts/ranges.mjs) apply across all shows. Resonation, PRISMATIC, Planet Perfecto and Sun:Sets expect 60 minutes (45–75) and 8–30 tracks. The others, including Pure Trance Radio, expect 120 minutes (105–135) and 15–60 tracks. Exclude ASOT station themes. For publisher-marked specials (including marathons and Top countdowns), extras and extended announced slots, waive both upper limits. Keep the lower warnings. An unusually long file alone cannot prove a special.
-- Accept structurally sound official lists outside the range. Keep warnings separate from malformed, truncated, duplicated or conflicting evidence. Check each recording independently. A range warning alone never fails collection. Verified deviations remain visible separately and continue to be checked.
-- Flag failed checks, unsafe responses and ambiguous identities. Repeated source failures escalate after three attempts across runs. Flag an unconfirmed regular slot after one day. At expiry the calendar hides unsupported slots without rewriting them. Keep evidenced episodes visible and flag missing lists for assisted backfill. A GDJB feed item can establish a broadcast without proving its clock.
-- Check protected records within the same window. Log expected assisted differences separately. Warn on uncertain order, truncated lists and conflicts with verified values. Only an authorized reviewer can mark an item verified. Missing flags mean unverified. A manual edit protects that field independently.
-
-## Decisions already made
-
-The earlier workflow compared and merged two lists, followed up for 65 days and supported editing from monitoring. It made credits and warnings difficult to review. The owner chose one official list, explicit timestamps, a rolling collection window and separate assisted corrections. The [21 affected lists were restored](docs/MAIN_UPDATE_VERIFICATION.md). Keep historical citations. Do not restore secondary collection, inferred timing, source-gap warnings or direct public writes. Monitoring prepares batches to accept a specific deviation, check a finding, verify individual saved values or undo decisions. Only authenticated repository writers can submit them through Actions. Never delete saved data on a source failure. For unavailable YouTube videos the same batch may fill a missing full title from independent evidence. Other corrections stay with the owner and AI.
+- Accept structurally sound official lists outside the range. Keep warnings separate from malformed, truncated, duplicated or conflicting evidence. Check each recording independently. A range warning alone never fails collection.
+- Report a missing release after a one-day grace period. At expiry, distinguish missing evidence from a missing tracklist on an evidenced release. Keep the saved record. Escalate repeated source failures after `settings.failures` runs. A GDJB feed item can establish a broadcast without proving its clock.
+- Monitoring is read-only. Use the issue key, episode, field, recording reference and track positions to start a [targeted assisted review](MAINTENANCE.md#backfill-or-correct-data). Verified deviations only cover a particular observation. Automation never grants verification.
 
 ## Decisions for later
 
-This is the project backlog. Keep proposals here, separate from approved rules. Discuss them with the owner before implementation.
+Discuss these with the owner before changing behaviour.
 
-- Show a guest set as a span across the tracklist. Include its end and the host’s return, including mid-show ABGT guest mixes. Keep the existing start badge until the design is agreed.
-- Review manual corrections and verification together. Decide how to track reviewed fields including confirmed absences by episode and report coverage per show. New feature names should only require checks on episodes outside that coverage. Preserve previous ID resolutions.
-- Whether to link CueNation or expand its role beyond explicitly authorized [assisted comparisons](MAINTENANCE.md#compare-editions-and-credits).
-- Missing VONYC credits, the provisional FSOE clock and irregular Pure Trance Radio releases.
-- Discuss any further changes to the review batch before extending it.
+- Show a guest set as a span, including its last track and the host’s return. Keep the existing start badge until the design is agreed.
+- Decide whether to expand CueNation beyond [assisted comparisons](MAINTENANCE.md#compare-editions-and-credits).
+- Review missing VONYC credits, the provisional FSOE clock and irregular Pure Trance Radio releases.

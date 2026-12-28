@@ -20,7 +20,7 @@ test("one file per registered series preserves order and rejects missing, mispla
   const shows = { updatedAt: "before" };
   original["shows.json"] = JSON.stringify(shows);
   const episodes = readEpisodes(directory);
-  episodes[0].verified = ["number"];
+  episodes[0].verified = { number: null };
   assert.deepEqual([...changedFiles({ episodes, shows }, original)].map(([file]) => file), ["episodes_asot.json"]);
   assert.throws(() => splitEpisodes([{ show: "unknown" }]), /Unknown episode/);
   put("episodes_mi.json", files["episodes_tatw.json"]);

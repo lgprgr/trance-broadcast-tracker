@@ -1,0 +1,33 @@
+name: Restore archival YouTube titles and durations
+description: Load the artifact from the writer that produced the checked-out snapshot.
+inputs:
+  token:
+    description: Read access to Actions artifacts in this repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: writer
+      shell: bash
+      run: |
+        if [[ -s data/replay_checks.json ]]; then
+          jq -r 'select(.videoDigest) |
+            select([.run, .attempt] | all(test("^[1-9][0-9]{0,17}$"))) |
+            "run=\(.run)\nattempt=\(.attempt)"' data/replay_checks.json >> "$GITHUB_OUTPUT"
+        fi
+    - id: restore
+      if: steps.writer.outputs.run != ''
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: archive-display-${{ steps.writer.outputs.attempt }}
+        run-id: ${{ steps.writer.outputs.run }}
+        github-token: ${{ inputs.token }}
+        path: ${{ runner.temp }}/tbt-archive
+    - if: steps.restore.outcome == 'success'
+      shell: bash
+      run: |
+        file="$RUNNER_TEMP/tbt-archive/archive-display.json"
+        if [[ -f "$file" && ! -L "$file" ]]; then
+          cp "$file" data/archive-display.json
+        fi

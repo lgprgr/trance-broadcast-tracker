@@ -1,9 +1,11 @@
+import { stream, replay as savedReplay } from "../shows.js";
+import { setReplay } from "./model.mjs";
 import { sources, iso, gdjbPlayer, windows } from "./config.mjs";
 import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks,
   digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
 import { asotUrl, cleanHtml } from "./credits.mjs";
-import { detailLocked } from "./review.mjs";
+import { detailLocked, locked } from "./review.mjs";
 import { checkRange } from "./ranges.mjs";
 import { classify } from "./occurrences.mjs";
 import { publicTitle } from "./monitor.mjs";
@@ -66,11 +68,11 @@ export function videoItem(id, raw, now) {
 // A missing ID in a complete response is different from a failed request.
 // The maintenance pass reads explicit chapter lines without running a search.
 export const videoLimit = 50;
-export async function readVideos(client, batch, info, observed, maintenance = false) {
+export async function readVideos(client, batch, info, observed, maintenance = false, minimal = false) {
   if (!batch.length || batch.length > videoLimit) throw new SourceError("layout");
   const videos = await api(client, "videos", {
-    part: "snippet,contentDetails,status,liveStreamingDetails", id: batch.join(","),
-    ...(maintenance && { fields: "items(id,snippet(channelId,title,description,publishedAt,liveBroadcastContent)," +
+    part: minimal ? "status,contentDetails" : "snippet,contentDetails,status,liveStreamingDetails", id: batch.join(","),
+    ...(maintenance && { fields: minimal ? "items(id,contentDetails(regionRestriction),status(privacyStatus,uploadStatus))" : "items(id,snippet(channelId,title,description,publishedAt,liveBroadcastContent)," +
       "contentDetails(duration,regionRestriction),status(privacyStatus,uploadStatus),liveStreamingDetails)" }),
   }, info);
   const found = new Map();
@@ -100,12 +102,12 @@ export async function youtube(client, shows, report, now, config, observed = new
     for (const entry of archive) {
       if (entry.show !== id) continue;
       if (!windows(entry, now, config).active) {
-        expired.add(entry.streams?.youtube);
-        expired.add(entry.replays?.youtube?.videoId);
+        expired.add(stream(entry));
+        expired.add(savedReplay(entry)?.target);
         continue;
       }
-      add(id, entry.streams?.youtube);
-      add(id, entry.replays?.youtube?.videoId);
+      add(id, stream(entry));
+      add(id, savedReplay(entry)?.target);
     }
     for (const upcoming of source.details === "youtube" ? [true, false] : [false]) {
       await report.check(id, upcoming ? "youtube-upcoming" : "youtube-recent", null, async info => {
@@ -203,19 +205,21 @@ export async function replay(client, entry, item, report) {
   await report.check(show, item.provider + "-replay", entry, async info => {
     if (item.provider === "youtube") {
       if (!item.playable) return;
-      if (entry.replays?.youtube?.videoId === item.external) return true;
-      for (const track of entry.tracklist ?? []) delete track.ytStartSeconds;
-      (entry.replays ??= {}).youtube = { videoId: item.external };
+      if (savedReplay(entry)?.target === item.external) return true;
+      if (savedReplay(entry)) throw new SourceError("conflict");
+      for (const track of entry.tracklist ?? []) track.ytStartSeconds = null;
+      setReplay(entry, "youtube", item.external);
     } else {
       if (!item.audio) throw new SourceError("media");
-      if (entry.replays?.podcast?.guid && entry.replays.podcast.guid !== item.external) throw new SourceError("identity");
-      if (entry.replays?.podcast?.url === item.audio) {
-        entry.replays.podcast.durationSeconds = item.durationSeconds;
+      if (entry.guid && entry.guid !== item.external) throw new SourceError("identity");
+      if (savedReplay(entry, "podcast")?.target === item.audio) {
+        if (item.durationSeconds) savedReplay(entry, "podcast").durationSeconds = item.durationSeconds;
         return true;
       }
+      if (savedReplay(entry, "podcast")) throw new SourceError("conflict");
       const { status, retries } = await client.audio(show, item.audio);
       Object.assign(info, { status, retries });
-      (entry.replays ??= {}).podcast = { url: item.audio, guid: item.external, durationSeconds: item.durationSeconds };
+      setReplay(entry, "podcast", item.audio, item.durationSeconds);
     }
     return true;
   });
@@ -242,8 +246,11 @@ export async function primary(client, entry, matches, links, report, now = repor
     let url = item?.reference, tracks;
     if (provider === "article") {
       const prefix = "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-" + number + "-";
-      const saved = entry.tracklistSource;
-      url = saved ?? links.get(number) ?? (id === "asot" ? asotUrl(number) : prefix + "with-aly-fila");
+      // Only an official episode URL may be fetched. Backfill citations have no priority.
+      const saved = entry.tracklistSource?.find(u => id === "asot"
+        ? /^https:\/\/www\.astateoftrance\.com\/[\w-]+\/$/.test(u) && new RegExp("(^|[^0-9])" + number + "([^0-9]|$)").test(u)
+        : u.startsWith(prefix) && /^https:\/\/[\w./-]+$/.test(u));
+      url = links.get(number) ?? saved ?? (id === "asot" ? asotUrl(number) : prefix + "with-aly-fila");
       const html = await body(client, url, info);
       // Keep the publisher's independent article name if a video goes away.
       // Never archive a title from the temporary YouTube display.
@@ -259,14 +266,17 @@ export async function primary(client, entry, matches, links, report, now = repor
       }
       tracks = articleTracks(entry, html, url);
     } else tracks = provider === "rss" ? rssTracks(id, item, info) : parseNotes(id, item.notes);
-    if (!tracks) return;
+    if (!tracks) {
+      if (entry.tracklist?.length && !locked(entry, "tracklist")) throw new SourceError("empty");
+      return;
+    }
     const video = matches.find(m => m.provider === "youtube" && m.playable);
     for (const track of tracks) {
-      if (!video || video.external !== entry.replays?.youtube?.videoId ||
-          track.ytStartSeconds >= video?.durationSeconds) delete track.ytStartSeconds;
+      if (!video || video.external !== savedReplay(entry)?.target ||
+          track.ytStartSeconds >= video?.durationSeconds) track.ytStartSeconds = null;
     }
     info.accepted = tracks.length;
     info.timed = tracks.filter(t => t.ytStartSeconds != null).length;
     return { url, tracks };
-  }, !entry.tracklistSource);
+  }, !entry.tracklistSource?.length);
 }

@@ -5,7 +5,7 @@ import "../shows.js";
 import "../stats.js";
 
 const stats = globalThis.TranceStats;
-const archive = readEpisodes("data").filter(e => e.tracklist && e.status !== "CANCELLED");
+const archive = readEpisodes("data").filter(e => e.tracklist?.length && e.status === "RELEASED");
 
 test("annual rankings normalize credits, count repeats and keep versions and years separate", () => {
   const song = { artist: "Café", title: "Open Sky" };
@@ -260,10 +260,10 @@ test("the original version arriving after a remix receives the New version badge
 test("expanded play histories keep timestamps with the matching recording in both remix modes", () => {
   const song = { artist: "A", title: "Song (Mix)", ytStartSeconds: 0 };
   const first = { date: "2025-01-01", show: "asot", number: 1, tracklist: [song],
-    replays: { youtube: { durationSeconds: 60, videoId: "abcdefghijk" } } };
+    replays: [{provider:"youtube", target:"abcdefghijk", durationSeconds:60}] };
   const remix = { ...song, title: "Song (Club Remix)", ytStartSeconds: 30 };
   const second = { date: "2025-02-01", show: "abgt", number: 2, tracklist: [remix],
-    replays: { youtube: { durationSeconds: 90, videoId: "lmnopqrstuv" } } };
+    replays: [{provider:"youtube", target:"lmnopqrstuv", durationSeconds:90}] };
   const episodes = [first, second, { ...first, date: "2026-01-01" }];
   const rows = stats.annual(episodes, "2025");
   for (const mergeRemixes of [false, true]) {
@@ -278,7 +278,7 @@ test("expanded play histories keep timestamps with the matching recording in bot
   }
   assert.equal(stats.hasChapter(first, { ytStartSeconds: 60 }), false);
   assert.equal(stats.hasChapter(first, { ytStartSeconds: -1 }), false);
-  assert.equal(stats.hasChapter({ replays: { youtube: { ...first.replays.youtube, videoId: "bad" } } }, song), false);
+  assert.equal(stats.hasChapter({ replays: [{ ...first.replays[0], target: "bad" }] }, song), false);
 });
 
 test("a disabled series cannot supply a first play, remix debut, or annual count", () => {

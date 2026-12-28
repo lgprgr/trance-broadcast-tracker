@@ -81,7 +81,7 @@ export function parseNotes(id, raw) {
     if (ytStartSeconds != null) lastTime = ytStartSeconds;
     if (/^(?:intro|outro)$/i.test(line)) continue;
     if (!index && ytStartSeconds == null && /https?:|^follow |subscribe/i.test(line)) continue;
-    tracks.push({ ...identified(line), ...(guest && { section: "Guest Mix · " + guest }), ...(ytStartSeconds != null && { ytStartSeconds }) });
+    tracks.push({ ...identified(line), ...(guest && { sectionStart: "Guest Mix · " + guest }), ...(ytStartSeconds != null && { ytStartSeconds }) });
   }
   if (!tracks.length && !/track\s*list|playlist|^\d+[.:]/im.test(raw)) return;
   return checkedList(sectionBoundaries(tracks));

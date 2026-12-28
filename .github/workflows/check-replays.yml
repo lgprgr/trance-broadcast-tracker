@@ -1,0 +1,51 @@
+name: Check replay links
+
+on:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+    secrets:
+      YOUTUBE_API_KEY:
+        required: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: ./.github/actions/restore-archive-display
+        with:
+          token: ${{ github.token }}
+      - name: Check stored targets and refresh temporary video data
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          node scripts/check-replays.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          bash scripts/stage-data.sh "$RUNNER_TEMP/checked"
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: archive-display-${{ github.run_attempt }}
+          path: data/archive-display.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Save only replay results
+        run: |
+          git add data/replay_checks.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Check replay links"
+          git push origin HEAD:main
