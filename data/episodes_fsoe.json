@@ -4,18 +4,23 @@
     "date": "2026-12-16",
     "originalDate": null,
     "number": 993,
-    "title": "FSOE 993 · Year In Review Part 2",
-    "special": null,
+    "title": "Future Sound of Egypt 993 with Aly & Fila : Year In Review Part 2",
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-16T21:00:14.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-16T21:00:36.000Z",
+    "actualEnd": "2026-12-16T23:00:08.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "k1YLJHMAzEY"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",
@@ -297,18 +302,23 @@
     "date": "2026-12-09",
     "originalDate": null,
     "number": 992,
-    "title": "FSOE 992 · Year In Review (Part 1)",
-    "special": null,
+    "title": "Future Sound of Egypt 992 with Aly & Fila : Year In Review (Part 1)",
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-09T21:00:05.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-09T21:00:30.000Z",
+    "actualEnd": "2026-12-09T23:07:13.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "ilwieDWGpBk"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",
@@ -605,13 +615,18 @@
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-02T21:00:10.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-02T21:00:34.000Z",
+    "actualEnd": "2026-12-02T22:57:18.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "nnDqNp3lXD4"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",

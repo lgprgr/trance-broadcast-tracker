@@ -293,5 +293,732 @@
     "tracklist": [],
     "verified": {},
     "resolutions": []
+  },
+  {
+    "id": "prismatic-2026-12-04",
+    "date": "2026-12-04",
+    "originalDate": null,
+    "number": 48,
+    "title": "Episode 048",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-04T15:00:00.000Z",
+    "guid": "6bdfe39fa32e7f1bb4dd03ce",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "rPIOROiK1sk",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b106106999d920bf3dfda4b/media.mp3",
+        "part": null,
+        "durationSeconds": 3601
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=rPIOROiK1sk"
+    ],
+    "tracklist": [
+      {
+        "artist": "Pagan & Kumi",
+        "title": "Weightless",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 32,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Tiësto & Reflekt ft. Delline Bass",
+        "title": "Need To Feel Loved",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 184,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "EMMRSN",
+        "title": "Love Takes Me Higher",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 418,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "JÄXM",
+        "title": "Take Over Control (Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 661,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FLØW STATE",
+        "title": "Rock The Beat",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 796,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lumine",
+        "title": "System",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 999,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "MUFF",
+        "title": "Bushes & Briars",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1188,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Binary Finary x DuMonde",
+        "title": "1998",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1297,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PATO (EC)",
+        "title": "Cold Moments",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1500,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bo Bensdorp & Hamel",
+        "title": "If You Believe",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1746,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Clouds",
+        "title": "Heart 2 Heart",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1886,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "X-Club x MEGRA",
+        "title": "WITH YOU",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2027,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "STEPPA X MACK",
+        "title": "VIBRATIONS",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2221,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kyle Starkey, Entasia",
+        "title": "U Take Me Higher",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2330,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ALPMAN",
+        "title": "Planetfall",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2517,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Linds",
+        "title": "Orion",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2634,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bruno Brero, Hanne B",
+        "title": "KNOWN BETTER",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2839,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Shake Daddy",
+        "title": "Back to 1990",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3090,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marie Vaunt, Olly James, MDDLTN & Nico La Nova",
+        "title": "Cooked",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3192,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Rocketman, Tai Woffinden, DJ Misjah & DJ Tim",
+        "title": "Access",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3365,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "prismatic-2026-12-11",
+    "date": "2026-12-11",
+    "originalDate": null,
+    "number": 49,
+    "title": "Episode 049",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-11T15:00:00.000Z",
+    "guid": "7ca009ffebc76a2fa2d2ede7",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "mKiitkC_GAQ",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b1975380e67912470fbeef0/media.mp3",
+        "part": null,
+        "durationSeconds": 3606
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=mKiitkC_GAQ"
+    ],
+    "tracklist": [
+      {
+        "artist": "Gusta X Ocean",
+        "title": "Go With The Flow",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 32,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "S3PPA x RSCL",
+        "title": "The Pressure",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 279,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "RIVER & DEVERAUX",
+        "title": "Empathy",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 552,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "D V D X P3PPER",
+        "title": "Motion",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 714,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "TWOFACED (NZ)",
+        "title": "Dying Light",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 913,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ryan Case, Lauren Rintoul",
+        "title": "PRETTY PLACES",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1033,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Axel Boy",
+        "title": "Break My Body",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1193,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Raybee, After Hours (UK), Treks",
+        "title": "Losing My Mind",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1286,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Omar+",
+        "title": "Can't Slow Down (Derek Darko Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1455,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nathan Luxxe",
+        "title": "Bipolar",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1711,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "So Good",
+        "title": "Run It Up",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1943,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Schiller",
+        "title": "I Feel You (Arude Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2151,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Space Motion",
+        "title": "XTC",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2390,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jem Cooke, Punctual",
+        "title": "Ten Thousand Times",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2538,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "DJ Seinfeld, Peter Xan",
+        "title": "Modern Dystopia",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2727,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FROM ORBIT & BORNEO",
+        "title": "Why Do You Feel",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2869,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Quest",
+        "title": "Afterlife",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3150,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "how2fly & Aaron Reddick",
+        "title": "As Time Slips Slowly",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3311,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CVNTS",
+        "title": "ALL NIGHT LONG",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3443,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "prismatic-2026-12-18",
+    "date": "2026-12-18",
+    "originalDate": null,
+    "number": 50,
+    "title": "Episode 050",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-18T15:00:00.000Z",
+    "guid": "2cfa8728c1248d887b23ec9a",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "sF5usf4neMs",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b241042f96cf174f6b22ef1/media.mp3",
+        "part": null,
+        "durationSeconds": 3599
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=sF5usf4neMs"
+    ],
+    "tracklist": [
+      {
+        "artist": "rompaa x Macon",
+        "title": "Reality (feat. Chacel)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 32,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Don, GrimGuys",
+        "title": "Vamos",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 226,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lumine x FELYN",
+        "title": "close",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 413,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "2OVER",
+        "title": "Can't Help",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 572,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "shadeux X DJ Erased",
+        "title": "Overdose",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 639,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Secco & Wim x Ruairi Kelly",
+        "title": "Gonna Be Mine",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 803,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "DJ B-SIDE",
+        "title": "HARDCORE POWER",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 913,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sam Sparro, Morgan Seatree",
+        "title": "Next To You (Black & Gold)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1063,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Faster Horses",
+        "title": "Fall Into Your Arms",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1297,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KI/KI",
+        "title": "This One Is For All The Ravers",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1461,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KI/KI",
+        "title": "Tears Of Joy",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1662,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KI/KI",
+        "title": "Accidental In The Rave",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1749,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KI/KI",
+        "title": "Acid Acid",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1903,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KI/KI",
+        "title": "If God's A DJ She's Tired",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2059,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "VENGA",
+        "title": "Really?",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2176,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "disc.collective",
+        "title": "Balearic Groove",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2356,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "YOUNA",
+        "title": "idontevenloveyou",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2517,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "station2station",
+        "title": "Route1",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2672,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Centre Court & FROM ORBIT",
+        "title": "Real For Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2867,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sebastian Wibe",
+        "title": "I Wanna Know",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3018,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CIS",
+        "title": "I Surrender",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3167,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ALPMAN",
+        "title": "New Skin",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3418,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
   }
 ]

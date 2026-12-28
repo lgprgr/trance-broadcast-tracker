@@ -227,5 +227,474 @@
     "tracklist": [],
     "verified": {},
     "resolutions": []
+  },
+  {
+    "id": "sunsets-2026-12-04",
+    "date": "2026-12-04",
+    "originalDate": null,
+    "number": 619,
+    "title": "Chicane Presents Sun:Sets Vol 619",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-04T10:00:00.000Z",
+    "guid": "13c2be20290eb616c23c2e91",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_619_192-1796319096285870770-NDM0NTItODU5ODg0MTM=.mp3",
+        "part": null,
+        "durationSeconds": 3583
+      }
+    ],
+    "tracklistSource": [
+      "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ],
+    "tracklist": [
+      {
+        "artist": "Underworld",
+        "title": "To Heal",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Otherwish",
+        "title": "After All This Time",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Orbit",
+        "title": "Time in the Afternoon",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Edward Shearmur",
+        "title": "Tally Alone (From the film Uglies)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Billy Joel",
+        "title": "She’s Always a Woman",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "8 Circle",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kasbo",
+        "title": "Alive",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kiskadee, Jody Wisternoff & James Grant feat. Ren Ocean",
+        "title": "Friendly Fire (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Anna Of The North",
+        "title": "Money",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Per2 & Perttu",
+        "title": "Solar",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Boy North",
+        "title": "All My Light",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Foals",
+        "title": "Exits (George FitzGerald Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "Hiding All The Stars",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mees Salomé",
+        "title": "The Border",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "sunsets-2026-12-11",
+    "date": "2026-12-11",
+    "originalDate": null,
+    "number": 620,
+    "title": "Chicane Presents Sun:Sets Vol 620",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-11T10:00:00.000Z",
+    "guid": "83c4354b361ae3484d782cae",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_620_192_v4-1796924745823596876-NDM0ODMtODYxNDA3NTk=.mp3",
+        "part": null,
+        "durationSeconds": 3590
+      }
+    ],
+    "tracklistSource": [
+      "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ],
+    "tracklist": [
+      {
+        "artist": "Jean-Michel Jarre",
+        "title": "First Rendez Vous",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "BT",
+        "title": "Time Moves So Fast",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "Sunstroke (Symphonic Rehearsal Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Thomas Newman",
+        "title": "Brooks Was Here (Taken from the Shawshank Redemption)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Conductor & The Cowboy",
+        "title": "Feeling This Way (Magdelayna's Recollection Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "The Sleepless Year",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CallumCantSleep",
+        "title": "Memoir (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "BT",
+        "title": "Every Other Way (Sunsets Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bicep, Lauren Duffus & Soarr",
+        "title": "Gas",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Qrion",
+        "title": "Ice Palace (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "Chicane - Gorecki (Jody Wisternoff & James Grant Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dubstar",
+        "title": "Stars (Way Out West Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "sunsets-2026-12-18",
+    "date": "2026-12-18",
+    "originalDate": null,
+    "number": 621,
+    "title": "Chicane Presents Sun:Sets Vol 621 (Best of 2026)",
+    "special": true,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-18T10:00:00.000Z",
+    "guid": "79b5c28353d1f82ba80eb196",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_621_192-1797255433467562900-NDM1MDMtODQ2NzMwOTY=.mp3",
+        "part": null,
+        "durationSeconds": 3528
+      }
+    ],
+    "tracklistSource": [
+      "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ],
+    "tracklist": [
+      {
+        "artist": "Jessie Marcella",
+        "title": "11:11 (Day)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PUSHBACK",
+        "title": "V1 / Rotate",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dusky",
+        "title": "Bindweed",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kölsch x Pete Tong",
+        "title": "On The Nature Of Daylight (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "Who Do You Give Your Love To (Epic mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bicep, Lauren Duffus & Soarr",
+        "title": "Gas",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Estiva",
+        "title": "Palma (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alcatraz",
+        "title": "Giv Me Luv (Jerome Isma-Ae Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh",
+        "title": "Home (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Quivver",
+        "title": "Burned (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh",
+        "title": "Too High (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
   }
 ]

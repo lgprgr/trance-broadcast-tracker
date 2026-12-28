@@ -238,5 +238,557 @@
     "tracklist": [],
     "verified": {},
     "resolutions": []
+  },
+  {
+    "id": "resonation-2026-12-02",
+    "date": "2026-12-02",
+    "originalDate": null,
+    "number": 314,
+    "title": "Resonation Radio 314",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-02T19:00:00.000Z",
+    "announcedStart": "2026-12-02T18:59:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-02T18:59:09.000Z",
+    "actualEnd": "2026-12-02T19:59:49.000Z",
+    "releasedAt": null,
+    "guid": "00962111b35e7eeaa74b5432",
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "z-RxnXUgCjs"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "z-RxnXUgCjs",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://corstenscountdown.radiopush.net/resonation-radio-314.m4a",
+        "part": null,
+        "durationSeconds": 3582
+      }
+    ],
+    "tracklistSource": [
+      "https://corstenscountdown.radiopush.net/podcast.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Ferry Corsten",
+        "title": "Connect (Intro Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Warrior",
+        "title": "Warrior (Ruben de Ronde & P.O.U. Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ruben de Ronde x Arisey x Taly Shum",
+        "title": "Time Traveller",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten feat. Chris Howard & UUFO",
+        "title": "Total Eclipse (Progressive Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Armin van Buuren x Avira x Joe T Vannelli",
+        "title": "Play With The Voice",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "JPL",
+        "title": "Till I Can’t Tell You From Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Joris Voorn, METODI & Mari Ferrari",
+        "title": "Darkness",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Argy, Goom Gum & Josh Wink",
+        "title": "Don’t Laugh",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Vincent de Moor",
+        "title": "Green Heaven (Hodel Rework)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "S3PPA & RSCL",
+        "title": "The Pressure",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Plastic Boy",
+        "title": "Silver Bath (Fish56Octagon Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "TRANSIT & Villa Savoye",
+        "title": "Still Mine",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FLØW STATE",
+        "title": "Rock The Beat",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Modea",
+        "title": "I Need Your Lovin",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "resonation-2026-12-09",
+    "date": "2026-12-09",
+    "originalDate": null,
+    "number": 315,
+    "title": "Resonation Radio 315",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-09T19:00:00.000Z",
+    "announcedStart": "2026-12-09T18:59:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-09T18:59:10.000Z",
+    "actualEnd": "2026-12-09T19:59:42.000Z",
+    "releasedAt": null,
+    "guid": "7d4451622979984e93d031ad",
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "KhhIU7zLkrc"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "KhhIU7zLkrc",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://corstenscountdown.radiopush.net/resonation-radio-315.m4a",
+        "part": null,
+        "durationSeconds": 3575
+      }
+    ],
+    "tracklistSource": [
+      "https://corstenscountdown.radiopush.net/podcast.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Ferry Corsten",
+        "title": "Connect (Intro Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten feat. Chris Howard & UUFO",
+        "title": "Total Eclipse (Progressive Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ruben de Ronde x Arisey x Taly Shum",
+        "title": "Time Traveller",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Hel:sløwed",
+        "title": "Let It All Blur",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "York & Daniel Wanrooy",
+        "title": "All I Need",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kama",
+        "title": "Knew You Better",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Vincent de Moor",
+        "title": "Green Heaven (Hodel Rework)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Joris Voorn",
+        "title": "Quasar",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Plastic Boy",
+        "title": "Silver Bath (Fish56Octagon Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Key4050",
+        "title": "Plasmadrone",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CIELL",
+        "title": "Thoughts Of You",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FLØW STATE",
+        "title": "Rock The Beat",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Quest",
+        "title": "Afterlife",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "RIVER & DEVERAUX",
+        "title": "Empathy",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "resonation-2026-12-16",
+    "date": "2026-12-16",
+    "originalDate": null,
+    "number": 316,
+    "title": "Resonation Radio 316",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-16T19:00:00.000Z",
+    "announcedStart": "2026-12-16T18:58:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-16T18:58:09.000Z",
+    "actualEnd": "2026-12-16T19:56:49.000Z",
+    "releasedAt": null,
+    "guid": "b1e1fedde492f4714935013d",
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "9k_kV1SgcZw"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "9k_kV1SgcZw",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://corstenscountdown.radiopush.net/resonation-radio-316.m4a",
+        "part": null,
+        "durationSeconds": 3397
+      }
+    ],
+    "tracklistSource": [
+      "https://corstenscountdown.radiopush.net/podcast.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Ferry Corsten",
+        "title": "Connect (Intro Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Amber Revival",
+        "title": "Another December",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pandhora",
+        "title": "Feel The Sun (Hernan Cattaneo & Marcelo Vasami Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "West Of The Sun feat. Liu",
+        "title": "Set My Body Free (BLR Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten feat. Chris Howard & UUFO",
+        "title": "Total Eclipse (Progressive Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "anamē & Philip Sheppard",
+        "title": "Wouldn’t Let Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Victor Ruiz x Kos:mo feat. Jabul",
+        "title": "Open Up",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Genix",
+        "title": "Sky Bird",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Adam Beyer & Bart Skills",
+        "title": "Your Mind (Dok & Martin Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Joris Voorn",
+        "title": "Extraterrestrial",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Laura van Dam",
+        "title": "Higher",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Quest",
+        "title": "Afterlife",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marie Vaunt, Olly James, MDDLTN & Nico La Nova",
+        "title": "Cooked",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Rocketman, Tai Woffinden, DJ Misjah & DJ Tim",
+        "title": "Access",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
   }
 ]

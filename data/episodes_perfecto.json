@@ -177,5 +177,409 @@
     "tracklist": [],
     "verified": {},
     "resolutions": []
+  },
+  {
+    "id": "perfecto-2026-12-03",
+    "date": "2026-12-03",
+    "originalDate": null,
+    "number": 840,
+    "title": "Planet Perfecto Podcast 840 ft. Paul Oakenfold",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-03T08:00:00.000Z",
+    "guid": "1a009fae66da3f008eef88f4",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "uZ0ooPzliN0",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_840_1.mp3?dest-id=13439",
+        "part": null,
+        "durationSeconds": 3481
+      }
+    ],
+    "tracklistSource": [
+      "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Paul Oakenfold",
+        "title": "Big Brother (Fish65Octagon Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "LSG",
+        "title": "Netherworld (Paul Oakenfold & LUSU Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Baby Doc",
+        "title": "Loverman (Nikolauss Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Armin van Buuren & SACHA",
+        "title": "Everlasting (W&W Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold & Markus Schulz",
+        "title": "Orange (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Aly & Fila, Roman Messer, Susie Ledge & Anton Pallmer",
+        "title": "Carry Me Away (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "John Askew",
+        "title": "Organism (Zach Zlov Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold & Grace vs. Julian Fijma",
+        "title": "Not Over Yet (Extended)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "DJ T.H. x Chris van Neu x Mi of Hai",
+        "title": "Give It Up",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ruben de Ronde, York, Angel City & NRG2000",
+        "title": "Slip Away (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "James Hype",
+        "title": "Be Mine (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Janis Zielinski & Always815",
+        "title": "Love Now",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten, Leon Bolier & Mostly Cloudy",
+        "title": "Bring Me Back to Life (Extended)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Scot Project",
+        "title": "U (David Forbes Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "perfecto-2026-12-10",
+    "date": "2026-12-10",
+    "originalDate": null,
+    "number": 841,
+    "title": "Planet Perfecto Podcast 841 ft. Paul Oakenfold",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-10T08:00:00.000Z",
+    "guid": "ab7620e0cda1033f907ab79c",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "pi0n3iIgYmI",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_841.mp3?dest-id=13439",
+        "part": null,
+        "durationSeconds": 3481
+      }
+    ],
+    "tracklistSource": [
+      "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Bigfett & ALAY",
+        "title": "Cinco De La Mañana (Radio Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Warrior",
+        "title": "Warrior (Paul Oakenfold Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dom Dolla, Solomun & Skepta",
+        "title": "DANGER DANGER",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "David Guetta & Jast",
+        "title": "Mariô (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Armin van Buuren x Paul Oakenfold",
+        "title": "Sonata (Jerome Isma-ae Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold",
+        "title": "Southern Sun (Will Atkinson Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Baby Doc",
+        "title": "Loverman (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dance 2 Trance",
+        "title": "Power of American Natives (Paul Oakenfold Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold (ft. Raphaella)",
+        "title": "Eyes On You (Big Brother Theme)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mathame",
+        "title": "Oh Baby (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alexander Popov & Kadett",
+        "title": "Feel Alive (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mekka",
+        "title": "Diamondback (Ciaran McAuley Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Anyma, Argy & MAGNUS",
+        "title": "Higher Power (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kryder",
+        "title": "The Eye Of Ra (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold & Grace vs. Julian Fijma",
+        "title": "Not Over Yet (Extended)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "perfecto-2026-12-17",
+    "date": "2026-12-17",
+    "originalDate": null,
+    "number": 842,
+    "title": "Planet Perfecto Podcast 842 ft. Paul Oakenfold",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": "2026-12-17T08:00:00.000Z",
+    "guid": "dacefcf1c12494f7d0229782",
+    "streams": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "3T2bfBiVyFA",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_842.mp3?dest-id=13439",
+        "part": null,
+        "durationSeconds": 3481
+      }
+    ],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
   }
 ]

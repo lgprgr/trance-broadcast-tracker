@@ -9,13 +9,18 @@
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-03T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-03T18:59:47.000Z",
+    "actualEnd": "2026-12-03T21:00:54.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "APoK4YJrXPM"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",
@@ -27125,13 +27130,18 @@
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-10T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-10T18:59:50.000Z",
+    "actualEnd": "2026-12-10T21:01:18.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "laCLHCvdTSA"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",
@@ -571864,13 +571874,18 @@
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
-    "announcedStart": null,
+    "announcedStart": "2026-12-17T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-17T18:59:46.000Z",
+    "actualEnd": "2026-12-17T21:01:23.000Z",
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "HA_sR3u2B9U"
+      }
+    ],
     "replays": [
       {
         "provider": "youtube",

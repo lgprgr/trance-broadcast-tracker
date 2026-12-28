@@ -35024,7 +35024,7 @@
     "actualStart": null,
     "actualEnd": null,
     "releasedAt": null,
-    "guid": null,
+    "guid": "4691cb88e0f1c5ec31323d97",
     "streams": [],
     "replays": [
       {
@@ -35032,6 +35032,12 @@
         "target": "https://gdjb.podbean.com/e/gdjbstereomontreal2026/",
         "part": null,
         "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://mcdn.podbean.com/mf/web/b8vn0zt05pa7k5hy/GDJB_Dec_3_2026_Markus_Schulz_World_Tour_Stereo_Montreal.mp3",
+        "part": null,
+        "durationSeconds": 7402
       }
     ],
     "tracklistSource": [
@@ -35308,7 +35314,7 @@
     "originalDate": null,
     "number": null,
     "title": "Year in Review 2026 · Part 1",
-    "special": null,
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
@@ -35741,7 +35747,7 @@
     "originalDate": null,
     "number": null,
     "title": "Year in Review 2026 · Part 2",
-    "special": null,
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,

@@ -7,12 +7,12 @@
     "title": "VONYC 1051",
     "special": null,
     "extra": false,
-    "status": "CONFIRMED",
+    "status": "RELEASED",
     "expectedStart": "2026-12-27T19:00:00.000Z",
     "announcedStart": "2026-12-27T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-27T19:00:07.000Z",
+    "actualEnd": "2026-12-27T21:02:06.000Z",
     "releasedAt": null,
     "guid": null,
     "streams": [
@@ -21,7 +21,14 @@
         "target": "hJALImDBvLM"
       }
     ],
-    "replays": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "hJALImDBvLM",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
     "tracklistSource": [],
     "tracklist": [],
     "verified": {},
@@ -37,6 +44,1231 @@
     "extra": false,
     "status": "EXPECTED",
     "expectedStart": "2027-01-03T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "vonyc-2026-11-29",
+    "date": "2026-11-29",
+    "originalDate": null,
+    "number": 1047,
+    "title": "VONYC 1047",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-11-29T19:00:00.000Z",
+    "announcedStart": "2026-11-29T19:00:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-11-29T19:00:08.000Z",
+    "actualEnd": "2026-11-29T21:02:07.000Z",
+    "releasedAt": null,
+    "guid": null,
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "-EYF9f1PAok"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "-EYF9f1PAok",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=-EYF9f1PAok"
+    ],
+    "tracklist": [
+      {
+        "artist": "Blugazer",
+        "title": "Foreglow (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "LÜRUM ft. GXD",
+        "title": "Nothing I Want (Sunset Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PROFF",
+        "title": "Frisson (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "NAIKI (AR)",
+        "title": "Where Nothing Ends",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Parallel Voices",
+        "title": "Elsewhere (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "M.O.S.",
+        "title": "Somewhere Deep In My Heart (Extended Mix) [Colorized}",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GoldFish, Watermät",
+        "title": "Sand (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Turker",
+        "title": "Rennen (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "kiskadee, Jody Wisternoff & James Grant ft. Ren Ocean",
+        "title": "Friendly Fire (Ezequiel Arias Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Juan Parra Rios",
+        "title": "Fragmented Noise",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Max Freegrant & Slow Fish",
+        "title": "Lost (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marc van Gale",
+        "title": "Critical Mass (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Wanya Simonee & Markus Frost",
+        "title": "Kaixo",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "metakomplex",
+        "title": "Liminal Space (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Darren Tate x Sxcha",
+        "title": "Falling Back (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marian Ballejos",
+        "title": "Before Sunset (Classic Alternative Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kryder",
+        "title": "Interstellar (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Maywave",
+        "title": "Mahuru (DJ Version)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Adam Beyer, Mark Reeve",
+        "title": "Santiago",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ALLFREE",
+        "title": "Lost Vagueness (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dutch Force",
+        "title": "Another Day Another Riff (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ReOrder & Diego Cassina",
+        "title": "Something Beautiful",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Reverse",
+        "title": "Broken Destiny",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chris Metcalfe & Sue McLaren",
+        "title": "Universal Healing (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pierre Pienaar",
+        "title": "Avania (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Scott Ramsay",
+        "title": "Coegi (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "vonyc-2026-12-06",
+    "date": "2026-12-06",
+    "originalDate": null,
+    "number": 1048,
+    "title": "VONYC 1048",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-06T19:00:00.000Z",
+    "announcedStart": "2026-12-06T19:00:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-06T19:00:08.000Z",
+    "actualEnd": "2026-12-06T21:02:06.000Z",
+    "releasedAt": null,
+    "guid": null,
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "h6EB_AGgO3I"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "h6EB_AGgO3I",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=h6EB_AGgO3I"
+    ],
+    "tracklist": [
+      {
+        "artist": "PvD x Key4050 x Ronski Speed",
+        "title": "Walk on the Sun",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pierre Pienaar",
+        "title": "Avania (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Reverse",
+        "title": "Broken Destiny",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ReOrder & Diego Cassina",
+        "title": "Something Beautiful",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nick The Kid & Shaun Payne",
+        "title": "Horizon",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ciaran McAuley",
+        "title": "Destiny (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Máximo Lasso",
+        "title": "The Only Way Is Through",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Modd",
+        "title": "Vivat",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Makebo",
+        "title": "Your Voice (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PROFF",
+        "title": "Frisson (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Emi Galvan",
+        "title": "Soul Seek (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Trancendent",
+        "title": "Empyrean (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Rafael Osmo",
+        "title": "Ultra",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mock",
+        "title": "Omnia",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Wanya Simonee & Markus Frost",
+        "title": "Kaixo",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Amber Revival",
+        "title": "Another December (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "metakomplex",
+        "title": "Liminal Space",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "VisionV",
+        "title": "Lift Me Up (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Helsløwed",
+        "title": "Let It All Blur (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alok & Massano",
+        "title": "Time (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ALAT",
+        "title": "Catharsis (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dutch Force",
+        "title": "VCS3",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Keistep",
+        "title": "Eclipse State (Basil O'Glue Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lange & Ingenta",
+        "title": "Virelia (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dutch Force",
+        "title": "Another Day Another Riff (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Simon Patterson",
+        "title": "Scope (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FKN & Tom Bro ft. Emily Orchard",
+        "title": "Fading Blue (Solarstone Pure Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "vonyc-2026-12-13",
+    "date": "2026-12-13",
+    "originalDate": null,
+    "number": 1049,
+    "title": "VONYC 1049",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-13T19:00:00.000Z",
+    "announcedStart": "2026-12-13T19:00:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-13T19:00:09.000Z",
+    "actualEnd": "2026-12-13T21:02:07.000Z",
+    "releasedAt": null,
+    "guid": null,
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "-DlNk84IXBE"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "-DlNk84IXBE",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=-DlNk84IXBE"
+    ],
+    "tracklist": [
+      {
+        "artist": "PvD x Key4050 x Ronski Speed",
+        "title": "Walk on the Sun",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Niko Zografos & Sequence Six",
+        "title": "Still Rising",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Reverse",
+        "title": "Broken Destiny",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mirrorlie7",
+        "title": "Pure Moon (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ciaran McAuley",
+        "title": "Destiny",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pierre Pienaar",
+        "title": "Avania (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Young Parisians feat. Ben Lost",
+        "title": "Jump The Next Train (Omar Sherif Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nick The Kid & Shaun Payne",
+        "title": "Horizon",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Artisse",
+        "title": "Meridian (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Stoneface & Terminal",
+        "title": "Nira (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chris Metcalfe & Sue McLaren",
+        "title": "Universal Healing (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Giovanni Nicolaci",
+        "title": "Levitate (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sophie Sugar & Tom Colontonio",
+        "title": "Arlanda (Sophie Sugar Rework)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Derek Ryan",
+        "title": "Take It Back (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Doppenberg",
+        "title": "So Far Away (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GRLSKOUT",
+        "title": "Thief",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GRLSKOUT",
+        "title": "Be The One",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "S.A.M.A.",
+        "title": "I Need You",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "LTN & Susie Ledge",
+        "title": "Taking Flight (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marc van Gale",
+        "title": "Forgotten Echoes",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "SYØGE",
+        "title": "Furium",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Incredia x Up & Forward Pres Lightware",
+        "title": "Event Horizon",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mark Lennon",
+        "title": "Sonar",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FISICAL PROJECT PRES FISICAL X",
+        "title": "Ascension",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Roger Shah & Ambedo",
+        "title": "For Tomorrow (HIDDEN GEM & LAMPE Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Helsløwed",
+        "title": "Let It All Blur (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "vonyc-2026-12-20",
+    "date": "2026-12-20",
+    "originalDate": null,
+    "number": 1050,
+    "title": "VONYC 1050",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-20T19:00:00.000Z",
+    "announcedStart": "2026-12-20T19:00:00.000Z",
+    "announcedEnd": null,
+    "actualStart": "2026-12-20T19:00:09.000Z",
+    "actualEnd": "2026-12-20T21:02:06.000Z",
+    "releasedAt": null,
+    "guid": null,
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "mMjxLarUtHw"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "mMjxLarUtHw",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=mMjxLarUtHw"
+    ],
+    "tracklist": [
+      {
+        "artist": "Rhea Silva",
+        "title": "Promise Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Polar Inc.",
+        "title": "Prima (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Boehm",
+        "title": "Falling Like The Rain (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GRLSKOUT",
+        "title": "Thief",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "oncor",
+        "title": "missin the days (Extended Mix)[Enhanced Chill]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Rossie",
+        "title": "Innocence (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nico Szabo & Aske Izan feat. SAM SHI",
+        "title": "Aside (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GRLSKOUT",
+        "title": "Be The One",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jab Vix",
+        "title": "Memory Lane",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nadia Ali, Frankey & Sandrino",
+        "title": "Night Sky",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jerome Price",
+        "title": "Make It Through (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Boehm",
+        "title": "Rivers Of Joy",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PRAANA ready ready wait",
+        "title": "Falling Off (Klangsberg Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GRLSKOUT",
+        "title": "Oceans Apart (feat. Rory Hope)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "MOGUAI x Jan Blomqvist",
+        "title": "Sympathy For The Devil (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "S.A.M.A.",
+        "title": "I Need You",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marian Ballejos",
+        "title": "Before Sunset (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Rafael Osmo",
+        "title": "Summer Breeze",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Máximo Lasso",
+        "title": "I Really Wonder About Tomorrow (DJ Version)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ThereWereTwo, Elyonn & Bohm",
+        "title": "Underneath It All (feat. Fēlēs & Gabriel Paris)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Tom Banner",
+        "title": "Its You (Dowden Reimagination)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Rhea Silva",
+        "title": "Solace",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ciaran McAuley, Azam Ali, Jeff Rona",
+        "title": "Serenity (Ciaran McAuley pres Eli Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Boxer",
+        "title": "Verde (Jerome Isma-Ae Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Trilucid, Thysma",
+        "title": "Strings of Light",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marc van Gale",
+        "title": "Forgotten Echoes (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "vonyc-2027-01-10",
+    "date": "2027-01-10",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-10T19:00:00.000Z",
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
