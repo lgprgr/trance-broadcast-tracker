@@ -7,11 +7,9 @@ __pycache__/
 .env.*
 *.key
 *.pem
-/TECHNICAL_AUDIT.md
 
-# Build output, update recovery files and downloaded diagnostics
+# Build output, update recovery files and temporary display data
 /public/
 /data/.update-data/
-tracker-diagnostics*.json
 video-display.json
 archive-display.json

@@ -1,12 +1,9 @@
-import { roster, stream } from "./shows.js";
+import { stream } from "./shows.js";
 // Shared by the browser and importer so that a tracklist cannot advance the
 // calendar while its broadcast is still on air.
 (function (root) {
   const hour = 3600000;
   const day = 24 * hour;
-  const week = 7 * day;
-  // One rolling window for automatic collection and unsupported calendar slots.
-  const { collectionDays } = roster.settings;
   const definition = id => root.TranceShows.shows[id];
   function weeklySlot(id) {
     const slot = definition(id)?.slot;
@@ -119,6 +116,6 @@ import { roster, stream } from "./shows.js";
     return shows.map(show => ({ ...show, occurrences: pending.get(show.id) }));
   }
 
-  root.TranceSchedule = { collectionDays, calendarShows, reference, calendar, countdown, regularStart, broadcastEnd,
+  root.TranceSchedule = { calendarShows, reference, calendar, countdown, regularStart, broadcastEnd,
     broadcastDate };
 })(globalThis);

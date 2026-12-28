@@ -1,0 +1,88 @@
+# Shows and sources
+
+[Open TBT](https://lgprgr.github.io/trance-broadcast-tracker/) · [Visitor guide](../README.md) · [Archive decisions](#archive-decisions) · [Timeline and artwork](#timeline-and-artwork)
+
+TBT is an independent fan project. The footer groups links for the shows you enable. Open a tracklist to see its list sources and the evidence for individual corrections. A recording can cover only part of an episode. A citation can support just one credit.
+
+## Weekly schedule and publishers
+
+The six broadcasts use local studio times. The four podcasts use UTC release days. [The show roster](../data/shows.json) holds the current schedule, channel IDs, feeds and publisher roles. Each show has **one official tracklist source** for [automatic updates](collection.md). Historical citations and other replay services are separate.
+
+| Show | Weekly slot | Details and live stream or release | Replays | Official tracklist |
+| --- | --- | --- | --- | --- |
+| A State of Trance (`asot`) | Thu 20:00–22:00 Amsterdam | Armin van Buuren YouTube | YouTube | [ASOT articles](https://www.astateoftrance.com/category/episodes/) |
+| Group Therapy (`abgt`) | Fri 19:00–21:00 London | Above & Beyond YouTube | YouTube | YouTube description |
+| Future Sound of Egypt (`fsoe`) | Wed 22:00–00:00 Amsterdam, provisional | Aly & Fila YouTube | YouTube | [FSOE articles](https://futuresoundofegypt.com/blogs/blog/tagged/fsoe) |
+| Global DJ Broadcast (`gdjb`) | Thu 12:00–14:00 New York | [GDJB player](https://www.markusschulz.com/gdjb.html) | Podbean | Podbean notes |
+| VONYC Sessions (`vonyc`) | Sun 20:00–22:00 Berlin | Paul van Dyk YouTube | YouTube | YouTube description when supplied |
+| Resonation Radio (`resonation`) | Wed 20:00–21:00 Amsterdam | Ferry Corsten YouTube | YouTube and RadioPush | RadioPush notes |
+| PRISMATIC (`prismatic`) | Fri | Acast feed | Acast and YouTube | Tiësto YouTube description |
+| Pure Trance Radio (`ptr`) | Thu, provisional | Podbean feed | Podbean and YouTube | Podbean notes |
+| Planet Perfecto (`perfecto`) | Thu | Libsyn feed | Libsyn and YouTube | Libsyn notes |
+| Sun:Sets (`sunsets`) | Fri | This Is Distorted feed | Publisher audio | Publisher notes |
+
+### When sources disagree
+
+- Confirm the edition, date and number independently. ASOT and FSOE articles can use irregular slugs. A YouTube stream alone supplies no track times. Use only explicit chapters on the matching replay.
+- ABGT and PRISMATIC rely on YouTube descriptions. Keep guest boundaries. Acast supplies PRISMATIC release details and audio. A VONYC description can lack credits. Leave the list pending if the only alternatives are a shorter podcast or a generic player.
+- A weekly GDJB player link does not confirm a specific event time. Check the Podbean post and guest numbering. For Resonation, match the RadioPush list to the right video before using chapter times, including zero.
+- Pure Trance Radio can skip release weeks. Check title and notes separately. For Planet Perfecto, hold conflicting notes even if the audio matches. For Sun:Sets, distinguish dedications from tracks and keep the publisher’s HTTPS enclosure.
+
+## Archive decisions
+
+The earliest saved play and any gaps affect counts and first appearances. The timeline can start before the first saved list. Use the [coverage tests](../scripts/archive.test.mjs), [recording tests](../scripts/recordings.test.mjs) and current show files for exact dates and counts. The notes below guide [owner-assisted backfills](data.md#backfill-or-correct-data).
+
+| Series | Preserve |
+| --- | --- |
+| ASOT | Pilot on May 18, 2001. Episodes 1–16 aired Fridays, then Thursdays with breaks. Check the confirmed air date against [the early dates and article slugs](../scripts/credits.mjs). Posts can reuse slugs. Multiweek later parts are dated separately. Episode 400 is one continuous broadcast. Keep countdown air order and exclude unrelated festival sets. |
+| TATW and ABGT | TATW 1–450 plus 169.5 and 349.5. Preserve the [Bangalore handover](#timeline-and-artwork), Saturday concerts and same-week specials. Match [audio](https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml) by episode and part. |
+| GDJB | Early coverage is partial. Historical weeks start Mondays before March 2005, then Thursdays. Missing lists on 2005-10-27, 2008-12-25 and 2017-12-21 are unconfirmed gaps. Week numbering is anchored to 2025-01-02 and extends backwards. Check guest numbering and exclude duplicate compilations. |
+| FSOE | Monthly, then weekly in 2008, Wednesdays from 500. Keep anniversary sets for 300, 350 and 400 separately dated. Check custom article slugs and guest tracks. Preserve earlier CueNation citations. |
+| Magic Island | Keep the breaks on 2009-09-25 and 2010-01-01, both parts of 200 on separate dates and the second part unnumbered. Check both hours and show names for Roger Shah uploads. |
+| Other closed shows | Corsten’s Countdown (`cc`), Club Life (`cl`), Solaris International (`si`), The Gareth Emery Podcast (`gep`) and Electric for Life (`efl`) have timeline entries and empty files pending separate imports. Electric for Life ends at 120. Exclude later festival uploads. |
+
+All seven completed series stay closed. Each has an inclusive debut and finale. The five transitions use shared timeline positions and separate episode files.
+
+### ASOT through 1309
+
+On December 28, 2026 the owner accepted the episode details and tracklists of all **1,325 released broadcasts** from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 on December 24, including the 15 separately dated continuations. Resume routine review with the next open release. Keep reviewed chapter times. The owner accepted the saved part of Moogwai’s “The Labyrinth” at pilot position 12 and the versions at episode 1 positions 9 and 12.
+
+Check the ASOT article and official recording first. For a specific authorized correction, compare the dated evidence including CueNation and MiroPPB. Preserve the radio running order.
+
+- [550](https://www.astateoftrance.com/episode-550/) includes studio takeovers. The London event sets alone do not cover the saved radio sequence. The [secondary listing](https://miroppb.com/ASOT/550) remains in sources. The owner accepted the saved replay information.
+- [1205](https://www.astateoftrance.com/listen-now-asot-1205/) is the 2024 Year Mix. The publisher labelled its [Mixcloud upload](https://www.mixcloud.com/ArminvanBuuren/a-state-of-trance-episode-1206-year-mix-2024-armin-van-buuren/) 1206. Keep the separate regular upload with 1206.
+- [1240](https://www.astateoftrance.com/listen-now-a-state-of-joris-voorn/) continues into Joris Voorn’s set. For [1262](https://www.astateoftrance.com/listen-now-asot-1262/), CueNation and the [video chapters](https://www.youtube.com/watch?v=LrLdMMrDjQU) place “Needed U” before “Diskotek” and list “Plural” once. The published extra “5 Steve Allen” row is a duplicate.
+- 1309 uses the [CueNation countdown](https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1309.cue) and [dated archive](https://miroppb.com/ASOT/1309) while the official article is missing. Keep the closing Christmas track. Only one listing includes three personal top fives. The owner accepted the saved order. Revisit those plays only if new evidence warrants an assisted correction.
+
+### Recording lengths
+
+A special edition and a complete recording are separate decisions. ASOT 1170 was already special. The owner accepted its long recording. The official [FSOE 706](https://soundcloud.com/alyandfila/future-sound-of-egypt-706-with-aly-fila-live-from-trancemission-summer-magic-moscow), [718](https://soundcloud.com/alyandfila/future-sound-of-egypt-718-with-aly-fila-flashback-to-transmission-prague-2017) and [721](https://soundcloud.com/alyandfila/future-sound-of-egypt-721-with-aly-fila-live-from-transmission-prague) sets match the short YouTube runtimes within ten seconds. The owner accepted these three short recordings. [FSOE 800](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-800-with-aly-fila-paul-denton-ciaran-mcauley-takeover) is a takeover by two DJs. Its [saved video](https://www.youtube.com/watch?v=PXSOM2wv5aU) covers Paul Denton only. Keep that short recording warning open.
+
+## Timeline and artwork
+
+These sources document premieres, handovers and artwork. Their dates determine the lines on the timeline. Only saved tracklists earn circles. Keep the historical evidence separate from scheduled collection.
+
+The three standalone series below began before automated collection. Use the first numbered show as the timeline start.
+
+- [Paul van Dyk](https://www.paulvandyk.com/vonyc-sessions-900-join-the-celebration/) dates VONYC Sessions to August 2006. [Episode 1](https://www.mixesdb.com/w/2006-08-31_-_Paul_van_Dyk_-_Vonyc_Sessions_1) aired on August 31.
+- [Paul Oakenfold’s Planet Perfecto Radio 1](https://www.mixcloud.com/pauloakenfold/planet-perfecto-radio-1/) is [dated November 11, 2010](https://www.mixesdb.com/w/2010-11-11_-_Paul_Oakenfold_-_Planet_Perfecto_1). The preview is separate.
+- Chicane’s [Sun:Sets Vol 1](https://podcasts.apple.com/ie/podcast/chicane-sunsets-vol-1/id745185047?i=1000341440803) was published on November 13, 2013.
+
+| Host | Evidence for the transition |
+| --- | --- |
+| Above & Beyond | On November 10, 2012 in Bangalore, the warm-ups and guests belong to [TATW 450](https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_450) and the closing set to ABGT 001. Keep [both episodes and distinct plays](../scripts/archive.test.mjs) on that Saturday. |
+| Ferry Corsten | [Corsten’s Countdown](https://www.mixesdb.com/w/Category%3ACorsten%27s_Countdown) began on July 4, 2007 and ended with [700 on November 25, 2020](https://www.youtube.com/watch?v=bgXtciSUQ48). [Resonation Radio 001](https://www.mixesdb.com/w/2020-12-02_-_Ferry_Corsten_-_Resonation_Radio_001) followed on December 2. |
+| Tiësto | [Club Life](https://en.wikipedia.org/wiki/Ti%C3%ABsto%27s_Club_Life) began on April 6, 2007. Acast lists [978 on December 31, 2025](https://shows.acast.com/clublife-by-tiesto/episodes/episode-978) and [PRISMATIC 001 on January 9, 2026](https://shows.acast.com/clublife-by-tiesto/episodes/episode-001). Connect these lines at the year boundary. |
+| Solarstone | Use [Solaris International 117 on July 17, 2008](https://www.mixesdb.com/w/2008-07-17_-_Solarstone%2C_Toltec_-_Solaris_International_117) as the earliest evidenced entry under that name. Earlier [Deepblue numbering](https://cuenation.com/?filename=Solarstone+-+Deepblue+Radio+Show+115+%282008-07-03%29+%28including+The+Thrillseekers+Guestmix%29+%28On+ETN.fm%29.cue&folder=solaris&page=tracklist) stays separate. The [publisher announced the transition](https://puretrance.com/news/farewell-solaris-international-welcome-pure-trance-radio/). Use podcast dates for [466 on August 28, 2015](https://www.listennotes.com/podcasts/solarstone-presents-solaris-international-m9dyiavRjTE/) and [Pure Trance Radio 001 on September 4](https://podcasts.apple.com/gb/podcast/pure-trance-radio-podcast-001/id270338166?i=1000369474867). |
+| Gareth Emery | The Gareth Emery Podcast runs from [001 on March 16, 2006](https://www.mixesdb.com/w/2006-03-16_-_Gareth_Emery_-_The_Gareth_Emery_Podcast_001) to [310 on November 10, 2014](https://podcasts.apple.com/us/podcast/gareth-emery-podcast/id1458693386). Electric for Life [launched November 22, 2014](https://www.dancefoundation.com/portfolio/electric-for-life/) and ends at [120 on March 14, 2017](https://www.mixesdb.com/w/2017-03-14_-_Gareth_Emery_-_Electric_For_Life_%28EFL120%29). The [end announcement](https://www.dancemusicnw.com/gareth-emery-electric-for-life-podcast-abrupt-end/) and owner decision exclude later festival sets in the [podcast listing](https://podcasts.apple.com/us/podcast/gareth-emery-electric-for-life/id133975014). |
+
+### Artwork credits
+
+- ASOT supplies the [emblem](https://www.astateoftrance.com/wp-content/themes/asot/media/images/logo.png) and [Armin wordmark](https://www.astateoftrance.com/wp-content/uploads/2025/02/NEW-LOGO-AVB-OCT-2015-PNGwhite.png). The [Above & Beyond wordmark](https://www.biggerthanallofus.com/logo.svg) accompanies the [TATW](https://www.freezenet.ca/wiki/index.php?title=File:Trance_Around_The_World_show_logo.jpg) and [Group Therapy](https://www.freezenet.ca/wiki/index.php?title=File:Group_Therapy.jpg) covers from Freezenet.
+- The [GDJB cover](https://pbcdn1.podbean.com/imglogo/image-logo/753195/GDJB-WEEKLY-COVER-ART_cmaqfm.jpg) and [Markus Schulz mark](https://www.markusschulz.com/logo.png) come from the publisher and host. [Aly & Fila](https://alyandfila.com/wp-content/uploads/2025/03/logo-white.png) supply the FSOE artist wordmark. The FSOE pyramid and both Magic Island marks were made for TBT.
+
+Local covers for the closed series come from [Freezenet for Corsten’s Countdown](https://www.freezenet.ca/wiki/index.php?title=File%3ACorstens_Countdown.jpg), [Tiësto’s Club Life image on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Club_life.jpg), [Solarstone’s episode 466 on Mixcloud](https://www.mixcloud.com/solarstone/solaris-international-episode-466/) and the two Gareth Emery podcast listings above.
+
+Active show covers come from Apple Podcasts for [VONYC Sessions](https://podcasts.apple.com/us/podcast/paul-van-dyks-vonyc-sessions-podcast/id351975870), [Resonation Radio](https://podcasts.apple.com/us/podcast/resonation-radio-by-ferry-corsten/id361221823), [PRISMATIC](https://podcasts.apple.com/us/podcast/prismatic/id251507798), [Pure Trance Radio](https://podcasts.apple.com/gb/podcast/pure-trance-radio-podcast-with-solarstone/id270338166), [Planet Perfecto](https://podcasts.apple.com/us/podcast/perfecto-podcast-featuring-paul-oakenfold/id307580286) and [Sun:Sets](https://podcasts.apple.com/us/podcast/chicane-presents-sun-sets/id745185047).
+
+Host marks come from [Ferry Corsten](https://www.ferrycorsten.com/), [Tiësto](https://www.tiesto.com/), [Solarstone](https://solarstone.co.uk/), [Gareth Emery](https://garethemery.com/), [Paul van Dyk](https://www.paulvandyk.com/), [Paul Oakenfold](https://pauloakenfold.com/) and [Chicane](https://chicanemusic.com/).

@@ -1,32 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { activity, category, forecast, groupRun, nextSlot, refreshWindow } from "../monitor-model.js";
-import { day, settings, sources } from "./config.mjs";
+import { activity, category, nextSlot, refreshWindow } from "../monitor-model.js";
+import { settings, sources } from "./config.mjs";
 import { directories, Monitor, nextRun, validateReport } from "./monitor.mjs";
 import { primary } from "./providers.mjs";
 
 const now = Date.parse("2026-12-23T02:00:00Z");
 const schedule = { utcHours: settings.utcHours, minute: settings.minute };
-const limits = { batch: settings.refreshBatch, refreshDays: settings.refreshDays, expiryDays: settings.refreshExpiryDays };
-function sample(overrides = {}) {
-  return { schedule, limits, window: { firstDueBase: now - 2*day, retrying: 0 },
-    runs: [{ refresh: { total: 1644, remaining: 1222, reused: 50, requested: 50, verified: 100, rejected: 0, ...overrides } }] };
-}
-
-test("forecast separates shared discovery checks from the archive rotation", () => {
-  const plan = forecast(sample(),now);
-  assert.equal(plan.state,"On track");
-  assert.equal(plan.pace,50);
-  assert.equal(plan.runs,25);
-  assert.equal(plan.days,12.5);
-  assert.equal(new Date(plan.finish).toISOString(),"2027-01-04T12:00:00.000Z");
-  const rolling = forecast(sample({remaining:0}),now);
-  assert.equal(rolling.runs,33);
-  assert.equal(rolling.days,16.5);
-  assert.equal(forecast(sample({ total:4200 }),now).pace,100);
-  assert.equal(forecast(sample({ total:0 }),now),undefined);
-});
 
 test("the local clock can cross daylight saving or midnight without changing UTC dispatches", () => {
   for (const moment of ["2026-03-08T06:59:00Z","2026-10-25T00:00:00Z","2026-11-01T12:00:00Z","2026-12-31T23:59:59Z"]) {
@@ -36,19 +17,6 @@ test("the local clock can cross daylight saving or midnight without changing UTC
   }
 });
 
-test("failed requests, retries, an old backlog and expiration cannot show a green forecast", () => {
-  const report = sample();
-  assert.equal(forecast(sample({verified:50}),now).state,"At risk");
-  assert.equal(forecast(sample({overdue:1}),now).state,"Overdue");
-  report.window.retrying = 2;
-  assert.equal(forecast(report,now).state,"Retrying");
-  assert.equal(forecast(report,now).pace,48);
-  report.window.retrying = 0;
-  assert.equal(forecast(report,now+10*day).state,"At risk");
-  assert.equal(forecast(report,now+19*day).state,"Overdue");
-  assert.equal(forecast(report,now+26*day).state,"Expired");
-});
-
 test("the public freshness summary includes only aggregate times and retry count", () => {
   const window = refreshWindow([["first",1,3,3],["second",1,4,4],["failed",2,5,0],["waiting",6,0,0]]);
   assert.deepEqual(window,{firstDueBase:2,oldest:3,newest:4,retrying:1});
@@ -56,7 +24,7 @@ test("the public freshness summary includes only aggregate times and retry count
   validateReport({issues:[],runs:[],window});
 });
 
-test("run details group by show, count matched episodes once and leave missing history unknown", () => {
+test("recent updates count an episode only once when several providers match", () => {
   const run = {
     checks: [
       {show:"asot",operation:"article-primary",outcome:"accepted",timed:10},
@@ -67,17 +35,19 @@ test("run details group by show, count matched episodes once and leave missing h
       {show:"abgt",operation:"youtube-primary",outcome:"rejected"},
       {show:"abgt",operation:"schedule",outcome:"warning"},
     ],
-    findings:[{show:"abgt",code:"range"}],
-    changes:[{show:"asot",fields:["streams","title","number"]}],
   };
-  assert.deepEqual(activity(run),{shifts:1,schedules:1,matches:1,details:1,streams:1,streamChanges:1,
-    replays:1,tracklists:2,timestamps:10});
-  const groups = groupRun(run);
-  assert.deepEqual(groups.map(g=>[g.show,g.changes.length,g.checks.length,g.findings.length]),
-    [["abgt",0,2,1],["asot",1,5,0]]);
-  assert.deepEqual(groupRun({}),[]);
-  assert.equal(activity({}).tracklists,null);
-  assert.equal(activity({checks:[]}).tracklists,0);
+  assert.deepEqual(activity(run), { matches: 1, replays: 1, tracklists: 2 });
+});
+
+test("recent updates distinguish missing history from a run with no checks", () => {
+  assert.deepEqual(activity({}), { matches: null, replays: null, tracklists: null });
+  assert.deepEqual(activity({ checks: [] }), { matches: 0, replays: 0, tracklists: 0 });
+});
+
+test("a retry without any successful refresh has no first or last success", () => {
+  const window = refreshWindow([["retry", 1, 3, 0], ["waiting", 2, 0, 0]]);
+  assert.deepEqual(window, { firstDueBase: 1, oldest: null, newest: null, retrying: 1 });
+  validateReport({ issues: [], runs: [], window });
 });
 
 test("monitoring links are human-readable, with feed URLs reserved for collection", () => {
