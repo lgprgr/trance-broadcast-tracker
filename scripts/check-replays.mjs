@@ -4,10 +4,10 @@ import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 import { settings, sources, windows, day, iso } from "./config.mjs";
 import { digest, numberOf } from "./parsers.mjs";
-import { detailLocked, verified } from "./review.mjs";
+import { detailLocked, availabilityOnly, titleVerified } from "./review.mjs";
 import { allowedTarget } from "./snapshot.mjs";
 import { readEpisodes } from "./episode-files.mjs";
-import { readVideos, videoItem, videoLimit } from "./providers.mjs";
+import { readVideos, videoItem, videoLimit, videoAvailability } from "./providers.mjs";
 import { readDisplay, displayDigest } from "./video-display.mjs";
 import { refreshChapters } from "./video-refresh.mjs";
 import { requests } from "./request.mjs";
@@ -120,20 +120,16 @@ async function page(item, fetchImpl) {
 }
 
 function videoResult(job, raw, now, minimal) {
-  if (!raw || raw.status?.privacyStatus === "private" ||
-      ["deleted", "rejected"].includes(raw.status?.uploadStatus)) return { result: "unavailable" };
-  const restriction = raw.contentDetails?.regionRestriction;
-  if (raw.status?.uploadStatus !== "processed" || !["public","unlisted"].includes(raw.status?.privacyStatus) ||
-      !minimal && !raw.contentDetails || restriction?.allowed?.length || restriction?.blocked?.includes("US"))
-    return { result: "access" };
-  if (minimal) return { result: "available" };
+  const result = videoAvailability(raw);
+  if (minimal || result !== "available") return { result };
+  if (!raw.contentDetails) return { result: "access" };
   const { entry, item: { target: id } } = job;
   const channel = sources[entry.show]?.channel;
   if (channel && raw.snippet?.channelId && raw.snippet.channelId !== channel) return { result: "mismatch" };
   if (!channel || raw.status.privacyStatus === "unlisted") return { result: "metadata" };
   const item = videoItem(entry.show, raw, now);
-  if (!item?.playable || item.title === "(title withheld)") return { result: "metadata" };
-  const number = numberOf(entry.show, item.title);
+  if (!item?.playable || !titleVerified(entry) && item.title === "(title withheld)") return { result: "metadata" };
+  const number = !titleVerified(entry) && numberOf(entry.show, item.title);
   if (number && entry.number && number !== entry.number) return { result: "metadata" };
   const display = { id, expires: +now + settings.refreshExpiryDays * day };
   if (!detailLocked(entry, "title")) display.title = item.title;
@@ -149,12 +145,13 @@ function videoResult(job, raw, now, minimal) {
   return { result: "available", display: display.title || display.durationSeconds || chapters.length ? display : undefined };
 }
 
-// When the main writer hands a video to the archive, only a subsequent
-// definite result can retire a finding for that exact ID.
+// A reviewed title retires only a title finding. Playback failures still
+// need a definite result for the same recording.
 export function completedCheck(issue, entry, data) {
   if (issue.code !== "video-refresh" || !entry) return false;
   const item = entry.replays.find(r => r.provider === "youtube" && digest(r.target) === issue.ref);
   if (!item) return false;
+  if (issue.reason === "title" && titleVerified(entry)) return true;
   const key = linkKey(item);
   const result = data.checks[key];
   return !!result?.state && !data.retry[key] && result.checkedAt > issue.last;
@@ -167,10 +164,10 @@ export async function checkReplays({ episodes, previous, cutoff, now = new Date(
   const data = { start, cutoff: iso(cutoff), checks: {}, retry: {} };
   const saved = new Map(display.filter(r => r.expires > +now).map(r => [r.id, r]));
   const existing = new Set();
-  for (const { key, item } of jobs) {
+  for (const { key, item, entry } of jobs) {
     if (previous.checks[key]) data.checks[key] = previous.checks[key];
     if (previous.retry[key]) data.retry[key] = previous.retry[key];
-    if (item.provider === "youtube") existing.add(item.target);
+    if (item.provider === "youtube" && !availabilityOnly(entry)) existing.add(item.target);
   }
   function record(job, result, overlay) {
     const { key, item } = job;
@@ -190,9 +187,7 @@ export async function checkReplays({ episodes, previous, cutoff, now = new Date(
       // Grow with the archive, allowing for retry slots and missed runs.
       budget = Math.max(budget, Math.ceil(items.length / (config.utcHours.length * config.refreshDays * 0.75)));
       const selected = batch(items, data, budget);
-      for (const [minimal, group] of Map.groupBy(selected, ({ entry }) =>
-          verified(entry, "episode") || verified(entry, "title") &&
-          (verified(entry, "youtube") || verified(entry, "replays")))) {
+      for (const [minimal, group] of Map.groupBy(selected, job => availabilityOnly(job.entry))) {
         for (let i = 0; i < group.length; i += videoLimit) {
           const chunk = group.slice(i, i + videoLimit), observed = new Map();
           try {

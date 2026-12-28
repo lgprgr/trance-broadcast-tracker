@@ -129,9 +129,8 @@ function eventStatus(next) {
 }
 
 function broadcastProgress(next) {
-  if (!next.withinDay) return "";
-  return `<span class="start-in" role="timer" aria-label="Time until broadcast in hours and minutes"
-    data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</span>`;
+  if (next.podcast || !next.withinDay) return "";
+  return `<span class="start-in" role="timer" aria-label="Time until broadcast in hours and minutes">Starts in <b data-start="${next.start}">${TranceSchedule.countdown(next.start - Date.now())}</b></span>`;
 }
 
 function renderBroadcastTime({ instant, date, today, podcast }) {
@@ -180,7 +179,7 @@ function renderAnnouncement(announcement) {
   const subtitle = title.replace(/^(?:A State of Trance|Group Therapy)\s+/i, "")
     .replace(/^(\d+)\s+with Above & Beyond and /i, "Episode $1 · ")
     .replace(/^Episode (\d+)\s+-\s+/i, "Episode $1 · ");
-  return `<span class="announcement" data-tip="${escapeHtml(title)}">${escapeHtml(subtitle)}</span>`;
+  return `<span class="announcement" tabindex="0" data-tip="${escapeHtml(title)}">${escapeHtml(subtitle)}</span>`;
 }
 
 async function fetchJson(url, signal) {
@@ -830,7 +829,7 @@ function episodeSubtitle(entry) {
   if (!title || title === TranceShows.defaultTitle(entry)) return "";
   if (!entry.number) return title;
   const prefix = entry.show.toUpperCase() + " " + entry.number + " · ";
-  if (title.startsWith(prefix)) return title.slice(prefix.length);
+  if (title.startsWith(prefix)) return title.slice(prefix.length).replace(/^[:|\s]+/, "");
   return title
     .replace(/^(?:A State of Trance (?:Episode )?|ASOT\s*#?)\d+\s*[:–—-]?\s*/i, "")
     .replace(/\s*[[(]\s*(?:#ASOT\d+|@a\s*state\s*of\s*trance)\s*[)\]]/gi, "")
@@ -1112,13 +1111,80 @@ function renderStats(annualTracks, episodes) {
   appendRows();
 }
 
+// Use the same publisher roles as collection. Only list replay services
+// and supplementary archives actually represented in the enabled files.
+function footerSources(archive) {
+  const groups = [$("#broadcast-sources"), $("#replay-sources"), $("#tracklist-sources")];
+  for (const group of groups) group.replaceChildren();
+  const names = {asot:"ASOT", abgt:"ABGT", tatw:"TATW", gdjb:"GDJB", fsoe:"FSOE",
+    mi:"Magic Island", vonyc:"VONYC", resonation:"Resonation", ptr:"PTR"};
+  const feeds = {gdjb:"Podbean", resonation:"RadioPush", prismatic:"Acast", ptr:"Podbean",
+    perfecto:"Libsyn", sunsets:"Apple Podcasts"};
+  const archives = new Map();
+  function row(group, show, links) {
+    const items = links.filter(Boolean);
+    if (!items.length) return;
+    const line = document.createElement("div");
+    line.className = "source-row";
+    const name = show ? names[show.id] ?? show.shortName ?? show.name : "";
+    if (show) {
+      line.dataset.show = show.id;
+      line.append(name + " · ");
+    }
+    for (const [i, [label, url]] of items.entries()) {
+      if (i) line.append(" / ");
+      const a = document.createElement("a");
+      a.textContent = label;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      if (name) a.setAttribute("aria-label", name + " · " + label);
+      line.append(a);
+    }
+    group.append(line);
+  }
+  const byShow = new Map();
+  for (const entry of archive) {
+    if (!byShow.has(entry.show)) byShow.set(entry.show, []);
+    byShow.get(entry.show).push(entry);
+  }
+  for (const show of Object.values(SHOWS)) {
+    const { id, sources: s } = show;
+    if (!state.shows[id]) continue;
+    const entries = byShow.get(id) ?? [];
+    const recordings = entries.flatMap(e => e.replays);
+    const has = provider => recordings.some(r => r.provider === provider);
+    const citations = new Set(entries.flatMap(e => e.tracklistSource).map(u => new URL(u).hostname));
+    const channel = s.channel && "https://www.youtube.com/channel/" + s.channel;
+    const video = channel && ["YouTube", channel];
+    const feed = s.page && [feeds[id] ?? "Podcast", s.page];
+    row(groups[0], show, [s.details === "youtube" && ["YouTube", channel + "/streams"],
+      s.details === "gdjb" && ["Live player", s.player], s.details === "rss" && feed]);
+    const accounts = new Set(recordings.filter(r => r.provider === "mixcloud").map(r => new URL(r.target).pathname.split("/")[1]));
+    row(groups[1], show, [has("youtube") && video, (has("podcast") || has("podcastPage")) && feed,
+      has("soundcloud") && ["SoundCloud","https://soundcloud.com/alyandfila"],
+      has("archiveAudio") && ["Audio archive","https://cdn.trancearoundtheworld.co.uk/podcasts/tatw/feed.xml"],
+      ...Array.from(accounts, account => [accounts.size === 1 ? "Mixcloud" :
+        account === "rogershah" ? "Mixcloud (Roger Shah)" : "Mixcloud (show)", "https://www.mixcloud.com/" + account + "/"])]);
+    for (const [host, service] of [["cuenation.com","CueNation"], ["www.mixesdb.com","MixesDB"]]) {
+      if (citations.has(host)) archives.set(service, "https://" + host + "/");
+    }
+    row(groups[2], show, [s.primary === "article" && ["Episodes", s.index],
+      s.primary === "rss" && feed,
+      (s.primary === "youtube" || entries.some(e => e.tracklist.some(t => t.ytStartSeconds != null))) && video,
+      citations.has("miroppb.com") && ["MiroPPB", "https://miroppb.com/ASOT/"],
+      citations.has("www.freezenet.ca") && ["Freezenet", "https://www.freezenet.ca/wiki/index.php?title=" +
+        (id === "tatw" ? "Trance_Around_The_World" : "Future_Sound_of_Egypt")],
+      citations.has("watchthedj.com") && ["Watch the DJ", "https://watchthedj.com/"],
+      citations.has("tranceattack.net") && ["Trance Attack", "https://tranceattack.net/"]]);
+  }
+  row(groups[2], null, [...archives]);
+}
+
 function showLinks(archive) {
+  footerSources(archive);
   for (const link of document.querySelectorAll(".footer-links a[data-show]")) {
     link.hidden = !link.dataset.show.split(" ").some(id => state.shows[id]);
-  }
-  const sources = archive.flatMap(citations);
-  for (const link of document.querySelectorAll("#archive-sources a:not([data-show])")) {
-    link.hidden = !sources.some(url => url.startsWith(link.href));
   }
   for (const group of document.querySelectorAll(".footer-links nav")) {
     group.hidden = !group.querySelector("a:not([hidden])");

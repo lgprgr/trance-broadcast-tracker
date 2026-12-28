@@ -8,7 +8,7 @@ Use this as the current reference. The review workbook captures the design discu
 | --- | --- | --- |
 | Before airtime | Update episode data prepares two regular slots per active show, recovers missing recent dates and looks for official announcements. | `data/episodes_<id>.json` from the first day. |
 | Until 30 days after the end or release | The same update revisits every eligible slot, including slots that already have lists. It accepts sound official updates, skips protected values and reports conflicts. | Same record and ID. `data/monitoring.json` records the run and open issues. |
-| From exactly 30 days, and for closed archives | Check replay links rotates through stored recordings and parts. It checks availability and refreshes temporary YouTube data. | `data/replay_checks.json` and expiring display files. Historical episode files stay unchanged. |
+| From exactly 30 days, and for closed archives | Check replay links rotates through stored recordings and parts. It checks availability and refreshes only open YouTube metadata. | `data/replay_checks.json` and expiring display files. Historical episode files stay unchanged. |
 
 Both collection steps run in order at 00:00 and 12:00 UTC or on an owner dispatch. Pages publishes once after them. A failed checker leaves the last saved link results usable. A manual or AI-assisted [backfill](../MAINTENANCE.md#backfill-or-correct-data) is a separate, owner-triggered edit.
 
@@ -66,7 +66,7 @@ Every show file is an array. The file supplies the show ID. The browser and scri
 | `artist`, `title` | Publisher credit, including version or remix. Keep genuine unknowns as `ID`. Used for rankings and search. |
 | `feature` | Optional award or recurring feature on this play. |
 | `sectionStart`, `sectionEnd` | Name on first track and `true` on last track, inclusive. A one-track section has both. |
-| `ytStartSeconds` | Explicit seconds from the matching video. Zero is valid. Automatic only, excluded from verification. |
+| `ytStartSeconds` | Explicit seconds from the matching video. Zero is valid. Automatic only, excluded from verification. Saved times stay unchanged when the [YouTube check](../MAINTENANCE.md#youtube-video-refresh) switches to availability only. |
 | `verified`, `resolutions[]` | Same format as on episodes, scoped to this play. A resolution has `fields`, `original`, `sources` and `checkedAt`. |
 
 ## What listeners and the owner see

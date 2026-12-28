@@ -104,7 +104,9 @@ test("only confirmed YouTube metadata allows a status-only request, with no arch
       ...(!minimal && {snippet:{channelId:sources.asot.channel,description:"00:01 A - Song\n01:00 B - Second",
         title:"ASOT " + Number(id.slice(3)),publishedAt:"2001-06-01T10:00:00Z"},contentDetails:{duration:"PT2H"}}) }))});
   };
-  const {data,display} = await run(entries,fetchImpl);
+  const {data,display} = await run(entries,fetchImpl,blank(),{
+    display:[{id:video(1).target, title:"Old", expires:+now+day}]
+  });
   assert.deepEqual(calls.find(c => c.minimal).ids,[video(1).target]);
   assert.equal(calls.find(c => !c.minimal).ids.length,3);
   assert.deepEqual(data.retry,{});
@@ -171,4 +173,15 @@ test("the historical YouTube budget covers the launch inventory within the refre
   assert.equal(seen.size, entries.length);
   assert.ok(sizes.every(size=>size>0 && size<=50));
   assert.deepEqual(previous.retry,{});
+});
+
+test("title approval retires only the corresponding stale title finding", () => {
+  const entry = old(video(1));
+  const issue = {code:"video-refresh", reason:"title", ref:digest(video(1).target)};
+  assert.ok(!completedCheck(issue, entry, blank()));
+  entry.verified = { episode:null };
+  assert.ok(completedCheck(issue, entry, blank()));
+  assert.ok(!completedCheck({...issue, ref:digest(video(2).target)}, entry, blank()));
+  for (const reason of ["visibility","identity","missing","unavailable"])
+    assert.ok(!completedCheck({...issue, reason}, entry, blank()));
 });

@@ -178,7 +178,8 @@ export async function collect(snapshot, client, report, now, config = settings) 
       const { id } = show;
       const links = sources[id].index ? await articles(client, id, report) : null;
       for (const e of entries) {
-        if (windows(e, now, config).open) {
+        const needsTitle = sources[id].primary === "article" && !detailLocked(e, "title");
+        if (windows(e, now, config).open && (needsTitle || !verified(e, "tracklist"))) {
           const list = await primary(client, e, matches.get(e) ?? [], links, report);
           if (list) saveTracklist(e, list, report);
         }

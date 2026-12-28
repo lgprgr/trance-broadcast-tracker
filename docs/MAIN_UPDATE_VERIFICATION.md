@@ -48,7 +48,9 @@ Start with the latest saved writer run and the open `video-refresh` findings. Co
 | `length`, `publication` or `layout` | Check the supplied duration, publication time and response shape. Keep source failures separate from per-video rejections. |
 | A short or long recording | Check the edition and runtime. A range warning can coexist with a passing refresh. Accept only the exact evidenced deviation through [review](../MAINTENANCE.md#verify-or-undo-a-warning). |
 
-The refresh reads [publisher chapter lines](https://support.google.com/youtube/answer/9884579?hl=en) in the video description. Keep descriptions out of logs, Git and display files. An absent list or an unmatched track leaves that offset alone. Neither requires a review decision. An offset outside a shortened video is dropped.
+For a released recording with approved title and replay, test [availability only](../MAINTENANCE.md#youtube-video-refresh) inside and outside the collection window. A title approval retires a stale title warning for the matching replay ID. It cannot clear a playback failure. Verify that no old temporary display replaces the approved data.
+
+The full refresh reads [publisher chapter lines](https://support.google.com/youtube/answer/9884579?hl=en) in the video description. Keep descriptions out of logs, Git and display files. An absent list or an unmatched track leaves that offset alone. Neither requires a review decision. An offset outside a shortened video is dropped.
 
 After a parser correction, test normal and unsafe inputs. The main writer retries within the [collection window](../schedule.js). The archive checker takes over saved replay IDs at the same boundary. Independently verify permanent metadata in an [owner-triggered review](../MAINTENANCE.md#youtube-video-refresh). Confirm a later successful checkpoint and closure of the matching issue. Never edit the checkpoint, suppress a maintenance failure or grant a blanket archive approval to clear the queue. Test with sanitized fixtures and keep temporary titles out of Git and logs.
 

@@ -106,14 +106,46 @@ JS
 
 ### ASOT review through December 24, 2026
 
-The review from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 covered 1,325 broadcasts including the 15 separately dated continuations. On 2026-12-28 the owner accepted the episode details and complete tracklists of all 1,321 broadcasts from the pilot through ASOT 1305, including every continuation. Resume routine review at 1306. Earlier uncertainties, including the part of Moogwai’s “The Labyrinth” at pilot position 12 and versions at episode 1 positions 9 and 12, were accepted as saved.
+The review from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 covered 1,325 broadcasts including the 15 separately dated continuations. On 2026-12-28 the owner accepted the episode details and complete tracklists of all 1,325 released broadcasts through ASOT 1309, including the pilot and every continuation. Resume routine review with the next release. Earlier uncertainties, including the part of Moogwai’s “The Labyrinth” at pilot position 12 and versions at episode 1 positions 9 and 12, were accepted as saved.
 
-Check the ASOT article and corresponding official recording first. Compare the dated sources in each entry, including CueNation and MiroPPB, for omitted sets, later identifications and guest boundaries. Keep the radio running order. Leave chapter updates to the YouTube refresh.
+Check the ASOT article and corresponding official recording first. Compare the dated sources in each entry, including CueNation and MiroPPB, for omitted sets, later identifications and guest boundaries. Keep the radio running order. Leave existing chapter times alone on reviewed recordings.
 
 - [550](https://www.astateoftrance.com/episode-550/) includes studio takeovers. The London event sets alone do not cover the saved radio sequence. The [secondary listing](https://miroppb.com/ASOT/550) remains in sources. The owner accepted the saved replay information.
 - [1205](https://www.astateoftrance.com/listen-now-asot-1205/) is the 2024 Year Mix. The publisher labelled its [Mixcloud upload](https://www.mixcloud.com/ArminvanBuuren/a-state-of-trance-episode-1206-year-mix-2024-armin-van-buuren/) 1206. Keep the separate regular upload with 1206.
 - [1240](https://www.astateoftrance.com/listen-now-a-state-of-joris-voorn/) continues into Joris Voorn’s set. For [1262](https://www.astateoftrance.com/listen-now-asot-1262/), CueNation and the [video chapters](https://www.youtube.com/watch?v=LrLdMMrDjQU) place “Needed U” before “Diskotek” and list “Plural” once. The published extra “5 Steve Allen” row is a duplicate.
-- 1309 uses the [CueNation countdown](https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1309.cue) and [dated archive](https://miroppb.com/ASOT/1309) while the official article is missing. Keep the closing Christmas track. Only one listing includes three personal top fives, so their status as separate plays remains open. Preserve the managed slot and compare any later official list before replacing the assisted order.
+- 1309 uses the [CueNation countdown](https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1309.cue) and [dated archive](https://miroppb.com/ASOT/1309) while the official article is missing. Keep the closing Christmas track. Only one listing includes three personal top fives. The owner accepted the saved order. Revisit those plays only if new evidence warrants an assisted correction.
+
+### ASOT source counts
+
+Snapshot through ASOT 1309 on 2026-12-28. The [archive](data/episodes_asot.json) contains 1,325 released broadcasts and 38,695 track entries. Sources overlap. Count each episode, track position or URL once per domain. “Episodes” combines list and track citations. “Lists” counts episodes with that domain in `tracklistSource[]`. “Tracks” counts positions with that domain in `tracklist[].resolutions[].sources[]`. There are no additional episode resolution URLs here. A citation does not identify which source supplied each artist, date or title.
+
+| Citation domain | Episodes | Lists | Tracks | Unique URLs |
+| --- | ---: | ---: | ---: | ---: |
+| astateoftrance.com | 1313 | 1313 | 46 | 1314 |
+| miroppb.com | 1274 | 1221 | 109 | 1273 |
+| cuenation.com | 373 | 317 | 114 | 375 |
+| mixesdb.com | 27 | 24 | 4 | 27 |
+| music.apple.com | 18 | 9 | 11 | 18 |
+| youtube.com | 17 | 2 | 32 | 17 |
+| open.spotify.com | 13 | 0 | 20 | 13 |
+| beatport.com | 4 | 3 | 1 | 4 |
+| armadamusic.com | 2 | 1 | 1 | 1 |
+| trancehq.live | 2 | 2 | 0 | 3 |
+| technomood.org | 1 | 0 | 1 | 1 |
+| arminvanbuuren.com | 1 | 0 | 1 | 1 |
+| tracklist.us | 1 | 1 | 0 | 1 |
+| chartsurfer.de | 1 | 1 | 0 | 1 |
+| mvc.be | 1 | 1 | 0 | 1 |
+| dancerecordstore.com | 1 | 1 | 0 | 1 |
+| monsterrobot.party | 1 | 1 | 0 | 1 |
+| edmidentity.com | 1 | 1 | 0 | 1 |
+| arminvanbuuren.bandcamp.com | 1 | 1 | 0 | 1 |
+
+Count playback separately from citations. In `replays[]`, Mixcloud has 1,538 targets across 1,312 episodes, including individual parts. YouTube has 561 video IDs across 561 episodes. Four `streams[]` entries reuse their episode’s YouTube replay ID. Of all episodes, 549 have both providers and only 550 has no saved replay. There are 11,192 non-null `tracklist[].ytStartSeconds` values across 372 episodes.
+
+### Recording length decisions
+
+A special edition and a complete recording are separate decisions. ASOT 1170 was already special. Its long recording was accepted. The official [FSOE 706](https://soundcloud.com/alyandfila/future-sound-of-egypt-706-with-aly-fila-live-from-trancemission-summer-magic-moscow), [718](https://soundcloud.com/alyandfila/future-sound-of-egypt-718-with-aly-fila-flashback-to-transmission-prague-2017) and [721](https://soundcloud.com/alyandfila/future-sound-of-egypt-721-with-aly-fila-live-from-transmission-prague) sets match the short YouTube runtimes within ten seconds. [FSOE 800](https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-800-with-aly-fila-paul-denton-ciaran-mcauley-takeover) is a takeover by two DJs. Its [saved video](https://www.youtube.com/watch?v=PXSOM2wv5aU) covers Paul Denton only. Keep that short recording warning open.
 
 ## Validate an archive edit
 
@@ -164,6 +196,14 @@ These are historical sources and exceptions. They do not authorize scheduled fal
 2. **Temporary metadata.** [Current checks](scripts/video-refresh.mjs) reuse discovery responses and start with 50 additional IDs. [Archive checks](scripts/check-replays.mjs) rotate historical replay IDs in batches of at most 50 with a starting budget of 100. Aim for 21 days and expire temporary values at 28 days. An access failure or an absent display file cannot grant verification. Investigate retries and overdue counts before 30 days.
 3. **Independent evidence.** In an owner-triggered historical review, find a dated official episode page, publisher feed or credible independent archive for the same edition. A mirror of the API response is insufficient. Cross-check the full title, exact target and any saved duration against the recording. A programme’s scheduled two hours cannot establish the video’s length. Record an independently established fact in its permanent field and cite the evidence. Approve `title` and the `youtube` provider separately. If the source only proves a title, leave the replay scope open. A current link check alone proves neither. Keep disputed values open and preserve existing corrections.
 
-When both title and replay are explicitly covered, the historical checker requests status and regional availability without the title, description or length. A verified `episode` covers both. A resolution by itself never triggers the reduced request. Recheck identity whenever the target changes. Never approve or derive chapter times. Where full metadata is still refreshed, only explicit, uniquely matched YouTube chapters can update recent offsets or the temporary historic display. A replacement video cannot inherit another video’s offsets.
+Both checkers use the same rules for released episodes.
+
+| Approval in `verified` | What the YouTube refresh does |
+| --- | --- |
+| `episode`, or `title` plus either `youtube` or `replays` | Look up the saved YouTube `replays[].target` only. Request `id`, `status.privacyStatus`, `status.uploadStatus` and `contentDetails.regionRestriction`. Skip title, length, times, description, chapters and separate past streams. Discard any old temporary display for that ID. |
+| Only some details approved | The full lookup can still supply the open fields. Omit protected title and duration from display updates. A resolution alone protects the correction but does not authorize the reduced request. |
+| Open | Match the saved YouTube replay or recent stream ID and publisher channel. Read the title for identity, edition and number, publication and live state, announced and actual times, duration, access and description. Title and duration are temporary. Explicit matching chapter lines can update recent `tracklist[].ytStartSeconds` or temporary historical offsets. |
+
+Refresh never rewrites the episode date, title or track credits. Discovery separately searches for upcoming or open episodes. It excludes reviewed released IDs from detail requests unless YouTube itself must supply an open tracklist. If a target changes, recheck identity. Never approve, infer or transfer chapter times between recordings.
 
 The current writer stores digests and first-seen, attempted and successful times under `monitoring.videoChecks`. The archive job records each attempt and any outstanding retry separately. The two display files are bound to the producing run and attempt by digest. They travel as two-day Actions artifacts. Staging drops expired rows, rechecks protected fields and binds historical offsets to the same position and credit before publishing a single temporary display file. The browser falls back to saved independent data. A stalled deployment, expired artifact or provider outage can prevent refresh. Check [retention cautions and diagnostics](docs/MAIN_UPDATE_VERIFICATION.md#youtube-data-and-retention). Never commit temporary API titles, descriptions, runtimes or display files.

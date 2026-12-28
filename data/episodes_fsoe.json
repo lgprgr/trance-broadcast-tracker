@@ -56372,8 +56372,8 @@
     "date": "2023-04-05",
     "originalDate": null,
     "number": 800,
-    "title": "FSOE 800 · Incl. Paul Dento & Ciaran McAuley Guest.",
-    "special": null,
+    "title": "FSOE 800 · Paul Denton & Ciaran McAuley Takeover",
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
@@ -56707,8 +56707,26 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "title": "2026-12-28",
+      "special": "2026-12-28"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "special",
+          "title"
+        ],
+        "original": {
+          "special": null,
+          "title": "FSOE 800 · Incl. Paul Dento & Ciaran McAuley Guest."
+        },
+        "sources": [
+          "https://futuresoundofegypt.com/blogs/blog/future-sound-of-egypt-800-with-aly-fila-paul-denton-ciaran-mcauley-takeover"
+        ],
+        "checkedAt": "2026-12-28T19:50:08.317Z"
+      }
+    ]
   },
   {
     "id": "fsoe-2023-03-29",
@@ -79120,7 +79138,7 @@
     "originalDate": null,
     "number": 721,
     "title": "FSOE 721 · Live From Transmission, Prague",
-    "special": null,
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
@@ -79301,8 +79319,25 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "youtube-short:6e590db68f9110b68fa62be9": "2026-12-28",
+      "special": "2026-12-28"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "special"
+        ],
+        "original": {
+          "special": null
+        },
+        "sources": [
+          "https://www.youtube.com/watch?v=BvRvVYzoIT0",
+          "https://soundcloud.com/alyandfila/future-sound-of-egypt-721-with-aly-fila-live-from-transmission-prague"
+        ],
+        "checkedAt": "2026-12-28T19:50:08.317Z"
+      }
+    ]
   },
   {
     "id": "fsoe-2021-09-22",
@@ -79880,7 +79915,7 @@
     "originalDate": null,
     "number": 718,
     "title": "FSOE 718 · Flashback To Transmission Prague 2017",
-    "special": null,
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
@@ -80081,8 +80116,25 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "youtube-short:e2830a033e51a71a8433f1c7": "2026-12-28",
+      "special": "2026-12-28"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "special"
+        ],
+        "original": {
+          "special": null
+        },
+        "sources": [
+          "https://www.youtube.com/watch?v=Y0Ecq5IzChc",
+          "https://soundcloud.com/alyandfila/future-sound-of-egypt-718-with-aly-fila-flashback-to-transmission-prague-2017"
+        ],
+        "checkedAt": "2026-12-28T19:50:08.317Z"
+      }
+    ]
   },
   {
     "id": "fsoe-2021-09-01",
@@ -83188,7 +83240,7 @@
     "originalDate": null,
     "number": 706,
     "title": "FSOE 706 · Live Summer Magic - Moscow",
-    "special": null,
+    "special": true,
     "extra": false,
     "status": "RELEASED",
     "expectedStart": null,
@@ -83410,8 +83462,25 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "youtube-short:6996d80eae4df6095b03998a": "2026-12-28",
+      "special": "2026-12-28"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "special"
+        ],
+        "original": {
+          "special": null
+        },
+        "sources": [
+          "https://www.youtube.com/watch?v=EXK3pOPFPd8",
+          "https://soundcloud.com/alyandfila/future-sound-of-egypt-706-with-aly-fila-live-from-trancemission-summer-magic-moscow"
+        ],
+        "checkedAt": "2026-12-28T19:50:08.317Z"
+      }
+    ]
   },
   {
     "id": "fsoe-2021-06-09",

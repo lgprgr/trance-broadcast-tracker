@@ -9,6 +9,7 @@ import { Monitor, validateReport } from "./monitor.mjs";
 import { refreshVideos } from "./video-refresh.mjs";
 import { readDisplay, displayFile, displayDigest } from "./video-display.mjs";
 import { requests } from "./request.mjs";
+import { youtube } from "./providers.mjs";
 import { collect } from "./main-update.mjs";
 
 const start = new Date("2026-12-20T17:17:00Z");
@@ -343,7 +344,7 @@ test("a disappeared video loses its temporary overlay while all saved details an
 test("a routine recheck updates explicit replay offsets without edits to reviewed credits", async () => {
   const { snapshot, run } = fixture(1);
   const entry = snapshot.episodes[0];
-  entry.verified = { episode:null, tracklist:null };
+  entry.verified = { tracklist:null };
   entry.streams = [{provider:"youtube",target:video(2)}];
   entry.tracklist.push({ artist: "DJ", title: "Again" }, { artist: "DJ", title: "Again" },
     { artist: "B", title: "Outro", ytStartSeconds: 360 });
@@ -369,4 +370,28 @@ test("a routine recheck updates explicit replay offsets without edits to reviewe
   assert.deepEqual(entry, original);
   await run(at(2));
   assert.deepEqual(entry, original);
+});
+
+test("reviewed releases bypass discovery details and refresh only saved replay availability", async () => {
+  const entry = { ...episode(1), id:"abgt-2026-12-18", date:"2026-12-18", status:"RELEASED",
+    verified:{ episode:null, tracklist:null }, streams:[{provider:"youtube",target:video(2)}] };
+  const original = structuredClone(entry);
+  for (const privacy of ["public", "private", null, "unlisted"]) {
+    const calls = [], observed = new Map(), report = new Monitor({}, start, settings, {});
+    report.display = new Map([[video(1), { id:video(1), title:"Old", expires:+at(1) }]]);
+    const client = requests(async url => {
+      const u = new URL(url);
+      if (u.pathname.endsWith("/search")) return Response.json({items:[1,2].map(n => ({
+        id:{videoId:video(n)}, snippet:raw(video(n)).snippet }))});
+      calls.push([u.searchParams.get("id"), u.searchParams.get("fields")]);
+      return Response.json({items:privacy ? [{id:video(1),status:{privacyStatus:privacy,uploadStatus:"processed"}}] : []});
+    }, "fixture", async () => {});
+    await youtube(client,[{show:{id:"abgt"},entries:[entry]}],report,start,settings,observed);
+    assert.equal(observed.size,0);
+    await refreshVideos({ episodes:[entry] },client,report,observed);
+    assert.deepEqual(calls,[[video(1),"items(id,contentDetails(regionRestriction),status(privacyStatus,uploadStatus))"]]);
+    assert.equal(report.run.refresh.verified, Number(["public","unlisted"].includes(privacy)));
+    assert.deepEqual(report.videoDisplay,[]);
+    assert.deepEqual(entry,original);
+  }
 });

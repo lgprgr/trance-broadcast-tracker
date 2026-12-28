@@ -2,9 +2,9 @@ import { replay, stream } from "../shows.js";
 import { day, sources, windows } from "./config.mjs";
 import { digest, numberOf, parseNotes } from "./parsers.mjs";
 import { checkRange } from "./ranges.mjs";
-import { detailLocked } from "./review.mjs";
+import { detailLocked, availabilityOnly, titleVerified, replayVerified } from "./review.mjs";
 import { classify, excerpt, key } from "./occurrences.mjs";
-import { readVideos, videoItem, videoLimit } from "./providers.mjs";
+import { readVideos, videoItem, videoLimit, videoAvailability } from "./providers.mjs";
 import { displayDigest } from "./video-display.mjs";
 
 // One checkpoint per recording, independent of array order, schedule slots,
@@ -14,11 +14,12 @@ function knownVideos(snapshot, previous, now, config) {
   const jobs = new Map();
   for (const entry of snapshot.episodes) {
     if (!sources[entry.show]?.channel || !windows(entry, now, config).active) continue;
-    for (const id of [replay(entry)?.target, stream(entry)]) {
+    const minimal = entry.status === "RELEASED" && availabilityOnly(entry);
+    for (const id of [replay(entry)?.target, minimal ? null : stream(entry)]) {
       if (!id || jobs.has(id)) continue;
       const ref = digest(id);
       const [, since, attempted, verified] = saved.get(ref) ?? [ref, +now, 0, 0];
-      jobs.set(id, { id, entry, ref, since, attempted, verified });
+      jobs.set(id, { id, entry, minimal, ref, since, attempted, verified });
     }
   }
   return [...jobs.values()];
@@ -87,6 +88,11 @@ export function refreshChapters(entry, item) {
 function verify(job, raw, now) {
   const { entry, id } = job;
   if (!raw) return { reason: "missing" };
+  if (job.minimal) {
+    const state = videoAvailability(raw);
+    if (state === "available") return { available: true };
+    return { reason: state === "unavailable" ? "visibility" : "unavailable" };
+  }
   if (raw.id !== id || raw.snippet?.channelId !== sources[entry.show].channel) return { reason: "identity" };
   let item;
   try {
@@ -96,11 +102,11 @@ function verify(job, raw, now) {
     return { reason: "layout" };
   }
   if (raw.status?.privacyStatus !== "public") return { reason: "visibility" };
-  if (typeof raw.snippet.title !== "string" || item?.title === "(title withheld)") return { reason: "title" };
+  if (!titleVerified(entry) && (typeof raw.snippet.title !== "string" || item?.title === "(title withheld)")) return { reason: "title" };
   if (!item) return { reason: "length" };
   if (!item.published) return { reason: "publication" };
   const number = numberOf(entry.show, item.title);
-  if (excerpt.test(item.title) || number && entry.number && number !== entry.number) return { reason: "conflict" };
+  if (!titleVerified(entry) && (excerpt.test(item.title) || number && entry.number && number !== entry.number)) return { reason: "conflict" };
   if (replay(entry)?.target === id) {
     if (!item.playable) return { reason: "unavailable" };
     refreshChapters(entry, item);
@@ -119,16 +125,18 @@ export async function refreshVideos(snapshot, client, report, observed) {
   const queue = plan(jobs, observed, now, config);
   const summary = report.run.refresh = { total: jobs.length, reused: jobs.filter(j => observed.get(j.id) !== undefined).length,
     batches: 0, requested: 0, verified: 0, rejected: 0, remaining: 0, overdue: 0, expired: 0, oldestDays: 0 };
-  for (let i = 0; i < queue.length; i += videoLimit) {
-    const batch = queue.slice(i, i + videoLimit).map(j => j.id);
-    const result = await report.check("workflow", "youtube-refresh", null, async info => {
-      const rows = await readVideos(client, batch, info, observed, true);
-      info.accepted = rows.length;
-      return rows;
-    });
-    summary.batches++;
-    summary.requested += batch.length;
-    if (!result) break;
+  for (const [minimal, jobs] of Map.groupBy(queue, job => job.minimal)) {
+    for (let i = 0; i < jobs.length; i += videoLimit) {
+      const batch = jobs.slice(i, i + videoLimit).map(j => j.id);
+      const result = await report.check("workflow", "youtube-refresh", null, async info => {
+        const rows = await readVideos(client, batch, info, observed, true, minimal);
+        info.accepted = rows.length;
+        return rows;
+      });
+      summary.batches++;
+      summary.requested += batch.length;
+      if (!result) break;
+    }
   }
   const active = new Set();
   for (const job of jobs) {
@@ -136,18 +144,20 @@ export async function refreshVideos(snapshot, client, report, observed) {
     const issue = ["video-refresh", entry.show, "youtube-refresh", key(entry), ref].join("/");
     active.add(issue);
     const raw = observed.get(id);
-    let display = report.display?.get(id);
+    let display = job.minimal ? null : report.display?.get(id);
     if (raw !== undefined) {
-      const { item, reason } = verify(job, raw, now);
+      const { item, reason, available } = verify(job, raw, now);
       job.attempted = +now;
-      if (item) {
+      if (available || item) {
         job.verified = +now;
         summary.verified++;
-        const { edition } = classify(entry.show, item) ?? {};
-        if (item.playable) checkRange(report, entry, "youtube", item.durationSeconds, ref, edition);
-        display = { id, title: item.title,
-          ...(item.playable && { durationSeconds: item.durationSeconds }),
-          expires: +now + config.refreshExpiryDays * day };
+        if (item) {
+          const { edition } = classify(entry.show, item) ?? {};
+          if (item.playable && !replayVerified(entry)) checkRange(report, entry, "youtube", item.durationSeconds, ref, edition);
+          display = { id, title: item.title,
+            ...(item.playable && { durationSeconds: item.durationSeconds }),
+            expires: +now + config.refreshExpiryDays * day };
+        }
         report.resolve(issue);
       } else {
         if (["missing", "unavailable", "visibility", "identity", "conflict"].includes(reason)) display = null;

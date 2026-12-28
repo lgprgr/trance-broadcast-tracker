@@ -12,6 +12,9 @@ export const detail = (item, field) => providers.includes(field)
 
 // null is an explicit legacy approval with an unknown date. Absence means open.
 export const verified = (item, field) => Object.hasOwn(item.verified ?? {}, field);
+export const titleVerified = entry => verified(entry, "episode") || verified(entry, "title");
+export const replayVerified = entry => verified(entry, "episode") || verified(entry, "replays") || verified(entry, "youtube");
+export const availabilityOnly = entry => titleVerified(entry) && replayVerified(entry);
 export const assisted = (item, field) => item.resolutions?.some(r => r.fields.includes(field)) ?? false;
 export const locked = (item, field) => verified(item, field) || assisted(item, field);
 export const detailLocked = (entry, field) => locked(entry, "episode") || locked(entry, field) ||

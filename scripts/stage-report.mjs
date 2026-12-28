@@ -7,7 +7,7 @@ import { settings } from "./config.mjs";
 import { replay, stream, listed } from "../shows.js";
 import { readChecks, replayReport, linkKey, completedCheck } from "./check-replays.mjs";
 import { digest } from "./parsers.mjs";
-import { detailLocked } from "./review.mjs";
+import { detailLocked, availabilityOnly } from "./review.mjs";
 import { applyVerification, minutesFor, trackRange } from "./ranges.mjs";
 import { key } from "./occurrences.mjs";
 import { readDisplay, displayDigest, displayFile } from "./video-display.mjs";
@@ -43,7 +43,7 @@ for (const entry of archive) if (stream(entry)) byId.set(stream(entry), entry);
 const current = readDisplay("data", report.videoDigest, asOf) ?? [];
 for (const row of [...old, ...current]) {
   const entry = byId.get(row.id);
-  if (!entry || disabled.has(row.id)) continue;
+  if (!entry || disabled.has(row.id) || availabilityOnly(entry)) continue;
   if (detailLocked(entry, "title")) delete row.title;
   if (detailLocked(entry, "youtube")) delete row.durationSeconds;
   if (row.chapters) {

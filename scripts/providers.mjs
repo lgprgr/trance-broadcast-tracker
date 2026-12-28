@@ -5,7 +5,7 @@ import { parseFeed, parseNotes, rssTracks, articleLinks, articleTracks,
   digest } from "./parsers.mjs";
 import { SourceError } from "./request.mjs";
 import { asotUrl, cleanHtml } from "./credits.mjs";
-import { detailLocked, locked } from "./review.mjs";
+import { detailLocked, locked, availabilityOnly } from "./review.mjs";
 import { checkRange } from "./ranges.mjs";
 import { classify } from "./occurrences.mjs";
 import { publicTitle } from "./monitor.mjs";
@@ -68,6 +68,17 @@ export function videoItem(id, raw, now) {
 // A missing ID in a complete response is different from a failed request.
 // The maintenance pass reads explicit chapter lines without running a search.
 export const videoLimit = 50;
+
+// Both the recent and historical jobs can validate availability without a snippet.
+export function videoAvailability(raw) {
+  if (!raw || raw.status?.privacyStatus === "private" ||
+      ["deleted", "rejected"].includes(raw.status?.uploadStatus)) return "unavailable";
+  const restriction = raw.contentDetails?.regionRestriction;
+  if (raw.status?.uploadStatus !== "processed" || !["public","unlisted"].includes(raw.status?.privacyStatus) ||
+      restriction?.allowed?.length || restriction?.blocked?.includes("US")) return "access";
+  return "available";
+}
+
 export async function readVideos(client, batch, info, observed, maintenance = false, minimal = false) {
   if (!batch.length || batch.length > videoLimit) throw new SourceError("layout");
   const videos = await api(client, "videos", {
@@ -98,12 +109,15 @@ export async function youtube(client, shows, report, now, config, observed = new
     const { id } = show, source = sources[id];
     if (!source.channel) continue;
     listings.set(id, []);
-    const expired = new Set();
+    const excluded = new Set();
     for (const entry of archive) {
       if (entry.show !== id) continue;
-      if (!windows(entry, now, config).active) {
-        expired.add(stream(entry));
-        expired.add(savedReplay(entry)?.target);
+      // YouTube can still be the publisher of a separately open tracklist.
+      const needsList = source.primary === "youtube" && !locked(entry, "tracklist");
+      if (!windows(entry, now, config).active || entry.status === "RELEASED" && availabilityOnly(entry) && !needsList) {
+        // Discovery must not put a reviewed video back into the metadata batch.
+        excluded.add(stream(entry));
+        excluded.add(savedReplay(entry)?.target);
         continue;
       }
       add(id, stream(entry));
@@ -116,7 +130,7 @@ export async function youtube(client, shows, report, now, config, observed = new
         let accepted = 0;
         for (const item of items) {
           if (!item.id?.videoId || item.snippet?.channelId !== source.channel) throw new SourceError("identity");
-          if (expired.has(item.id.videoId) || !classify(id, { title: item.snippet.title, provider: "youtube" })) continue;
+          if (excluded.has(item.id.videoId) || !classify(id, { title: item.snippet.title, provider: "youtube" })) continue;
           add(id, item.id.videoId);
           accepted++;
         }
