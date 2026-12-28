@@ -110,8 +110,12 @@ async function page(item, fetchImpl) {
       if (!data.key || !(data.audio_length > 0)) return "response";
       return decodeURI(data.key).toLowerCase() === decodeURI(new URL(target).pathname).toLowerCase() ? "available" : "mismatch";
     }
-    return data.provider_name === "SoundCloud" && data.type === "rich" &&
-      /w\.soundcloud\.com\/player/.test(data.html) && /\/tracks\/\d+/.test(decodeURIComponent(data.html)) ? "available" : "response";
+    // Only the player's URL parameter is encoded. The iframe can have width="100%".
+    const src = data.html?.match(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1];
+    if (data.provider_name !== "SoundCloud" || data.type !== "rich" || !src) return "response";
+    const player = new URL(src.replaceAll("&amp;", "&"));
+    return player.origin === "https://w.soundcloud.com" && /^\/player\/?$/.test(player.pathname) &&
+      /^https:\/\/api\.soundcloud\.com\/tracks\/\d+$/.test(player.searchParams.get("url")) ? "available" : "response";
   } finally { await response.body?.cancel(); }
 }
 

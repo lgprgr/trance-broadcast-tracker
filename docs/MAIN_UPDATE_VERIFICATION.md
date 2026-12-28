@@ -56,7 +56,7 @@ After a parser correction, test normal and unsafe inputs. The main writer retrie
 
 Test a single saved target using its documented or public metadata endpoint. Keep response bodies outside the project. [Checker tests](../scripts/check-replays.test.mjs) cover paging, retry, expiry, per-part failures and recovery. See [budgets](../MAIN_UPDATE_WORKFLOW.md#replay-checks).
 
-- Compare the Mixcloud item key and positive length. Check that a SoundCloud oEmbed response identifies a track player. A valid player response cannot prove full playback in every region.
+- Compare the Mixcloud item key and positive length. For SoundCloud, read the track URL from the oEmbed player’s query string. Decoding the entire iframe fails on percentage widths. Test a track and a playlist. A valid player response cannot prove full playback in every region.
 - Compare Podbean episode pages by canonical URL and player marker. Use HEAD for direct audio. An inaccessible host or missing audio headers is inconclusive.
 - For YouTube use [videos.list](https://developers.google.com/youtube/v3/docs/videos/list) on saved IDs. An invalid or incomplete response shape must never disable a batch. Keep API key access in the two collection jobs. Confirm ID-only versus full metadata handling with sanitized fixtures.
 - Compare a failed link with the stored provider, part and target before proposing an assisted correction. A temporary outage leaves the previous state. Confirm later recovery against the same target. Do not grant permanent approval to clear a retry.

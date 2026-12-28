@@ -76,12 +76,15 @@ test("provider checks use the public player, canonical podcast page and audio he
     seen.push([url, method]);
     if (url === page.target) return new Response('<link rel="canonical" href="' + url + '"><meta name="twitter:player">');
     if (url.includes("oembed")) return Response.json({provider_name:"SoundCloud",type:"rich",
-      html:"https://w.soundcloud.com/player?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F123"});
+      html:'<iframe width="100%" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F123&amp;auto_play=false"></iframe>'});
     return new Response(null,{headers:{"Content-Type":"audio/mpeg"}});
   });
   assert.equal(seen.filter(([,method]) => method === "HEAD").length, 2);
   assert.ok(seen.some(([url]) => url.includes(encodeURIComponent(sc.target))));
   for (const r of rows[0].replays) assert.equal(data.checks[linkKey(r)].state,"available");
+  const invalid = await run([old(sc)], () => Response.json({provider_name:"SoundCloud",type:"rich",
+    html:'<iframe src="https://w.soundcloud.com/player/?url=https://api.soundcloud.com/playlists/123"></iframe>'}));
+  assert.equal(invalid.data.retry[linkKey(sc)], "response");
   const mismatch = await run([old(page)], () => new Response('<link rel="canonical" href="https://gdjb.podbean.com/e/wrong/"><meta name="twitter:player">'));
   assert.equal(mismatch.data.checks[linkKey(page)].state,"mismatch");
 });
