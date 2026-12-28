@@ -22,6 +22,12 @@
         "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_843.mp3?dest-id=13439",
         "part": null,
         "durationSeconds": 3480
+      },
+      {
+        "provider": "youtube",
+        "target": "JYh22sLU4q0",
+        "part": null,
+        "durationSeconds": null
       }
     ],
     "tracklistSource": [
