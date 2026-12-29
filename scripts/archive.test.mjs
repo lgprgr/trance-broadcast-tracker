@@ -580,34 +580,34 @@ test("year navigation follows enabled shows and respects archive limits and gaps
 
 test("historical GDJB retains unique sources and annual play counts in both remix modes", () => {
   const history = episodes.filter(e => e.show === "gdjb" && e.date < "2025");
-  const sources = history.flatMap(e => links(e));
+  const sources = history.flatMap(e => e.tracklistSource);
   assert.equal(new Set(sources).size, sources.length);
   assert.equal(new Set(history.map(e => e.date)).size, history.length);
   assert.equal(history.map(e => e.date).sort()[0], "2002-03-26");
   for (const [year, count, plays] of [
-    ["2002", 36, 1177],
-    ["2003", 66, 2029],
-    ["2004", 61, 2044],
-    ["2005", 49, 1095],
+    ["2002", 36, 1256],
+    ["2003", 67, 2090],
+    ["2004", 61, 2041],
+    ["2005", 49, 1094],
     ["2006", 52, 1045],
     ["2007", 56, 1091],
     ["2008", 51, 1079],
-    ["2009", 53, 1150],
+    ["2009", 53, 1148],
     ["2010", 52, 1189],
     ["2011", 52, 1254],
-    ["2012", 52, 1339],
-    ["2013", 52, 1453],
-    ["2014", 52, 1530],
-    ["2015", 53, 1680],
-    ["2016", 52, 1609],
+    ["2012", 52, 1338],
+    ["2013", 52, 1454],
+    ["2014", 52, 1527],
+    ["2015", 53, 1691],
+    ["2016", 52, 1614],
     ["2017", 51, 1531],
-    ["2018", 52, 1581],
-    ["2019", 52, 1598],
+    ["2018", 52, 1582],
+    ["2019", 52, 1600],
     ["2020", 53, 1767],
-    ["2021", 52, 1669],
+    ["2021", 52, 1670],
     ["2022", 52, 1686],
-    ["2023", 52, 1661],
-    ["2024", 52, 1715],
+    ["2023", 52, 1662],
+    ["2024", 52, 1723],
   ]) {
     const entries = history.filter(e => e.date.startsWith(year));
     assert.equal(entries.length, count, year);
@@ -616,6 +616,28 @@ test("historical GDJB retains unique sources and annual play counts in both remi
       const tracks = TranceStats.applyFilters(tracksFor(year), { selectedShows: { gdjb: true }, mergeRemixes });
       assert.equal(tracks.reduce((sum, t) => sum + t.plays, 0), plays, year);
     }
+  }
+});
+
+test("GDJB review keeps partial editions, guest handovers and correction evidence", () => {
+  const dated = new Map(episodes.filter(e => e.show === "gdjb" && e.date <= "2026-11-26").map(e => [e.date, e]));
+  assert.equal(dated.size, 1306);
+  assert.equal(dated.get("2003-03-17").tracklist.length, 12);
+  const early = sections(dated.get("2003-02-17").tracklist);
+  assert.deepEqual(early.slice(7, 30), [undefined, ...Array(21).fill("Tiësto"), undefined]);
+  const restored = dated.get("2024-03-14");
+  assert.deepEqual(sections(restored.tracklist).slice(15, 23),
+    [undefined, ...Array(6).fill("Stoneface & Terminal"), undefined]);
+  assert.equal(restored.tracklist[16].title, "Tantra");
+  assert.equal(restored.resolutions.find(r => r.fields.includes("tracklist")).original.tracklist.length, 24);
+  assert.equal(dated.get("2015-06-18").tracklist.filter(t => t.title === "Gargantua").length, 1);
+  for (const [date, e] of dated) {
+    if (!["2003-03-20", "2003-03-24", "2003-04-07", "2003-06-09", "2004-12-20"].includes(date))
+      assert.ok(Object.hasOwn(e.verified, "episode"), date);
+    if (!["2002-12-30", "2003-03-24"].includes(date))
+      assert.ok(Object.hasOwn(e.verified, "tracklist"), date);
+    for (const r of e.replays.filter(r => r.provider === "podcastPage"))
+      assert.ok(r.durationSeconds > 0 && e.tracklistSource.includes(r.target), date);
   }
 });
 
