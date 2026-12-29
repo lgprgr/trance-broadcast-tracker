@@ -8,7 +8,8 @@ import { readEpisodes } from "./episode-files.mjs";
 import { earlyAsotDate } from "./update-data.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
-const episodes = readEpisodes("data").filter(e => e.tracklist?.length && e.status === "RELEASED");
+const allEpisodes = readEpisodes("data");
+const episodes = allEpisodes.filter(e => e.tracklist?.length && e.status === "RELEASED");
 const { updatedAt } = load("shows");
 const links = e => [...e.tracklistSource, ...e.tracklist.flatMap(t => t.resolutions.flatMap(r => r.sources))];
 const mix = (e, part) => e.replays.find(r => r.provider === "mixcloud" && r.part === part);
@@ -217,11 +218,14 @@ test("ASOT supplements keep the radio order, guest transitions and chapter evide
   assert.deepEqual(unfiltered.slice(29, 33).map(t => t.title),
     ["Needed U", "Diskotek", "Plural", "Sonic Samba (Rising Star Remix)"]);
   assert.equal(unfiltered.filter(t => t.title === "Plural").length, 1);
-  const countdown = asotEpisode(1309);
+  const countdown = allEpisodes.find(e => e.show === "asot" && e.number === 1309);
   assert.equal(countdown.id, "asot-2026-12-24");
-  assert.equal(countdown.tracklist.length, 51);
-  assert.equal(countdown.tracklist[49].feature, "Tune of the Year");
-  assert.match(countdown.tracklist[50].title, /Christmas Version/);
+  assert.equal(replay(countdown).target, "Phbnp1Z82No");
+  assert.equal(countdown.actualStart, "2026-12-24T16:59:54.000Z");
+  assert.equal(countdown.actualEnd, "2026-12-24T21:03:08.000Z");
+  if (countdown.tracklist.length) {
+    assert.ok(links(countdown).some(url => url.startsWith("https://www.astateoftrance.com/")));
+  }
 });
 
 test("2002–2005 preserve the broadcast breaks and the January 2005 airing of Year Mix 2004", () => {

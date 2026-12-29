@@ -43,16 +43,16 @@ The earliest saved play and any gaps affect counts and first appearances. The ti
 
 All seven completed series stay closed. Each has an inclusive debut and finale. The five transitions use shared timeline positions and separate episode files.
 
-### ASOT through 1309
+### ASOT through 1305
 
-On December 28, 2026 the owner accepted the episode details and tracklists of all **1,325 released broadcasts** from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1309 on December 24, including the 15 separately dated continuations. Resume routine review with the next open release. Keep reviewed chapter times. The owner accepted the saved part of Moogwai’s “The Labyrinth” at pilot position 12 and the versions at episode 1 positions 9 and 12.
+On December 28, 2026 the owner accepted the episode details and tracklists of all **1,321 released broadcasts** from the [pilot](https://www.mixesdb.com/w/2001-05-18_-_Armin_van_Buuren_-_A_State_Of_Trance_0000) through 1305 on November 26, including the 15 separately dated continuations. Resume routine review with the next open release. Keep reviewed chapter times. The owner accepted the saved part of Moogwai’s “The Labyrinth” at pilot position 12 and the versions at episode 1 positions 9 and 12.
 
 Check the ASOT article and official recording first. For a specific authorized correction, compare the dated evidence including CueNation and MiroPPB. Preserve the radio running order.
 
 - [550](https://www.astateoftrance.com/episode-550/) includes studio takeovers. The London event sets alone do not cover the saved radio sequence. The [secondary listing](https://miroppb.com/ASOT/550) remains in sources. The owner accepted the saved replay information.
 - [1205](https://www.astateoftrance.com/listen-now-asot-1205/) is the 2024 Year Mix. The publisher labelled its [Mixcloud upload](https://www.mixcloud.com/ArminvanBuuren/a-state-of-trance-episode-1206-year-mix-2024-armin-van-buuren/) 1206. Keep the separate regular upload with 1206.
 - [1240](https://www.astateoftrance.com/listen-now-a-state-of-joris-voorn/) continues into Joris Voorn’s set. For [1262](https://www.astateoftrance.com/listen-now-asot-1262/), CueNation and the [video chapters](https://www.youtube.com/watch?v=LrLdMMrDjQU) place “Needed U” before “Diskotek” and list “Plural” once. The published extra “5 Steve Allen” row is a duplicate.
-- 1309 uses the [CueNation countdown](https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1309.cue) and [dated archive](https://miroppb.com/ASOT/1309) while the official article is missing. Keep the closing Christmas track. Only one listing includes three personal top fives. The owner accepted the saved order. Revisit those plays only if new evidence warrants an assisted correction.
+- On December 29, 2026 the owner reopened 1306–1309, including individual credits. Keep the assisted work on 1306–1308. Episode 1309 returned to the configured YouTube evidence and a fallback title. Leave the list open for the [official episode article](https://www.astateoftrance.com/category/episodes/).
 
 ### Recording lengths
 
