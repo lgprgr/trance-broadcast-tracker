@@ -586,7 +586,7 @@ test("historical GDJB retains unique sources and annual play counts in both remi
   assert.equal(history.map(e => e.date).sort()[0], "2002-03-26");
   for (const [year, count, plays] of [
     ["2002", 36, 1256],
-    ["2003", 67, 2090],
+    ["2003", 67, 2081],
     ["2004", 61, 2041],
     ["2005", 49, 1094],
     ["2006", 52, 1045],
@@ -625,6 +625,10 @@ test("GDJB review keeps partial editions, guest handovers and correction evidenc
   assert.equal(dated.get("2003-03-17").tracklist.length, 12);
   const early = sections(dated.get("2003-02-17").tracklist);
   assert.deepEqual(early.slice(7, 30), [undefined, ...Array(21).fill("Tiësto"), undefined]);
+  const march = dated.get("2003-03-24").tracklist;
+  assert.equal(march.filter(t => t.artist === "Luis Diaz" && t.title === "Deep Sound").length, 1);
+  assert.deepEqual(sections(march).slice(20, 22), ["Marco V", "D:Fuse"]);
+  assert.equal(march[10].artist, "Kansai");
   const restored = dated.get("2024-03-14");
   assert.deepEqual(sections(restored.tracklist).slice(15, 23),
     [undefined, ...Array(6).fill("Stoneface & Terminal"), undefined]);
@@ -632,7 +636,7 @@ test("GDJB review keeps partial editions, guest handovers and correction evidenc
   assert.equal(restored.resolutions.find(r => r.fields.includes("tracklist")).original.tracklist.length, 24);
   assert.equal(dated.get("2015-06-18").tracklist.filter(t => t.title === "Gargantua").length, 1);
   for (const [date, e] of dated) {
-    if (!["2003-03-20", "2003-03-24", "2003-04-07", "2003-06-09", "2004-12-20"].includes(date))
+    if (!["2003-03-24", "2003-06-09"].includes(date))
       assert.ok(Object.hasOwn(e.verified, "episode"), date);
     if (!["2002-12-30", "2003-03-24"].includes(date))
       assert.ok(Object.hasOwn(e.verified, "tracklist"), date);

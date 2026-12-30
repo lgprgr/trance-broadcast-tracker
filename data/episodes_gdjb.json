@@ -406030,7 +406030,8 @@
       }
     ],
     "verified": {
-      "tracklist": "2026-12-29"
+      "tracklist": "2026-12-29",
+      "episode": "2026-12-30"
     },
     "resolutions": [
       {
@@ -450059,7 +450060,8 @@
       }
     ],
     "verified": {
-      "tracklist": "2026-12-29"
+      "tracklist": "2026-12-29",
+      "episode": "2026-12-30"
     },
     "resolutions": [
       {
@@ -450214,7 +450216,7 @@
     "date": "2003-03-24",
     "originalDate": null,
     "number": null,
-    "title": "Markus Schulz with Marco V, D-Fuse · Partial tracklist",
+    "title": "Markus Schulz with Marco V, D:Fuse · Partial tracklist",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -450228,7 +450230,8 @@
     "streams": [],
     "replays": [],
     "tracklistSource": [
-      "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast"
+      "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+      "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue"
     ],
     "tracklist": [
       {
@@ -450302,114 +450305,57 @@
         "resolutions": []
       },
       {
-        "artist": "Breakin of The Dawn",
-        "title": "DJ19 (Thomas Penton Remix)",
+        "artist": "DJ 19",
+        "title": "Breakin' of the Dawn (Thomas Penton Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "Breakin of The Dawn",
+              "title": "DJ19 (Thomas Penton Remix)"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://www.beatport.com/track/breakin-of-the-dawn/630756"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
-        "artist": "Eclipse",
-        "title": "Little Wonders (Leama & Moor Remix)",
+        "artist": "Little Wonder",
+        "title": "Eclipse (Leama & Moor Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Luis Diaz",
-        "title": "Deep Sound",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Duality",
-        "title": "Speaker Freak Wrecked",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Distance & Dacora",
-        "title": "Vertical",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Week",
-        "title": "Week 14",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Jurgen Driessen",
-        "title": "Help Me (Chris Cowie 2 Remix)",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Ross Couch",
-        "title": "No Return",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Shanti",
-        "title": "Physical Presence",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Thomas Penton",
-        "title": "Lock Up (Fitzwater Remix)",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "X-Cabs",
-        "title": "Bolero",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "Eclipse",
+              "title": "Little Wonders (Leama & Moor Remix)"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://www.beatport.com/artist/little-wonder/21420/tracks",
+              "https://www.mixesdb.com/w/2003-03-21_-_Markus_Schulz,_Ti%C3%ABsto,_Ben_Lost_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "Luzon",
@@ -450422,14 +450368,31 @@
         "resolutions": []
       },
       {
-        "artist": "[??] Kansai",
-        "title": "Roccoco",
+        "artist": "Kansai",
+        "title": "Rococco",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "[??] Kansai",
+              "title": "Roccoco"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue",
+              "https://platipusmusic.bandcamp.com/track/rococco-original-mix-remastered"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "York",
@@ -450462,54 +450425,127 @@
         "resolutions": []
       },
       {
-        "artist": "[??] Coldplay",
+        "artist": "Coldplay",
         "title": "Clocks (Marco V Bootleg)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "[??] Coldplay"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
-        "artist": "[??] Malixx Feat. John Watts",
+        "artist": "Malixx feat. John Watts",
         "title": "End",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "[??] Malixx Feat. John Watts"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
-        "artist": "[??] DJ Preach",
+        "artist": "DJ Preach",
         "title": "Phonec",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "[??] DJ Preach"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "Marco V",
-        "title": "Echoes (V.Ision Mix)",
+        "title": "Echoes (V.ision Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Echoes (V.Ision Mix)"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
-        "artist": "Kid Vicious",
-        "title": "Proceed",
+        "artist": "Ronald van Gelderen",
+        "title": "Proceed (Kid Vicious' Obsessive Remake)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "Kid Vicious",
+              "title": "Proceed"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue",
+              "https://sixthgarden.com/products/ronald-van-gelderen-proceed"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "Solar Factor",
@@ -450522,24 +450558,51 @@
         "resolutions": []
       },
       {
-        "artist": "[??] Marmion",
+        "artist": "Marmion",
         "title": "Schöneberg (Thomas Schumacher Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "[??] Marmion"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "Luis Diaz",
         "title": "Deep Sound",
         "feature": null,
-        "sectionStart": "Guest Mix · D-Fuse",
+        "sectionStart": "Guest Mix · D:Fuse",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "sectionStart"
+            ],
+            "original": {
+              "sectionStart": "Guest Mix · D-Fuse"
+            },
+            "sources": [
+              "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+              "https://www.mixesdb.com/w/2003-05-25_-_Markus_Schulz,_Steve_Lawler_%26_D-Fuse_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T00:39:04.487Z"
+          }
+        ]
       },
       {
         "artist": "Duality",
@@ -450635,6 +450698,428 @@
           "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast"
         ],
         "checkedAt": "2026-12-29T22:51:53.175Z"
+      },
+      {
+        "fields": [
+          "tracklist",
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklist": [
+            {
+              "artist": "Gus Gus",
+              "title": "David (Dave Aude Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "PQM",
+              "title": "Nameless (Chab Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Sander Kleinenberg",
+              "title": "Buenos Aires",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Cirrus",
+              "title": "You Are (Dave Ralph Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Fred Numph",
+              "title": "Pylon",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Danny Sullivan & Kemist",
+              "title": "Digits",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Sattva",
+              "title": "Echo of Silence (Way out West Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Breakin of The Dawn",
+              "title": "DJ19 (Thomas Penton Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Eclipse",
+              "title": "Little Wonders (Leama & Moor Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Luis Diaz",
+              "title": "Deep Sound",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Duality",
+              "title": "Speaker Freak Wrecked",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Distance & Dacora",
+              "title": "Vertical",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Week",
+              "title": "Week 14",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Jurgen Driessen",
+              "title": "Help Me (Chris Cowie 2 Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Ross Couch",
+              "title": "No Return",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Shanti",
+              "title": "Physical Presence",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Thomas Penton",
+              "title": "Lock Up (Fitzwater Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "X-Cabs",
+              "title": "Bolero",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Luzon",
+              "title": "Manila Sunrise (Dub Mix)",
+              "feature": null,
+              "sectionStart": "Guest Mix · Marco V",
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "[??] Kansai",
+              "title": "Roccoco",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "York",
+              "title": "The Awakening (Hiver & Hammer Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Tekken",
+              "title": "Tribal Pursuit",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Sandro Vibot",
+              "title": "96 Street (Room 215 Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "[??] Coldplay",
+              "title": "Clocks (Marco V Bootleg)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "[??] Malixx Feat. John Watts",
+              "title": "End",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "[??] DJ Preach",
+              "title": "Phonec",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Marco V",
+              "title": "Echoes (V.Ision Mix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Kid Vicious",
+              "title": "Proceed",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Solar Factor",
+              "title": "No Return",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "[??] Marmion",
+              "title": "Schöneberg (Thomas Schumacher Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": true,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Luis Diaz",
+              "title": "Deep Sound",
+              "feature": null,
+              "sectionStart": "Guest Mix · D-Fuse",
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Duality",
+              "title": "Speaker Freak Wrecked",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Distance & Dacora",
+              "title": "Vertical",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Week",
+              "title": "Week 14",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Jurgen Driessen",
+              "title": "Help Me (Chris Cowie 2 Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Ross Couch",
+              "title": "No Return",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Shanti",
+              "title": "Physical Presence",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Thomas Penton",
+              "title": "Lock Up (Fitzwater Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "X-Cabs",
+              "title": "Bolero",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": true,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            }
+          ],
+          "tracklistSource": [
+            "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast"
+          ]
+        },
+        "sources": [
+          "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+          "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Marco+V+-+WMC+Global+DJ+Broadcast+%2824-03-2003%29.cue",
+          "https://www.mixesdb.com/w/2003-05-25_-_Markus_Schulz,_Steve_Lawler_%26_D-Fuse_-_Global_DJ_Broadcast"
+        ],
+        "checkedAt": "2026-12-30T00:39:04.487Z"
+      },
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "Markus Schulz with Marco V, D-Fuse · Partial tracklist"
+        },
+        "sources": [
+          "https://www.mixesdb.com/w/2003-03-24_-_Markus_Schulz,_Marco_V,_D:Fuse_-_Global_DJ_Broadcast",
+          "https://www.mixesdb.com/w/2003-05-25_-_Markus_Schulz,_Steve_Lawler_%26_D-Fuse_-_Global_DJ_Broadcast"
+        ],
+        "checkedAt": "2026-12-30T00:39:04.487Z"
       }
     ]
   },
@@ -451241,7 +451726,8 @@
     "streams": [],
     "replays": [],
     "tracklistSource": [
-      "https://www.mixesdb.com/w/2003-03-20_-_Markus_Schulz,_Ti%C3%ABsto,_Judge_Jules_%26_Above_%26_Beyond_-_Global_DJ_Broadcast"
+      "https://www.mixesdb.com/w/2003-03-20_-_Markus_Schulz,_Ti%C3%ABsto,_Judge_Jules_%26_Above_%26_Beyond_-_Global_DJ_Broadcast",
+      "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Above+%26+Beyond+-+WMC+Global+DJ+Broadcast+%2820-03-2003%29.cue"
     ],
     "tracklist": [
       {
@@ -451436,7 +451922,8 @@
       }
     ],
     "verified": {
-      "tracklist": "2026-12-29"
+      "tracklist": "2026-12-29",
+      "episode": "2026-12-30"
     },
     "resolutions": [
       {
@@ -451450,6 +451937,21 @@
           "https://www.mixesdb.com/w/2003-03-20_-_Markus_Schulz,_Ti%C3%ABsto,_Judge_Jules_%26_Above_%26_Beyond_-_Global_DJ_Broadcast"
         ],
         "checkedAt": "2026-12-29T22:51:53.175Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.mixesdb.com/w/2003-03-20_-_Markus_Schulz,_Ti%C3%ABsto,_Judge_Jules_%26_Above_%26_Beyond_-_Global_DJ_Broadcast"
+          ]
+        },
+        "sources": [
+          "https://www.mixesdb.com/w/2003-03-20_-_Markus_Schulz,_Ti%C3%ABsto,_Judge_Jules_%26_Above_%26_Beyond_-_Global_DJ_Broadcast",
+          "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Above+%26+Beyond+-+WMC+Global+DJ+Broadcast+%2820-03-2003%29.cue"
+        ],
+        "checkedAt": "2026-12-30T00:39:04.487Z"
       }
     ]
   },
