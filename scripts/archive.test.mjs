@@ -408,6 +408,14 @@ test("TATW has all 450 broadcasts in air order and two independently dated speci
   assert.equal(numbered[0].tracklist[4].feature, "Record of the Week");
   assert.ok(sections(numbered[5].tracklist).includes("Pulser"));
   assert.ok(sections(numbered[74].tracklist).includes("Oliver Prime"));
+  const goldenscan = numbered[82].tracklist;
+  assert.equal(goldenscan[10].title, "Tundra (Mark Otten Remix)");
+  assert.equal(goldenscan[10].sectionStart, "Guest Mix · Goldenscan");
+  assert.equal(goldenscan[11].sectionStart, null);
+  const matti = numbered[107].tracklist;
+  assert.equal(matti[15].sectionStart, "Guest Mix · Matti Laamanen");
+  assert.equal(matti[15].title, "Keep On (Komytea Remix)");
+  assert.equal(numbered[408].tracklist[19].title, "Seen It All (Estiva Dub Mix)");
   assert.equal(numbered[300].tracklist.length, 100);
   assert.equal(numbered[399].tracklist.length, 96);
   assert.equal(tatw.filter(e => replay(e, "mixcloud")).length, 56);
