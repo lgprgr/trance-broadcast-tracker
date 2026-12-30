@@ -477184,8 +477184,331 @@
         "durationSeconds": 7249
       }
     ],
-    "tracklistSource": [],
-    "tracklist": [],
+    "tracklistSource": [
+      "https://gdjb.podbean.com/e/classicsshowcase2027/"
+    ],
+    "tracklist": [
+      {
+        "artist": "William Orbit",
+        "title": "Barber's Adagio for Strings (Ferry Corsten Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sassot",
+        "title": "Where it All Begun",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mr. Sam & Fred Baker present As One",
+        "title": "Forever Waiting",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul van Dyk",
+        "title": "Words (For Love)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kamaya Painters",
+        "title": "Endless Wave (Albion Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Luminary",
+        "title": "Dark Eyes (Funabashi presents Tom Porcell Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Insigma",
+        "title": "Open Our Eyes (The Thrillseekers 2020 Vision Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Signum",
+        "title": "The Timelord",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Philippe van Mullem",
+        "title": "The Secret Folder (Part 1)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Sneaker",
+        "title": "Scatterbomb (String Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Solarstone",
+        "title": "Universal",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Agnelli & Nelson present The A&N Project",
+        "title": "Sleeping in Airports",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "M.I.K.E.",
+        "title": "Voices from the Inside (M.I.K.E.'s Progressiva Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Altitude",
+        "title": "Tears in the Rain",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "BT",
+        "title": "Godspeed",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Way Out West",
+        "title": "The Fall (Richard Durand Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Markus Schulz and Departure with Gabriel & Dresden",
+        "title": "Without You Near (Markus Schulz Afterhours Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Riva",
+        "title": "Stringer",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sonorous",
+        "title": "Protonic",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mark Eteson",
+        "title": "Blackboard (Jon O'Bir Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Vincent de Moor",
+        "title": "Fly Away (Cosmic Gate Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane featuring Moya Brennan",
+        "title": "Saltwater (Tomski vs. Disco Citizens Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Little Wonder",
+        "title": "Eclipse (Fictivision & C-Quence Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Liquid Child",
+        "title": "Diving Faces",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "C.M.",
+        "title": "Dream Universe",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Madagascar",
+        "title": "You're Beautiful",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Markus Schulz",
+        "title": "65.4hz",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Armin van Buuren",
+        "title": "Communication (Vincent de Moor Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Galaxia",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Maor Levi",
+        "title": "Shapes (Oliver Smith Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Daxson",
+        "title": "While We Wait",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Above & Beyond",
+        "title": "Eternal",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
