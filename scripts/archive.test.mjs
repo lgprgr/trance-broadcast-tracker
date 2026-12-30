@@ -364,7 +364,7 @@ test("2022 includes the Weekenders, Journey specials, ABGT 500 and Grafix guest 
     "2022-09-30", "2022-10-07", "2022-12-23", "2022-12-30",
   ], { moved: { "2022-10-14": "2022-10-15" } });
   const guest = sections(episodes.find(e => e.show === "abgt" && e.number === 506)
-    .tracklist).filter(name => name === "GRAFIX");
+    .tracklist).filter(name => name === "Grafix");
   assert.equal(guest.length, 28);
 });
 
@@ -383,6 +383,33 @@ test("2024 includes both Journey specials, the Saturday 600 concert and the Dece
 
 test("2025 has both weekly broadcasts and the three dated Group Therapy specials", () => {
   checkArchive(2025, 1206, 610, ["2025-01-03", "2025-11-28", "2025-12-26"]);
+});
+
+test("ABGT keeps the broadcast order when the publisher supplies a shorter recording", () => {
+  const abgt = n => episodes.find(e => e.show === "abgt" && e.number === n);
+  assert.equal(mix(abgt(150), "ilan Bluestone set").durationSeconds, 3564);
+  const aruna = abgt(169).tracklist;
+  assert.equal(aruna.length, 28);
+  assert.equal(aruna[19].ytStartSeconds, null);
+  assert.deepEqual(sections(aruna).slice(18, 21), [undefined, "ARUNA", "ARUNA"]);
+  const alex = abgt(275).tracklist;
+  assert.equal(alex[17].feature, "Flashback");
+  assert.equal(sections(alex).filter(g => g === "Alex Metric & Ten Ven").length, 7);
+  assert.equal(alex.at(-1).sectionEnd, true);
+  const luttrell = abgt(599).tracklist;
+  assert.equal(luttrell.length, 28);
+  assert.equal(luttrell[5].title, "Take Me");
+  assert.equal(luttrell[11].title, "Wish You Knew");
+});
+
+test("ABGT 700 keeps its original ID and the local Gorge concert date", () => {
+  const rows = episodes.filter(e => e.show === "abgt" && e.number === 700);
+  assert.equal(rows.length, 1);
+  const [concert] = rows;
+  assert.equal(concert.id, "abgt-2026-09-23");
+  assert.equal(concert.date, "2026-09-12");
+  assert.equal(concert.originalDate, "2026-09-23");
+  assert.equal(replay(concert).target, "bF_lqJuFFzw");
 });
 
 test("different symbol-only titles have separate rankings and histories", () => {
