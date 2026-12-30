@@ -196,6 +196,22 @@ test("ASOT pilot and early partial replays retain their actual recording boundar
   assert.equal(asotEpisode(1).tracklist[1].title, "Secrets (Ian Wilkie's C-Bit Dub)");
 });
 
+test("ASOT repeat review preserves the pilot through 1308 and joins confirmed versions", () => {
+  const reviewed = episodes.filter(e => e.show === "asot" && e.date <= "2026-12-17");
+  assert.equal(reviewed.length, 1324);
+  assert.equal(reviewed.reduce((total, e) => total + e.tracklist.length, 0), 38644);
+  assert.ok(reviewed.every(e => Object.hasOwn(e.verified, "episode") && Object.hasOwn(e.verified, "tracklist")));
+  const origami = asotEpisode(702).tracklist[13];
+  assert.equal(origami.artist, "DIM3NSION");
+  assert.ok(origami.resolutions.some(r => r.original?.artist === "ID" && r.sources.length));
+  assert.deepEqual(sections(asotEpisode(1213).tracklist).slice(15, 36),
+    [...["Ben Hemsley", "Rozie", "AVIRA", "Aly & Fila"].flatMap(name => Array(5).fill(name)), undefined]);
+  const key = (number, position) => TranceStats.trackKey(asotEpisode(number).tracklist[position - 1]);
+  assert.equal(key(1002, 24), key(1006, 26));
+  assert.equal(key(1306, 9), key(1307, 7));
+  assert.equal(key(1307, 7), key(1308, 16));
+});
+
 test("ASOT supplements keep the radio order, guest transitions and chapter evidence", () => {
   const opening = asotEpisode(933).tracklist.slice(0, 4);
   assert.deepEqual(opening.map(t => t.ytStartSeconds), [97, 278, 450, 636]);

@@ -131,13 +131,31 @@
       },
       {
         "artist": "Armin van Buuren x SACHA",
-        "title": "Everlasting (W&W Trance Remix)",
+        "title": "Everlasting (W&W Out-A-Space Remix)",
         "feature": "Tune of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "title": "Everlasting (W&W Trance Remix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1306/",
+              "https://miroppb.com/ASOT/1306",
+              "https://music.amazon.com/tracks/B0HTQLK5QT",
+              "https://www.astateoftrance.com/listen-now-asot-1307/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "RSCL & S3PPA",
@@ -240,13 +258,15 @@
         "resolutions": []
       },
       {
-        "artist": "Helsløwed",
+        "artist": "Hel:sløwed",
         "title": "Let It All Blur",
         "feature": null,
         "sectionStart": "Residency Mix · Ferry Corsten",
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30"
+        },
         "resolutions": [
           {
             "fields": [
@@ -255,6 +275,20 @@
             "original": null,
             "sources": [],
             "checkedAt": null
+          },
+          {
+            "original": {
+              "artist": "Helsløwed"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1306/",
+              "https://miroppb.com/ASOT/1306",
+              "https://astateoftrance.bandcamp.com/album/let-it-all-blur"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
           }
         ]
       },
@@ -388,7 +422,10 @@
         ]
       }
     ],
-    "verified": {},
+    "verified": {
+      "tracklist": "2026-12-30",
+      "episode": "2026-12-30"
+    },
     "resolutions": [
       {
         "fields": [
@@ -3268,17 +3305,32 @@
         "resolutions": []
       },
       {
-        "artist": "Helsløwed",
+        "artist": "Hel:sløwed",
         "title": "Let It All Blur",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Helsløwed"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1302/",
+              "https://miroppb.com/ASOT/1302",
+              "https://astateoftrance.bandcamp.com/album/let-it-all-blur"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "station2station & Blue Mora",
@@ -3695,7 +3747,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -11199,16 +11251,33 @@
         "resolutions": []
       },
       {
-        "artist": "Armin van Buuren & Richard Durand & Discosis",
+        "artist": "Armin van Buuren & Richard Durand & Dicosis",
         "title": "Always You (A State of Trance 2026 ELEVATION Anthem)",
         "feature": "Trending Track",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2266,
         "verified": {
-          "feature": null
+          "feature": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Armin van Buuren & Richard Durand & Discosis"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1268/",
+              "https://miroppb.com/ASOT/1268",
+              "https://www.arminvanbuuren.com/music/armin-van-buuren-richard-durand-dicosis-always-you-a-state-of-trance-2026-elevation-anthem/",
+              "https://www.astateoftrance.com/listen-now-asot-1305-unfiltered-010/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Aurosonic, Zara Taylor, Elite Electronic",
@@ -11558,7 +11627,7 @@
       "date": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -11690,16 +11759,31 @@
       },
       {
         "artist": "Mesh x Dan Stone",
-        "title": "Purple Haz",
+        "title": "Purple Haze",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Purple Haz"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1266-unfiltered/",
+              "https://miroppb.com/ASOT/1266",
+              "https://www.astateoftrance.com/listen-now-asot-1267/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Bruno",
@@ -12308,7 +12392,7 @@
       "special": null,
       "title": "2026-12-28",
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -18451,17 +18535,32 @@
         "resolutions": []
       },
       {
-        "artist": "Ahmed Helmy & Doppenberg Pres. HEL_BRG",
+        "artist": "Ahmed Helmy & Doppenberg pres. HEL:BRG",
         "title": "Open Your Eyes",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Ahmed Helmy & Doppenberg Pres. HEL_BRG"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1282/",
+              "https://miroppb.com/ASOT/1282",
+              "https://www.astateoftrance.com/listen-now-asot-1270-unfiltered/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Sevek",
@@ -18837,7 +18936,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -19250,15 +19349,31 @@
       },
       {
         "artist": "The Thrillseekers",
-        "title": "Synesthesia (Ferry Corsten Remix)",
+        "title": "Synaesthesia (Ferry Corsten Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Synesthesia (Ferry Corsten Remix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1284/",
+              "https://miroppb.com/ASOT/1284",
+              "https://www.astateoftrance.com/asot1001/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren & Jorn van Deynhoven",
@@ -19354,7 +19469,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -21982,16 +22097,30 @@
       },
       {
         "artist": "Jochen Miller, Ahmed Helmy & Doppenberg pres HEL:BRG vs Armin van Buuren",
-        "title": "In and Out of Lost Connection (HEL:BRG Mashup)]",
+        "title": "In and Out of Lost Connection (HEL:BRG Mashup)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "In and Out of Lost Connection (HEL:BRG Mashup)]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1287/",
+              "https://miroppb.com/ASOT/1287"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ahmed Helmy & Doppenberg pres HEL:BRG",
@@ -22112,7 +22241,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -26565,15 +26694,30 @@
       },
       {
         "artist": "Laucco",
-        "title": "Velora Prime [One Forty Music]]",
+        "title": "Velora Prime",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Velora Prime [One Forty Music]]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1296-unfiltered/",
+              "https://miroppb.com/ASOT/1296"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Divasi",
@@ -26668,7 +26812,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -27352,13 +27496,15 @@
         "resolutions": []
       },
       {
-        "artist": "The Rocketman & Jokesonyou (Feat. Rown)",
+        "artist": "The Rocketman & JOKESONYOU feat. ROWN",
         "title": "Good Stuff",
         "feature": null,
         "sectionStart": "Guest Mix · The Rocketman",
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30"
+        },
         "resolutions": [
           {
             "fields": [
@@ -27367,6 +27513,20 @@
             "original": null,
             "sources": [],
             "checkedAt": null
+          },
+          {
+            "original": {
+              "artist": "The Rocketman & Jokesonyou (Feat. Rown)"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1307/",
+              "https://miroppb.com/ASOT/1307",
+              "https://music.amazon.co.uk/tracks/B0HV2N9HRK"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
           }
         ]
       },
@@ -27569,7 +27729,10 @@
         ]
       }
     ],
-    "verified": {},
+    "verified": {
+      "tracklist": "2026-12-30",
+      "episode": "2026-12-30"
+    },
     "resolutions": [
       {
         "fields": [
@@ -28290,18 +28453,33 @@
         "resolutions": []
       },
       {
-        "artist": "Gareth Emery & Christina Movelli",
+        "artist": "Gareth Emery feat. Christina Novelli",
         "title": "Concrete Angel",
         "feature": "Service for Dreamers",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 3358,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null,
           "feature": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Gareth Emery & Christina Movelli"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1207/",
+              "https://miroppb.com/ASOT/1207",
+              "https://www.astateoftrance.com/listen-now-asot-1250/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "AVALAN ROKSTON",
@@ -28518,7 +28696,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -30929,7 +31107,7 @@
     "date": "2025-02-20",
     "originalDate": null,
     "number": 1213,
-    "title": "ASOT 1213",
+    "title": "ASOT 1213 · A State of Transformation Special",
     "special": true,
     "extra": false,
     "status": "RELEASED",
@@ -30951,7 +31129,8 @@
     ],
     "tracklistSource": [
       "https://www.astateoftrance.com/listen-now-asot-1213/",
-      "https://miroppb.com/ASOT/1213"
+      "https://miroppb.com/ASOT/1213",
+      "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
     ],
     "tracklist": [
       {
@@ -31152,14 +31331,30 @@
         "artist": "Ben Hemsley",
         "title": "Angel",
         "feature": null,
-        "sectionStart": null,
+        "sectionStart": "Guest Mix · Ben Hemsley",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionStart": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionStart": null
+            },
+            "fields": [
+              "sectionStart"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ben Hemsley",
@@ -31204,26 +31399,58 @@
         "title": "La Sirena",
         "feature": null,
         "sectionStart": null,
-        "sectionEnd": false,
+        "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionEnd": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionEnd": false
+            },
+            "fields": [
+              "sectionEnd"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Timberr",
         "title": "Craving For You",
         "feature": null,
-        "sectionStart": null,
+        "sectionStart": "Guest Mix · Rozie",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionStart": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionStart": null
+            },
+            "fields": [
+              "sectionStart"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Newtone",
@@ -31269,85 +31496,226 @@
         "title": "Bendi",
         "feature": null,
         "sectionStart": null,
-        "sectionEnd": false,
+        "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionEnd": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionEnd": false
+            },
+            "fields": [
+              "sectionEnd"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "AVIRA & ANNEA",
+        "artist": "AVIRA & ENNEA",
         "title": "This Is The Meta",
         "feature": null,
+        "sectionStart": "Guest Mix · AVIRA",
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {
+          "artist": "2026-12-30",
+          "title": null,
+          "sectionStart": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "sectionStart": null
+            },
+            "fields": [
+              "sectionStart"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          },
+          {
+            "original": {
+              "artist": "AVIRA & ANNEA"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.armadamusic.com/music/this-is-the-meta-3",
+              "https://www.astateoftrance.com/listen-now-asot-1223/",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
+      },
+      {
+        "artist": "If I?",
+        "title": "Sign",
+        "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
-          "title": null
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID",
+              "title": "If I Sign"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29",
+              "https://www.beatport.com/fr/release/sign/4683606"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "If I Sign",
-        "feature": null,
-        "sectionStart": null,
-        "sectionEnd": false,
-        "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
-      },
-      {
-        "artist": "Colyn & INNELEA",
-        "title": "Set Me Frez",
+        "artist": "Colyn & Innellea",
+        "title": "Set Me Free",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
-          "title": null
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Colyn & INNELEA",
+              "title": "Set Me Frez"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29",
+              "https://www.beatport.com/track/set-me-free/26544658"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "Ring Ring Ring",
+        "artist": "AVIRA x ENNEA feat. Rubicini",
+        "title": "Ring Ring",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID",
+              "title": "Ring Ring Ring"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29",
+              "https://www.armadamusic.com/music/ring-ring",
+              "https://www.astateoftrance.com/listen-now-asot-1220/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Mavros",
         "title": "Do This Right",
         "feature": null,
         "sectionStart": null,
-        "sectionEnd": false,
+        "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionEnd": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionEnd": false
+            },
+            "fields": [
+              "sectionEnd"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Haikal Ahmad",
         "title": "Release Yourself",
         "feature": null,
-        "sectionStart": null,
+        "sectionStart": "Guest Mix · Aly & Fila",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionStart": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionStart": null
+            },
+            "fields": [
+              "sectionStart"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Paul Denton",
@@ -31393,13 +31761,29 @@
         "title": "Patterns",
         "feature": null,
         "sectionStart": null,
-        "sectionEnd": false,
+        "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionEnd": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionEnd": false
+            },
+            "fields": [
+              "sectionEnd"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1213/",
+              "https://miroppb.com/ASOT/1213",
+              "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren & Omnia",
@@ -31510,8 +31894,8 @@
       "number": null,
       "date": null,
       "special": null,
-      "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -31521,6 +31905,37 @@
         "original": null,
         "sources": [],
         "checkedAt": null
+      },
+      {
+        "original": {
+          "title": "ASOT 1213"
+        },
+        "fields": [
+          "title"
+        ],
+        "sources": [
+          "https://www.astateoftrance.com/listen-now-asot-1213/",
+          "https://miroppb.com/ASOT/1213",
+          "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+        ],
+        "checkedAt": "2026-12-30T03:09:46.365Z"
+      },
+      {
+        "original": {
+          "tracklistSource": [
+            "https://www.astateoftrance.com/listen-now-asot-1213/",
+            "https://miroppb.com/ASOT/1213"
+          ]
+        },
+        "fields": [
+          "tracklistSource"
+        ],
+        "sources": [
+          "https://www.astateoftrance.com/listen-now-asot-1213/",
+          "https://miroppb.com/ASOT/1213",
+          "https://www.mixesdb.com/w/2025-02-20_-_VA_-_A_State_Of_Trance_1213_%28A_State_Of_Transformation_Special%29"
+        ],
+        "checkedAt": "2026-12-30T03:09:46.365Z"
       }
     ]
   },
@@ -33160,16 +33575,30 @@
       },
       {
         "artist": "Alex M.O.R.P.H. & Andrea Ribeca",
-        "title": "Amatera",
+        "title": "Amaterasu",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2255,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Amatera"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1217/",
+              "https://www.beatport.com/track/amaterasu/20209458"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "onTune",
@@ -33502,7 +33931,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -50634,17 +51063,32 @@
         "resolutions": []
       },
       {
-        "artist": "Ferry Corsten & Ciaran McCauley",
+        "artist": "Ferry Corsten & Ciaran McAuley",
         "title": "Mo’ Chara",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5947,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Ferry Corsten & Ciaran McCauley"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1250/",
+              "https://miroppb.com/ASOT/1250",
+              "https://www.astateoftrance.com/asot969/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ferry Corsten",
@@ -50715,7 +51159,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -51548,16 +51992,32 @@
         "resolutions": []
       },
       {
-        "artist": "Liam Wilson & MDLTN",
+        "artist": "Liam Wilson & MDDLTN",
         "title": "Inside My Soul",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 3099,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Liam Wilson & MDLTN"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1252/",
+              "https://miroppb.com/ASOT/1252",
+              "https://www.astateoftrance.com/listen-now-asot-1299/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Above & Beyond & Gareth Emery pres. OceanLab",
@@ -51790,7 +52250,7 @@
       "mixcloud": null,
       "title": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -58498,17 +58958,32 @@
         "resolutions": []
       },
       {
-        "artist": "Nils Hoffman feat TENDER",
+        "artist": "Nils Hoffmann feat. TENDER",
         "title": "Let Me Go",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5123,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Nils Hoffman feat TENDER"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1160/",
+              "https://miroppb.com/ASOT/1160",
+              "https://anjunadeep.com/products/313966-let-me-go"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Per 2",
@@ -58581,7 +59056,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -63979,16 +64454,31 @@
       },
       {
         "artist": "Gouryella",
-        "title": "Gorella",
+        "title": "Gouryella",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5832,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Gorella"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1171/",
+              "https://miroppb.com/ASOT/1171",
+              "https://www.astateoftrance.com/asot1029/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ferry Corsten presents EON",
@@ -64061,7 +64551,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -79568,14 +80058,35 @@
         "resolutions": []
       },
       {
-        "artist": "Late Checkout",
-        "title": "Armin van Buuren & W&W",
+        "artist": "Armin van Buuren & W&W",
+        "title": "Late Checkout",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Late Checkout",
+              "title": "Armin van Buuren & W&W"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1204/",
+              "https://miroppb.com/ASOT/1204",
+              "https://www.armadamusic.com/music/latecheckout",
+              "https://www.astateoftrance.com/listen-now-asot-1199/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cold Blue",
@@ -80177,7 +80688,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -80410,17 +80921,32 @@
         "resolutions": []
       },
       {
-        "artist": "Gabry Ponte x Giuseppe Ottavinai feat. Malou",
+        "artist": "Gabry Ponte x Giuseppe Ottaviani feat. Malou",
         "title": "In My Mind",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 1051,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Gabry Ponte x Giuseppe Ottavinai feat. Malou"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot-1205/",
+              "https://miroppb.com/ASOT/1205",
+              "https://www.astateoftrance.com/listen-now-asot-1165/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "David Forbes",
@@ -81700,7 +82226,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -85496,14 +86022,30 @@
         "resolutions": []
       },
       {
-        "artist": "Mark Sixma & Emma Hewit",
+        "artist": "Mark Sixma & Emma Hewitt",
         "title": "Missing",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5201,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Mark Sixma & Emma Hewit"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot952/",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-834/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Mercurial Virus",
@@ -85655,7 +86197,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -88487,7 +89029,7 @@
         "resolutions": []
       },
       {
-        "artist": "Kristian Naim & Andretta",
+        "artist": "Kristian Nairn & Andretta",
         "title": "Arrow",
         "feature": "Progressive Pick",
         "sectionStart": null,
@@ -88495,9 +89037,24 @@
         "ytStartSeconds": 68,
         "verified": {
           "title": null,
-          "feature": null
+          "feature": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Kristian Naim & Andretta"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot959/",
+              "https://miroppb.com/ASOT/959"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren & Tom Staar feat. Mosimann",
@@ -88932,7 +89489,7 @@
       "mixcloud": null,
       "title": "2026-12-28",
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -108124,16 +108681,32 @@
         "resolutions": []
       },
       {
-        "artist": "Hammer & Bennet",
+        "artist": "Hammer & Bennett",
         "title": "Language (Santiago Nino Dub Tech Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 4552,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Hammer & Bennet"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot999/",
+              "https://miroppb.com/ASOT/999",
+              "https://www.astateoftrance.com/episode-250-xxl-part-ii/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Orjan Nilsen",
@@ -108318,7 +108891,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -110799,14 +111372,32 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
+        "artist": "Daniel Wanrooy",
         "title": "Lose Control",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5906,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1002/",
+              "https://miroppb.com/ASOT/1002",
+              "https://music.amazon.com/tracks/B08VS6NF11",
+              "https://www.astateoftrance.com/asot1005-2/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "DIM3NSION",
@@ -110835,16 +111426,31 @@
         "resolutions": []
       },
       {
-        "artist": "SMR Live feat. Roxanne Emery",
+        "artist": "SMR LVE feat. Roxanne Emery",
         "title": "Lost In Love (Madwave Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 6640,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "SMR Live feat. Roxanne Emery"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1002/",
+              "https://miroppb.com/ASOT/1002"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "K90",
@@ -110875,7 +111481,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -113669,16 +114275,34 @@
         "resolutions": []
       },
       {
-        "artist": "Magico",
-        "title": "Armin van Buuren & Giuseppe Ottaviani",
+        "artist": "Armin van Buuren & Giuseppe Ottaviani",
+        "title": "Magico",
         "feature": "Future Favorite",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 1545,
         "verified": {
-          "feature": null
+          "feature": null,
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Magico",
+              "title": "Armin van Buuren & Giuseppe Ottaviani"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1009/",
+              "https://miroppb.com/ASOT/1009"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "A.R.D.I. & Sean Ryan",
@@ -113983,7 +114607,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -118468,17 +119092,32 @@
         "resolutions": []
       },
       {
-        "artist": "Ferry Corten presents Gouryella",
+        "artist": "Ferry Corsten presents Gouryella",
         "title": "Orenda",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 6738,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Ferry Corten presents Gouryella"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1019/",
+              "https://miroppb.com/ASOT/1019",
+              "https://www.astateoftrance.com/asot1020/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Benjamin Duchenne",
@@ -118509,7 +119148,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -120942,16 +121581,32 @@
         "resolutions": []
       },
       {
-        "artist": "Protoculture feat. Gid Sedgewick",
+        "artist": "Protoculture feat. Gid Sedgwick",
         "title": "Is This A Dream",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 993,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Protoculture feat. Gid Sedgewick"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1025/",
+              "https://miroppb.com/ASOT/1025",
+              "https://www.astateoftrance.com/asot1019/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "ReOrder & Jordan Tobias present Crowd+Ctrl",
@@ -121272,7 +121927,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -121629,16 +122284,32 @@
         "resolutions": []
       },
       {
-        "artist": "Protoculture feat. Gid Sedgewick",
+        "artist": "Protoculture feat. Gid Sedgwick",
         "title": "Is This A Dream",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5425,
         "verified": {
-          "artist": null
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Protoculture feat. Gid Sedgewick"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1026/",
+              "https://miroppb.com/ASOT/1026",
+              "https://www.astateoftrance.com/asot1019/",
+              "https://miroppb.com/ASOT/1025"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Protoculture",
@@ -121736,7 +122407,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -122567,16 +123238,32 @@
         "resolutions": []
       },
       {
-        "artist": "Claus Backlash",
+        "artist": "Claus Backslash",
         "title": "Absolute Delusion",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 6393,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Claus Backlash"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1028/",
+              "https://miroppb.com/ASOT/1028",
+              "https://www.astateoftrance.com/asot967/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Spy & Mhammed El Alami",
@@ -122624,7 +123311,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -127161,16 +127848,32 @@
         "resolutions": []
       },
       {
-        "artist": "Philippe El Sisi & Omar Sheriff",
+        "artist": "Philippe El Sisi & Omar Sherif",
         "title": "Chasing Sunrise",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 1998,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Philippe El Sisi & Omar Sheriff"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1039/",
+              "https://miroppb.com/ASOT/1039",
+              "https://www.astateoftrance.com/asot1040/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "BOND feat. Kazi Jay",
@@ -127431,7 +128134,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -132294,14 +132997,31 @@
         "resolutions": []
       },
       {
-        "artist": "&Oslash;rjan Nilsen",
+        "artist": "Ørjan Nilsen",
         "title": "Volt",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "&Oslash;rjan Nilsen"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://music.apple.com/us/album/a-state-of-trance-year-mix-2021-dj-mix-mixed-by/1596328374",
+              "https://miroppb.com/ASOT/1049",
+              "https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+Of+Trance+1049+%5BYear+Mix+2021%5D+%28SBD%29+baby967.cue"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Andrew Rayel Pres. AETHER",
@@ -132395,14 +133115,31 @@
         "resolutions": []
       },
       {
-        "artist": "&Oslash;rjan Nilsen vs. Mark Sixma",
+        "artist": "Ørjan Nilsen & Mark Sixma",
         "title": "Pantheon",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "&Oslash;rjan Nilsen vs. Mark Sixma"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://music.apple.com/us/album/a-state-of-trance-year-mix-2021-dj-mix-mixed-by/1596328374",
+              "https://miroppb.com/ASOT/1049",
+              "https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+Of+Trance+1049+%5BYear+Mix+2021%5D+%28SBD%29+baby967.cue"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Omnia",
@@ -133227,7 +133964,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -136039,16 +136776,30 @@
       },
       {
         "artist": "Armin van Buuren & Sam Gray",
-        "title": "Human Touch (Club Mix(",
+        "title": "Human Touch (Club Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 247,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Human Touch (Club Mix("
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1056/",
+              "https://miroppb.com/ASOT/1056"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Markus Schulz presents Dakota",
@@ -136438,7 +137189,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -136764,16 +137515,32 @@
         "resolutions": []
       },
       {
-        "artist": "Tinlicker feat. Jamie Irrepressable",
+        "artist": "Tinlicker feat. Jamie Irrepressible",
         "title": "You Take My Hand (Reinier Zonneveld Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 4792,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Tinlicker feat. Jamie Irrepressable"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1057/",
+              "https://miroppb.com/ASOT/1057",
+              "https://www.astateoftrance.com/asot1067/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Reinier Zonneveld, HI-LO, Oliver Heldens",
@@ -136893,7 +137660,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -137190,15 +137957,30 @@
       },
       {
         "artist": "Tinlicker",
-        "title": "Healing Forrest",
+        "title": "Healing Forest",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 4359,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Healing Forrest"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1058/",
+              "https://miroppb.com/ASOT/1058"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ferry Corsten & Morgan Page feat. Cara Melín",
@@ -137320,7 +138102,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -142202,17 +142984,32 @@
         "resolutions": []
       },
       {
-        "artist": "Giuseppe Ottaviani & Hypathon",
+        "artist": "Giuseppe Ottaviani & Hypaton",
         "title": "Tree of Souls",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5092,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Giuseppe Ottaviani & Hypathon"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1069/",
+              "https://miroppb.com/ASOT/1069",
+              "https://www.beatport.com/track/t/16478942"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Giuseppe Ottaviani",
@@ -142323,7 +143120,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -147989,16 +148786,31 @@
         "resolutions": []
       },
       {
-        "artist": "Gareth Emery feat. Gid Sedgewick",
+        "artist": "Gareth Emery feat. Gid Sedgwick",
         "title": "California",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2867,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Gareth Emery feat. Gid Sedgewick"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot1082/",
+              "https://music.apple.com/us/album/california-feat-gid-sedgwick-single/1612265507"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren & Gareth Emery feat. Owl City",
@@ -148190,7 +149002,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -151665,14 +152477,33 @@
         "resolutions": []
       },
       {
-        "artist": "Hey (I Miss You)",
-        "title": "Armin van Buuren feat. Simon Ward",
+        "artist": "Armin van Buuren feat. Simon Ward",
+        "title": "Hey (I Miss You)",
         "feature": "Future Favorite",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 986,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Hey (I Miss You)",
+              "title": "Armin van Buuren feat. Simon Ward"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot-1090/",
+              "https://miroppb.com/ASOT/1090"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "ID",
@@ -152022,7 +152853,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -158708,17 +159539,32 @@
         "resolutions": []
       },
       {
-        "artist": "Nicky Elizabeth",
+        "artist": "Nicky Elisabeth",
         "title": "Fading (Joris Voorn Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5816,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Nicky Elizabeth"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot-1102/",
+              "https://miroppb.com/ASOT/1102",
+              "https://www.astateoftrance.com/listen-now-asot-1194/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "BLR & anamē feat. Robbie Rise",
@@ -158801,7 +159647,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -160120,16 +160966,32 @@
         "resolutions": []
       },
       {
-        "artist": "Armin van Buuren feat. Stuart Cricton",
+        "artist": "Armin van Buuren feat. Stuart Crichton",
         "title": "Dayglow",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 74,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Armin van Buuren feat. Stuart Cricton"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot-1106/",
+              "https://miroppb.com/ASOT/1106",
+              "https://www.astateoftrance.com/asot-1104/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Dennis Sheperd x Koni Blank x EKE",
@@ -160513,7 +161375,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -164748,16 +165610,33 @@
         "resolutions": []
       },
       {
-        "artist": "Armin van Buuren feat. AKBA",
+        "artist": "Armin van Buuren feat. ALBA",
         "title": "State Of Mind",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 745,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Armin van Buuren feat. AKBA"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1116/",
+              "https://miroppb.com/ASOT/1116",
+              "https://arminvanbuuren.bandcamp.com/track/state-of-mind",
+              "https://www.astateoftrance.com/listen-now-asot1113/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Maor Levi & OTIOT feat. EL Waves",
@@ -165095,7 +165974,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -165443,14 +166322,30 @@
         "resolutions": []
       },
       {
-        "artist": "Arento Divini X Xijaro & Pitch",
+        "artist": "Artento Divini x XiJaro & Pitch",
         "title": "Bad Boys",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 4959,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Arento Divini X Xijaro & Pitch"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1117/",
+              "https://www.astateoftrance.com/listen-now-asot1146/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Davey Asprey",
@@ -165569,7 +166464,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -167208,16 +168103,30 @@
       },
       {
         "artist": "Armin van Buuren & Justine Suissa",
-        "title": "Burned with Desire (Bryan Kearney Remix_",
+        "title": "Burned with Desire (Bryan Kearney Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2817,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Burned with Desire (Bryan Kearney Remix_"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1121/",
+              "https://miroppb.com/ASOT/1121"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Whiteout",
@@ -167454,7 +168363,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -172202,16 +173111,31 @@
       },
       {
         "artist": "Markus Schulz & Ferry Corsten",
-        "title": "Loop & Tings",
+        "title": "Loops & Tings",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2732,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Loop & Tings"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1131/",
+              "https://miroppb.com/ASOT/1131",
+              "https://www.astateoftrance.com/listen-now-asot-1171/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ferry Corsten feat. Betsie Larkin",
@@ -172339,17 +173263,32 @@
         "resolutions": []
       },
       {
-        "artist": "John O'Callaghan & Paul Skenton & Sue McLaren",
+        "artist": "John O'Callaghan, Paul Skelton & Sue McLaren",
         "title": "Power of Now",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5931,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "John O'Callaghan & Paul Skenton & Sue McLaren"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1131/",
+              "https://miroppb.com/ASOT/1131",
+              "https://www.astateoftrance.com/listen-now-asot1130/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Craig Connelly",
@@ -172406,7 +173345,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -175750,7 +176689,7 @@
     "date": "2023-09-21",
     "originalDate": null,
     "number": 1139,
-    "title": "ASOT 1139",
+    "title": "ASOT 1139 · Guest Mix by AVAO",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -175778,7 +176717,8 @@
     ],
     "tracklistSource": [
       "https://www.astateoftrance.com/listen-now-asot1139/",
-      "https://miroppb.com/ASOT/1139"
+      "https://miroppb.com/ASOT/1139",
+      "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
     ],
     "tracklist": [
       {
@@ -175792,17 +176732,32 @@
         "resolutions": []
       },
       {
-        "artist": "Armin van Buuren feat. Ann Gudrum",
+        "artist": "Armin van Buuren feat. Anne Gudrun",
         "title": "Love Is A Drug",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 71,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Armin van Buuren feat. Ann Gudrum"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.astateoftrance.com/listen-now-asot1137/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Steve Brian & Freak E Beatz",
@@ -176084,24 +177039,61 @@
         "artist": "AVAO pres. X-Y feat. HYPE & Bassbears",
         "title": "Storms",
         "feature": null,
-        "sectionStart": null,
+        "sectionStart": "Guest Mix · AVAO",
         "sectionEnd": false,
         "ytStartSeconds": 4805,
         "verified": {
           "artist": null,
-          "title": null
+          "title": null,
+          "sectionStart": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "sectionStart": null
+            },
+            "fields": [
+              "sectionStart"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Giuseppe Ottaviani & AVAO",
+        "title": "Echo In Your Mind",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5008,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139",
+              "https://www.astateoftrance.com/listen-now-asot1145/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "NWYR",
@@ -176117,17 +177109,34 @@
         "resolutions": []
       },
       {
-        "artist": "Whiskey Is My Holy Water",
-        "title": "AVAO",
+        "artist": "AVAO",
+        "title": "Whiskey Is My Holy Water",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5261,
         "verified": {
-          "artist": null,
-          "title": null
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Whiskey Is My Holy Water",
+              "title": "AVAO"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "AVAO",
@@ -176143,27 +177152,65 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "AVAO",
+        "artist": "AVAO & Bobby Neon",
+        "title": "Release",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5453,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID",
+              "title": "AVAO"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139",
+              "https://www.beatport.com/release/release/4579010"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "Give Me",
-        "title": "AVAO",
+        "artist": "AVAO",
+        "title": "Give Me",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5575,
         "verified": {
-          "artist": null,
-          "title": null
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Give Me",
+              "title": "AVAO"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Hardwell, Maddix & 4Strings",
@@ -176192,14 +177239,50 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "AVAO",
+        "artist": "AVAO",
+        "title": "Ooh La La",
         "feature": null,
         "sectionStart": null,
-        "sectionEnd": false,
+        "sectionEnd": true,
         "ytStartSeconds": 6054,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30",
+          "sectionEnd": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID",
+              "title": "AVAO"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139",
+              "https://www.astateoftrance.com/listen-now-asot-1208/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          },
+          {
+            "original": {
+              "sectionEnd": false
+            },
+            "fields": [
+              "sectionEnd"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Factor B Presents Highlandr",
@@ -176215,17 +177298,34 @@
         "resolutions": []
       },
       {
-        "artist": "Era",
-        "title": "Skyvol",
+        "artist": "Skyvol",
+        "title": "Era",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 6620,
         "verified": {
-          "artist": null,
-          "title": null
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Era",
+              "title": "Skyvol"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1139/",
+              "https://miroppb.com/ASOT/1139",
+              "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "James Dymond",
@@ -176268,8 +177368,8 @@
       "number": null,
       "date": null,
       "mixcloud": null,
-      "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -176279,6 +177379,37 @@
         "original": null,
         "sources": [],
         "checkedAt": null
+      },
+      {
+        "original": {
+          "title": "ASOT 1139"
+        },
+        "fields": [
+          "title"
+        ],
+        "sources": [
+          "https://www.astateoftrance.com/listen-now-asot1139/",
+          "https://miroppb.com/ASOT/1139",
+          "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+        ],
+        "checkedAt": "2026-12-30T03:09:46.365Z"
+      },
+      {
+        "original": {
+          "tracklistSource": [
+            "https://www.astateoftrance.com/listen-now-asot1139/",
+            "https://miroppb.com/ASOT/1139"
+          ]
+        },
+        "fields": [
+          "tracklistSource"
+        ],
+        "sources": [
+          "https://www.astateoftrance.com/listen-now-asot1139/",
+          "https://miroppb.com/ASOT/1139",
+          "https://www.mixesdb.com/w/2023-09-21_-_Armin_van_Buuren%2C_Ruben_de_Ronde%2C_AVAO_-_A_State_Of_Trance_1139"
+        ],
+        "checkedAt": "2026-12-30T03:09:46.365Z"
       }
     ]
   },
@@ -178334,17 +179465,32 @@
         "resolutions": []
       },
       {
-        "artist": "Helslowed & Amber Revival",
+        "artist": "Hel:sløwed & Amber Revival",
         "title": "If You Only Knew (Bogdan Vix Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2773,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Helslowed & Amber Revival"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1144/",
+              "https://miroppb.com/ASOT/1144",
+              "https://www.astateoftrance.com/listen-now-asot-1194/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren x XORO feat. Yola Recoba",
@@ -178562,7 +179708,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -182208,14 +183354,33 @@
         "resolutions": []
       },
       {
-        "artist": "Kiss The Night",
-        "title": "Murzo",
+        "artist": "Murzo",
+        "title": "Kiss The Night",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 7218,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Kiss The Night",
+              "title": "Murzo"
+            },
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/listen-now-asot1152/",
+              "https://miroppb.com/ASOT/1152"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Giuseppe Ottaviani",
@@ -182517,7 +183682,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -184360,17 +185525,32 @@
     ],
     "tracklist": [
       {
-        "artist": "Highlight Tribe",
+        "artist": "Hilight Tribe",
         "title": "Free Tibet (Vini Vici Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Highlight Tribe"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-747/",
+              "https://miroppb.com/ASOT/747",
+              "https://www.astateoftrance.com/asot1001/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Orla Feeney & Kriess Guyte",
@@ -184751,7 +185931,7 @@
       "mixcloud": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -194170,16 +195350,32 @@
         "resolutions": []
       },
       {
-        "artist": "Michael L feat. Alonya B",
+        "artist": "Michael L feat. Alyona B",
         "title": "I Will Never Burn Again (Stoneface & Terminal Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Michael L feat. Alonya B"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-766/",
+              "https://miroppb.com/ASOT/766",
+              "https://www.astateoftrance.com/episode-767/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ultimate & Moonsouls",
@@ -194393,7 +195589,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -201744,16 +202940,32 @@
         "resolutions": []
       },
       {
-        "artist": "RAM feat. Stine Grive",
+        "artist": "RAM feat. Stine Grove",
         "title": "Forever And A Day",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "RAM feat. Stine Grive"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-782/",
+              "https://miroppb.com/ASOT/782",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-781/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Beatsole & Michael Retouch feat. Juliet Lyons",
@@ -201901,7 +203113,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -203385,16 +204597,30 @@
       },
       {
         "artist": "Armin van Buuren feat. Cindy Alma",
-        "title": "Beautiful Life (Sebastien Remix",
+        "title": "Beautiful Life (Sebastien Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Beautiful Life (Sebastien Remix"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-786/",
+              "https://miroppb.com/ASOT/786"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren",
@@ -203805,7 +205031,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -217239,16 +218465,30 @@
       },
       {
         "artist": "Shogun",
-        "title": "Skyfire (Steve Allen & Devon Colombage Rework",
+        "title": "Skyfire (Steve Allen & Devon Colombage Rework)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Skyfire (Steve Allen & Devon Colombage Rework"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-812/",
+              "https://miroppb.com/ASOT/812"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Richard Durand",
@@ -217309,7 +218549,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -219033,17 +220273,33 @@
     "tracklist": [
       {
         "artist": "The Thrillseekers with Katherine Amy",
-        "title": "GottaLet You Know",
+        "title": "I Gotta Let You Know",
         "feature": "Progressive Pick",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null,
+          "title": "2026-12-30",
           "feature": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "GottaLet You Know"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-817/",
+              "https://miroppb.com/ASOT/817",
+              "https://thethrillseekers.bandcamp.com/album/i-gotta-let-you-know",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-818/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Super8 & Tab feat. Jonny Rose",
@@ -219421,7 +220677,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -220070,17 +221326,32 @@
         "resolutions": []
       },
       {
-        "artist": "Protoculture & Atilla Syah",
+        "artist": "Protoculture & Attila Syah",
         "title": "Colosseum",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Protoculture & Atilla Syah"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-819/",
+              "https://miroppb.com/ASOT/819",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-832/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "RAM",
@@ -220283,7 +221554,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -222623,16 +223894,30 @@
       },
       {
         "artist": "Liam Wilson",
-        "title": "Maffia",
+        "title": "Mafia",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Maffia"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-825/",
+              "https://miroppb.com/ASOT/825"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Stoneface & Terminal",
@@ -222731,7 +224016,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -226395,17 +227680,31 @@
         "resolutions": []
       },
       {
-        "artist": "4 Strings & Kathy Heath",
+        "artist": "4 Strings & Katty Heath",
         "title": "The Story Of Your Heart",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "4 Strings & Kathy Heath"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-834/",
+              "https://miroppb.com/ASOT/834"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Duderstadt",
@@ -226557,7 +227856,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -231170,16 +232469,31 @@
         "resolutions": []
       },
       {
-        "artist": "Floe & DJ TH feat. Katie Miles",
+        "artist": "FloE & DJ T.H. feat. Kate Miles",
         "title": "Like A Miracle (Denis Kenzo Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Floe & DJ TH feat. Katie Miles"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://miroppb.com/ASOT/845",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-802/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Aly & Fila vs Scott Bond & Charlie Walker",
@@ -231715,7 +233029,7 @@
       "youtube": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -235272,7 +236586,7 @@
         "resolutions": []
       },
       {
-        "artist": "Oliver Smith feat. Amy J Price",
+        "artist": "Oliver Smith feat. Amy J Pryce",
         "title": "Lovingly",
         "feature": null,
         "sectionStart": null,
@@ -235280,7 +236594,7 @@
         "ytStartSeconds": null,
         "verified": {
           "sectionEnd": null,
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
         "resolutions": [
@@ -235291,6 +236605,21 @@
             "original": null,
             "sources": [],
             "checkedAt": null
+          },
+          {
+            "original": {
+              "artist": "Oliver Smith feat. Amy J Price"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-850-part-1/",
+              "https://miroppb.com/ASOT/850",
+              "https://anjunabeats.com/products/96187-lovingly",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-856/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
           }
         ]
       }
@@ -235303,7 +236632,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -241334,17 +242663,32 @@
       },
       {
         "artist": "Dash Berlin",
-        "title": "Till The Sky Fall Down",
+        "title": "Till The Sky Falls Down",
         "feature": "Service for Dreamers",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null,
+          "title": "2026-12-30",
           "feature": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Till The Sky Fall Down"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-861/",
+              "https://miroppb.com/ASOT/861",
+              "https://www.astateoftrance.com/listen-now-asot-1170-asot-top-1000-2024/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Loud Luxury feat. brando",
@@ -241548,7 +242892,7 @@
       "mixcloud": null,
       "youtube": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -250165,16 +251509,31 @@
         "resolutions": []
       },
       {
-        "artist": "Greenheaven DJs",
+        "artist": "Greenhaven DJs",
         "title": "The Unexamined",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 1369,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Greenheaven DJs"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-878/",
+              "https://miroppb.com/ASOT/878"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cosmic Gate",
@@ -250512,7 +251871,7 @@
       "special": null,
       "title": "2026-12-28",
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -251322,15 +252681,30 @@
       },
       {
         "artist": "Ferry Corsten & Saad Ayub",
-        "title": "Synchronity",
+        "title": "Synchronicity",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 5605,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Synchronity"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-880/",
+              "https://miroppb.com/ASOT/880"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Heatbeat",
@@ -251430,7 +252804,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -268397,26 +269771,59 @@
         "resolutions": []
       },
       {
-        "artist": "Ferry Corsten feat. Neeve",
+        "artist": "Ferry Corsten feat. Nevve",
         "title": "Freefall (Club Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2289,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Ferry Corsten feat. Neeve"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-913/",
+              "https://miroppb.com/ASOT/913",
+              "https://audiomack.com/ferry-corsten/song/freefall-club-mix"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
+        "artist": "Saad Ayub & Cristina Soto",
         "title": "Hope",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 2621,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-episode-913/",
+              "https://miroppb.com/ASOT/913",
+              "https://music.amazon.com/tracks/B07RN31XQH"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "DIM3NSION & DJ Nano",
@@ -268632,7 +270039,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -275826,16 +277233,32 @@
         "resolutions": []
       },
       {
-        "artist": "Phillipe El Sisi & Omar Sherif feat. Cari",
+        "artist": "Philippe El Sisi & Omar Sherif feat. Cari",
         "title": "Shine Through",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": 4149,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Phillipe El Sisi & Omar Sherif feat. Cari"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/a-state-of-trance-929/",
+              "https://miroppb.com/ASOT/929",
+              "https://www.astateoftrance.com/a-state-of-trance-931/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "The Thrillseekers & Factor B",
@@ -275959,7 +277382,7 @@
       "special": null,
       "title": "2026-12-28",
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -288074,13 +289497,31 @@
       },
       {
         "artist": "Ben Gold",
-        "title": "ID (#ASOT750 Anthem Contest)",
+        "title": "I'm In A State of Trance (ASOT 750 Anthem)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "title": "ID (#ASOT750 Anthem Contest)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-742/",
+              "https://miroppb.com/ASOT/742",
+              "https://www.astateoftrance.com/episode-743/",
+              "https://www.thenocturnaltimes.com/the-nocturnal-times-exclusive-interview-ben-gold/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Photographer",
@@ -288218,7 +289659,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -292865,17 +294306,32 @@
         "resolutions": []
       },
       {
-        "artist": "Paul van Dyk vs Alex M.O.P.R.H. & Heatbeat",
+        "artist": "Paul van Dyk vs. Alex M.O.R.P.H. & Heatbeat",
         "title": "Nothing But Amistad (Matt Bukovski Mashup)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Paul van Dyk vs Alex M.O.P.R.H. & Heatbeat"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-732/",
+              "https://miroppb.com/ASOT/732",
+              "https://www.astateoftrance.com/episode-731/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Angry Man & Harmonic Rush",
@@ -292910,7 +294366,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -294132,16 +295588,30 @@
       },
       {
         "artist": "Aly & Fila with Ferry Tayle",
-        "title": "Napoleon)",
+        "title": "Napoleon",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Napoleon)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-729/",
+              "https://miroppb.com/ASOT/729"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Milan van Skyler",
@@ -294158,16 +295628,30 @@
       },
       {
         "artist": "Venom One feat. Sarah Howells",
-        "title": "Rush (Allen & Envy Remix))",
+        "title": "Rush (Allen & Envy Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Rush (Allen & Envy Remix))"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-729/",
+              "https://miroppb.com/ASOT/729"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Amir Hussain",
@@ -294210,16 +295694,30 @@
       },
       {
         "artist": "Matt Bukovski",
-        "title": "Sinfonia)",
+        "title": "Sinfonia",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Sinfonia)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-729/",
+              "https://miroppb.com/ASOT/729"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Alex M.O.R.P.H. & Heatbeat",
@@ -294333,7 +295831,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -294614,15 +296112,31 @@
       },
       {
         "artist": "Alex M.O.R.P.H. & Heatbeat",
-        "title": "Amistadt",
+        "title": "Amistad",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Amistadt"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-728/",
+              "https://miroppb.com/ASOT/728",
+              "https://www.astateoftrance.com/episode-746-asot-year-mix/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Venom One",
@@ -294801,7 +296315,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -299237,15 +300751,30 @@
       },
       {
         "artist": "Cosmic Gate & Eric Lumiere",
-        "title": "Falling Back (Luke Bond Remix) [Armada Music",
+        "title": "Falling Back (Luke Bond Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Falling Back (Luke Bond Remix) [Armada Music"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-718/",
+              "https://miroppb.com/ASOT/718"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cosmic Gate & Jaren",
@@ -299496,7 +301025,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -300735,17 +302264,32 @@
         "resolutions": []
       },
       {
-        "artist": "Mark Sherry & Clara Stagg",
+        "artist": "Mark Sherry & Clare Stagg",
         "title": "How Can I (Solis & Sean Truby Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Mark Sherry & Clara Stagg"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-715/",
+              "https://miroppb.com/ASOT/715",
+              "https://www.astateoftrance.com/episode-710/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Assaf",
@@ -300949,7 +302493,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -304004,17 +305548,31 @@
         "resolutions": []
       },
       {
-        "artist": "MarkusSchulz feat. Delacey",
+        "artist": "Markus Schulz feat. Delacey",
         "title": "Destiny",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "MarkusSchulz feat. Delacey"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-708/",
+              "https://miroppb.com/ASOT/708"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "MaRLo feat. Christina Novelli",
@@ -304410,7 +305968,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -307024,14 +308582,32 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
+        "artist": "DIM3NSION",
         "title": "Origami",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "artist": "ID"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-702-2/",
+              "https://miroppb.com/ASOT/702",
+              "https://open.spotify.com/album/7qje1oCecBX6kBvlB9Eu6k",
+              "https://www.astateoftrance.com/asot1028/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Mobil",
@@ -307257,7 +308833,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -308968,16 +310544,32 @@
       },
       {
         "artist": "Roger Shah & Signum",
-        "title": "Healsville Sanctuary (Roger Shah mix)",
+        "title": "Healesville Sanctuary (Roger Shah Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Healsville Sanctuary (Roger Shah mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-700-part-one-for-the-fans-by-the-fans/",
+              "https://miroppb.com/ASOT/700",
+              "https://www.beatport.com/track/healesville-sanctuary/1058808",
+              "https://www.astateoftrance.com/listen-now-asot-1267/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "The Doppler Effect",
@@ -309078,7 +310670,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -311641,16 +313233,31 @@
         "resolutions": []
       },
       {
-        "artist": "Stoneface & Termial with Ellie Lawson",
+        "artist": "Stoneface & Terminal with Ellie Lawson",
         "title": "For You",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Stoneface & Termial with Ellie Lawson"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot-episode-695-asot-yearmix-2014/",
+              "https://miroppb.com/ASOT/695"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Shogun feat. Adara",
@@ -311893,16 +313500,30 @@
       },
       {
         "artist": "Driftmoon",
-        "title": "Howl At The Moon (Solarstone Retouch) [",
+        "title": "Howl At The Moon (Solarstone Retouch)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Howl At The Moon (Solarstone Retouch) ["
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot-episode-695-asot-yearmix-2014/",
+              "https://miroppb.com/ASOT/695"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Aly & Fila meets Roger Shah feat. Sylvia Tosun",
@@ -312272,7 +313893,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -319284,15 +320905,30 @@
       },
       {
         "artist": "Aly & Fila With Skypatrol feat. Sue McLaren",
-        "title": "Running FSOE]",
+        "title": "Running",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Running FSOE]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-679-future-favorite/",
+              "https://miroppb.com/ASOT/679"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Markus Schulz",
@@ -319407,7 +321043,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -320436,16 +322072,31 @@
       },
       {
         "artist": "Super8 & Tab feat. Julie Thompson",
-        "title": "No Frontiers (Jerome Ismae-Ae Remix)",
+        "title": "No Frontiers (Jerome Isma-Ae Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "No Frontiers (Jerome Ismae-Ae Remix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-676/",
+              "https://miroppb.com/ASOT/676",
+              "https://anjunabeats.com/eu/products/80113-no-frontiers"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Andy Duguid ft ilana",
@@ -320776,7 +322427,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -325689,15 +327340,30 @@
       },
       {
         "artist": "Ayu",
-        "title": "Terminal (Dub Mix) [Armind",
+        "title": "Terminal (Dub Mix)",
         "feature": "Tune of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "feature": null
+          "feature": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Terminal (Dub Mix) [Armind"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-664-future-favorite-by-aly-fila-with-jaren/",
+              "https://miroppb.com/ASOT/664"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ben Gold",
@@ -325852,15 +327518,30 @@
       },
       {
         "artist": "Dan Stone",
-        "title": "Orinoco [Digital Society",
+        "title": "Orinoco",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Orinoco [Digital Society"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-664-future-favorite-by-aly-fila-with-jaren/",
+              "https://miroppb.com/ASOT/664"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Arisen Flame",
@@ -326034,7 +327715,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -329282,15 +330963,30 @@
       },
       {
         "artist": "Orjan Nilsen",
-        "title": "The Late Anthem (Way Too Late mix) [Arrmind)",
+        "title": "The Late Anthem (Way Too Late Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "The Late Anthem (Way Too Late mix) [Arrmind)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-656-aly-fila-voted-future-fav/",
+              "https://miroppb.com/ASOT/656"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Jorn van Deynhoven",
@@ -329602,7 +331298,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -329660,16 +331356,31 @@
         "resolutions": []
       },
       {
-        "artist": "Above & Beyond feat. Zoe Johston vs. Arty",
+        "artist": "Above & Beyond feat. Zoë Johnston vs. Arty",
         "title": "You Got To Believe",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Above & Beyond feat. Zoe Johston vs. Arty"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-655-new-totw-by-orjan-nilsen/",
+              "https://miroppb.com/ASOT/655"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Orjan Nilsen",
@@ -330039,7 +331750,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -333086,16 +334797,32 @@
         "resolutions": []
       },
       {
-        "artist": "Ferrin & Merris feat. Hysteria",
+        "artist": "Ferrin & Morris feat. Hysteria!",
         "title": "Changes",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Ferrin & Merris feat. Hysteria"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-649/",
+              "https://miroppb.com/ASOT/649",
+              "https://www.astateoftrance.com/asot648-tune-of-the-week-by-giuseppe-ottaviani/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Bobina & Susana",
@@ -333125,16 +334852,30 @@
       },
       {
         "artist": "James Rigby",
-        "title": "Indigo Delta (Thomas Bronzwaer Remix",
+        "title": "Indigo Delta (Thomas Bronzwaer Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Indigo Delta (Thomas Bronzwaer Remix"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-649/",
+              "https://miroppb.com/ASOT/649"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "O.B.M Notion",
@@ -333232,7 +334973,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -334722,16 +336463,30 @@
       },
       {
         "artist": "Above & Beyond feat. Zoe Johnston",
-        "title": "Alchemy (Above & Beyond Club Mix",
+        "title": "Alchemy (Above & Beyond Club Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Alchemy (Above & Beyond Club Mix"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot645-year-mix-2013/",
+              "https://miroppb.com/ASOT/645"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Audien",
@@ -335898,7 +337653,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -337696,15 +339451,31 @@
       },
       {
         "artist": "Roger Shah & Signum",
-        "title": "Healsville Sanctuary (Roger Shah Mix)",
+        "title": "Healesville Sanctuary (Roger Shah Mix)",
         "feature": "ASOT Radio Classic",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "feature": null
+          "feature": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Healsville Sanctuary (Roger Shah Mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/asot641-simon-patterson-crowned-future-favorite/",
+              "https://miroppb.com/ASOT/641",
+              "https://www.beatport.com/track/healesville-sanctuary/1058808"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       }
     ],
     "verified": {
@@ -337712,7 +339483,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -341920,15 +343691,30 @@
       },
       {
         "artist": "Solarstone",
-        "title": "Love Theme from Blade Runner (Pure Mix) [Black Hole",
+        "title": "Love Theme from Blade Runner (Pure Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Love Theme from Blade Runner (Pure Mix) [Black Hole"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-631/",
+              "https://miroppb.com/ASOT/631"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "ReOrder",
@@ -342089,7 +343875,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -344402,15 +346188,30 @@
       },
       {
         "artist": "Arisen Flame",
-        "title": "Gladius (Original Mix) [Armada",
+        "title": "Gladius (Original Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Gladius (Original Mix) [Armada"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-625/",
+              "https://miroppb.com/ASOT/625"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Omnia",
@@ -344680,7 +346481,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -346357,15 +348158,30 @@
       },
       {
         "artist": "Farzam",
-        "title": "The Pyramid (UCast Remix) [AEZ Recordings",
+        "title": "The Pyramid (UCast Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "The Pyramid (UCast Remix) [AEZ Recordings"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-621/",
+              "https://miroppb.com/ASOT/621"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Matt Bowdidge",
@@ -346413,7 +348229,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -348028,16 +349844,30 @@
       },
       {
         "artist": "Calvin Logue",
-        "title": "Helter Skelter [Indecent Noise Edit)",
+        "title": "Helter Skelter (Indecent Noise Edit)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Helter Skelter [Indecent Noise Edit)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-617/",
+              "https://miroppb.com/ASOT/617"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Orion's Dawn",
@@ -348054,16 +349884,31 @@
       },
       {
         "artist": "Tonny Nesse",
-        "title": "Indestructible (Ahmed Romel Remix) [FSOE",
+        "title": "Indestructible (Ahmed Romel Remix)",
         "feature": "Future Favorite",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "feature": null
+          "feature": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Indestructible (Ahmed Romel Remix) [FSOE"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-617/",
+              "https://miroppb.com/ASOT/617"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Talla 2XLC",
@@ -348098,7 +349943,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -348473,7 +350318,7 @@
         "resolutions": []
       },
       {
-        "artist": "Hammer & Bennet",
+        "artist": "Hammer & Bennett",
         "title": "Language (Santiago Nino Dub Tech Mix)",
         "feature": "ASOT Radio Classic",
         "sectionStart": null,
@@ -348481,9 +350326,25 @@
         "ytStartSeconds": null,
         "verified": {
           "title": null,
-          "feature": null
+          "feature": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Hammer & Bennet"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-616/",
+              "https://miroppb.com/ASOT/616",
+              "https://www.astateoftrance.com/episode-250-xxl-part-ii/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       }
     ],
     "verified": {
@@ -348491,7 +350352,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -348960,17 +350821,31 @@
     ],
     "tracklist": [
       {
-        "artist": "Lana Del Ray",
+        "artist": "Lana Del Rey",
         "title": "Young & Beautiful (Marcus Schossow Summer Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Lana Del Ray"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-614/",
+              "https://miroppb.com/ASOT/614"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "W&W",
@@ -349317,7 +351192,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -354650,16 +356525,30 @@
       },
       {
         "artist": "Paul van Dyk feat. Kyau & Albert",
-        "title": "Open My Eyes (Kyau & Albert Remix) [",
+        "title": "Open My Eyes (Kyau & Albert Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Open My Eyes (Kyau & Albert Remix) ["
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-600/",
+              "https://miroppb.com/ASOT/600"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren & W&W",
@@ -354794,17 +356683,31 @@
       },
       {
         "artist": "Allure feat. Emma Hewitt",
-        "title": "No Goodbyes (Lange Remix) (Black Hole Recordings]",
+        "title": "No Goodbyes (Lange Remix)",
         "feature": null,
         "sectionStart": "Guest Mix · Lange",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null,
+          "title": "2026-12-30",
           "sectionStart": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "No Goodbyes (Lange Remix) (Black Hole Recordings]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-600/",
+              "https://miroppb.com/ASOT/600"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Lange",
@@ -354878,7 +356781,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -356700,15 +358603,30 @@
       },
       {
         "artist": "Dj Eco",
-        "title": "Borealis (Solis & Sean Truby Remix) ]Infrasonic Gold]",
+        "title": "Borealis (Solis & Sean Truby Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Borealis (Solis & Sean Truby Remix) ]Infrasonic Gold]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-595/",
+              "https://miroppb.com/ASOT/595"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Arisen Flame",
@@ -356781,7 +358699,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -357510,16 +359428,32 @@
         "resolutions": []
       },
       {
-        "artist": "Aly & Fila meet Roger Shah feat. Adriana Thorpe",
+        "artist": "Aly & Fila meet Roger Shah feat. Adrina Thorpe",
         "title": "Perfect Love",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Aly & Fila meet Roger Shah feat. Adriana Thorpe"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-593/",
+              "https://miroppb.com/ASOT/593",
+              "https://www.beatport.com/track/perfect-love/4021814"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ana Criado & Omnia",
@@ -358553,7 +360487,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -360151,16 +362085,30 @@
       },
       {
         "artist": "Anushka De'sai",
-        "title": "Far & Close [LTN sunrise mix)",
+        "title": "Far & Close (LTN Sunrise Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Far & Close [LTN sunrise mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-588/",
+              "https://miroppb.com/ASOT/588"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Yuri Kane feat. Jeza",
@@ -360480,7 +362428,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -360539,16 +362487,30 @@
       },
       {
         "artist": "Anushka De'sai",
-        "title": "Far & Close [LTN sunrise mix)",
+        "title": "Far & Close (LTN Sunrise Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Far & Close [LTN sunrise mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-587/",
+              "https://miroppb.com/ASOT/587"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Matt Bukovski",
@@ -360870,7 +362832,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -367535,15 +369497,30 @@
       },
       {
         "artist": "Cosmic Gate",
-        "title": "Perfect Stranger {Blackhole]",
+        "title": "Perfect Stranger",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Perfect Stranger {Blackhole]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-569/",
+              "https://miroppb.com/ASOT/569"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Tomas Heredia",
@@ -367820,15 +369797,30 @@
       },
       {
         "artist": "Ruben de Ronde",
-        "title": "Forever in Our Hearts (Jorn van Deynhoven remix vs. Gareth Emery – Concrete Angel vs. Daniel Kandu & Ferry Tayle – Flying Blue (AvB Mash up)",
+        "title": "Forever in Our Hearts (Jorn van Deynhoven Remix) vs. Gareth Emery – Concrete Angel vs. Daniel Kandi & Ferry Tayle – Flying Blue (AvB Mashup)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Forever in Our Hearts (Jorn van Deynhoven remix vs. Gareth Emery – Concrete Angel vs. Daniel Kandu & Ferry Tayle – Flying Blue (AvB Mash up)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-569/",
+              "https://miroppb.com/ASOT/569"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Paul Van Dyk feat. Austin Leeds",
@@ -367862,7 +369854,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -368851,17 +370843,32 @@
         "resolutions": []
       },
       {
-        "artist": "Sean Tyas & Guiseppe Ottaviani",
+        "artist": "Sean Tyas & Giuseppe Ottaviani",
         "title": "Arcobaleno (Classic Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Sean Tyas & Guiseppe Ottaviani"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-566/",
+              "https://miroppb.com/ASOT/566",
+              "https://www.astateoftrance.com/episode-565/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Mr. Pit",
@@ -369000,7 +371007,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -372708,15 +374715,30 @@
       },
       {
         "artist": "Bobina",
-        "title": "Diamond Hell (Wezz Devall Remix) {Magik Muzik]",
+        "title": "Diamond Hell (Wezz Devall Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Diamond Hell (Wezz Devall Remix) {Magik Muzik]"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-556/",
+              "https://miroppb.com/ASOT/556"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ben Gold & Tritonal",
@@ -372892,7 +374914,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -380299,16 +382321,32 @@
       },
       {
         "artist": "Randy Katana",
-        "title": "in Silence (Txitarro mix)",
+        "title": "In Silence (Txitxarro Mix)",
         "feature": "ASOT Radio Classic",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "feature": null
+          "feature": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "in Silence (Txitarro mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-537/",
+              "https://miroppb.com/ASOT/537",
+              "https://www.astateoftrance.com/episode-169/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       }
     ],
     "verified": {
@@ -380316,7 +382354,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -382798,16 +384836,30 @@
     "tracklist": [
       {
         "artist": "The Killers",
-        "title": "Mr Brightside (Marco V Treatement)",
+        "title": "Mr. Brightside (Marco V Treatment)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Mr Brightside (Marco V Treatement)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-529/",
+              "https://miroppb.com/ASOT/529"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cosmic Gate & Emma Hewitt",
@@ -383100,7 +385152,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -387391,17 +389443,32 @@
         "resolutions": []
       },
       {
-        "artist": "Kiholm & Kris Oniel",
+        "artist": "Kiholm & Kris O'Neil",
         "title": "We Just Did",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Kiholm & Kris Oniel"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-516/",
+              "https://miroppb.com/ASOT/516",
+              "https://www.astateoftrance.com/episode-518/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Radiohead",
@@ -387673,7 +389740,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -389241,17 +391308,31 @@
         "resolutions": []
       },
       {
-        "artist": "Space SpockerZ",
+        "artist": "Space Rockerz",
         "title": "Jet Packin (Phynn Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Space SpockerZ"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-511/",
+              "https://miroppb.com/ASOT/511"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Dart Rayne",
@@ -389338,7 +391419,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -393932,15 +396013,30 @@
       },
       {
         "artist": "Gareth Emery",
-        "title": "Citadel (Super8 & Tab Remix) [from the album: Northern Lights Re",
+        "title": "Citadel (Super8 & Tab Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null
+          "artist": null,
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Citadel (Super8 & Tab Remix) [from the album: Northern Lights Re"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-497/",
+              "https://miroppb.com/ASOT/497"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cerf, Mitiska & Jaren",
@@ -394116,7 +396212,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -394957,16 +397053,32 @@
         "resolutions": []
       },
       {
-        "artist": "Bobina & Betsi Larkin",
+        "artist": "Bobina feat. Betsie Larkin",
         "title": "You Belong To Me",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Bobina & Betsi Larkin"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-494/",
+              "https://miroppb.com/ASOT/494",
+              "https://www.astateoftrance.com/episode-541/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Radion 6",
@@ -395089,7 +397201,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -403794,13 +405906,29 @@
       },
       {
         "artist": "Denis A",
-        "title": "Heaven (Beltek Remix) [Dar Recordings] vs BT – The Emergency [Marcus Schossow remix) (AvB Mash up)",
+        "title": "Heaven (Beltek Remix) vs. BT – The Emergency (Marcus Schossow Remix) (AvB Mashup)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "original": {
+              "title": "Heaven (Beltek Remix) [Dar Recordings] vs BT – The Emergency [Marcus Schossow remix) (AvB Mash up)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-470/",
+              "https://miroppb.com/ASOT/470"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Cramp",
@@ -403965,7 +406093,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -427630,17 +429758,32 @@
         "resolutions": []
       },
       {
-        "artist": "2 John O'Callaghan feat. Sarah Howells",
+        "artist": "John O'Callaghan feat. Sarah Howells",
         "title": "Find Yourself (Cosmic Gate Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "2 John O'Callaghan feat. Sarah Howells"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-400/",
+              "https://miroppb.com/ASOT/400",
+              "https://www.astateoftrance.com/asot999/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Fabio XB & Ronnie Play feat. Gabriel Cage",
@@ -438390,7 +440533,7 @@
       "title": null,
       "special": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -449229,16 +451372,32 @@
       },
       {
         "artist": "Mr. Sam feat. ClAud9",
-        "title": "Cygnus (Original Mix)",
+        "title": "Cygnes (Original Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
           "artist": null,
-          "title": null
+          "title": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "title": "Cygnus (Original Mix)"
+            },
+            "fields": [
+              "title"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-368/",
+              "https://miroppb.com/ASOT/368",
+              "https://www.beatport.com/track/cygnes/3753949",
+              "https://www.astateoftrance.com/episode-384-yearmix-2008/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Ronski Speed",
@@ -449443,7 +451602,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -484291,17 +486450,32 @@
         "resolutions": []
       },
       {
-        "artist": "Estova pres. Sunover",
+        "artist": "Estiva pres. Sunover",
         "title": "Stella (Original Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Estova pres. Sunover"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-269/",
+              "https://miroppb.com/ASOT/269",
+              "https://www.astateoftrance.com/episode-281-yearmix-2006/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Far & Away",
@@ -484359,7 +486533,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -494366,17 +496540,32 @@
         "resolutions": []
       },
       {
-        "artist": "Gareth Emery & John O'Bir",
+        "artist": "Gareth Emery & Jon O'Bir",
         "title": "No Way Back (Original Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "artist": null,
+          "artist": "2026-12-30",
           "title": null
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Gareth Emery & John O'Bir"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-240/",
+              "https://miroppb.com/ASOT/240",
+              "https://www.astateoftrance.com/episode-250-xxl-part-ii/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Timo Maas",
@@ -494473,7 +496662,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -529137,16 +531326,32 @@
     ],
     "tracklist": [
       {
-        "artist": "Gill Morris",
+        "artist": "Gill Norris",
         "title": "Forme (Leama & Moor Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Gill Morris"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-137/",
+              "https://miroppb.com/ASOT/137",
+              "https://www.astateoftrance.com/episode-138-xxl/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "BT feat. Caroline Lavelle",
@@ -529380,7 +531585,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -535739,16 +537944,32 @@
         "resolutions": []
       },
       {
-        "artist": "Mr. Sam vs. Time Coltrane pres. The Tribute",
+        "artist": "Mr. Sam vs. Tim Coltrane pres. The Tribute",
         "title": "One More Day (Original Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {
-          "title": null
+          "title": null,
+          "artist": "2026-12-30"
         },
-        "resolutions": []
+        "resolutions": [
+          {
+            "original": {
+              "artist": "Mr. Sam vs. Time Coltrane pres. The Tribute"
+            },
+            "fields": [
+              "artist"
+            ],
+            "sources": [
+              "https://www.astateoftrance.com/episode-118/",
+              "https://miroppb.com/ASOT/118",
+              "https://www.astateoftrance.com/episode-119/"
+            ],
+            "checkedAt": "2026-12-30T03:09:46.365Z"
+          }
+        ]
       },
       {
         "artist": "Shmuel & Choopie",
@@ -535795,7 +538016,7 @@
       "date": null,
       "mixcloud": null,
       "episode": "2026-12-28",
-      "tracklist": "2026-12-28"
+      "tracklist": "2026-12-30"
     },
     "resolutions": [
       {
@@ -574292,7 +576513,9 @@
       }
     ],
     "tracklistSource": [
-      "https://www.astateoftrance.com/listen-now-asot-1308/"
+      "https://www.astateoftrance.com/listen-now-asot-1308/",
+      "https://miroppb.com/ASOT/1308",
+      "https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1308.cue"
     ],
     "tracklist": [
       {
@@ -574729,7 +576952,10 @@
         ]
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": [
       {
         "fields": [
@@ -574739,6 +576965,22 @@
         "original": null,
         "sources": [],
         "checkedAt": null
+      },
+      {
+        "original": {
+          "tracklistSource": [
+            "https://www.astateoftrance.com/listen-now-asot-1308/"
+          ]
+        },
+        "fields": [
+          "tracklistSource"
+        ],
+        "sources": [
+          "https://www.astateoftrance.com/listen-now-asot-1308/",
+          "https://miroppb.com/ASOT/1308",
+          "https://cuenation.com/?page=tracklist&folder=asot&filename=Armin+van+Buuren+-+A+State+of+Trance+1308.cue"
+        ],
+        "checkedAt": "2026-12-30T03:09:46.365Z"
       }
     ]
   },
