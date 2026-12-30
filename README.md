@@ -16,7 +16,7 @@ Your browser remembers shows, ranking filters, listening links and Spotify choic
 
 ## Find a track
 
-**Annual track rankings** count the selected year across all enabled shows. Search by artist, title or version. The table loads more rows as you scroll. Search covers the full filtered year. Use Spotify beside a version to search for the full credit. Select **ⓘ** for play details and a Discogs search.
+**Annual track rankings** count the selected year across all enabled shows. Artist and title must match after [normalization](docs/site.md#rankings-and-badges). For example, “Café” matches “Cafe”, while “feat.” and “featuring” count separately. Search by artist, title or version. The table loads more rows as you scroll. Search covers the full filtered year. Use Spotify beside a version to search for the full credit. Select **ⓘ** for play details and a Discogs search.
 
 - Select a total for every play, episode, track position and available YouTube time. Select a show’s count for just that series.
 - **Merge remixes** groups versions by artist and base title. Try “Alchemy” by Above & Beyond feat. Zoe Johnston in 2012 with remixes combined. ASOT alone has 3 plays. Add ABGT for 10, then TATW for 15.

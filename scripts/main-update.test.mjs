@@ -187,6 +187,21 @@ test("feed structure, channel, contents and media are independently checked", ()
   assert.ok(!parseFeed("perfecto", xml.replace("traffic.libsyn.com", "example.org")).items[0].audio);
 });
 
+test("GDJB recovers the Classics Showcase separator typo without accepting arbitrary equals signs", () => {
+  const item = {
+    reference: "https://gdjb.podbean.com/e/classicsshowcase2027/",
+    title: "Global DJ Broadcast Classics Showcase 2027",
+    notes: "<p>21. Artist - First</p><p>22. Chicane featuring Moya Brennan = Saltwater (Tomski vs. Disco Citizens Remix)</p>" +
+      "<p>23. Artist - Last</p>",
+  };
+  const tracks = rssTracks("gdjb", item);
+  assert.deepEqual(tracks.map(t => t.title), ["First", "Saltwater (Tomski vs. Disco Citizens Remix)", "Last"]);
+  assert.equal(tracks[1].artist, "Chicane featuring Moya Brennan");
+  assert.throws(() => rssTracks("gdjb", { ...item, notes: item.notes.replace("Artist - First", "Artist = First") }),
+    /Unrecognized GDJB credit/);
+  assert.deepEqual(rssTracks("gdjb", { ...item, notes: item.notes.replace(" = ", " - ") }), tracks);
+});
+
 test("only YouTube descriptions contribute times, including zero", () => {
   const lines = rows().map((t, i) => i + ":00 Artist - " + t.title);
   assert.equal(parseNotes("abgt", lines.join("\n"))[0].ytStartSeconds, 0);

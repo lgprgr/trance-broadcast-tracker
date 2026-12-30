@@ -1,6 +1,6 @@
 # Data and assisted review
 
-[Task guide](../AGENTS.md) · [Fields](#episodes) · [Review scopes](#review-scopes) · [Backfill](#backfill-or-correct-data) · [Validation](#validate-an-archive-edit)
+[Task guide](../AGENTS.md) · [Fields](#episodes) · [Review scopes](#review-scopes) · [Backfill](#backfill-or-correct-data) · [Repeat review](#repeat-a-review) · [Validation](#validate-an-archive-edit)
 
 ## Who writes what
 
@@ -133,6 +133,19 @@ Confirm the same edition using a dated official episode page, publisher feed or 
 ### Working with existing helpers
 
 Use [credit parsers](../scripts/credits.mjs), [GDJB sections](../scripts/gdjb.mjs) and [feed parsers](../scripts/parsers.mjs) for candidate extraction. [matchMixcloud](../scripts/recordings.mjs) mutates a working array of ASOT or ABGT candidates. Inspect each match. An upload date alone cannot identify an unnumbered special. Never store a generated Spotify search on a credit.
+
+### Repeat a review
+
+Use this request after the first full review of a show. Set the cutoff and choose a small research budget. A candidate is one suspected issue, including all occurrences of the same possible spelling or version split.
+
+> Review [shows] through [inclusive date or episode]. Start with the saved archive decisions and the current files. Check new and open episodes against the official lists and recording metadata. For earlier history, scan locally across shows and years and research at most [10] promising issues with new evidence. Prioritize missing or duplicate broadcasts and plays, uncertain versions, repeated IDs with clues, and spelling differences that split statistics. Preserve verified scopes and prior corrections. Report conflicts in protected fields with their exact episode and position for my decision. Save well-supported corrections with sources and original values, verify supported fields, and leave genuine disputes open. Run the archive checks. Report changed counts, remaining evidence needed and where to resume.
+
+If the owner wants an earlier approval revisited, name the show, date or number, positions and fields. For example, “Recheck the artist on plays 12 and 18 of [episode] and allow updates to the supporting citations. Retain the approval if the evidence holds.” Reassess covering scopes and preserve the edit history. A read-only comparison can include protected plays from other shows.
+
+1. **Narrow the work locally.** Use the [show checkpoints](sources.md#archive-decisions), [open field counts](#count-open-fields), recent changes and monitoring. Compare the calendar with the publisher index to catch absent records. Check title, edition, actual date, recording and runtime independently of list coverage. Inspect gaps in numbering, repeated blocks, changes in length and guest handovers against the running order.
+2. **Find splits before looking online.** Compare [the ranking keys](site.md#rankings-and-badges) with and without remix merging. Group candidates by a shared artist, distinctive title or remixer. Look for swapped fields, shortened names and alternate spellings. Prioritize repeated variants across shows and IDs with a known title, artist or neighbouring plays. A bare ID without new dated evidence can wait.
+3. **Confirm each play.** Fetch each relevant publisher page once. Compare nearby tracks on both sides, accounting for guest numbering. Use the artist or label catalogue for the spelling and exact version. A release alone cannot establish a play. Check an added “The”, a missing remixer or a short mix name individually. Keep distinct edits, dubs and reconstructions separate. Never apply a fuzzy match or the most frequent spelling automatically.
+4. **Check the result and stop.** Compare affected annual totals, per-show histories and first plays in both remix modes. A spelling change can regroup plays without changing their total. Record only durable exceptions and the evidence that could resolve them. Skip exhausted disputes until that evidence changes.
 
 ### Count open fields
 

@@ -104,6 +104,8 @@ For authorized YouTube sampling with a restricted key already supplied, use `nod
 
 Follow [bounded requests](../scripts/request.mjs) → [providers](../scripts/providers.mjs) → [parsers](../scripts/parsers.mjs) and [RSS XML](../scripts/rss.py). Treat all inputs as untrusted. Test minimal valid and malformed examples, provider failure alongside a healthy show, recovery and an identical second run. Check the [publisher-specific pitfalls](sources.md#when-sources-disagree).
 
+For a GDJB `rss-primary` parser alert, run `parseFeed` and `rssTracks` on the matching Podbean item in the disposable copy. One malformed credit can hold back the whole list while the replay succeeds. For example, the [2026 Christmas show](https://gdjb.podbean.com/e/classicsshowcase2027/) uses an equals sign on “Saltwater”. Keep exceptions in [the GDJB parser](../scripts/gdjb.mjs) specific to the confirmed error. Test the corrected spelling, unrelated malformed input and recovery with the original feed.
+
 ## Add a show
 
 1. Agree the permanent lowercase ID, name, host, first date, status, numbering, schedule and sources. Inspect official samples and the [show fields](data.md#show-settings). Use the standard roster shape, local marks and a distinct colour. Use the predecessor’s `column` for a handover.

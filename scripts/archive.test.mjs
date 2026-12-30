@@ -645,6 +645,26 @@ test("GDJB review keeps partial editions, guest handovers and correction evidenc
   }
 });
 
+test("resolved GDJB artists join their exact annual versions and retain the original ID", () => {
+  const gdjb = episodes.filter(e => e.show === "gdjb");
+  for (const [date, position, artist, title, plays] of [
+    ["2016-03-17", 30, "Solis & Sean Truby", "Blush", 2],
+    ["2016-03-24", 31, "Solis & Sean Truby", "Blush", 2],
+    ["2017-06-08", 10, "Dennis Sheperd", "Reconnected", 7],
+  ]) {
+    const e = gdjb.find(e => e.date === date);
+    const t = e.tracklist[position - 1];
+    assert.deepEqual([t.artist, t.title], [artist, title]);
+    const evidence = t.resolutions.find(r => r.original?.artist === "ID");
+    assert.ok(evidence.sources.some(u => u.includes("mixesdb.com") && e.tracklistSource.includes(u)));
+    const ranking = TranceStats.annual(gdjb, date.slice(0, 4));
+    assert.equal(ranking.find(r => r.artist === artist && r.title === title).plays, plays);
+  }
+  const sample = gdjb.find(e => e.date === "2002-12-30").tracklist[44];
+  assert.ok(TranceStats.isIdTrack(sample));
+  assert.match(sample.title, /samples Odyssey/);
+});
+
 test("FSOE continues in 2026 with a complete Wednesday run and consistent annual totals", () => {
   assert.ok(TranceShows.available("2025").includes("fsoe"));
   assert.ok(TranceShows.available("2026").includes("fsoe"));

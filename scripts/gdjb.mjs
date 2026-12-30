@@ -29,6 +29,7 @@ export function gdjbEpisode(date, url, title, description) {
     }
     const parsed = creditTime(match[2]);
     const credit = parsed.text.replace("KRISPR -n ", "KRISPR - ")
+      .replace(/^Chicane featuring Moya Brennan = Saltwater\b/, "Chicane featuring Moya Brennan - Saltwater")
       .replace("This Town (Club Mix]", "This Town (Club Mix)")
       .replace("[Robert's Theme)", "(Robert's Theme)").replace("[Ottima Remix)", "(Ottima Remix)")
       .replace("Remix)]", "Remix)").replace("{Deeper Shades]", "[Deeper Shades]")
