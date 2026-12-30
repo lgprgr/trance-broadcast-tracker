@@ -93353,13 +93353,27 @@
       },
       {
         "artist": "Super8 + DJ Tab",
-        "title": "Helsinki Scorching",
+        "title": "Helsinki Scorchin'",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Helsinki Scorching"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_093",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_069"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Andy Moor",
@@ -93412,17 +93426,34 @@
         "resolutions": []
       },
       {
-        "artist": "Above & Beyond feat. Andy Moor",
+        "artist": "Above & Beyond vs Andy Moor",
         "title": "Air For Life",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond feat. Andy Moor"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_093",
+              "https://www.astateoftrance.com/asot1001/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": []
   },
   {
@@ -93430,7 +93461,7 @@
     "date": "2005-12-13",
     "originalDate": null,
     "number": 92,
-    "title": "TATW 92",
+    "title": "TATW 92 · With Lange",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -93646,15 +93677,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 92"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_092",
+          "https://www.mixesdb.com/w/2005-12-13_-_Above_%26_Beyond,_Lange_-_Trance_Around_The_World_92"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-12-06",
     "date": "2005-12-06",
     "originalDate": null,
     "number": 91,
-    "title": "TATW 91",
+    "title": "TATW 91 · With Talla 2XLC",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -93860,15 +93908,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 91"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_091",
+          "https://www.mixesdb.com/w/2005-12-06_-_Above_%26_Beyond,_Talla_2XLC_-_Trance_Around_The_World_91"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-11-29",
     "date": "2005-11-29",
     "originalDate": null,
     "number": 90,
-    "title": "TATW 90",
+    "title": "TATW 90 · With Gabriel & Dresden",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -94064,15 +94129,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 90"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_090",
+          "https://www.mixesdb.com/w/2005-11-29_-_Above_%26_Beyond,_Gabriel_%26_Dresden_-_Trance_Around_The_World_90"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-11-22",
     "date": "2005-11-22",
     "originalDate": null,
     "number": 89,
-    "title": "TATW 89",
+    "title": "TATW 89 · With Stevie G",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -94288,15 +94370,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 89"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_089",
+          "https://www.mixesdb.com/w/2005-11-22_-_Above_%26_Beyond,_Stevie_G_-_Trance_Around_The_World_89"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-11-15",
     "date": "2005-11-15",
     "originalDate": null,
     "number": 88,
-    "title": "TATW 88",
+    "title": "TATW 88 · With Signalrunners",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -94502,15 +94601,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 88"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_088",
+          "https://www.mixesdb.com/w/2005-11-15_-_Above_%26_Beyond,_Signalrunners_-_Trance_Around_The_World_88"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-11-08",
     "date": "2005-11-08",
     "originalDate": null,
     "number": 87,
-    "title": "TATW 87",
+    "title": "TATW 87 · With Hawk",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -94726,15 +94842,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 87"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_087",
+          "https://www.mixesdb.com/w/2005-11-08_-_Above_%26_Beyond,_Hawk_-_Trance_Around_The_World_87"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-11-01",
     "date": "2005-11-01",
     "originalDate": null,
     "number": 86,
-    "title": "TATW 86",
+    "title": "TATW 86 · With Flash Brothers",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -94950,15 +95083,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 86"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_086",
+          "https://www.mixesdb.com/w/2005-11-01_-_Above_%26_Beyond,_Flash_Brothers_-_Trance_Around_The_World_86"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-10-25",
     "date": "2005-10-25",
     "originalDate": null,
     "number": 85,
-    "title": "TATW 85",
+    "title": "TATW 85 · With Will Holland",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -95164,15 +95314,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 85"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_085",
+          "https://www.mixesdb.com/w/2005-10-25_-_Above_%26_Beyond,_Will_Holland_-_Trance_Around_The_World_85"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-10-18",
     "date": "2005-10-18",
     "originalDate": null,
     "number": 84,
-    "title": "TATW 84",
+    "title": "TATW 84 · With David West",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -95378,15 +95545,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 84"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_084",
+          "https://www.mixesdb.com/w/2005-10-18_-_Above_%26_Beyond,_David_West_-_Trance_Around_The_World_84"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-10-11",
     "date": "2005-10-11",
     "originalDate": null,
     "number": 83,
-    "title": "TATW 83",
+    "title": "TATW 83 · With Goldenscan",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -95408,7 +95592,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
-      "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+      "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue"
     ],
     "tracklist": [
       {
@@ -95443,13 +95628,41 @@
       },
       {
         "artist": "Gabriel & Dresden",
-        "title": "Tracking The Treasure Down",
-        "feature": null,
+        "title": "Tracking Treasure Down",
+        "feature": "Record of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Tracking The Treasure Down"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_106"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          },
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue",
+              "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "E Love",
@@ -95462,14 +95675,28 @@
         "resolutions": []
       },
       {
-        "artist": "Ronski Speed with Stonface & Terminal",
+        "artist": "Ronski Speed with Stoneface & Terminal",
         "title": "Incognition",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Ronski Speed with Stonface & Terminal"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://www.beatport.com/release/incognition-drowning-sunlight/15364"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Deep Voices",
@@ -95512,14 +95739,38 @@
         "resolutions": []
       },
       {
-        "artist": "Dallas Superstars vs Orkidea",
-        "title": "Revolution",
+        "artist": "Menno de Jong",
+        "title": "Tundra (Mark Otten Remix)",
         "feature": null,
         "sectionStart": "Guest Mix · Goldenscan",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
         "resolutions": []
+      },
+      {
+        "artist": "Dallas Superstars vs Orkidea",
+        "title": "Revolution",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": [
+          {
+            "fields": [
+              "sectionStart"
+            ],
+            "original": {
+              "sectionStart": "Guest Mix · Goldenscan"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Goldenscan",
@@ -95562,14 +95813,43 @@
         "resolutions": []
       },
       {
-        "artist": "Shawn Mitiskan vs. Jose Amnesia",
+        "artist": "Jose Amnesia vs. Shawn Mitiska",
         "title": "My All",
-        "feature": null,
+        "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue",
+              "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          },
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Shawn Mitiskan vs. Jose Amnesia"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_082"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Alex M.O.R.P.H.",
@@ -95584,12 +95864,27 @@
       {
         "artist": "Summer Sessions Feat. Michele Smith",
         "title": "Blossom",
-        "feature": "Record of the Week",
+        "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": "Record of the Week"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue",
+              "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "X Cabs",
@@ -95602,15 +95897,251 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "tracklist"
+        ],
+        "original": {
+          "tracklist": [
+            {
+              "artist": "Ferry Corsten feat. Duran Duran",
+              "title": "Fire (Ron van den Beuken)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Galen Behr",
+              "title": "Time Will Tell",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Driftdreamer",
+              "title": "The First Flight",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Gabriel & Dresden",
+              "title": "Tracking The Treasure Down",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "E Love",
+              "title": "Konfused",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Ronski Speed with Stonface & Terminal",
+              "title": "Incognition",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Deep Voices",
+              "title": "Alone Again (Thomas Datt Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Alucard vs. Team 4",
+              "title": "Winter Soul",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Global Experience",
+              "title": "Dakar",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "M.I.D.O.R. vs. Linn",
+              "title": "Breathing",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Dallas Superstars vs Orkidea",
+              "title": "Revolution",
+              "feature": null,
+              "sectionStart": "Guest Mix · Goldenscan",
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Goldenscan",
+              "title": "Halcyon",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Goldenscan",
+              "title": "Only With You",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Andy Moor",
+              "title": "Halcyon (Alex M.O.R.P.H. Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": true,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Eurythmics",
+              "title": "I've Got A Life (Sander Kleinenberg's You're It Dub)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Shawn Mitiskan vs. Jose Amnesia",
+              "title": "My All",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Alex M.O.R.P.H.",
+              "title": "New Harvest (Mike Shiver's Catching Sun Dub)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "Summer Sessions Feat. Michele Smith",
+              "title": "Blossom",
+              "feature": "Record of the Week",
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            },
+            {
+              "artist": "X Cabs",
+              "title": "Reeva (Chris Cowie Remix)",
+              "feature": null,
+              "sectionStart": null,
+              "sectionEnd": false,
+              "ytStartSeconds": null,
+              "verified": {},
+              "resolutions": []
+            }
+          ]
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 83"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+          "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_083",
+            "https://www.mixesdb.com/w/2005-10-11_-_Above_%26_Beyond_-_Trance_Around_The_World_83"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+083+%28Goldenscan+Guestmix%29%2811-10-2005%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-10-04",
     "date": "2005-10-04",
     "originalDate": null,
     "number": 82,
-    "title": "TATW 82",
+    "title": "TATW 82 · With Bobina",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -95866,15 +96397,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 82"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_082",
+          "https://www.mixesdb.com/w/2005-10-04_-_Above_%26_Beyond,_Bobina_-_Trance_Around_The_World_82"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-09-27",
     "date": "2005-09-27",
     "originalDate": null,
     "number": 81,
-    "title": "TATW 81",
+    "title": "TATW 81 · With Darude",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -96120,15 +96668,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 81"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_081",
+          "https://www.mixesdb.com/w/2005-09-27_-_Above_%26_Beyond,_Darude_-_Trance_Around_The_World_81"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-09-20",
     "date": "2005-09-20",
     "originalDate": null,
     "number": 80,
-    "title": "TATW 80",
+    "title": "TATW 80 · With Steve Helstrip",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -96344,15 +96909,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 80"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_080",
+          "https://www.mixesdb.com/w/2005-09-20_-_Above_%26_Beyond,_The_Thrillseekers_-_Trance_Around_The_World_80"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-09-13",
     "date": "2005-09-13",
     "originalDate": null,
     "number": 79,
-    "title": "TATW 79",
+    "title": "TATW 79 · With Cor Fijneman",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -96579,15 +97161,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 79"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_079",
+          "https://www.mixesdb.com/w/2005-09-13_-_Above_%26_Beyond,_Cor_Fijneman_-_Trance_Around_The_World_79"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-09-06",
     "date": "2005-09-06",
     "originalDate": null,
     "number": 78,
-    "title": "TATW 78",
+    "title": "TATW 78 · With Mike Koglin",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -96634,13 +97233,27 @@
       },
       {
         "artist": "Marksun & Brian",
-        "title": "Neno ltome (Stoneface & Terminal Remix)",
+        "title": "Neno Itome (Stoneface & Terminal Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Neno ltome (Stoneface & Terminal Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_078",
+              "https://www.astateoftrance.com/episode-209/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Maor Levi",
@@ -96803,15 +97416,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 78"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_078",
+          "https://www.mixesdb.com/w/2005-09-06_-_Above_%26_Beyond,_Mike_Koglin_-_Trance_Around_The_World_78"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-08-30",
     "date": "2005-08-30",
     "originalDate": null,
     "number": 77,
-    "title": "TATW 77",
+    "title": "TATW 77 · With Shane 54",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -97077,15 +97707,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 77"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_077",
+          "https://www.mixesdb.com/w/2005-08-30_-_Above_%26_Beyond,_Shane_54_-_Trance_Around_The_World_77"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-08-23",
     "date": "2005-08-23",
     "originalDate": null,
     "number": 76,
-    "title": "TATW 76",
+    "title": "TATW 76 · With Martin Roth",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -97311,15 +97958,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 76"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_076",
+          "https://www.mixesdb.com/w/2005-08-23_-_Above_%26_Beyond,_Martin_Roth_-_Trance_Around_The_World_76"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-08-16",
     "date": "2005-08-16",
     "originalDate": null,
     "number": 75,
-    "title": "TATW 75",
+    "title": "TATW 75 · With Oliver Prime",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -97564,15 +98228,31 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 75"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_075"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-08-09",
     "date": "2005-08-09",
     "originalDate": null,
     "number": 74,
-    "title": "TATW 74",
+    "title": "TATW 74 · With Matti Laamanen",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -97678,14 +98358,28 @@
         "resolutions": []
       },
       {
-        "artist": "Nicklas Harding pres. Blackout",
+        "artist": "Niklas Harding pres. Blackout",
         "title": "Shadows",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Nicklas Harding pres. Blackout"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_074",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Markus+Schulz+-+Global+DJ+Broadcast+%2813-10-2005%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Life In Streams",
@@ -97788,15 +98482,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 74"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_074",
+          "https://www.mixesdb.com/w/2005-08-09_-_Above_%26_Beyond,_Unknown_-_Trance_Around_The_World_74"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-08-02",
     "date": "2005-08-02",
     "originalDate": null,
     "number": 73,
-    "title": "TATW 73",
+    "title": "TATW 73 · With Gareth Emery (GTR)",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98012,15 +98723,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 73"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_073",
+          "https://www.mixesdb.com/w/2005-08-02_-_Above_%26_Beyond,_Gareth_Emery_-_Trance_Around_The_World_73"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-07-26",
     "date": "2005-07-26",
     "originalDate": null,
     "number": 72,
-    "title": "TATW 72",
+    "title": "TATW 72 · With Sander van Doorn",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98246,15 +98974,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 72"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_072",
+          "https://www.mixesdb.com/w/2005-07-26_-_Above_%26_Beyond,_Sander_van_Doorn_-_Trance_Around_The_World_72"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-07-19",
     "date": "2005-07-19",
     "originalDate": null,
     "number": 71,
-    "title": "TATW 71",
+    "title": "TATW 71 · With Pulser",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98470,15 +99215,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 71"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_071",
+          "https://www.mixesdb.com/w/2005-07-19_-_Above_%26_Beyond,_Pulser_-_Trance_Around_The_World_71"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-07-12",
     "date": "2005-07-12",
     "originalDate": null,
     "number": 70,
-    "title": "TATW 70",
+    "title": "TATW 70 · With JFK",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98675,24 +99437,55 @@
       },
       {
         "artist": "Orkidea",
-        "title": "Beautful (Sundawner Remix)",
+        "title": "Beautiful (Sundawner Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Beautful (Sundawner Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_070",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_069"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 70"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_070",
+          "https://www.mixesdb.com/w/2005-07-12_-_Above_%26_Beyond,_JFK_-_Trance_Around_The_World_70"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-07-05",
     "date": "2005-07-05",
     "originalDate": null,
     "number": 69,
-    "title": "TATW 69",
+    "title": "TATW 69 · With Gavyn Mytchel",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98898,15 +99691,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 69"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_069",
+          "https://www.mixesdb.com/w/2005-07-05_-_Above_%26_Beyond,_Gavyn_Mytchel_-_Trance_Around_The_World_69"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-06-28",
     "date": "2005-06-28",
     "originalDate": null,
     "number": 68,
-    "title": "TATW 68",
+    "title": "TATW 68 · With Marco V",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -98938,7 +99748,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -98948,18 +99761,38 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
         "artist": "Ronski Speed vs. Sebastian Sand",
-        "title": "Soul Survivor",
+        "title": "Sole Survivor",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Soul Survivor"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_068",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_069"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Peter Martin pres. Anthanasia",
@@ -98968,7 +99801,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -98978,7 +99814,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -98988,7 +99827,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -98998,7 +99840,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99008,7 +99853,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99018,7 +99866,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99028,18 +99879,41 @@
         "sectionStart": "Guest Mix · Marco V",
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Penn & Chus",
+        "title": "Esperanza",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_068",
+              "https://www.mixesdb.com/w/2005-06-28_-_Above_%26_Beyond,_Marco_V_-_Trance_Around_The_World_68",
+              "https://www.mixesdb.com/w/2005-07_-_Marco_V_-_July_Promo_Mix"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "4Tune 500",
@@ -99053,13 +99927,31 @@
       },
       {
         "artist": "Marco V",
-        "title": "More Than a Life Away (Remix)",
+        "title": "More Than a Life Away (Album Extended)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
-        "resolutions": []
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "More Than a Life Away (Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_068",
+              "https://www.mixesdb.com/w/2005-06-28_-_Above_%26_Beyond,_Marco_V_-_Trance_Around_The_World_68",
+              "https://www.mixesdb.com/w/2005-07_-_Marco_V_-_July_Promo_Mix"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Rank 1",
@@ -99068,7 +99960,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99078,7 +99973,10 @@
         "sectionStart": null,
         "sectionEnd": true,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99088,7 +99986,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99098,7 +99999,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99108,7 +100012,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -99118,19 +100025,41 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30",
+      "tracklist.sectionEnd": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 68"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_068",
+          "https://www.mixesdb.com/w/2005-06-28_-_Above_%26_Beyond,_Marco_V_-_Trance_Around_The_World_68"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-06-21",
     "date": "2005-06-21",
     "originalDate": null,
     "number": 67,
-    "title": "TATW 67",
+    "title": "TATW 67 · With Riley & Durrant",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -99326,14 +100255,28 @@
         "resolutions": []
       },
       {
-        "artist": "2 Devine",
+        "artist": "2Devine",
         "title": "Black Is The Colour",
         "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "2 Devine"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_067",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_070"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Tom Porcell",
@@ -99346,15 +100289,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 67"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_067",
+          "https://www.mixesdb.com/w/2005-06-21_-_Above_%26_Beyond_-_Trance_Around_The_World_67"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-06-14",
     "date": "2005-06-14",
     "originalDate": null,
     "number": 66,
-    "title": "TATW 66",
+    "title": "TATW 66 · With Filterheadz",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -99521,13 +100481,27 @@
       },
       {
         "artist": "Filterheadz",
-        "title": "Cartegena",
+        "title": "Cartagena",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Cartegena"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_066",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_080"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Cara Dillion vs. 2Devine",
@@ -99580,15 +100554,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 66"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_066",
+          "https://www.mixesdb.com/w/2005-06-14_-_Above_%26_Beyond,_Filterheadz_-_Trance_Around_The_World_66"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-06-07",
     "date": "2005-06-07",
     "originalDate": null,
     "number": 65,
-    "title": "TATW 65",
+    "title": "TATW 65 · With Miika Kuisma",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -99794,15 +100785,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 65"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_065",
+          "https://www.mixesdb.com/w/2005-06-07_-_Above_%26_Beyond,_Miika_Kuisma_-_Trance_Around_The_World_65"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-05-31",
     "date": "2005-05-31",
     "originalDate": null,
     "number": 64,
-    "title": "TATW 64",
+    "title": "TATW 64 · With Adam Sheridan",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -100038,15 +101046,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 64"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_064",
+          "https://www.mixesdb.com/w/2005-05-31_-_Above_%26_Beyond,_Adam_Sheridan_-_Trance_Around_The_World_64"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-05-24",
     "date": "2005-05-24",
     "originalDate": null,
     "number": 63,
-    "title": "TATW 63",
+    "title": "TATW 63 · With Markus Schulz",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -100262,15 +101287,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 63"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_063",
+          "https://www.mixesdb.com/w/2005-05-24_-_Above_%26_Beyond,_Markus_Schulz_-_Trance_Around_The_World_63"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-05-17",
     "date": "2005-05-17",
     "originalDate": null,
     "number": 62,
-    "title": "TATW 62",
+    "title": "TATW 62 · With Varian/Lucas & Beltram",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -100476,15 +101518,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 62"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_062",
+          "https://www.mixesdb.com/w/2005-05-17_-_Above_%26_Beyond,_Lucas_%26_Beltram_-_Trance_Around_The_World_62"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-05-10",
     "date": "2005-05-10",
     "originalDate": null,
     "number": 61,
-    "title": "TATW 61",
+    "title": "TATW 61 · With Robert Nickson",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -100551,13 +101610,27 @@
       },
       {
         "artist": "Marco V",
-        "title": "More Then A Life Away",
+        "title": "More Than A Life Away",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "More Then A Life Away"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_061",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Markus+Schulz+-+Global+DJ+Broadcast+%2816-06-2005%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Pasco Fellis",
@@ -100670,14 +101743,28 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
+        "artist": "Matti Laamanen",
         "title": "Bizarre",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_061",
+              "https://www.mixesdb.com/w/2005-05-10_-_Above_%26_Beyond_-_Trance_Around_The_World_61"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Fire & Ice",
@@ -100700,15 +101787,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 61"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_061",
+          "https://www.mixesdb.com/w/2005-05-10_-_Above_%26_Beyond_-_Trance_Around_The_World_61"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-05-03",
     "date": "2005-05-03",
     "originalDate": null,
     "number": 60,
-    "title": "TATW 60",
+    "title": "TATW 60 · With Jon O'Bir",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -100924,15 +102028,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 60"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_060",
+          "https://www.mixesdb.com/w/2005-05-03_-_Above_%26_Beyond,_Jon_O%27Bir_-_Trance_Around_The_World_60"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-04-26",
     "date": "2005-04-26",
     "originalDate": null,
     "number": 59,
-    "title": "TATW 59",
+    "title": "TATW 59 · With Perry O'Neil",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -101098,14 +102219,28 @@
         "resolutions": []
       },
       {
-        "artist": "Above & Beyond with Andy Moor",
+        "artist": "Above & Beyond vs Andy Moor",
         "title": "Air for Life",
         "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond with Andy Moor"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_059",
+              "https://www.astateoftrance.com/asot1001/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Lennox",
@@ -101138,15 +102273,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 59"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_059",
+          "https://www.mixesdb.com/w/2005-04-26_-_Above_%26_Beyond,_Perry_O%27Neil_-_Trance_Around_The_World_59"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-04-19",
     "date": "2005-04-19",
     "originalDate": null,
     "number": 58,
-    "title": "TATW 58",
+    "title": "TATW 58 · With Greg Murray",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -101202,14 +102354,28 @@
         "resolutions": []
       },
       {
-        "artist": "Mark Marburg",
+        "artist": "Marc Marberg",
         "title": "Guarana",
         "feature": "Record of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Mark Marburg"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_058",
+              "https://cuenation.com/?page=tracklist&folder=gdjb&filename=Markus+Schulz+-+Global+DJ+Broadcast+%2821-04-2005%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Duke Nuke 'em",
@@ -101362,15 +102528,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 58"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_058",
+          "https://www.mixesdb.com/w/2005-04-19_-_Above_%26_Beyond,_Greg_Murray_-_Trance_Around_The_World_58"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-04-12",
     "date": "2005-04-12",
     "originalDate": null,
     "number": 57,
-    "title": "TATW 57",
+    "title": "TATW 57 · With Kaste",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -101546,14 +102729,28 @@
         "resolutions": []
       },
       {
-        "artist": "Armet Ertenu",
+        "artist": "Ahmet Ertenu",
         "title": "Why (Derek Howell Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Armet Ertenu"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_057",
+              "https://www.astateoftrance.com/episode-187/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Lucas & Beltram",
@@ -101596,8 +102793,25 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 57"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_057",
+          "https://www.mixesdb.com/w/2005-04-12_-_Above_%26_Beyond_-_Trance_Around_The_World_57"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-04-05",
@@ -101810,7 +103024,10 @@
         "resolutions": []
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": []
   },
   {
@@ -101818,7 +103035,7 @@
     "date": "2005-03-29",
     "originalDate": null,
     "number": 55,
-    "title": "TATW 55 · Anjunabeats special",
+    "title": "TATW 55 · Anjunabeats Special with James Grant and Runa",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -101984,14 +103201,27 @@
         "resolutions": []
       },
       {
-        "artist": "A-Studio ft. Polina",
+        "artist": "A-Studio feat. Polina",
         "title": "S.O.S.",
         "feature": null,
         "sectionStart": "Guest Mix · Runa",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "A-Studio ft. Polina"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_055"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Probspot",
@@ -102084,14 +103314,27 @@
         "resolutions": []
       },
       {
-        "artist": "Above & Beyond ft. Zoë Johnston",
+        "artist": "Above & Beyond feat. Zoë Johnston",
         "title": "No One On Earth (Gabriel & Dresden Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond ft. Zoë Johnston"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_055"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Kaste",
@@ -102174,14 +103417,27 @@
         "resolutions": []
       },
       {
-        "artist": "Perpetuous Dreamer ft. Elles De Graaf",
+        "artist": "Perpetuous Dreamer feat. Elles De Graaf",
         "title": "The Sound Of Goodbye (Above & Beyond Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Perpetuous Dreamer ft. Elles De Graaf"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_055"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Above & Beyond",
@@ -102244,15 +103500,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 55 · Anjunabeats special"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_055",
+          "https://www.mixesdb.com/w/2005-03-29_-_Above_%26_Beyond,_James_Grant,_Runa_-_Trance_Around_The_World_55"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-03-22",
     "date": "2005-03-22",
     "originalDate": null,
     "number": 54,
-    "title": "TATW 54",
+    "title": "TATW 54 · With Armin van Buuren",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -102478,15 +103751,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 54"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_054",
+          "https://www.mixesdb.com/w/2005-03-22_-_Above_%26_Beyond,_Armin_van_Buuren_-_Trance_Around_The_World_54"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-03-15",
     "date": "2005-03-15",
     "originalDate": null,
     "number": 53,
-    "title": "TATW 53",
+    "title": "TATW 53 · With Ronski Speed",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -102508,7 +103798,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_053",
-      "https://www.mixesdb.com/w/2005-03-15_-_Above_%26_Beyond,_Ronski_Speed_-_Trance_Around_The_World_53"
+      "https://www.mixesdb.com/w/2005-03-15_-_Above_%26_Beyond,_Ronski_Speed_-_Trance_Around_The_World_53",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_053.cue"
     ],
     "tracklist": [
       {
@@ -102694,12 +103985,27 @@
       {
         "artist": "Dido",
         "title": "Sand In My Shoes (Above & Beyond's UV Remix)",
-        "feature": null,
+        "feature": "Stuck in the Box",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_053",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_053.cue",
+              "https://www.mixesdb.com/w/2005-03-15_-_Above_%26_Beyond,_Ronski_Speed_-_Trance_Around_The_World_53"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Sincere",
@@ -102712,15 +104018,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 53"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_053",
+          "https://www.mixesdb.com/w/2005-03-15_-_Above_%26_Beyond,_Ronski_Speed_-_Trance_Around_The_World_53"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_053",
+            "https://www.mixesdb.com/w/2005-03-15_-_Above_%26_Beyond,_Ronski_Speed_-_Trance_Around_The_World_53"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_053.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-03-08",
     "date": "2005-03-08",
     "originalDate": null,
     "number": 52,
-    "title": "TATW 52",
+    "title": "TATW 52 · With Bobina",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -102936,15 +104274,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 52"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_052",
+          "https://www.mixesdb.com/w/2005-03-08_-_Above_%26_Beyond,_Bobina_-_Trance_Around_The_World_52"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-03-01",
     "date": "2005-03-01",
     "originalDate": null,
     "number": 51,
-    "title": "TATW 51",
+    "title": "TATW 51 · With Andy Moor",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -102966,7 +104321,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_051",
-      "https://www.mixesdb.com/w/2005-03-01_-_Above_%26_Beyond,_Andy_Moor_-_Trance_Around_The_World_51"
+      "https://www.mixesdb.com/w/2005-03-01_-_Above_%26_Beyond,_Andy_Moor_-_Trance_Around_The_World_51",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+051+%28Andy+Moor+Guestmix%29%2801-03-2005%29.cue"
     ],
     "tracklist": [
       {
@@ -103001,13 +104357,42 @@
       },
       {
         "artist": "Armin van Buuren",
-        "title": "Birth of Angel",
-        "feature": null,
+        "title": "Birth of an Angel",
+        "feature": "Record of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_051",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+051+%28Andy+Moor+Guestmix%29%2801-03-2005%29.cue",
+              "https://www.mixesdb.com/w/2005-03-01_-_Above_%26_Beyond,_Andy_Moor_-_Trance_Around_The_World_51"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          },
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Birth of Angel"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_051",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+051+%28Andy+Moor+Guestmix%29%2801-03-2005%29.cue",
+              "https://www.arminvanbuuren.com/music/armin-van-buuren-shivers-birth-of-an-angel/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Martin Roth's Hands On Keane",
@@ -103150,15 +104535,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 51"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_051",
+          "https://www.mixesdb.com/w/2005-03-01_-_Above_%26_Beyond,_Andy_Moor_-_Trance_Around_The_World_51"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_051",
+            "https://www.mixesdb.com/w/2005-03-01_-_Above_%26_Beyond,_Andy_Moor_-_Trance_Around_The_World_51"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+051+%28Andy+Moor+Guestmix%29%2801-03-2005%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-02-22",
     "date": "2005-02-22",
     "originalDate": null,
     "number": 50,
-    "title": "TATW 50",
+    "title": "TATW 50 · With Matti Laamanen",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -103334,14 +104751,28 @@
         "resolutions": []
       },
       {
-        "artist": "Vadim Zuhkov",
+        "artist": "Vadim Zhukov",
         "title": "Sunplay",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Vadim Zuhkov"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_050",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_048"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Andy Moor",
@@ -103374,15 +104805,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 50"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_050",
+          "https://www.mixesdb.com/w/2005-02-22_-_Above_%26_Beyond,_Matti_Laamanen_-_Trance_Around_The_World_50"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-02-15",
     "date": "2005-02-15",
     "originalDate": null,
     "number": 49,
-    "title": "TATW 49",
+    "title": "TATW 49 · With Mirco de Govia",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -103578,14 +105026,28 @@
         "resolutions": []
       },
       {
-        "artist": "Thrillseekers pres. Hydra",
+        "artist": "The Thrillseekers pres. Hydra",
         "title": "Affinity",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Thrillseekers pres. Hydra"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_049",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_048"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Edwin K",
@@ -103598,15 +105060,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 49"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_049",
+          "https://www.mixesdb.com/w/2005-02-15_-_Above_%26_Beyond,_Mirco_de_Govia_-_Trance_Around_The_World_49"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-02-08",
     "date": "2005-02-08",
     "originalDate": null,
     "number": 48,
-    "title": "TATW 48",
+    "title": "TATW 48 · With Ozgur Can",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -103812,15 +105291,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 48"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_048",
+          "https://www.mixesdb.com/w/2005-02-08_-_Above_%26_Beyond,_%C3%96zg%C3%BCr_Can_-_Trance_Around_The_World_48"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-02-01",
     "date": "2005-02-01",
     "originalDate": null,
     "number": 47,
-    "title": "TATW 47",
+    "title": "TATW 47 · With Andrew Bennett",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -103886,14 +105382,28 @@
         "resolutions": []
       },
       {
-        "artist": "Ave Mea",
+        "artist": "Ava Mea",
         "title": "In the End",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Ave Mea"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_047",
+              "https://www.mixesdb.com/w/2004-09-20_-_Markus_Schulz,_Infusion_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Solid Globe",
@@ -103916,14 +105426,28 @@
         "resolutions": []
       },
       {
-        "artist": "Envious",
+        "artist": "Envio",
         "title": "Love Poison (Ryan G Remix Armin van Buuren Re-Edit)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Envious"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_047",
+              "https://astateoftrance.bandcamp.com/album/love-poison"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Firewall",
@@ -104036,15 +105560,35 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.artist": "2026-12-30",
+      "tracklist.title": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 47"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_047",
+          "https://www.mixesdb.com/w/2005-02-01_-_Above_%26_Beyond,_Andrew_Bennett_-_Trance_Around_The_World_47"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-01-25",
     "date": "2005-01-25",
     "originalDate": null,
     "number": 46,
-    "title": "TATW 46",
+    "title": "TATW 46 · With Kyau vs. Albert",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -104160,14 +105704,28 @@
         "resolutions": []
       },
       {
-        "artist": "Mike Foyles pres. Statica",
+        "artist": "Mike Foyle pres. Statica",
         "title": "Space Guitar",
         "feature": null,
         "sectionStart": "Guest Mix · Kyau vs. Albert",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Mike Foyles pres. Statica"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_046",
+              "https://www.mixesdb.com/w/2004-10-02_-_Markus_Schulz,_Armin_van_Buuren_@_ICE,_Las_Vegas_(Global_DJ_Broadcast,_2004-10-11)"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Mirco di Govia vs. Ronski Speed",
@@ -104250,15 +105808,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 46"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_046",
+          "https://www.mixesdb.com/w/2005-01-25_-_Above_%26_Beyond,_Kyau_vs._Albert_-_Trance_Around_The_World_46"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-01-18",
     "date": "2005-01-18",
     "originalDate": null,
     "number": 45,
-    "title": "TATW 45",
+    "title": "TATW 45 · With Alt+F4",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -104474,15 +106049,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 45"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_045",
+          "https://www.mixesdb.com/w/2005-01-18_-_Above_%26_Beyond,_Alt%2BF4_-_Trance_Around_The_World_45"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-01-11",
     "date": "2005-01-11",
     "originalDate": null,
     "number": 44,
-    "title": "TATW 44",
+    "title": "TATW 44 · With M.I.K.E.",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -104708,15 +106300,35 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.artist": "2026-12-30",
+      "tracklist.title": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 44"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_044",
+          "https://www.mixesdb.com/w/2005-01-11_-_Above_%26_Beyond,_M.I.K.E._-_Trance_Around_The_World_44"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2005-01-04",
     "date": "2005-01-04",
     "originalDate": null,
     "number": 43,
-    "title": "TATW 43",
+    "title": "TATW 43 · With Espen",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -104922,8 +106534,25 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 43"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_043",
+          "https://www.mixesdb.com/w/2005-01-04_-_Above_%26_Beyond_-_Trance_Around_The_World_43"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-12-21",
@@ -105136,14 +106765,30 @@
         "resolutions": []
       },
       {
-        "artist": "White Room",
-        "title": "The White Room",
+        "artist": "Andy Moor & Adam White pres. Whiteroom",
+        "title": "The Whiteroom",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "White Room",
+              "title": "The White Room"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_042",
+              "https://anjunabeats.com/us/products/221781-the-whiteroom"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Above & Beyond",
@@ -105156,7 +106801,10 @@
         "resolutions": []
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": []
   },
   {
@@ -105164,7 +106812,7 @@
     "date": "2004-12-14",
     "originalDate": null,
     "number": 41,
-    "title": "TATW 41",
+    "title": "TATW 41 · With Matt Darey",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -105380,15 +107028,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 41"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_041",
+          "https://www.mixesdb.com/w/2004-12-14_-_Above_%26_Beyond,_Matt_Darey_-_Trance_Around_The_World_41"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-12-07",
     "date": "2004-12-07",
     "originalDate": null,
     "number": 40,
-    "title": "TATW 40",
+    "title": "TATW 40 · With Filo & Peri",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -105604,15 +107269,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 40"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_040",
+          "https://www.mixesdb.com/w/2004-12-07_-_Above_%26_Beyond,_Filo_%26_Peri_-_Trance_Around_The_World_40"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-11-30",
     "date": "2004-11-30",
     "originalDate": null,
     "number": 39,
-    "title": "TATW 39",
+    "title": "TATW 39 · With Niklas Harding",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -105748,14 +107430,28 @@
         "resolutions": []
       },
       {
-        "artist": "Andrew Bennet",
+        "artist": "Andrew Bennett",
         "title": "Ocean Drive (Probspot Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Andrew Bennet"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_039",
+              "https://www.astateoftrance.com/episode-172/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Leonid Rudenko",
@@ -105838,15 +107534,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 39"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_039",
+          "https://www.mixesdb.com/w/2004-11-30_-_Above_%26_Beyond,_Niklas_Harding_-_Trance_Around_The_World_39"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-11-16",
     "date": "2004-11-16",
     "originalDate": null,
     "number": 38,
-    "title": "TATW 38",
+    "title": "TATW 38 · With Johnnie Barker",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -105963,44 +107676,110 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Subtech",
+        "title": "Eastern Dawn",
         "feature": null,
         "sectionStart": "Guest Mix · Johnnie Barker",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_038",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Above+%26+Beyond+-+Trance+Around+The+World+038+%282004-11-16%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "First Life",
+        "title": "Be One Of Us (Chris Fortier Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_038",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Above+%26+Beyond+-+Trance+Around+The+World+038+%282004-11-16%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Chris Fortier",
+        "title": "Whateveritis",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_038",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Above+%26+Beyond+-+Trance+Around+The+World+038+%282004-11-16%29.cue",
+              "https://www.beatport.com/track/whateveritis/5290"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "ID",
-        "title": "ID",
+        "artist": "Sasha",
+        "title": "Cloud Cuckoo (Luke Chable Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "ID"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_038",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Above+%26+Beyond+-+Trance+Around+The+World+038+%282004-11-16%29.cue",
+              "https://lukechable.bandcamp.com/track/cloud-cuckoo-luke-chable-remix-2002"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Sayla",
@@ -106053,15 +107832,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 38"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_038",
+          "https://www.mixesdb.com/w/2004-11-16_-_Above_%26_Beyond,_Johnnie_Barker_-_Trance_Around_The_World_38"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-11-09",
     "date": "2004-11-09",
     "originalDate": null,
     "number": 37,
-    "title": "TATW 37",
+    "title": "TATW 37 · With John '00' Fleming",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -106093,7 +107889,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106113,7 +107912,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106123,7 +107925,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106133,7 +107938,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106143,7 +107951,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106153,7 +107964,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106163,7 +107977,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106173,7 +107990,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106223,7 +108043,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106233,7 +108056,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106243,7 +108069,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106253,7 +108082,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -106263,19 +108095,40 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 37"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_037",
+          "https://www.mixesdb.com/w/2004-11-09_-_Above_%26_Beyond,_John_%2700%27_Fleming_-_Trance_Around_The_World_37"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-11-03",
     "date": "2004-11-03",
     "originalDate": null,
     "number": 36,
-    "title": "TATW 36",
+    "title": "TATW 36 · With Andy Bagguley",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -106491,15 +108344,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 36"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_036",
+          "https://www.mixesdb.com/w/2004-11-03_-_Above_%26_Beyond,_Andy_Bagguley_-_Trance_Around_The_World_36"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-10-26",
     "date": "2004-10-26",
     "originalDate": null,
     "number": 35,
-    "title": "TATW 35",
+    "title": "TATW 35 · With Likwit",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -106605,14 +108475,28 @@
         "resolutions": []
       },
       {
-        "artist": "Yimaz Altanhan",
+        "artist": "Yilmaz Altanhan",
         "title": "Eighties",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Yimaz Altanhan"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_035",
+              "https://www.mixesdb.com/w/2004-03-29_-_Markus_Schulz,_Paul_van_Dyk,_Signum,_Matthew_Dekay_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Rene Amesz",
@@ -106705,15 +108589,35 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.artist": "2026-12-30",
+      "tracklist.title": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30",
+      "tracklist.sectionEnd": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 35"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_035",
+          "https://www.mixesdb.com/w/2004-10-26_-_Above_%26_Beyond,_Likwit_-_Trance_Around_The_World_35"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-10-19",
     "date": "2004-10-19",
     "originalDate": null,
     "number": 34,
-    "title": "TATW 34",
+    "title": "TATW 34 · With DJ Tab",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -106789,14 +108693,27 @@
         "resolutions": []
       },
       {
-        "artist": "Hiratzka & Kazell ft. Shirli McAllen",
+        "artist": "Hiratzka & Kazell feat. Shirli McAllen",
         "title": "Venice Dawn (Vocal Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Hiratzka & Kazell ft. Shirli McAllen"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_034"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "ID",
@@ -106919,15 +108836,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 34"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_034",
+          "https://www.mixesdb.com/w/2004-10-19_-_Above_%26_Beyond_-_Trance_Around_The_World_34"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-10-12",
     "date": "2004-10-12",
     "originalDate": null,
     "number": 33,
-    "title": "TATW 33",
+    "title": "TATW 33 · With Stephen J. Kroos",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -107133,15 +109067,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 33"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_033",
+          "https://www.mixesdb.com/w/2004-10-12_-_Above_%26_Beyond,_Stephen_J._Kroos_-_Trance_Around_The_World_33"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-10-05",
     "date": "2004-10-05",
     "originalDate": null,
     "number": 32,
-    "title": "TATW 32",
+    "title": "TATW 32 · With Ozgur Can",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -107173,7 +109124,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107183,7 +109137,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107193,7 +109150,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107203,7 +109163,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107213,7 +109176,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107223,7 +109189,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107233,7 +109202,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107243,7 +109215,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107293,7 +109268,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107303,7 +109281,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107313,7 +109294,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107323,7 +109307,10 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       },
       {
@@ -107333,19 +109320,40 @@
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
-        "verified": {},
+        "verified": {
+          "artist": "2026-12-30",
+          "title": "2026-12-30"
+        },
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 32"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_032",
+          "https://www.mixesdb.com/w/2004-10-05_-_Above_%26_Beyond,_%C3%96zg%C3%BCr_Can_-_Trance_Around_The_World_32"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-09-28",
     "date": "2004-09-28",
     "originalDate": null,
     "number": 31,
-    "title": "TATW 31",
+    "title": "TATW 31 · With Solarstone",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -107391,14 +109399,28 @@
         "resolutions": []
       },
       {
-        "artist": "Yilmaz Altahan",
+        "artist": "Yilmaz Altanhan",
         "title": "Eighties",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Yilmaz Altahan"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_031",
+              "https://www.mixesdb.com/w/2004-03-29_-_Markus_Schulz,_Paul_van_Dyk,_Signum,_Matthew_Dekay_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Guy Gerber",
@@ -107571,15 +109593,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 31"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_031",
+          "https://www.mixesdb.com/w/2004-09-28_-_Above_%26_Beyond,_Solarstone_-_Trance_Around_The_World_31"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-09-21",
     "date": "2004-09-21",
     "originalDate": null,
     "number": 30,
-    "title": "TATW 30",
+    "title": "TATW 30 · With Chadi Mansour",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -107695,14 +109734,27 @@
         "resolutions": []
       },
       {
-        "artist": "Paul van Dyk ft. Peter Heppner",
+        "artist": "Paul van Dyk feat. Peter Heppner",
         "title": "Wir Sind Wir (Club Mix)",
         "feature": null,
         "sectionStart": "Guest Mix · Chadi Mansour",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Paul van Dyk ft. Peter Heppner"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_030"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Robert Gitelman",
@@ -107785,15 +109837,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 30"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_030",
+          "https://www.mixesdb.com/w/2004-09-21_-_Above_%26_Beyond,_Chadi_Mansour_-_Trance_Around_The_World_30"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-09-14",
     "date": "2004-09-14",
     "originalDate": null,
     "number": 29,
-    "title": "TATW 29",
+    "title": "TATW 29 · With Sonorous",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -107999,15 +110068,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 29"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_029",
+          "https://www.mixesdb.com/w/2004-09-14_-_Above_%26_Beyond_-_Trance_Around_The_World_29"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-09-07",
     "date": "2004-09-07",
     "originalDate": null,
     "number": 28,
-    "title": "TATW 28",
+    "title": "TATW 28 · With Smith & Pledger",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -108033,14 +110119,28 @@
     ],
     "tracklist": [
       {
-        "artist": "Above & Beyond Presents Tranquility Base",
+        "artist": "Above & Beyond pres. Tranquility Base",
         "title": "Surrender (Filterheadz Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond Presents Tranquility Base"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_028",
+              "https://www.astateoftrance.com/episode-167/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Sonorous",
@@ -108143,14 +110243,28 @@
         "resolutions": []
       },
       {
-        "artist": "Armin vs. MIKE",
+        "artist": "Armin vs M.I.K.E.",
         "title": "Intruder",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Armin vs. MIKE"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_028",
+              "https://www.astateoftrance.com/episode-528/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Sander van Doorn",
@@ -108223,15 +110337,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 28"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_028",
+          "https://www.mixesdb.com/w/2004-09-07_-_Above_%26_Beyond_-_Trance_Around_The_World_28"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-08-31",
     "date": "2004-08-31",
     "originalDate": null,
     "number": 27,
-    "title": "TATW 27",
+    "title": "TATW 27 · With Miika Kuisma",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -108437,15 +110568,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 27"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_027",
+          "https://www.mixesdb.com/w/2004-08-31_-_Above_%26_Beyond_-_Trance_Around_The_World_27"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-08-24",
     "date": "2004-08-24",
     "originalDate": null,
     "number": 26,
-    "title": "TATW 26",
+    "title": "TATW 26 · With John Askew",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -108628,13 +110776,27 @@
       },
       {
         "artist": "Gabriel & Dresden",
-        "title": "Acadia",
+        "title": "Arcadia",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Acadia"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_026",
+              "https://www.astateoftrance.com/a-state-of-trance-episode-792/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Dido",
@@ -108657,15 +110819,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 26"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_026",
+          "https://www.mixesdb.com/w/2004-08-24_-_Above_%26_Beyond_-_Trance_Around_The_World_26"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-08-17",
     "date": "2004-08-17",
     "originalDate": null,
     "number": 25,
-    "title": "TATW 25",
+    "title": "TATW 25 · With Andy Bagguley",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -108691,14 +110870,28 @@
     ],
     "tracklist": [
       {
-        "artist": "Thrillseekers",
+        "artist": "The Thrillseekers",
         "title": "Synaesthesia (Ferry Corsten Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Thrillseekers"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_025",
+              "https://www.astateoftrance.com/episode-157/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Mirco de Govia",
@@ -108881,15 +111074,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 25"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_025",
+          "https://www.mixesdb.com/w/2004-08-17_-_Above_%26_Beyond,_Andy_Bagguley_-_Trance_Around_The_World_25"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-08-10",
     "date": "2004-08-10",
     "originalDate": null,
     "number": 24,
-    "title": "TATW 24",
+    "title": "TATW 24 · With Big Al",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -109095,15 +111305,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 24"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_024",
+          "https://www.mixesdb.com/w/2004-08-10_-_Above_%26_Beyond,_Big_Al_-_Trance_Around_The_World_24"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-08-03",
     "date": "2004-08-03",
     "originalDate": null,
     "number": 23,
-    "title": "TATW 23",
+    "title": "TATW 23 · With The Thrillseekers",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -109139,14 +111366,27 @@
         "resolutions": []
       },
       {
-        "artist": "Ridgewalkers ft. El",
+        "artist": "Ridgewalkers feat. El",
         "title": "Find (Andy Moor Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Ridgewalkers ft. El"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Stephen J. Kroos",
@@ -109229,14 +111469,27 @@
         "resolutions": []
       },
       {
-        "artist": "Lange ft. Kirsty Hawkshaw",
+        "artist": "Lange feat. Kirsty Hawkshaw",
         "title": "Sincere For You (The Thrillseekers Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Lange ft. Kirsty Hawkshaw"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Phoenixstar",
@@ -109259,24 +111512,50 @@
         "resolutions": []
       },
       {
-        "artist": "Reflekt ft. Delline Bass",
+        "artist": "Reflekt feat. Delline Bass",
         "title": "Need To Feel Loved (The Thrillseekers Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": true,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Reflekt ft. Delline Bass"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "Kyau & Albert ft. Julie",
+        "artist": "Kyau & Albert feat. Julie",
         "title": "Not With You (Sonorous Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Kyau & Albert ft. Julie"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Arksun",
@@ -109319,15 +111598,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 23"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023",
+          "https://www.mixesdb.com/w/2004-08-03_-_Above_%26_Beyond,_Thrillseekers_-_Trance_Around_The_World_23"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-07-27",
     "date": "2004-07-27",
     "originalDate": null,
     "number": 22,
-    "title": "TATW 22",
+    "title": "TATW 22 · With DJ Orkidea",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -109349,7 +111645,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_022",
-      "https://www.mixesdb.com/w/2004-07-27_-_Above_%26_Beyond,_DJ_Orkidea_-_Trance_Around_The_World_22"
+      "https://www.mixesdb.com/w/2004-07-27_-_Above_%26_Beyond,_DJ_Orkidea_-_Trance_Around_The_World_22",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+022+%28Orkidea+Guestmix%29%2827-07-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -109393,14 +111690,31 @@
         "resolutions": []
       },
       {
-        "artist": "New Horizon",
-        "title": "Absolute",
+        "artist": "Absolute",
+        "title": "New Horizon",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "New Horizon",
+              "title": "Absolute"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_022",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+022+%28Orkidea+Guestmix%29%2827-07-2004%29.cue",
+              "https://astateoftrance.bandcamp.com/album/new-horizon"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Mirco de Govia",
@@ -109543,8 +111857,40 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 22"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_022",
+          "https://www.mixesdb.com/w/2004-07-27_-_Above_%26_Beyond,_DJ_Orkidea_-_Trance_Around_The_World_22"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_022",
+            "https://www.mixesdb.com/w/2004-07-27_-_Above_%26_Beyond,_DJ_Orkidea_-_Trance_Around_The_World_22"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+022+%28Orkidea+Guestmix%29%2827-07-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-07-20",
@@ -109573,7 +111919,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021",
-      "https://www.mixesdb.com/w/2004-07-20_-_Above_%26_Beyond_-_Trance_Around_The_World_21"
+      "https://www.mixesdb.com/w/2004-07-20_-_Above_%26_Beyond_-_Trance_Around_The_World_21",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+021+%2820-07-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -109597,14 +111944,28 @@
         "resolutions": []
       },
       {
-        "artist": "Filterheads",
+        "artist": "Filterheadz",
         "title": "Yimanya",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Filterheads"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021",
+              "https://www.astateoftrance.com/episode-468/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Miika Kuisma",
@@ -109617,24 +111978,54 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "Life",
+        "artist": "Matti Laamanen",
+        "title": "Live (Dusk To Dawn Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "Life"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+021+%2820-07-2004%29.cue",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+020+%28Mark+Sherry+Guestmix%29%2813-07-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "Above & Beyond ft. Zoë Johnston",
+        "artist": "Above & Beyond feat. Zoë Johnston",
         "title": "No One On Earth (Above & Beyond's San Francisco Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond ft. Zoë Johnston"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Cyclone",
@@ -109657,24 +112048,51 @@
         "resolutions": []
       },
       {
-        "artist": "Ridgewalkers ft. El",
+        "artist": "Ridgewalkers feat. El",
         "title": "Find (Andy Moor Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Ridgewalkers ft. El"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Kyau vs. Albert",
-        "title": "Not With You (Sonorus Remix)",
+        "title": "Not With You (Sonorous Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Not With You (Sonorus Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_023"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Armin van Buuren",
@@ -109787,15 +112205,34 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_021",
+            "https://www.mixesdb.com/w/2004-07-20_-_Above_%26_Beyond_-_Trance_Around_The_World_21"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+021+%2820-07-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-07-13",
     "date": "2004-07-13",
     "originalDate": null,
     "number": 20,
-    "title": "TATW 20",
+    "title": "TATW 20 · With Mark Sherry",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -109817,7 +112254,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020",
-      "https://www.mixesdb.com/w/2004-07-13_-_Above_%26_Beyond,_Mark_Sherry_-_Trance_Around_The_World_20"
+      "https://www.mixesdb.com/w/2004-07-13_-_Above_%26_Beyond,_Mark_Sherry_-_Trance_Around_The_World_20",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+020+%28Mark+Sherry+Guestmix%29%2813-07-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -109861,24 +112299,54 @@
         "resolutions": []
       },
       {
-        "artist": "ID",
-        "title": "Life",
+        "artist": "Matti Laamanen",
+        "title": "Live (Dusk To Dawn Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "ID",
+              "title": "Life"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+020+%28Mark+Sherry+Guestmix%29%2813-07-2004%29.cue",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+021+%2820-07-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "Above & Beyond ft. Zoë Johnston",
+        "artist": "Above & Beyond feat. Zoë Johnston",
         "title": "No One On Earth (Above & Beyond's San Francisco Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond ft. Zoë Johnston"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Cyclone",
@@ -109983,12 +112451,27 @@
       {
         "artist": "Above & Beyond pres. Tranquility Base",
         "title": "Surrender",
-        "feature": null,
+        "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+020+%28Mark+Sherry+Guestmix%29%2813-07-2004%29.cue",
+              "https://www.mixesdb.com/w/2004-07-13_-_Above_%26_Beyond,_Mark_Sherry_-_Trance_Around_The_World_20"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "NR32",
@@ -110021,15 +112504,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 20"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020",
+          "https://www.mixesdb.com/w/2004-07-13_-_Above_%26_Beyond,_Mark_Sherry_-_Trance_Around_The_World_20"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020",
+            "https://www.mixesdb.com/w/2004-07-13_-_Above_%26_Beyond,_Mark_Sherry_-_Trance_Around_The_World_20"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+020+%28Mark+Sherry+Guestmix%29%2813-07-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-07-06",
     "date": "2004-07-06",
     "originalDate": null,
     "number": 19,
-    "title": "TATW 19",
+    "title": "TATW 19 · With Endre",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -110085,14 +112600,28 @@
         "resolutions": []
       },
       {
-        "artist": "Mike Robinns",
+        "artist": "Mike Robbins",
         "title": "Are You A Freak? (Silvio Ecomo Remix)",
         "feature": "Record of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Mike Robinns"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_019",
+              "https://music.apple.com/us/album/are-you-a-freak/1311972067"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Randy Katana",
@@ -110245,15 +112774,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 19"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_019",
+          "https://www.mixesdb.com/w/2004-07-06_-_Above_%26_Beyond,_Endre_-_Trance_Around_The_World_19"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-06-29",
     "date": "2004-06-29",
     "originalDate": null,
     "number": 18,
-    "title": "TATW 18",
+    "title": "TATW 18 · With Menno de Jong",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -110389,14 +112935,28 @@
         "resolutions": []
       },
       {
-        "artist": "Envious",
+        "artist": "Envio",
         "title": "Love Poison",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Envious"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_018",
+              "https://astateoftrance.bandcamp.com/album/love-poison"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Factoria",
@@ -110479,15 +113039,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 18"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_018",
+          "https://www.mixesdb.com/w/2004-06-29_-_Above_%26_Beyond,_Menno_de_Jong_-_Trance_Around_The_World_18"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-06-22",
     "date": "2004-06-22",
     "originalDate": null,
     "number": 17,
-    "title": "TATW 17",
+    "title": "TATW 17 · With Adam White",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -110509,18 +113086,36 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_017",
-      "https://www.mixesdb.com/w/2004-06-22_-_Above_%26_Beyond,_Adam_White_-_Trance_Around_The_World_17"
+      "https://www.mixesdb.com/w/2004-06-22_-_Above_%26_Beyond,_Adam_White_-_Trance_Around_The_World_17",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+017+%28Adam+White+Guestmix%29%2822-06-2004%29.cue"
     ],
     "tracklist": [
       {
-        "artist": "Above & Beyond",
-        "title": "No One On Earth (San Fransisco Mix)",
+        "artist": "Above & Beyond feat. Zoë Johnston",
+        "title": "No One On Earth (Above & Beyond's San Francisco Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "Above & Beyond",
+              "title": "No One On Earth (San Fransisco Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_017",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+017+%28Adam+White+Guestmix%29%2822-06-2004%29.cue",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_020"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Nu NRG",
@@ -110584,13 +113179,28 @@
       },
       {
         "artist": "Brian Eno",
-        "title": "An Ending (Leama & Moore Remix)",
+        "title": "An Ending (Ascent) (Leama & Moor Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "An Ending (Leama & Moore Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_017",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+017+%28Adam+White+Guestmix%29%2822-06-2004%29.cue",
+              "https://www.mixesdb.com/w/2010-12-10_-_Above_%26_Beyond_-_Trance_Around_The_World_349.5"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Lange",
@@ -110693,15 +113303,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 17"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_017",
+          "https://www.mixesdb.com/w/2004-06-22_-_Above_%26_Beyond,_Adam_White_-_Trance_Around_The_World_17"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_017",
+            "https://www.mixesdb.com/w/2004-06-22_-_Above_%26_Beyond,_Adam_White_-_Trance_Around_The_World_17"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+017+%28Adam+White+Guestmix%29%2822-06-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-06-15",
     "date": "2004-06-15",
     "originalDate": null,
     "number": 16,
-    "title": "TATW 16",
+    "title": "TATW 16 · With Ben Lost",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -110723,7 +113365,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_016",
-      "https://www.mixesdb.com/w/2004-06-15_-_Above_%26_Beyond,_Ben_Lost_-_Trance_Around_The_World_16"
+      "https://www.mixesdb.com/w/2004-06-15_-_Above_%26_Beyond,_Ben_Lost_-_Trance_Around_The_World_16",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+016+%28Ben+Lost+Guestmix%29%2815-06-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -110878,23 +113521,50 @@
       },
       {
         "artist": "Tilt",
-        "title": "World Doesn't Know",
+        "title": "The World Doesn't Know",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "World Doesn't Know"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_016",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+016+%28Ben+Lost+Guestmix%29%2815-06-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
-        "artist": "Above & Beyond ft. Zoë Johnston",
+        "artist": "Above & Beyond feat. Zoë Johnston",
         "title": "No One On Earth (Smith & Pledger Remix)",
         "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond ft. Zoë Johnston"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_016"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Mirco De Govia",
@@ -110907,15 +113577,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 16"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_016",
+          "https://www.mixesdb.com/w/2004-06-15_-_Above_%26_Beyond,_Ben_Lost_-_Trance_Around_The_World_16"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_016",
+            "https://www.mixesdb.com/w/2004-06-15_-_Above_%26_Beyond,_Ben_Lost_-_Trance_Around_The_World_16"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+016+%28Ben+Lost+Guestmix%29%2815-06-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-06-08",
     "date": "2004-06-08",
     "originalDate": null,
     "number": 15,
-    "title": "TATW 15",
+    "title": "TATW 15 · With Viton",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -110951,14 +113653,28 @@
         "resolutions": []
       },
       {
-        "artist": "Thrillseekers",
+        "artist": "The Thrillseekers",
         "title": "New Life",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Thrillseekers"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015",
+              "https://www.mixesdb.com/w/2004-03-12_-_Judge_Jules,_Matt_Darey,_Blank_%26_Jones,_Thrillseekers_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Factoria",
@@ -111031,14 +113747,28 @@
         "resolutions": []
       },
       {
-        "artist": "Fractured Structure",
+        "artist": "Fractal Structure",
         "title": "Coloured Melody",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Fractured Structure"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Kosmas Epsilon",
@@ -111151,15 +113881,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 15"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015",
+          "https://www.mixesdb.com/w/2004-06-08_-_Above_%26_Beyond,_Viton_-_Trance_Around_The_World_15"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-06-01",
     "date": "2004-06-01",
     "originalDate": null,
     "number": 14,
-    "title": "TATW 14",
+    "title": "TATW 14 · With Pete Moutso and MC Energy",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -111275,14 +114022,27 @@
         "resolutions": []
       },
       {
-        "artist": "Tiësto ft. Kirsty Hawkshaw",
+        "artist": "Tiësto feat. Kirsty Hawkshaw",
         "title": "Just be",
         "feature": null,
         "sectionStart": "Guest Mix · Pete Moutso",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Tiësto ft. Kirsty Hawkshaw"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_014"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Estuera",
@@ -111375,15 +114135,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 14"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_014",
+          "https://www.mixesdb.com/w/2004-06-01_-_Above_%26_Beyond,_Pete_Moutso_-_Trance_Around_The_World_14"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-05-25",
     "date": "2004-05-25",
     "originalDate": null,
     "number": 13,
-    "title": "TATW 13",
+    "title": "TATW 13 · With Gleave/Coast2Coast",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -111405,7 +114182,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
-      "https://www.mixesdb.com/w/2004-05-25_-_Above_%26_Beyond,_Gleave_-_Trance_Around_The_World_13"
+      "https://www.mixesdb.com/w/2004-05-25_-_Above_%26_Beyond,_Gleave_-_Trance_Around_The_World_13",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+013+%28Gleave+Dobbin+Guestmix%29%2825-05-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -111469,14 +114247,29 @@
         "resolutions": []
       },
       {
-        "artist": "Markson & Brian",
+        "artist": "Marksun & Brian",
         "title": "Re-Hash",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Markson & Brian"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+013+%28Gleave+Dobbin+Guestmix%29%2825-05-2004%29.cue",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Scintilator",
@@ -111490,23 +114283,65 @@
       },
       {
         "artist": "Menno de Jong",
-        "title": "Guanxi (Super 8 Mix)",
-        "feature": null,
+        "title": "Guanxi (Super8 Remix)",
+        "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Guanxi (Super 8 Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          },
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+013+%28Gleave+Dobbin+Guestmix%29%2825-05-2004%29.cue",
+              "https://www.mixesdb.com/w/2004-05-25_-_Above_%26_Beyond,_Gleave_-_Trance_Around_The_World_13"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Randy Katana",
-        "title": "In Silence (Txitxarro Remix)",
+        "title": "In Silence (Txitxarro Mix)",
         "feature": null,
         "sectionStart": "Guest Mix · Gleave/Coast2Coast",
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "In Silence (Txitxarro Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+013+%28Gleave+Dobbin+Guestmix%29%2825-05-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Randy Katana",
@@ -111599,15 +114434,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 13"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+          "https://www.mixesdb.com/w/2004-05-25_-_Above_%26_Beyond,_Gleave_-_Trance_Around_The_World_13"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_013",
+            "https://www.mixesdb.com/w/2004-05-25_-_Above_%26_Beyond,_Gleave_-_Trance_Around_The_World_13"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+013+%28Gleave+Dobbin+Guestmix%29%2825-05-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-05-18",
     "date": "2004-05-18",
     "originalDate": null,
     "number": 12,
-    "title": "TATW 12",
+    "title": "TATW 12 · With DJ Precision",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -111629,7 +114496,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
-      "https://www.mixesdb.com/w/2004-05-18_-_Above_%26_Beyond,_DJ_Precision_-_Trance_Around_The_World_12"
+      "https://www.mixesdb.com/w/2004-05-18_-_Above_%26_Beyond,_DJ_Precision_-_Trance_Around_The_World_12",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_012.cue"
     ],
     "tracklist": [
       {
@@ -111694,13 +114562,27 @@
       },
       {
         "artist": "Menno de Jong",
-        "title": "Guanxi (Super 8 Mix)",
+        "title": "Guanxi (Super8 Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Guanxi (Super 8 Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_015"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Pro Sonic",
@@ -111713,14 +114595,28 @@
         "resolutions": []
       },
       {
-        "artist": "Empyrial Sun",
+        "artist": "Empyreal Sun",
         "title": "Twisted Reality",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Empyrial Sun"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
+              "https://www.mixesdb.com/w/2003-08-18_-_Markus_Schulz,_Lange,_Ronski_Speed_-_Global_DJ_Broadcast"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Audiofreak",
@@ -111825,16 +114721,63 @@
       {
         "artist": "Randy Katana",
         "title": "In Silence (Txitxarro Mix)",
-        "feature": null,
+        "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_012.cue",
+              "https://www.mixesdb.com/w/2004-05-18_-_Above_%26_Beyond,_DJ_Precision_-_Trance_Around_The_World_12"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 12"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
+          "https://www.mixesdb.com/w/2004-05-18_-_Above_%26_Beyond,_DJ_Precision_-_Trance_Around_The_World_12"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_012",
+            "https://www.mixesdb.com/w/2004-05-18_-_Above_%26_Beyond,_DJ_Precision_-_Trance_Around_The_World_12"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=TATW_012.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-05-11",
@@ -111863,7 +114806,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011",
-      "https://www.mixesdb.com/w/2004-05-11_-_Above_%26_Beyond_-_Trance_Around_The_World_11"
+      "https://www.mixesdb.com/w/2004-05-11_-_Above_%26_Beyond_-_Trance_Around_The_World_11",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+011+%2811-05-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -111898,13 +114842,27 @@
       },
       {
         "artist": "Jono Grant vs Mike Koglin",
-        "title": "Circuits (Jono's Deeper Rewire Mix)",
+        "title": "Circuits (Jono Grant's Deep Rewire Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Circuits (Jono's Deeper Rewire Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011",
+              "https://anjunabeats.com/gb/products/80795-circuits"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Randy Katana",
@@ -111937,14 +114895,27 @@
         "resolutions": []
       },
       {
-        "artist": "Airwave ft. The Pedestrian",
+        "artist": "Airwave feat. The Pedestrian",
         "title": "Seattle Calling",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Airwave ft. The Pedestrian"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Sasha vs Underworld",
@@ -111998,13 +114969,27 @@
       },
       {
         "artist": "Ronski Speed",
-        "title": "EOS (Positive Ways Mix)",
+        "title": "E.O.S. (Positive Ways Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "EOS (Positive Ways Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_008"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "MK-S",
@@ -112029,23 +115014,57 @@
       {
         "artist": "Britney Spears",
         "title": "Everytime (Above & Beyond's Club Mix)",
-        "feature": null,
+        "feature": "Web Vote Winner",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "feature"
+            ],
+            "original": {
+              "feature": null
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+011+%2811-05-2004%29.cue",
+              "https://www.mixesdb.com/w/2004-05-11_-_Above_%26_Beyond_-_Trance_Around_The_World_11"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_011",
+            "https://www.mixesdb.com/w/2004-05-11_-_Above_%26_Beyond_-_Trance_Around_The_World_11"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+011+%2811-05-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-05-04",
     "date": "2004-05-04",
     "originalDate": null,
     "number": 10,
-    "title": "TATW 10",
+    "title": "TATW 10 · With Victor Dinaire",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -112067,7 +115086,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010",
-      "https://www.mixesdb.com/w/2004-05-04_-_Above_%26_Beyond,_Victor_Dinaire_-_Trance_Around_The_World_10"
+      "https://www.mixesdb.com/w/2004-05-04_-_Above_%26_Beyond,_Victor_Dinaire_-_Trance_Around_The_World_10",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+010+%28Victor+Dinaire+Guestmix%29%2804-05-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -112082,13 +115102,27 @@
       },
       {
         "artist": "Jono Grant vs Mike Koglin",
-        "title": "Circuits (Jono's Deeper Rewire Mix)",
+        "title": "Circuits (Jono Grant's Deep Rewire Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Circuits (Jono's Deeper Rewire Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010",
+              "https://anjunabeats.com/gb/products/80795-circuits"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Fractal Structure",
@@ -112171,14 +115205,28 @@
         "resolutions": []
       },
       {
-        "artist": "Matt Hardwick V Smith & Pledger",
+        "artist": "Matt Hardwick vs. Smith & Pledger",
         "title": "Connected",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Matt Hardwick V Smith & Pledger"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+010+%28Victor+Dinaire+Guestmix%29%2804-05-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Mark Norman",
@@ -112251,8 +115299,40 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 10"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010",
+          "https://www.mixesdb.com/w/2004-05-04_-_Above_%26_Beyond,_Victor_Dinaire_-_Trance_Around_The_World_10"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_010",
+            "https://www.mixesdb.com/w/2004-05-04_-_Above_%26_Beyond,_Victor_Dinaire_-_Trance_Around_The_World_10"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+010+%28Victor+Dinaire+Guestmix%29%2804-05-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-04-20",
@@ -112286,13 +115366,27 @@
     "tracklist": [
       {
         "artist": "Jono Grant vs Mike Koglin",
-        "title": "Circuits (Jono's Deeper Rewire Mix)",
+        "title": "Circuits (Jono Grant's Deep Rewire Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Circuits (Jono's Deeper Rewire Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_009",
+              "https://anjunabeats.com/gb/products/80795-circuits"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Albert Vorne",
@@ -112346,13 +115440,27 @@
       },
       {
         "artist": "Ronski Speed",
-        "title": "EOS (Positive Ways Mix)",
+        "title": "E.O.S. (Positive Ways Mix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "EOS (Positive Ways Mix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_009",
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_008"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "J.L.N.D",
@@ -112465,17 +115573,33 @@
         "resolutions": []
       },
       {
-        "artist": "Above & Beyond ft. Zoë Johnston",
+        "artist": "Above & Beyond feat. Zoë Johnston",
         "title": "No One On Earth",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Above & Beyond ft. Zoë Johnston"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_009"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": []
   },
   {
@@ -112679,7 +115803,10 @@
         "resolutions": []
       }
     ],
-    "verified": {},
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
     "resolutions": []
   },
   {
@@ -112687,7 +115814,7 @@
     "date": "2004-03-30",
     "originalDate": null,
     "number": 7,
-    "title": "TATW 7",
+    "title": "TATW 7 · With DJ Tab",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -112913,15 +116040,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 7"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_007",
+          "https://www.mixesdb.com/w/2004-03-30_-_Above_%26_Beyond,_DJ_Tab_-_Trance_Around_The_World_7"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-03-16",
     "date": "2004-03-16",
     "originalDate": null,
     "number": 6,
-    "title": "TATW 6",
+    "title": "TATW 6 · With Pulser",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -113147,15 +116291,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 6"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_006",
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+006+%28Pulser+Guestmix%29%2816-03-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-03-02",
     "date": "2004-03-02",
     "originalDate": null,
     "number": 5,
-    "title": "TATW 5",
+    "title": "TATW 5 · With Mike Koglin",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -113191,14 +116352,30 @@
         "resolutions": []
       },
       {
-        "artist": "Adam White & Andy Moor pres. White Room",
-        "title": "The White Room",
+        "artist": "Andy Moor & Adam White pres. Whiteroom",
+        "title": "The Whiteroom",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "Adam White & Andy Moor pres. White Room",
+              "title": "The White Room"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_005",
+              "https://anjunabeats.com/us/products/221781-the-whiteroom"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Above & Beyond",
@@ -113371,15 +116548,35 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist.artist": "2026-12-30",
+      "tracklist.title": "2026-12-30",
+      "tracklist.feature": "2026-12-30",
+      "tracklist.sectionStart": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 5"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_005",
+          "https://www.mixesdb.com/w/2004-03-02_-_Above_%26_Beyond,_Mike_Koglin_-_Trance_Around_The_World_5"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-02-17",
     "date": "2004-02-17",
     "originalDate": null,
     "number": 4,
-    "title": "TATW 4",
+    "title": "TATW 4 · With Matt Darey",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -113425,14 +116622,30 @@
         "resolutions": []
       },
       {
-        "artist": "White Room",
-        "title": "White Room",
+        "artist": "Andy Moor & Adam White pres. Whiteroom",
+        "title": "The Whiteroom",
         "feature": "Record of the Week",
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "White Room",
+              "title": "White Room"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_004",
+              "https://anjunabeats.com/us/products/221781-the-whiteroom"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "OceanLab",
@@ -113605,15 +116818,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 4"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_004",
+          "https://www.mixesdb.com/w/2004-02-17_-_Above_%26_Beyond,_Matt_Darey_-_Trance_Around_The_World_4"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-02-03",
     "date": "2004-02-03",
     "originalDate": null,
     "number": 3,
-    "title": "TATW 3",
+    "title": "TATW 3 · Remix Competition",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -113635,7 +116865,8 @@
     ],
     "tracklistSource": [
       "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
-      "https://www.mixesdb.com/w/2004-02-03_-_Above_%26_Beyond_-_Trance_Around_The_World_3"
+      "https://www.mixesdb.com/w/2004-02-03_-_Above_%26_Beyond_-_Trance_Around_The_World_3",
+      "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+003+%2803-02-2004%29.cue"
     ],
     "tracklist": [
       {
@@ -113649,14 +116880,30 @@
         "resolutions": []
       },
       {
-        "artist": "White Room",
-        "title": "White Room",
+        "artist": "Andy Moor & Adam White pres. Whiteroom",
+        "title": "The Whiteroom",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist",
+              "title"
+            ],
+            "original": {
+              "artist": "White Room",
+              "title": "White Room"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
+              "https://anjunabeats.com/us/products/221781-the-whiteroom"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "4 Strings",
@@ -113669,14 +116916,28 @@
         "resolutions": []
       },
       {
-        "artist": "Stephen Kroos",
+        "artist": "Stephen J. Kroos",
         "title": "Phantazmz",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Stephen Kroos"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+003+%2803-02-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "OceanLab",
@@ -113720,13 +116981,28 @@
       },
       {
         "artist": "Airwave",
-        "title": "Ladyblue (Markus Schultz Coldharbour Remix)",
+        "title": "Ladyblue (Markus Schulz Coldharbour Remix)",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "title"
+            ],
+            "original": {
+              "title": "Ladyblue (Markus Schultz Coldharbour Remix)"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
+              "https://www.mixesdb.com/w/2004-02-03_-_Above_%26_Beyond_-_Trance_Around_The_World_3",
+              "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+003+%2803-02-2004%29.cue"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "OceanLab",
@@ -113829,15 +117105,47 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 3"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
+          "https://www.mixesdb.com/w/2004-02-03_-_Above_%26_Beyond_-_Trance_Around_The_World_3"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      },
+      {
+        "fields": [
+          "tracklistSource"
+        ],
+        "original": {
+          "tracklistSource": [
+            "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_003",
+            "https://www.mixesdb.com/w/2004-02-03_-_Above_%26_Beyond_-_Trance_Around_The_World_3"
+          ]
+        },
+        "sources": [
+          "https://cuenation.com/?page=tracklist&folder=tatw&filename=Trance+Around+The+World+003+%2803-02-2004%29.cue"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-01-27",
     "date": "2004-01-27",
     "originalDate": null,
     "number": 2,
-    "title": "TATW 2",
+    "title": "TATW 2 · With Ernesto vs. Bastian",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -114053,15 +117361,32 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 2"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_002",
+          "https://www.mixesdb.com/w/2004-01-27_-_Above_%26_Beyond,_Ernesto_vs._Bastian_-_Trance_Around_The_World_2"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   },
   {
     "id": "tatw-2004-01-13",
     "date": "2004-01-13",
     "originalDate": null,
     "number": 1,
-    "title": "TATW 1",
+    "title": "TATW 1 · With Mirco De Govia",
     "special": null,
     "extra": false,
     "status": "RELEASED",
@@ -114157,14 +117482,28 @@
         "resolutions": []
       },
       {
-        "artist": "St John's vs Locust",
+        "artist": "St. John vs Locust",
         "title": "Mind Circles",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "St John's vs Locust"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_001",
+              "https://www.astateoftrance.com/episode-490/"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "Thomas Datt",
@@ -114247,14 +117586,28 @@
         "resolutions": []
       },
       {
-        "artist": "Envious",
+        "artist": "Envio",
         "title": "Touched By The Sun",
         "feature": null,
         "sectionStart": null,
         "sectionEnd": false,
         "ytStartSeconds": null,
         "verified": {},
-        "resolutions": []
+        "resolutions": [
+          {
+            "fields": [
+              "artist"
+            ],
+            "original": {
+              "artist": "Envious"
+            },
+            "sources": [
+              "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_001",
+              "https://arminvanbuuren.bandcamp.com/track/touched-by-the-sun"
+            ],
+            "checkedAt": "2026-12-30T04:32:04.406Z"
+          }
+        ]
       },
       {
         "artist": "G&M Project",
@@ -114287,7 +117640,24 @@
         "resolutions": []
       }
     ],
-    "verified": {},
-    "resolutions": []
+    "verified": {
+      "episode": "2026-12-30",
+      "tracklist": "2026-12-30"
+    },
+    "resolutions": [
+      {
+        "fields": [
+          "title"
+        ],
+        "original": {
+          "title": "TATW 1"
+        },
+        "sources": [
+          "https://www.freezenet.ca/wiki/index.php?title=Trance_Around_the_World_001",
+          "https://www.mixesdb.com/w/2004-01-13_-_Above_%26_Beyond,_Mirco_De_Govia_-_Trance_Around_The_World_1"
+        ],
+        "checkedAt": "2026-12-30T04:32:04.406Z"
+      }
+    ]
   }
 ]

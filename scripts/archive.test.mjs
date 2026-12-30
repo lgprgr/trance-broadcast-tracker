@@ -426,7 +426,7 @@ test("TATW has all 450 broadcasts in air order and two independently dated speci
 
 test("TATW totals survive both exact and merged annual statistics", () => {
   for (const [year, count, plays] of [
-    [2004, 42, 793], [2005, 51, 1000], [2006, 51, 1034], [2007, 53, 1131],
+    [2004, 42, 793], [2005, 51, 1001], [2006, 51, 1034], [2007, 53, 1131],
     [2008, 52, 1183], [2009, 52, 1095], [2010, 54, 1301], [2011, 52, 1203], [2012, 45, 1106],
   ]) {
     const annual = tatw.filter(e => e.date.startsWith(year));
