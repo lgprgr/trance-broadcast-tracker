@@ -198,26 +198,182 @@
     "date": "2026-12-30",
     "originalDate": null,
     "number": 318,
-    "title": "RESONATION 318",
+    "title": "Resonation Radio 318",
     "special": true,
     "extra": false,
-    "status": "CONFIRMED",
+    "status": "RELEASED",
     "expectedStart": "2026-12-30T19:00:00.000Z",
     "announcedStart": "2026-12-30T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
-    "actualEnd": null,
+    "actualStart": "2026-12-30T19:00:20.000Z",
+    "actualEnd": "2026-12-30T19:59:16.000Z",
     "releasedAt": null,
-    "guid": null,
+    "guid": "802c39de4342fba37e24a1f8",
     "streams": [
       {
         "provider": "youtube",
         "target": "TkUZniPLA2I"
       }
     ],
-    "replays": [],
-    "tracklistSource": [],
-    "tracklist": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "TkUZniPLA2I",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://corstenscountdown.radiopush.net/resonation-radio-318.m4a",
+        "part": null,
+        "durationSeconds": 3546
+      }
+    ],
+    "tracklistSource": [
+      "https://corstenscountdown.radiopush.net/podcast.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Ferry Corsten",
+        "title": "Connect (Intro Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Adriatique & Emmit Fenn",
+        "title": "Closer",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "AVIRA & Silvio Soul",
+        "title": "Aurea",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten & Ruben de Ronde",
+        "title": "Rise Up (AVIRA Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh & Ferry Corsten",
+        "title": "Attraction (Ferry’s Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten feat. Chris Howard",
+        "title": "Total Eclipse (UUFO’s The Darkest Side Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kyau & Albert",
+        "title": "Freeq",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Empire Of The Sun",
+        "title": "Alive (Alok Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Joris Voorn x Ferry Corsten x Moonman",
+        "title": "Don’t Be Afraid",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Markus Schulz",
+        "title": "Second Tomorrow",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten feat. Clairity",
+        "title": "Reanimate (Ferry Corsten Reprint)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Rank 1 feat. Notella",
+        "title": "Serotonin",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten x Leon Bolier x Mostly Cloudy",
+        "title": "Bring Me Back To Life",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Ferry Corsten",
+        "title": "Persiste",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -793,6 +949,29 @@
         "resolutions": []
       }
     ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "resonation-2027-01-13",
+    "date": "2027-01-13",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-13T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
     "verified": {},
     "resolutions": []
   }
