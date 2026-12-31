@@ -218495,7 +218495,14 @@
         "target": "dV-1lVvG5CA"
       }
     ],
-    "replays": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "dV-1lVvG5CA",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
     "tracklistSource": [],
     "tracklist": [],
     "verified": {},

@@ -477517,11 +477517,319 @@
     "date": "2026-12-31",
     "originalDate": null,
     "number": null,
+    "title": "Markus Schulz - Global DJ Broadcast New Year's Afterparty 2027   Late-Night Indie Dance & Dark Disco",
+    "special": null,
+    "extra": false,
+    "status": "RELEASED",
+    "expectedStart": "2026-12-31T17:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": "caadc1189c5039e201e64eb4",
+    "streams": [
+      {
+        "provider": "gdjb",
+        "target": "https://www.markusschulz.com/gdjb.html"
+      }
+    ],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://mcdn.podbean.com/mf/web/vx1d2dercndqgz12/GDJB_Dec_31_2026_Markus_Schulz_New_Year_s_Afterparty.mp3",
+        "part": null,
+        "durationSeconds": 7200
+      }
+    ],
+    "tracklistSource": [
+      "https://gdjb.podbean.com/e/newyearsafterparty2027/"
+    ],
+    "tracklist": [
+      {
+        "artist": "Infinite Future",
+        "title": "After Dark Air",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Model 2",
+        "title": "Rubberbauch",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kendal",
+        "title": "Come to Me (Club Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kalipo, Local Suicide & Dina Summer",
+        "title": "Burning Heart",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Loods",
+        "title": "Pure Bliss Meltdown (Gerd Janson Dance Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "SLAMM & Gio Lucca",
+        "title": "The Prayer",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "HIGHLITE",
+        "title": "Otherdisco",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sharam Jey & AMFM (MX)",
+        "title": "Vocoder Love",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "James Harcourt & AFFKT",
+        "title": "Parabola",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kosheen & Jerome Isma-Ae vs. Mory Kante",
+        "title": "Hide U Yeke Yeke (Markus Schulz Mashup)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Madonna & Patch Park vs. Gui Boratto, Lhana Marlet & Dubfire",
+        "title": "Bedtime Story in Paris (Markus Schulz Mashup)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alex Kennon & Karmon",
+        "title": "Alive",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Laroz & Niv Ast",
+        "title": "Do You Have it All (Damon Jee Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Damon Jee x New Order",
+        "title": "Blue Monday Space Opera (Markus Schulz Mashup)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Darlyn Vlys & Damon Jee",
+        "title": "In Your Head",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "GENESI (ITA)",
+        "title": "Right Now",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Damon Jee",
+        "title": "Off",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Darlyn Vlys",
+        "title": "Galensis",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "John Lord Fonda & Damon Jee vs. Tall Paul",
+        "title": "Les Dunes d'Altair de Voodoo Ray (Markus Schulz Mashup)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lauer featuring Fabrizio Mammarella",
+        "title": "Altalenanti",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Darlyn Vlys",
+        "title": "In Space",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Tritonal",
+        "title": "Adelphi '88 (Jerome Isma-Ae Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Hellmuth",
+        "title": "Can't Resist",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Cherry (UA)",
+        "title": "Gama",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Touch the Sound & Mousa",
+        "title": "Athena",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alexey Romeo & Savin",
+        "title": "You",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Yotto x Rammstein",
+        "title": "Final Call Du Hast (Markus Schulz Mashup)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "gdjb-2027-01-07",
+    "date": "2027-01-07",
+    "originalDate": null,
+    "number": null,
     "title": null,
     "special": null,
     "extra": false,
     "status": "EXPECTED",
-    "expectedStart": "2026-12-31T17:00:00.000Z",
+    "expectedStart": "2027-01-07T17:00:00.000Z",
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
@@ -477541,15 +477849,15 @@
     "resolutions": []
   },
   {
-    "id": "gdjb-2027-01-07",
-    "date": "2027-01-07",
+    "id": "gdjb-2027-01-14",
+    "date": "2027-01-14",
     "originalDate": null,
     "number": null,
     "title": null,
     "special": null,
     "extra": false,
     "status": "EXPECTED",
-    "expectedStart": "2027-01-07T17:00:00.000Z",
+    "expectedStart": "2027-01-14T17:00:00.000Z",
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,

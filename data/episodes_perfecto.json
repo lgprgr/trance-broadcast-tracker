@@ -142,22 +142,172 @@
     "id": "perfecto-2026-12-31",
     "date": "2026-12-31",
     "originalDate": null,
-    "number": null,
-    "title": null,
+    "number": 844,
+    "title": "Planet Perfecto Podcast 844 ft. Paul Oakenfold",
     "special": null,
     "extra": false,
-    "status": "EXPECTED",
+    "status": "RELEASED",
     "expectedStart": null,
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
     "actualEnd": null,
-    "releasedAt": null,
-    "guid": null,
+    "releasedAt": "2026-12-31T08:00:00.000Z",
+    "guid": "8b7f2a8b002046133fa6c4cf",
     "streams": [],
-    "replays": [],
-    "tracklistSource": [],
-    "tracklist": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://traffic.libsyn.com/clean/secure/oakenfold/PlanetPerfecto_PaulOakenfold_844.mp3?dest-id=13439",
+        "part": null,
+        "durationSeconds": 3480
+      }
+    ],
+    "tracklistSource": [
+      "https://rss.libsyn.com/shows/18681/destinations/13439.xml"
+    ],
+    "tracklist": [
+      {
+        "artist": "Paul Oakenfold & Ferry Corsten",
+        "title": "Metaverse (Extended)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold & Markus Schulz",
+        "title": "Orange (Vocal Version Extended)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Leena Punks",
+        "title": "Ceasefire (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CeCe Peniston",
+        "title": "Finally (Nyra's Live & Kicking Bass Mix) (Radio Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Alexander Popov, ARIS & Kadett",
+        "title": "Cry (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold (ft. Raphaella)",
+        "title": "Eyes On You (Big Brother Theme)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Crystal Method",
+        "title": "Name of the Game (Paul Oakenfold Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Timo Maas",
+        "title": "Ubik (The Dance) (Timo Maas 2026 Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bigfett & ALAY",
+        "title": "Cinco De La Mañana (Radio Edit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold x Man With No Name",
+        "title": "Sugar Rush",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Baby Doc",
+        "title": "Loverman (Nikolauss Extended Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold",
+        "title": "Southern Sun (Greig Bryce Rework)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold x Daxson x RAM",
+        "title": "RAMsterdam (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul Oakenfold x Grace",
+        "title": "Not Over Yet (Cinematic Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -583,6 +733,29 @@
         "durationSeconds": 3481
       }
     ],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "perfecto-2027-01-14",
+    "date": "2027-01-14",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
     "tracklistSource": [],
     "tracklist": [],
     "verified": {},
