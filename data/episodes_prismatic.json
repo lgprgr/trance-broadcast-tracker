@@ -252,22 +252,238 @@
     "id": "prismatic-2027-01-01",
     "date": "2027-01-01",
     "originalDate": null,
-    "number": null,
-    "title": null,
+    "number": 52,
+    "title": "Episode 052",
     "special": null,
     "extra": false,
-    "status": "EXPECTED",
+    "status": "RELEASED",
     "expectedStart": null,
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
     "actualEnd": null,
-    "releasedAt": null,
-    "guid": null,
+    "releasedAt": "2027-01-01T15:00:00.000Z",
+    "guid": "6538a86ba0bcde2065f7c83c",
     "streams": [],
-    "replays": [],
-    "tracklistSource": [],
-    "tracklist": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "SWduwFdOEgQ",
+        "part": null,
+        "durationSeconds": null
+      },
+      {
+        "provider": "podcast",
+        "target": "https://sphinx.acast.com/p/open/s/593eded1acfa040562f3480b/e/6b328b20c96cb92e4806e90a/media.mp3",
+        "part": null,
+        "durationSeconds": 3639
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=SWduwFdOEgQ"
+    ],
+    "tracklist": [
+      {
+        "artist": "Jeno & Wempe",
+        "title": "Contra",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 32,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lumine",
+        "title": "who tell em",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 208,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lisa Korver",
+        "title": "Motel",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 408,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Modeā",
+        "title": "I Need Your Lovin'",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 605,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Modeā",
+        "title": "Part Of Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 754,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CIElll",
+        "title": "Tethered",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 983,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "DOREY, Amy Wiles, KLP",
+        "title": "Imagination",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1131,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "BLR, Amber Revival",
+        "title": "Cause You're Mine",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1312,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lumine",
+        "title": "Here For Us",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1479,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Matty Ralph, JOKESONYOU",
+        "title": "Heaven",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1671,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pagan, dj try",
+        "title": "Thinking Of You",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1905,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Trance Mums",
+        "title": "forever",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2173,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "S3PPA",
+        "title": "Inner Peace",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2307,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mike Momburg, Coco Star",
+        "title": "I Need A Miracle",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2495,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Flourish, Wolf Cutt",
+        "title": "The Sign (Tiësto Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2644,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Modeā, Bryan Kearney",
+        "title": "Ready to Fly",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2752,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CH4YN, Cleopard2000, Tiësto",
+        "title": "Hard To Be Around",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2880,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "KUKO",
+        "title": "Voicemail (Tiësto Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3068,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Tiësto, Olivia Sebastianelli",
+        "title": "Don't Lose Your Head",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3282,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Tiësto, Brieanna Grace",
+        "title": "Beautiful Places",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3454,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -1018,6 +1234,29 @@
         "resolutions": []
       }
     ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "prismatic-2027-01-15",
+    "date": "2027-01-15",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
     "verified": {},
     "resolutions": []
   }

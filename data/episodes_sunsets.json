@@ -186,22 +186,182 @@
     "id": "sunsets-2027-01-01",
     "date": "2027-01-01",
     "originalDate": null,
-    "number": null,
-    "title": null,
+    "number": 623,
+    "title": "Chicane Presents Sun:Sets Vol 623 (New Year's Chill)",
     "special": null,
     "extra": false,
-    "status": "EXPECTED",
+    "status": "RELEASED",
     "expectedStart": null,
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
     "actualEnd": null,
-    "releasedAt": null,
-    "guid": null,
+    "releasedAt": "2027-01-01T10:00:00.000Z",
+    "guid": "a15099faef4cc26b686216d0",
     "streams": [],
-    "replays": [],
-    "tracklistSource": [],
-    "tracklist": [],
+    "replays": [
+      {
+        "provider": "podcast",
+        "target": "https://audio.thisisdistorted.com/repository/audio/episodes/SunSets_623_-_New_Years_Chill_Podcasts-1796835828324404910-NDM0NzktODcxNTMyNjY=.mp3",
+        "part": null,
+        "durationSeconds": 3632
+      }
+    ],
+    "tracklistSource": [
+      "https://portal-api.thisisdistorted.com/xml/chicane-presents-sun-sets"
+    ],
+    "tracklist": [
+      {
+        "artist": "Caroline Lavelle",
+        "title": "Turning Ground",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jessie Marcella",
+        "title": "11:11 (Day)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Faithless",
+        "title": "Sunday 8PM",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nils Frahm, Olafur Arnalds",
+        "title": "21:05 (Original Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh",
+        "title": "Aloft",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Henry Gao & MoonX",
+        "title": "Sprout",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "From Blue To Green Symphonic",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sigur Rós",
+        "title": "Gold",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Underworld & John Murphy",
+        "title": "Mercury",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Bon Iver",
+        "title": "If Only I Could Wait (feat. Danielle Haim)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Cliff Martinez",
+        "title": "I drive",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "Titles (demo)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Chicane",
+        "title": "The Sleepless Year Edit (Beatless Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Christine and the Queens",
+        "title": "Full of life",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Everything But the Girl",
+        "title": "Before Today (Chicane Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -694,6 +854,29 @@
         "resolutions": []
       }
     ],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "sunsets-2027-01-15",
+    "date": "2027-01-15",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": null,
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
     "verified": {},
     "resolutions": []
   }

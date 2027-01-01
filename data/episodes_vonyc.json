@@ -29,8 +29,271 @@
         "durationSeconds": null
       }
     ],
-    "tracklistSource": [],
-    "tracklist": [],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=hJALImDBvLM"
+    ],
+    "tracklist": [
+      {
+        "artist": "Ciaran McAuley & Anja Webber",
+        "title": "Never Alone",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Mike McCarthy pres. Code Name Mike",
+        "title": "Fractal Aurora",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "FKN feat. Jahala",
+        "title": "Why (FKN Respray)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Stoneface & Terminal & Susanne Teutenberg",
+        "title": "High As The Sun (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "The Thrillseekers",
+        "title": "Everything Now (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Nick The Kid & Shaun Payne",
+        "title": "Horizon",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Gabrielle Ag & Martin Huge",
+        "title": "Aporia",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ReOrder & Diego Cassina",
+        "title": "Something Beautiful",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Sequence Six, Ishiro",
+        "title": "Lumora (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Hypersia & DJ Bestino & NELLY TGM",
+        "title": "No Gravity",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Niko Zografos & Sequence Six",
+        "title": "Still Rising",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Derek Ryan",
+        "title": "Ishigaki",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Reverse",
+        "title": "Broken Destiny",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Diago",
+        "title": "Afterglow",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jordan Suckley",
+        "title": "Just Breath",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Paul van Dyk",
+        "title": "Power (Nature One Anniversary Anthem)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Amos & Riot Night",
+        "title": "All I've Ever Known",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Fernweh feat. D.A.R.E",
+        "title": "Against The End",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Elysian",
+        "title": "Sparks In The Night (Ciaran McAuley Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "PvD x Key4050 x Ronski Speed",
+        "title": "Walk on the Sun",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Pierre Pienaar",
+        "title": "Avania (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Johnny Bailo",
+        "title": "Coveted (Extended Mix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Robert Curtis",
+        "title": "Macchiato (Blacklisted Remix)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Jay Hayton",
+        "title": "I Am Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Lostly",
+        "title": "Submission",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Matt Robertson",
+        "title": "Sunstruck (Vandit)",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": null,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -38,19 +301,24 @@
     "id": "vonyc-2027-01-03",
     "date": "2027-01-03",
     "originalDate": null,
-    "number": null,
-    "title": null,
+    "number": 1052,
+    "title": "VONYC 1052",
     "special": null,
     "extra": false,
-    "status": "EXPECTED",
+    "status": "CONFIRMED",
     "expectedStart": "2027-01-03T19:00:00.000Z",
-    "announcedStart": null,
+    "announcedStart": "2027-01-03T19:00:00.000Z",
     "announcedEnd": null,
     "actualStart": null,
     "actualEnd": null,
     "releasedAt": null,
     "guid": null,
-    "streams": [],
+    "streams": [
+      {
+        "provider": "youtube",
+        "target": "yYL0GrjWTho"
+      }
+    ],
     "replays": [],
     "tracklistSource": [],
     "tracklist": [],

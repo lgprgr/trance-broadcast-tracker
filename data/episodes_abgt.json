@@ -255291,7 +255291,7 @@
     "expectedStart": "2027-01-01T19:00:00.000Z",
     "announcedStart": "2027-01-01T19:00:00.000Z",
     "announcedEnd": null,
-    "actualStart": null,
+    "actualStart": "2027-01-01T18:59:46.000Z",
     "actualEnd": null,
     "releasedAt": null,
     "guid": null,
