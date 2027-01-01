@@ -577027,12 +577027,12 @@
     "title": "ASOT 1310",
     "special": true,
     "extra": false,
-    "status": "CONFIRMED",
+    "status": "RELEASED",
     "expectedStart": "2026-12-31T19:00:00.000Z",
     "announcedStart": "2026-12-31T19:00:00.000Z",
     "announcedEnd": null,
     "actualStart": "2026-12-31T18:59:50.000Z",
-    "actualEnd": null,
+    "actualEnd": "2026-12-31T21:00:13.000Z",
     "releasedAt": null,
     "guid": null,
     "streams": [
@@ -577041,7 +577041,14 @@
         "target": "iroaDQXjYEo"
       }
     ],
-    "replays": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "iroaDQXjYEo",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
     "tracklistSource": [],
     "tracklist": [],
     "verified": {},
@@ -577057,6 +577064,29 @@
     "extra": false,
     "status": "EXPECTED",
     "expectedStart": "2027-01-07T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "asot-2027-01-14",
+    "date": "2027-01-14",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-14T19:00:00.000Z",
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
