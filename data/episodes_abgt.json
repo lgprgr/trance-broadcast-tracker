@@ -255287,12 +255287,12 @@
     "title": "Best of 2026 · Part 2",
     "special": true,
     "extra": false,
-    "status": "CONFIRMED",
+    "status": "RELEASED",
     "expectedStart": "2027-01-01T19:00:00.000Z",
     "announcedStart": "2027-01-01T19:00:00.000Z",
     "announcedEnd": null,
     "actualStart": "2027-01-01T18:59:46.000Z",
-    "actualEnd": null,
+    "actualEnd": "2027-01-01T21:00:18.000Z",
     "releasedAt": null,
     "guid": null,
     "streams": [
@@ -255301,9 +255301,269 @@
         "target": "Jef9bU3SgzY"
       }
     ],
-    "replays": [],
-    "tracklistSource": [],
-    "tracklist": [],
+    "replays": [
+      {
+        "provider": "youtube",
+        "target": "Jef9bU3SgzY",
+        "part": null,
+        "durationSeconds": null
+      }
+    ],
+    "tracklistSource": [
+      "https://www.youtube.com/watch?v=Jef9bU3SgzY"
+    ],
+    "tracklist": [
+      {
+        "artist": "Above & Beyond",
+        "title": "Homecoming [Tim Green Remix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 31,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh",
+        "title": "Beside",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 410,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Kiskadee, Jody Wisternoff & James Grant feat. Ren Ocean",
+        "title": "Friendly Fire [Ezequiel Arias Remix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 660,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Max Graham & Second Sine & Eve Allie",
+        "title": "Every Moment",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1032,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ANUQRAM & Second Sine",
+        "title": "Wake Me Up",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1339,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "J Ribbon",
+        "title": "Man On Fire",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1538,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Movement Machina & metakomplex",
+        "title": "Synapse Bloom",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 1889,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Above & Beyond & Zoë Johnston",
+        "title": "Carry Me Home [Kloset Remix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2185,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Estiva",
+        "title": "Mirador",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2481,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Marsh & Ferry Corsten",
+        "title": "Attraction [Marsh’s Mix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 2759,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Dosem",
+        "title": "Overgrafik",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3063,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Above & Beyond",
+        "title": "Nights Like This",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3317,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "CVMRN",
+        "title": "Aphelion",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3608,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Simon Gregory",
+        "title": "Keep Moving On",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 3923,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "station2station & Blue Mora",
+        "title": "The Monkey Vibe",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 4181,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "AVNT",
+        "title": "Echo",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 4419,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Above & Beyond",
+        "title": "Feel The Vibe",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 4811,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Grum",
+        "title": "Stay With Me",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 5073,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Smith & Pledger",
+        "title": "Northern Lights [Oliver Smith’s 250 Mix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 5337,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "AVNT",
+        "title": "Brazil",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 5625,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Genix & Bebi",
+        "title": "Feels Like",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 5876,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "ilan Bluestone & EL Waves",
+        "title": "Africana [Club Mix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 6107,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Darren Tate",
+        "title": "A Child Of The Times",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 6409,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Oliver Smith & Susie Ledge",
+        "title": "Love Is A Feeling [Oliver Smith Club Mix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 6619,
+        "verified": {},
+        "resolutions": []
+      },
+      {
+        "artist": "Above & Beyond & Justine Suissa",
+        "title": "When I Look In Your Eyes [Outro Mix]",
+        "feature": null,
+        "sectionStart": null,
+        "sectionEnd": false,
+        "ytStartSeconds": 6851,
+        "verified": {},
+        "resolutions": []
+      }
+    ],
     "verified": {},
     "resolutions": []
   },
@@ -255317,6 +255577,29 @@
     "extra": false,
     "status": "EXPECTED",
     "expectedStart": "2027-01-08T19:00:00.000Z",
+    "announcedStart": null,
+    "announcedEnd": null,
+    "actualStart": null,
+    "actualEnd": null,
+    "releasedAt": null,
+    "guid": null,
+    "streams": [],
+    "replays": [],
+    "tracklistSource": [],
+    "tracklist": [],
+    "verified": {},
+    "resolutions": []
+  },
+  {
+    "id": "abgt-2027-01-15",
+    "date": "2027-01-15",
+    "originalDate": null,
+    "number": null,
+    "title": null,
+    "special": null,
+    "extra": false,
+    "status": "EXPECTED",
+    "expectedStart": "2027-01-15T19:00:00.000Z",
     "announcedStart": null,
     "announcedEnd": null,
     "actualStart": null,
